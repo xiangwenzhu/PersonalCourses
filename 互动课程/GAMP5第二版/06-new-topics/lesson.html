@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第六课：第二版新专题——数据完整性与敏捷/云验证 | GAMP5 第二版实战课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #2e7d6f;
+  --accent2: #8b6d5c;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Source Serif 4', Georgia, 'Noto Serif SC', serif;
+  line-height: 1.8;
+  padding-left: 260px;
+}
+.hero {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #fff;
+  padding: 56px 24px 48px;
+  text-align: center;
+}
+.hero .lesson-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.hero p { font-size: 16px; opacity: 0.92; max-width: 640px; margin: 0 auto; }
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.container > section { margin-bottom: 44px; }
+h2 {
+  font-size: 24px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+h3 { font-size: 18px; margin: 22px 0 10px; }
+p { margin-bottom: 14px; font-size: 16px; }
+a { color: var(--accent); }
+strong { color: var(--text); }
+
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 18px 0;
+}
+.story-card .story-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 18px 0;
+  font-size: 15.5px;
+}
+.insight-box .insight-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+  display: block;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 15px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.compare-table th, .compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.compare-table th {
+  background: var(--surface2);
+  font-weight: 700;
+  color: var(--text);
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table td:first-child { font-weight: 600; white-space: nowrap; }
+
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 0 10px 10px 0;
+  padding: 16px 20px;
+  margin: 18px 0;
+  font-size: 15.5px;
+  color: var(--text-dim);
+}
+
+/* ---- 三栏对比 ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  font-size: 14.5px;
+}
+.compare-box h4 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.compare-box ul { list-style: none; }
+.compare-box li {
+  padding: 5px 0 5px 16px;
+  position: relative;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.compare-box li::before {
+  content: '·';
+  position: absolute;
+  left: 2px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.compare-box li strong { color: var(--text); }
+
+/* ---- ALCOA+ 九宫格 ---- */
+.alcoa-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+.alcoa-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 14px 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.alcoa-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.alcoa-card.open { border-color: var(--accent); background: #f0f7f5; }
+.alcoa-letter {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.alcoa-word { font-size: 14px; font-weight: 700; margin-left: 6px; }
+.alcoa-cn { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; }
+.alcoa-detail {
+  display: none;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-dim);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.alcoa-card.open .alcoa-detail { display: block; }
+.alcoa-hint { font-size: 13px; color: var(--text-dim); text-align: center; margin-top: 4px; }
+
+/* ---- 敏捷冲刺步进器 ---- */
+.stepper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin: 20px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.stepper h4 { font-size: 16px; margin-bottom: 4px; }
+.stepper .st-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.st-dots { display: flex; gap: 6px; margin-bottom: 14px; }
+.st-dot {
+  flex: 1; height: 6px; border-radius: 999px; background: var(--border);
+  transition: background 0.2s;
+}
+.st-dot.on { background: var(--accent); }
+.st-body {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 16px;
+  min-height: 150px;
+  font-family: 'Source Serif 4', Georgia, 'Noto Serif SC', serif;
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.st-body h5 {
+  font-size: 15px;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.st-body ul { margin: 8px 0 0 20px; }
+.st-body li { margin-bottom: 4px; font-size: 14px; }
+.st-controls { display: flex; gap: 10px; margin-top: 14px; }
+.st-btn {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.st-btn:hover { border-color: var(--accent); }
+.st-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.quiz .quiz-q { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.5;
+}
+.quiz-option:last-of-type { margin-bottom: 0; }
+.quiz-option:not([disabled]):hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; opacity: 1 !important; }
+.quiz-option.wrong { border-color: #c62828; background: #ffebee; color: #b71c1c; opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.quiz-feedback.show { display: block; }
+#quiz1-correct, #quiz2-correct, #quiz3-correct, #quiz4-correct { background: #e8f5e9; color: #1b5e20; }
+#quiz1-wrong, #quiz2-wrong, #quiz3-wrong, #quiz4-wrong { background: #ffebee; color: #b71c1c; }
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 8px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 思考练习 ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.exercise-card h3 { margin-top: 0; }
+.exercise-scenario p { font-size: 15px; }
+.exercise-question p { font-size: 15.5px; }
+.hint-toggle {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.hint-content.show { display: block; }
+
+/* ---- 练习开关 ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 20px auto 0;
+  padding: 0 24px;
+  display: flex;
+  justify-content: flex-end;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); }
+.toggle-wrap.active .toggle-track::after { transform: translateX(18px); }
+.hidden { display: none !important; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.lesson-nav a, .lesson-nav span {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent);
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); }
+.lesson-nav span { color: var(--text-dim); }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 25px; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .alcoa-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---- 左侧课程导航 ---- */
+.course-nav {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 22px 16px;
+  overflow-y: auto;
+  z-index: 9000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.cn-home {
+  display: block;
+  text-align: center;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--surface2);
+  transition: all 0.15s;
+}
+.cn-home:hover { border-color: var(--accent); }
+.cn-title { font-size: 15.5px; font-weight: 700; margin: 16px 0 2px; line-height: 1.4; }
+.cn-sub { font-size: 11.5px; color: var(--text-dim); margin-bottom: 14px; }
+.cn-list { list-style: none; }
+.cn-list li { margin-bottom: 4px; }
+.cn-list a, .cn-list .cn-pending {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.15s;
+}
+.cn-list a:hover { background: var(--surface2); }
+.cn-list a.active { background: var(--accent); color: #fff; font-weight: 700; }
+.cn-list a.active .cn-no { color: #fff; }
+.cn-list .cn-pending { color: var(--text-dim); opacity: 0.55; cursor: default; }
+.cn-no { font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.cn-toggle-btn {
+  display: none;
+  position: fixed;
+  left: 14px; bottom: 20px;
+  z-index: 9500;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  body { padding-left: 0; }
+  .course-nav { transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+  .course-nav.open { transform: translateX(0); }
+  .cn-toggle-btn { display: block; }
+}
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+</style>
+</head>
+<body>
+
+<nav class="course-nav" id="courseNav">
+  <a class="cn-home" href="../../../index.html">⌂ 返回主菜单</a>
+  <div class="cn-title">GAMP5 第二版实战课</div>
+  <div class="cn-sub">制药企业验证新人 · 共 7 课</div>
+  <ul class="cn-list">
+    <li><a href="../01-what-is-gamp5/lesson.html"><span class="cn-no">01</span> GAMP5 是什么</a></li>
+    <li><a href="../02-core-principles/lesson.html"><span class="cn-no">02</span> 核心理念：务实验证</a></li>
+    <li><a href="../03-classification-risk/lesson.html"><span class="cn-no">03</span> 系统分类与风险评估</a></li>
+    <li><a href="../04-lifecycle/lesson.html"><span class="cn-no">04</span> 生命周期管理</a></li>
+    <li><a href="../05-supplier-assessment/lesson.html"><span class="cn-no">05</span> 供应商评估与审计</a></li>
+    <li><a href="../06-new-topics/lesson.html" class="active"><span class="cn-no">06</span> 新专题：数据完整性与云</a></li>
+    <li><a href="../07-strategy-audit/lesson.html"><span class="cn-no">07</span> 验证实战与审计准备</a></li>
+  </ul>
+</nav>
+<button class="cn-toggle-btn" id="cnToggle">☰ 课程目录</button>
+
+<div class="hero">
+  <span class="lesson-tag">LESSON 06 · GAMP5 第二版</span>
+  <h1>第二版新专题：数据完整性与敏捷/云验证</h1>
+  <p>数据完整性（ALCOA+）、云/SaaS、敏捷开发、配置管理——第二版为这些"现代场景"补上了方法论，本课一次讲清。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾</h2>
+    <p>上一课我们掌握了供应商评估与审计：分层评估（问卷→文件审查→现场审计）、质量协议划清责任边界、审计问证据不问表态、供应商证据可复用但 IQ/PQ 不能省。前五课的框架到这里已经完整——但它建立在<strong>传统场景</strong>之上：系统自己开发、部署在自己机房、按瀑布式做项目。第二版之所以"新"，正是因为它直面三个变化：<strong>数据即产品</strong>（数据完整性成为执法焦点）、<strong>软件即服务</strong>（云/SaaS 普及）、<strong>迭代式开发</strong>（敏捷取代纯瀑布）。本课集中攻克这三块新内容。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 为什么第二版要补这些专题</h2>
+
+    <p>回看第一版（2008 年）发布时的世界：软件按版本交付、系统装在企业自己的机房、验证是一次性的项目活动。十五年后，三件事彻底改变了工作方式：</p>
+
+    <div class="insight-box">
+      <span class="insight-title">三个驱动变化</span>
+      <p><strong>① 数据完整性成为全球执法焦点</strong>——2010 年代 FDA/EU/PIC/S 开出大量数据完整性警告信，"改数据、删记录、审计追踪失效"成为高频缺陷。ALCOA+ 从"良好习惯"变成"检查必问"。<br>
+      <strong>② 云与 SaaS 成为主流部署方式</strong>——药企不再"拥有"系统，只"订阅"服务。多租户、数据驻留、供应商频繁变更等新风险，传统"安装在你机房"的验证假设失效了。<br>
+      <strong>③ 敏捷/迭代开发取代纯瀑布</strong>——软件行业早已用 Sprint 迭代交付，而 GAMP5 第一版的 V 模型是线性的。第二版明确"规格-验证方法并非本质上线性的，完全支持迭代与增量方法"。</p>
+    </div>
+
+    <p>注意：第二版<strong>没有推翻第一版的框架</strong>——五个关键概念、基于风险、生命周期全部保留。新专题是把同样的原则<strong>应用到新场景</strong>：数据完整性是把"质量体系"延伸到数据；云验证是把"供应商责任"延伸到服务模式；敏捷是把"验证与开发并行"延伸到迭代周期。</p>
+
+    <div class="blockquote">
+      一个记忆锚点：第二版的新增内容几乎都可以用一句话概括——<strong>"同样的原则，新的场景。"</strong>凡是纠结"敏捷是不是不用验证了"的问题，答案都是：原则不变，形式变。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 数据完整性：ALCOA+ 九个属性</h2>
+
+    <p>数据完整性（Data Integrity）指<strong>数据在整个生命周期中保持准确、完整、可信</strong>。它的操作化定义就是 ALCOA+——原来 5 个词，后扩展为 9 个。点击卡片查看每个属性的含义与典型违反场景：</p>
+
+    <div class="alcoa-grid" id="alcoaGrid">
+      <div class="alcoa-card">
+        <span class="alcoa-letter">A</span><span class="alcoa-word">Attributable</span>
+        <div class="alcoa-cn">可归因</div>
+        <div class="alcoa-detail">每条数据都能追溯到操作的人、时间和原因。违反例：共用账号登录系统、纸质记录签名栏空白。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">L</span><span class="alcoa-word">Legible</span>
+        <div class="alcoa-cn">清晰可读</div>
+        <div class="alcoa-detail">数据和记录人能读懂、长期可读。违反例：手写记录涂改无法辨认、原始数据用已淘汰格式存档。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">C</span><span class="alcoa-word">Contemporaneous</span>
+        <div class="alcoa-cn">同步记录</div>
+        <div class="alcoa-detail">在活动发生的当时记录，而不是事后补。违反例：下班前一次性补填一天的检验数据、系统时间被修改。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">O</span><span class="alcoa-word">Original</span>
+        <div class="alcoa-cn">原始性</div>
+        <div class="alcoa-detail">首次记录或 certified true copy 才算原始数据。违反例：只保留誊抄后的报告、原始图谱被覆盖删除。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">A</span><span class="alcoa-word">Accurate</span>
+        <div class="alcoa-cn">准确</div>
+        <div class="alcoa-detail">数据正确、无未经控制的修改。违反例：手工"修正"结果使其合格、计算错误未走偏差。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">C</span><span class="alcoa-word">Complete</span>
+        <div class="alcoa-cn">完整</div>
+        <div class="alcoa-detail">包括所有数据，尤其失败/异常数据不得删除。违反例：反复进样直到结果合格、只报告最好的那次平行样。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">C</span><span class="alcoa-word">Consistent</span>
+        <div class="alcoa-cn">一致</div>
+        <div class="alcoa-detail">事件顺序合理、流程前后一致。违反例：审核时间早于录入时间、检验顺序与规程不符且无解释。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">E</span><span class="alcoa-word">Enduring</span>
+        <div class="alcoa-cn">持久</div>
+        <div class="alcoa-detail">记录在保存期内不磨损、不丢失。违反例：热敏纸打印结果数月后字迹消失、备份策略无验证。</div>
+      </div>
+      <div class="alcoa-card">
+        <span class="alcoa-letter">A</span><span class="alcoa-word">Available</span>
+        <div class="alcoa-cn">可获取</div>
+        <div class="alcoa-detail">保存期内随时可调阅（含审计追踪）。违反例：归档磁带无人能读、检查时"系统升级中无法导出"。</div>
+      </div>
+    </div>
+    <div class="alcoa-hint">👆 点击任意卡片展开定义与典型违反场景</div>
+
+    <div class="insight-box">
+      <span class="insight-title">数据完整性 ≠ IT 问题</span>
+      <p>ALCOA+ 同时约束<strong>纸质记录与电子记录</strong>。检查官看的不只是系统功能，更是"人 + 流程 + 技术"的组合：共用账号是流程问题，事后补记是文化问题，审计追踪失效才是技术问题。<strong>三者都修，缺一不可</strong>——这正是 PIC/S PI 041 强调"质量文化"的原因。</p>
+    </div>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想快速过一遍九个属性的实务解释 → <a href="https://www.certivo.io/blog/alcoa-data-integrity-principles" target="_blank" rel="noopener">ALCOA+ Data Integrity: 9 Principles for Life Sciences</a>（Certivo，含质量文化要点）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 案例：一次数据完整性调查</h2>
+
+    <p>把 ALCOA+ 放进真实场景。下面这个故事基于典型的检查发现模式改编：</p>
+
+    <div class="story-card">
+      <div class="story-label">案例故事卡</div>
+      <p><strong>异常的 HPLC 图谱。</strong>某次 GMP 检查中，检查官抽查检验数据，发现一台 HPLC 的审计追踪里，同一针样品在 14:05–14:22 之间被重新进样 6 次，前 5 次结果超标，第 6 次合格——而报告只引用了第 6 次。</p>
+      <p><strong>调查展开：</strong>检验员称"前 5 次是仪器气泡导致的无效运行"。但系统里这 5 次<strong>没有标记为无效</strong>、没有开偏差、审计追踪中也无人为它们注释原因。进一步查：该工作站存在多人共用的管理员账号。</p>
+      <p><strong>结论（按 ALCOA+ 定性）：</strong>违反 <strong>Complete</strong>（失败数据未如实保留说明）、<strong>Attributable</strong>（共用账号）、<strong>Contemporaneous</strong>（未在当时标注无效原因）。最终企业被要求：数据回顾 + CAPA + 工作站权限改造 + 全员数据完整性培训。</p>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">这个案例的三个教训</span>
+      <p><strong>1. "结果对"不等于"数据合规"</strong>——第 6 次的结果本身没错，错在前 5 次的处理方式。<br>
+      <strong>2. 审计追踪是数据完整性的"黑匣子"</strong>——它记录的恰恰是你希望没人看的东西；关闭或可编辑的审计追踪是检查红线。<br>
+      <strong>3. 技术控制防呆，流程控制防懒，文化控制防坏</strong>——权限改造（技术）+ 无效数据处理 SOP（流程）+ 不惩罚如实报告（文化），三件套才是完整 CAPA。</p>
+    </div>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>法规依据速查 → <a href="https://www.labmanager.com/pharma-lims-meeting-gxp-and-21-cfr-part-11-data-integrity-requirements-35509" target="_blank" rel="noopener">Pharma LIMS: Meeting GxP and 21 CFR Part 11 Data Integrity Requirements</a>（Lab Manager，ALCOA+ 与 Annex 11 / Part 11 的对应）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 云与 SaaS 验证：责任矩阵怎么画</h2>
+
+    <p>把系统搬到云上，最大的变化是<strong>你不再"拥有"基础设施</strong>——机房、操作系统、甚至部分应用版本都由供应商运营。这带来三类新风险：<strong>多租户隔离</strong>（别人的数据会不会串进来）、<strong>数据驻留</strong>（数据存在哪个司法辖区）、<strong>供应商频繁变更</strong>（他升级你可能无法拒绝）。下面三种部署模式的验证重点完全不同：</p>
+
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>本地部署（On-Premise）</h4>
+        <ul>
+          <li><strong>你负责</strong>：硬件、OS、备份、机房</li>
+          <li><strong>验证重点</strong>：IQ 覆盖自有环境</li>
+          <li><strong>变更节奏</strong>：你控制升级时机</li>
+          <li><strong>证据来源</strong>：几乎全部自己生成</li>
+        </ul>
+      </div>
+      <div class="compare-box">
+        <h4>私有云 / 主机托管</h4>
+        <ul>
+          <li><strong>你负责</strong>：逻辑上的应用与数据</li>
+          <li><strong>供应商负责</strong>：物理设施与基础运维</li>
+          <li><strong>验证重点</strong>：供应商设施评估 + 接口验证</li>
+          <li><strong>证据来源</strong>：你方 + 供应商审计报告</li>
+        </ul>
+      </div>
+      <div class="compare-box">
+        <h4>SaaS 订阅</h4>
+        <ul>
+          <li><strong>你负责</strong>：配置、用户权限、数据使用</li>
+          <li><strong>供应商负责</strong>：几乎整个技术栈</li>
+          <li><strong>验证重点</strong>：配置确认 + 供应商持续保证</li>
+          <li><strong>证据来源</strong>：供应商证据包 + 持续监控</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>SaaS 模式下，验证策略必须回答四个问题——这就是第二版把"供应商责任"升级为五个关键概念之一的原因：</p>
+
+    <div class="insight-box">
+      <span class="insight-title">云验证四问</span>
+      <p><strong>① 数据在哪里、归谁？</strong>——数据驻留地、导出权、合同终止时的取回方式（连接第 4 课退役）。<br>
+      <strong>② 谁控制变更？</strong>——供应商强制升级时，谁评估其对 GxP 流程的影响？质量协议要写"变更提前告知 + 我方评估权"（连接第 5 课）。<br>
+      <strong>③ 怎么持续证明受控？</strong>——一次性验证不够，需要供应商的持续证据（SOC 2/ISO 27001 报告、可用性 SLA、审计权）。<br>
+      <strong>④ 隔离与访问如何保证？</strong>——多租户环境下的逻辑隔离、你方的权限配置与用户管理。</p>
+    </div>
+
+    <div class="blockquote">
+      实务口诀：<strong>云验证 = 供应商评估（第 5 课）+ 配置确认 + 持续监控</strong>。你买的不是软件，是一份需要持续验证的服务承诺。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 敏捷方法：每个 Sprint 都是一次小验证</h2>
+
+    <p>敏捷与 V 模型看似冲突，其实共享同一逻辑：<strong>尽早发现错误</strong>。V 模型靠"规格与测试一一对应"提前锁定问题，敏捷靠"每个迭代都产出可工作软件 + 自动化测试"频繁暴露问题。第二版明确：规格-验证方法<strong>并非本质上线性的</strong>，完全支持迭代与增量方法——关键是把验证活动<strong>摊进每个 Sprint</strong>，而不是攒到最后一次性做。</p>
+
+    <div class="stepper" id="stepper">
+      <h4>🔄 敏捷冲刺中的验证活动（点击推进）</h4>
+      <div class="st-sub">场景：一个类别 4 系统的 LIMS 界面模块，按双周 Sprint 迭代开发</div>
+      <div class="st-dots">
+        <div class="st-dot on"></div><div class="st-dot"></div><div class="st-dot"></div><div class="st-dot"></div>
+      </div>
+      <div class="st-body" id="stBody"></div>
+      <div class="st-controls">
+        <button class="st-btn" id="stPrev">← 上一步</button>
+        <button class="st-btn" id="stNext">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">敏捷验证的三条纪律</span>
+      <p><strong>1. 验证计划前置</strong>——项目启动就写好验证策略：哪些进 Sprint、哪些留到发布前、每个用户故事的验收标准（AC）就是最小的需求规格。<br>
+      <strong>2. 追溯动态维护</strong>——故事 ↔ 测试的追溯关系用工具自动维系，而不是项目末尾补矩阵。<br>
+      <strong>3. 发布门槛不变</strong>——迭代快不等于标准低：上线前的 UAT、数据完整性检查、回归范围评估，一项都不能因为"我们是敏捷的"而省略。</p>
+    </div>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>敏捷与 GxP 结合的官方读本 → <a href="https://guidance-docs.ispe.org/doi/book/10.1002/9781946964465" target="_blank" rel="noopener">ISPE GAMP Good Practice Guide: Enabling Innovation — Critical Thinking, Agile, IT Service Management</a>（ISPE，含 XaaS 与敏捷实践）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 配置管理与工具自动化</h2>
+
+    <p>新专题的最后一块拼图是<strong>配置管理（Configuration Management）</strong>——第二版把它从"好实践"提升为贯穿生命周期的正式活动。原因很直接：云和敏捷都意味着<strong>变更变得频繁</strong>，没有受控的配置基线，你根本不知道"现在跑的到底是什么版本"。</p>
+
+    <div class="insight-box">
+      <span class="insight-title">配置管理三要素</span>
+      <p><strong>① 配置基线</strong>——明确记录每个版本由什么组成：代码版本、配置项、数据库结构、接口清单。<br>
+      <strong>② 变更受控</strong>——任何偏离基线的改动走变更控制流程（连接第 4 课运行阶段），含 GxP 影响评估。<br>
+      <strong>③ 版本可追溯</strong>——任何时点都能回答"生产环境在跑哪个版本、这个版本对应哪份验证证据"。</p>
+    </div>
+
+    <p>第二版同时鼓励用<strong>工具自动化</strong>执行验证活动：自动化测试执行、持续集成（CI）中的测试门禁、自动生成追溯报告。逻辑与第 2 课一脉相承——把重复性工作交给工具，把人的精力留给判断。但注意：<strong>工具本身也要验证</strong>（第 3 课类别 1/3 的"非 GxP 但影响验证"），这是很多企业漏掉的一环。</p>
+
+    <div class="blockquote">
+      把第 6 课收束成一句话：<strong>数据完整性管"数据可信"，云验证管"服务可信"，敏捷管"迭代不失控"，配置管理管"变更可追溯"——四件事共同回答第二版的核心问题：在现代开发与部署方式下，如何继续信任你的系统和数据。</strong>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://guidance-docs.ispe.org/doi/book/10.1002/9781946964571" target="_blank" rel="noopener">ISPE GAMP® 5: A Risk-Based Approach to Compliant GxP Computerized Systems (Second Edition)</a>
+        </div>
+        <div class="reading-meta">ISPE · 官方指南</div>
+        <div class="reading-desc">本课全部专题的权威出处：数据完整性贯穿全书、迭代/增量开发支持、云与服务模式、配置管理。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://guidance-docs.ispe.org/doi/book/10.1002/9781946964465" target="_blank" rel="noopener">ISPE GAMP Good Practice Guide: Enabling Innovation — Critical Thinking, Agile, IT Service Management</a>
+        </div>
+        <div class="reading-meta">ISPE · GAMP 良好实践指南</div>
+        <div class="reading-desc">敏捷、DevOps、XaaS（一切即服务）落地验证的配套读物，与第二版互为表里。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://intuitionlabs.ai/articles/gamp-5-second-edition-updates" target="_blank" rel="noopener">GAMP 5 Second Edition: A Guide to Key Changes &amp; Updates</a>
+        </div>
+        <div class="reading-meta">Intuition Labs · 解读文章</div>
+        <div class="reading-desc">快速梳理第二版相对第一版的全部关键变化，适合学完本课后整体复盘。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.certivo.io/blog/alcoa-data-integrity-principles" target="_blank" rel="noopener">ALCOA+ Data Integrity: 9 Principles for Life Sciences</a>
+        </div>
+        <div class="reading-meta">Certivo · 行业实务</div>
+        <div class="reading-desc">ALCOA+ 九属性的逐条解释与质量文化（PIC/S PI 041）要点，入门首选。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/10.1002/biot.202100609" target="_blank" rel="noopener">Data integrity within the biopharmaceutical sector in the era of Industry 4.0</a>
+        </div>
+        <div class="reading-meta">Biotechnology Journal (Wiley) · 综述论文</div>
+        <div class="reading-desc">从工业 4.0 视角看数据完整性趋势，适合想理解监管方向的进阶读者。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span> 课后测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">Q1：检验员发现平行样结果超标，于是重新称样重测，只把合格的那次写进报告，原始超标记录未保留。违反了 ALCOA+ 的哪一项？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">仅违反 Legible（清晰可读）</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">违反 Complete——失败/异常数据必须如实保留并说明处理方式</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">违反 Available——数据没有放在共享盘上</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">没有违反，只要最终报告结果准确即可</button>
+      <div class="quiz-feedback" id="quiz1-correct">✅ 正确！Complete 要求保留全部数据包括失败数据；"只留合格结果"正是数据完整性检查的经典红旗。原始超标记录还同时牵连 Original。</div>
+      <div class="quiz-feedback" id="quiz1-wrong">❌ 不对。核心问题是删除/未保留失败数据 → Complete 违反（B）；"最终准确就行"（D）是错误认知——数据完整性约束过程而非只看结果。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">Q2：公司计划订阅云 LIMS（SaaS）。从 GAMP5 第二版角度，下列哪项做法最合适？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">供应商已通过 SOC 2，我方无需做任何验证</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">按本地部署模式做完整 IQ，覆盖机房硬件检查</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">评估供应商 + 确认我方配置与权限 + 约定变更告知与持续证据 + 持续监控</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">把验证全部写进合同，由供应商负责，我方只留存报告</button>
+      <div class="quiz-feedback" id="quiz2-correct">✅ 正确！云验证 = 供应商评估 + 配置确认 + 持续监控；合规责任不可外包（第 5 课供应链责任），你方的配置与权限必须自己确认。</div>
+      <div class="quiz-feedback" id="quiz2-wrong">❌ 不对。SaaS 下机房 IQ 无从谈起（B 错），责任不能转嫁（D 错），一次认证不等于持续受控（A 错）。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">Q3：团队说"我们用敏捷开发，所以验证可以等全部功能开发完再一次性做"。这个说法？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">正确——敏捷就是先开发后验证，这样效率最高</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">错误——第二版支持迭代方法，但验证活动应摊入每个 Sprint，发布门槛不降低</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">正确——只要项目结束时补一份 V 模型报告就行</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">错误——敏捷方法被 GAMP5 第二版完全禁止用于 GxP 系统</button>
+      <div class="quiz-feedback" id="quiz3-correct">✅ 正确！"同样的原则，新的场景"：迭代不改变验证要求，只是把验证活动分散到每个迭代中，并保持发布前的完整门槛。</div>
+      <div class="quiz-feedback" id="quiz3-wrong">❌ 不对。一次性补做恰恰是敏捷验证要避免的反模式（A/C 错）；第二版明确支持迭代方法（D 错）。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">Q4：关于配置管理，下列哪项最准确地反映第二版的立场？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">只在项目验收时整理一次配置清单即可</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">配置管理只针对代码，硬件和数据库结构不算</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">配置基线 + 变更受控 + 版本可追溯，贯穿整个生命周期</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">云环境下供应商全权管理配置，药企不必维护基线</button>
+      <div class="quiz-feedback" id="quiz4-correct">✅ 正确！配置管理是贯穿生命周期的正式活动——无论本地还是云，你方都要能回答"生产在跑哪个版本、对应哪份验证证据"。</div>
+      <div class="quiz-feedback" id="quiz4-wrong">❌ 不对。配置管理是持续活动而非一次性（A 错），范围含配置项整体如数据库与接口（B 错），云模式下你方仍需维护自己的配置视角（D 错）。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">8</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：数据完整性定性练习</h3>
+      <div class="exercise-scenario">
+        <p>检查中发现以下四个场景：① 色谱工作站所有人用同一 "admin" 账号登录；② 某员工上周休假，回来后一次性补填了请假期间负责的 3 天环境监测记录；③ 原始称量纸被水浸泡字迹模糊，但电子录入的数据完整；④ 检验报告的审核时间显示为 09:00，而录入时间是 11:00。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>逐一判断每个场景违反（或主要威胁）ALCOA+ 的哪个属性，并给出对应的最小整改措施。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          ① 共用账号 → <strong>Attributable</strong>：改造为个人账号 + 按角色授权 + 定期权限复核。<br>
+          ② 事后补填 → <strong>Contemporaneous</strong>：补记须注明实际情况并走偏差；流程上安排代岗或暂停任务。<br>
+          ③ 纸质原件损毁 → 威胁 <strong>Enduring</strong>（电子数据完整则未根本违反）：纸质记录需防损保存，电子誊录须核对并注明转录关系。<br>
+          ④ 审核早于录入 → <strong>Consistent</strong>：时间戳矛盾，核查系统时钟管理与是否代签；纠正流程并培训。<br>
+          思考题：四个场景里，哪一个最可能演变成"故意行为"的调查线索？（提示：④ 若无法解释。）
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：云验证策略草案</h3>
+      <div class="exercise-scenario">
+        <p>公司下季度上线云 QMS（SaaS，类别 4，管理偏差/CAPA/变更），供应商是海外厂商，提供标准版产品。供应商回复："我们通过 ISO 27001 和 SOC 2 Type II，所有客户共享同一套验证材料包，直接用即可。"</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>这份"共享验证包"能覆盖哪些内容？你方验证策略中<strong>必须自己做</strong>的至少 5 项活动是什么？请列出并说明理由。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          共享包可覆盖（经评估后复用）：供应商质量体系证据（证书/审计报告）、软件功能性测试总结、基础设施与安全控制证明、发布与变更管理流程说明——注意要确认覆盖你的版本与订阅档位。<br>
+          必须自己做的（至少 5 项）：<br>
+          ① <strong>需求确认/PQ</strong>——你的流程（偏差处理、电子签名合规）与标准功能的匹配度，供应商不知道你怎么用；<br>
+          ② <strong>配置确认</strong>——工作流、权限矩阵、必填字段、电子签名设置都是你方配置项；<br>
+          ③ <strong>接口验证</strong>——与 ERP/LIMS 的数据传输（若启用）；<br>
+          ④ <strong>用户权限与账号管理确认</strong>——特别是电子签名与审计追踪的个人归因（ALCOA+ Attributable）；<br>
+          ⑤ <strong>数据迁移/导出确认</strong>——历史数据导入的完整性核对 + 合同终止时的导出演练；<br>
+          ⑥（加分）<strong>供应商持续监控机制</strong>——约定 SOC 2 报告年度获取、重大变更告知、审计权。<br>
+          考点：第 5 课的"复用边界" + 第 6 课的"云验证四问"合起来就是答案框架。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../05-supplier-assessment/lesson.html">← 上一课：供应商评估与审计</a>
+    <a href="../07-strategy-audit/lesson.html">下一课：验证实战：从策略到审计准备 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var cards = document.querySelectorAll('#alcoaGrid .alcoa-card');
+  cards.forEach(function(c) {
+    c.addEventListener('click', function() { c.classList.toggle('open'); });
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var STEPS = [
+    { t: 'Sprint 1 · 需求梳理与计划',
+      d: '产品负责人拆出用户故事，每条故事必须带验收标准（AC）。',
+      li: ['AC 即最小需求规格：可测试、可追溯', '同步做风险评估：哪些故事触及 GxP 关键功能', '验证策略在此定稿：哪些活动进 Sprint、哪些留发布前'] },
+    { t: 'Sprint 2 · 开发 + 单元测试',
+      d: '开发与测试并行，自动化测试随代码提交运行。',
+      li: ['代码评审检查数据完整性相关逻辑（日志、权限）', '单元测试结果自动归档为证据', 'CI 门禁：测试不过，代码不许合入'] },
+    { t: 'Sprint 3 · 集成与迭代验收',
+      d: '本迭代成果部署到类生产环境，做迭代级验收。',
+      li: ['基于 AC 的自动化/手工验收测试', '追溯关系自动更新：故事 ↔ 测试 ↔ 缺陷', '缺陷走轻量但受控的处理流程，不例外'] },
+    { t: '发布前 · 完整验证门槛',
+      d: '迭代快不等于标准低——上线前一次都不能少。',
+      li: ['UAT（业务用户真实场景验收）', '数据完整性检查：账号、审计追踪、电子签名', '回归范围评估 + 变更控制审批 + 发布审批'] }
+  ];
+  var idx = 0;
+  var body = document.getElementById('stBody');
+  var prev = document.getElementById('stPrev');
+  var next = document.getElementById('stNext');
+  var dots = document.querySelectorAll('#stepper .st-dot');
+  if (!body) return;
+  function render() {
+    var s = STEPS[idx];
+    var lis = s.li.map(function(x) { return '<li>' + x + '</li>'; }).join('');
+    body.innerHTML = '<h5>' + s.t + '</h5><p>' + s.d + '</p><ul>' + lis + '</ul>';
+    dots.forEach(function(d, i) { d.classList.toggle('on', i <= idx); });
+    prev.disabled = idx === 0;
+    next.disabled = idx === STEPS.length - 1;
+    next.textContent = idx === STEPS.length - 1 ? '✓ 到达发布门槛' : '下一步 →';
+  }
+  prev.addEventListener('click', function() { if (idx > 0) { idx--; render(); } });
+  next.addEventListener('click', function() { if (idx < STEPS.length - 1) { idx++; render(); } });
+  render();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第六课：第二版新专题——数据完整性与敏捷/云验证';
+  var COURSE_NAME  = 'GAMP5 第二版实战课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\uFE0F 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+<script>
+(function() {
+  var nav = document.getElementById('courseNav');
+  var btn = document.getElementById('cnToggle');
+  if (!nav || !btn) return;
+  btn.addEventListener('click', function() { nav.classList.toggle('open'); });
+})();
+</script>
+
+</body>
+</html>

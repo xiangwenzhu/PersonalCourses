@@ -37,7 +37,7 @@
       "core_concepts": ["软件类别 1-5", "第二版分类简化", "风险评估矩阵", "关键性评估"],
       "presentation": "风险矩阵热力图 + 拖拽排序",
       "exercise_type_override": null,
-      "status": "pending"
+      "status": "done"
     },
     {
       "index": 4,
@@ -46,7 +46,7 @@
       "core_concepts": ["计划阶段", "规范阶段", "配置与确认", "交付使用", "系统退役"],
       "presentation": "步进动画（生命周期阶段）+ 流程图",
       "exercise_type_override": null,
-      "status": "pending"
+      "status": "done"
     },
     {
       "index": 5,
@@ -55,7 +55,7 @@
       "core_concepts": ["供应商评估流程", "质量协议", "审计类型（文档/现场/远程）", "供应商生命周期管理"],
       "presentation": "对比表 + 对话模拟（审计场景）",
       "exercise_type_override": null,
-      "status": "pending"
+      "status": "done"
     },
     {
       "index": 6,
@@ -64,7 +64,7 @@
       "core_concepts": ["数据完整性 ALCOA+", "云/SaaS 验证", "敏捷方法", "配置管理"],
       "presentation": "三栏对比 + 案例故事卡",
       "exercise_type_override": null,
-      "status": "pending"
+      "status": "done"
     },
     {
       "index": 7,
@@ -73,7 +73,7 @@
       "core_concepts": ["验证策略与文件体系", "变更控制", "年度回顾", "检查/审计准备"],
       "presentation": "决策流程图 + 案例卡片网格",
       "exercise_type_override": null,
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第三课：系统分类与风险评估 | GAMP5 第二版实战课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #2e7d6f;
+  --accent2: #8b6d5c;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Source Serif 4', Georgia, 'Noto Serif SC', serif;
+  line-height: 1.8;
+  padding-left: 260px;
+}
+.hero {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #fff;
+  padding: 56px 24px 48px;
+  text-align: center;
+}
+.hero .lesson-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.hero p { font-size: 16px; opacity: 0.92; max-width: 640px; margin: 0 auto; }
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.container > section { margin-bottom: 44px; }
+h2 {
+  font-size: 24px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+h3 { font-size: 18px; margin: 22px 0 10px; }
+p { margin-bottom: 14px; font-size: 16px; }
+a { color: var(--accent); }
+strong { color: var(--text); }
+
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 18px 0;
+}
+.story-card .story-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 18px 0;
+  font-size: 15.5px;
+}
+.insight-box .insight-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+  display: block;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.method-card h4 {
+  font-size: 15px;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.method-card p { font-size: 14px; color: var(--text-dim); margin-bottom: 0; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 15px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.compare-table th, .compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.compare-table th {
+  background: var(--surface2);
+  font-weight: 700;
+  color: var(--text);
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table td:first-child { font-weight: 600; white-space: nowrap; }
+
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 0 10px 10px 0;
+  padding: 16px 20px;
+  margin: 18px 0;
+  font-size: 15.5px;
+  color: var(--text-dim);
+}
+
+/* ---- 分类练习机 ---- */
+.classifier {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 20px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.classifier h4 { font-size: 16px; margin-bottom: 4px; }
+.classifier .clf-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.clf-case {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 15px;
+  margin-bottom: 14px;
+  min-height: 52px;
+  line-height: 1.6;
+}
+.clf-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.clf-btn {
+  flex: 1 1 140px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.4;
+}
+.clf-btn:not([disabled]):hover { border-color: var(--accent); }
+.clf-btn.correct { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; }
+.clf-btn.wrong { border-color: #c62828; background: #ffebee; color: #b71c1c; }
+.clf-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.clf-feedback.show { display: block; }
+.clf-feedback.ok { background: #e8f5e9; color: #1b5e20; }
+.clf-feedback.no { background: #ffebee; color: #b71c1c; }
+.clf-nav { display: flex; gap: 10px; margin-top: 14px; }
+.clf-next {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.clf-next:hover { border-color: var(--accent); }
+
+/* ---- 风险矩阵热力图 ---- */
+.matrix-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 20px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.matrix-box h4 { font-size: 16px; margin-bottom: 4px; }
+.matrix-box .mx-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.mx-grid {
+  display: grid;
+  grid-template-columns: 90px repeat(3, 1fr);
+  gap: 6px;
+}
+.mx-corner, .mx-head, .mx-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.3;
+}
+.mx-cell {
+  padding: 16px 8px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.mx-cell:hover { transform: translateY(-2px); }
+.mx-cell.selected { border-color: var(--text); }
+.mx-low { background: #e3f2e6; color: #2e7d32; }
+.mx-med { background: #fff4d6; color: #b26a00; }
+.mx-high { background: #ffe0e0; color: #c62828; }
+.mx-detail {
+  margin-top: 14px;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  min-height: 70px;
+}
+.mx-detail strong { color: var(--text); }
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.quiz .quiz-q { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.5;
+}
+.quiz-option:last-of-type { margin-bottom: 0; }
+.quiz-option:not([disabled]):hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; opacity: 1 !important; }
+.quiz-option.wrong { border-color: #c62828; background: #ffebee; color: #b71c1c; opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.quiz-feedback.show { display: block; }
+#quiz1-correct, #quiz2-correct, #quiz3-correct, #quiz4-correct { background: #e8f5e9; color: #1b5e20; }
+#quiz1-wrong, #quiz2-wrong, #quiz3-wrong, #quiz4-wrong { background: #ffebee; color: #b71c1c; }
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 8px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 思考练习 ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.exercise-card h3 { margin-top: 0; }
+.exercise-scenario p { font-size: 15px; }
+.exercise-question p { font-size: 15.5px; }
+.hint-toggle {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.hint-content.show { display: block; }
+
+/* ---- 练习开关 ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 20px auto 0;
+  padding: 0 24px;
+  display: flex;
+  justify-content: flex-end;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); }
+.toggle-wrap.active .toggle-track::after { transform: translateX(18px); }
+.hidden { display: none !important; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.lesson-nav a, .lesson-nav span {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent);
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); }
+.lesson-nav span { color: var(--text-dim); }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 25px; }
+  .mx-grid { grid-template-columns: 64px repeat(3, 1fr); }
+}
+
+/* ---- 左侧课程导航 ---- */
+.course-nav {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 22px 16px;
+  overflow-y: auto;
+  z-index: 9000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.cn-home {
+  display: block;
+  text-align: center;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--surface2);
+  transition: all 0.15s;
+}
+.cn-home:hover { border-color: var(--accent); }
+.cn-title { font-size: 15.5px; font-weight: 700; margin: 16px 0 2px; line-height: 1.4; }
+.cn-sub { font-size: 11.5px; color: var(--text-dim); margin-bottom: 14px; }
+.cn-list { list-style: none; }
+.cn-list li { margin-bottom: 4px; }
+.cn-list a, .cn-list .cn-pending {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.15s;
+}
+.cn-list a:hover { background: var(--surface2); }
+.cn-list a.active { background: var(--accent); color: #fff; font-weight: 700; }
+.cn-list a.active .cn-no { color: #fff; }
+.cn-list .cn-pending { color: var(--text-dim); opacity: 0.55; cursor: default; }
+.cn-no { font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.cn-toggle-btn {
+  display: none;
+  position: fixed;
+  left: 14px; bottom: 20px;
+  z-index: 9500;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  body { padding-left: 0; }
+  .course-nav { transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+  .course-nav.open { transform: translateX(0); }
+  .cn-toggle-btn { display: block; }
+}
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+</style>
+</head>
+<body>
+
+<nav class="course-nav" id="courseNav">
+  <a class="cn-home" href="../../../index.html">⌂ 返回主菜单</a>
+  <div class="cn-title">GAMP5 第二版实战课</div>
+  <div class="cn-sub">制药企业验证新人 · 共 7 课</div>
+  <ul class="cn-list">
+    <li><a href="../01-what-is-gamp5/lesson.html"><span class="cn-no">01</span> GAMP5 是什么</a></li>
+    <li><a href="../02-core-principles/lesson.html"><span class="cn-no">02</span> 核心理念：务实验证</a></li>
+    <li><a href="../03-classification-risk/lesson.html" class="active"><span class="cn-no">03</span> 系统分类与风险评估</a></li>
+    <li><a href="../04-lifecycle/lesson.html"><span class="cn-no">04</span> 生命周期管理</a></li>
+    <li><a href="../05-supplier-assessment/lesson.html"><span class="cn-no">05</span> 供应商评估与审计</a></li>
+    <li><a href="../06-new-topics/lesson.html"><span class="cn-no">06</span> 新专题：数据完整性与云</a></li>
+    <li><a href="../07-strategy-audit/lesson.html"><span class="cn-no">07</span> 验证实战与审计准备</a></li>
+  </ul>
+</nav>
+<button class="cn-toggle-btn" id="cnToggle">☰ 课程目录</button>
+
+<div class="hero">
+  <span class="lesson-tag">LESSON 03 · GAMP5 第二版</span>
+  <h1>系统分类与风险评估</h1>
+  <p>学会给系统"贴标签"（GAMP 软件类别）、做"体检"（GxP 关键性与风险矩阵），最终回答"这个系统该验到什么程度"。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾</h2>
+    <p>上一课的核心是一句话：<strong>验证力度与风险相称</strong>。我们建立了三个认知——基于风险的三原则（分级投入、全程一致、理由留痕）、第二版五个关键概念的逻辑链（先懂业务 → 再评风险 → 决定保证水平），以及 CSV→CSA 的重心转移。但"风险相称"仍停留在口号层面：<strong>怎么判断一个系统风险高还是低？</strong>这一课给出 GAMP5 的两套正式工具——分类与风险评估。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 为什么要先分类</h2>
+
+    <p>想象新同事问你："公司新买了台服务器、一套 Office、一个组态好的 MES、还有一个自己开发的小工具——它们验证起来有区别吗？"如果你的回答是"都一样"，那恰好是 GAMP5 想纠正的思维。</p>
+
+    <div class="story-card">
+      <div class="story-label">反面情境</div>
+      <p>某企业把<strong>打印机驱动</strong>和<strong>色谱数据系统</strong>用同一套验证流程处理：各写 20 页文档、各跑全套测试。结果是——驱动的验证做了三个月没人看，而真正出放行报告的 CDS 因为"流程都走完了"反而没人质疑它的审计追踪是否真的开启。</p>
+      <p>分类与风险评估要解决的就是：<strong>把有限的验证资源，按系统的真实性质分配出去。</strong></p>
+    </div>
+
+    <p>GAMP5 的方法是两步走，缺一不可：</p>
+
+    <div class="insight-box">
+      <span class="insight-title">两步走</span>
+      <p><strong>第一步：分类（Classification）</strong>——按软件的"性质"贴标签：它是基础设施、标准商品软件、可配置产品还是定制开发？类别越高，潜在风险越大，生命周期活动越重。<br>
+      <strong>第二步：风险评估（Risk Assessment）</strong>——按"这个具体系统在你们厂干什么活"做评估：它 GxP 关键吗？出错的后果多严重？类别给出的是<strong>默认力度</strong>，风险评估负责<strong>在此基础上微调</strong>。两者结合，才是完整的"该验到什么程度"。</p>
+    </div>
+
+    <p>类比：买车险时，<strong>车型</strong>（分类）决定基础保费区间，<strong>你的驾驶记录与用途</strong>（风险评估）决定最终价格。只看车型会冤枉好司机，只看驾驶记录则缺少可比的起点。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> GAMP5 的软件类别：1 / 3 / 4 / 5</h2>
+
+    <p>GAMP5 把软件分为四个类别。注意编号里<strong>没有 2</strong>——这不是笔误：GAMP 4 曾有类别 2（固件类），GAMP5 重新划分时将其撤并，目录中保留"Category 2 – Not Used"以避免旧文件混淆。第二版沿用这一编号。</p>
+
+    <div class="method-cards">
+      <div class="method-card">
+        <h4>类别 1：基础设施软件</h4>
+        <p><strong>例子：</strong>操作系统、数据库、网络、虚拟化。<br><strong>特点：</strong>成熟、通用、不直接处理 GxP 数据。通常靠供应商证据 + 环境确认覆盖。</p>
+      </div>
+      <div class="method-card">
+        <h4>类别 3：标准组件（非配置）</h4>
+        <p><strong>例子：</strong>开箱即用的 Office、标准版 LIMS（不做配置）。<br><strong>特点：</strong>按预期用途做功能测试，重点在"装对了、用对了"。</p>
+      </div>
+      <div class="method-card">
+        <h4>类别 4：可配置组件</h4>
+        <p><strong>例子：</strong>组态的 MES、SCADA、可配置工作流的 LIMS。<br><strong>特点：</strong>配置项决定了行为——必须验证<strong>配置是否正确实现需求</strong>，这是最常见的 GxP 系统类型。</p>
+      </div>
+      <div class="method-card">
+        <h4>类别 5：定制开发</h4>
+        <p><strong>例子：</strong>自研脚本、定制接口、专用计算工具。<br><strong>特点：</strong>从需求到代码都自己掌控，也自己承担全部风险——生命周期活动最重。</p>
+      </div>
+    </div>
+
+    <table class="compare-table">
+      <tr><th>类别</th><th>典型验证重点</th><th>文档深度</th></tr>
+      <tr><td>1 基础设施</td><td>供应商证据评估、安装与环境确认、补丁策略</td><td>轻</td></tr>
+      <tr><td>3 标准组件</td><td>适用性确认 + 关键功能测试 + 安装确认</td><td>中</td></tr>
+      <tr><td>4 可配置</td><td>配置规范 + 配置确认（IQ/OQ）+ 用户需求验收</td><td>中→重</td></tr>
+      <tr><td>5 定制开发</td><td>完整生命周期：需求→设计→代码评审→单元/集成/验收测试</td><td>重</td></tr>
+    </table>
+
+    <div class="insight-box">
+      <span class="insight-title">分类的常见误区</span>
+      <p>① <strong>分类看的是"软件性质"，不是"系统重要性"</strong>——同一套 LIMS，标准版是类别 3，深度配置就是类别 4。② <strong>类别不等于最终力度</strong>——类别 4 的打印机管理插件（如果它非 GxP）依然不需要重型验证。类别给起点，关键性评估做修正。</p>
+    </div>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看每个类别的官方定义与更多例子？→ <a href="https://govalidation.com/blog/gamp5-software-category-examples/" target="_blank" rel="noopener">GAMP 5 Software Categories: 1, 3, 4 &amp; 5 Examples</a>（GoValidation，含各类别验证要求对照表）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 分类练习机：动手贴标签</h2>
+
+    <p>读完定义不等于会分。下面的练习机给出真实场景，你来判断类别——这正是验证工程师日常工作的第一步。</p>
+
+    <div class="classifier" id="clf">
+      <h4>🏷️ GAMP 类别分类练习</h4>
+      <div class="clf-sub">阅读场景，点击你认为正确的类别</div>
+      <div class="clf-case" id="clfCase"></div>
+      <div class="clf-options" id="clfOpts">
+        <button class="clf-btn" data-k="1">类别 1 · 基础设施</button>
+        <button class="clf-btn" data-k="3">类别 3 · 标准组件</button>
+        <button class="clf-btn" data-k="4">类别 4 · 可配置</button>
+        <button class="clf-btn" data-k="5">类别 5 · 定制开发</button>
+      </div>
+      <div class="clf-feedback" id="clfFb"></div>
+      <div class="clf-nav">
+        <button class="clf-next" id="clfNext">下一题 →</button>
+      </div>
+    </div>
+
+    <div class="blockquote">
+      判断窍门：先问"<strong>这个软件的行为是买来的，还是被我们改出来的？</strong>"——完全没改（类别 3）、改了配置（类别 4）、根本没有现成的（类别 5）；而"它只是让我们能跑起来的底座"则是类别 1。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> GxP 关键性评估：它离患者有多近</h2>
+
+    <p>分类说的是软件"是什么"，关键性评估问的是"它在你们厂<strong>干什么</strong>"。同一个类别 3 软件，放在不同岗位上结论可能完全相反。GxP 关键性（GxP Criticality）的判断标准是：</p>
+
+    <div class="insight-box">
+      <span class="insight-title">关键性判断三问</span>
+      <p>① 它的输出是否用于<strong>放行、检验、工艺控制或质量决策</strong>？<br>
+      ② 它记录或处理的数据是否是 <strong>GxP 监管数据</strong>（批记录、检验数据、审计追踪）？<br>
+      ③ 它的失效是否可能<strong>不被及时发现</strong>，从而流向患者或市场？<br>
+      三个问题中任一个答"是"，该系统/功能通常就是 <strong>GxP 关键</strong>的，需要与其风险相称的验证与数据完整性控制。</p>
+    </div>
+
+    <p>关键性评估的输出往往是一张<strong>功能级</strong>清单：同一套系统里，"峰积分计算"是关键功能，"界面主题切换"不是。第 2 课思考练习里你已经做过一次粗排——正式评估就是把这个过程系统化、书面化，并由跨部门团队（QA + IT + 业务）共同批准。</p>
+
+    <p>注意与第二版"五个关键概念"的呼应：<strong>关键性评估的输入正是「产品与过程理解」</strong>——不懂检验流程的人，无法判断"积分计算"为什么关键。这也解释了为什么 GAMP5 要求验证团队里必须有懂业务的 SME（领域专家）。</p>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想了解 ICH Q9 风险评估的完整框架与工具？→ <a href="https://www.yanyin.tech/cms/lab-quality-risk-management-ich-q9.html" target="_blank" rel="noopener">实验室质量风险管理：ICH Q9 框架、工具与落地步骤</a>（衍因科技，中文入门读物）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 风险矩阵：严重性 × 可能性</h2>
+
+    <p>关键性告诉你"是否在射程内"，风险矩阵进一步量化"打得多疼、多容易打中"。ICH Q9 的经典做法是把<strong>失效后果的严重性（Severity）</strong>与<strong>失效发生的可能性（Probability）</strong>放进一个矩阵，交叉得到风险等级。点击矩阵中的格子，看每个组合的含义与建议动作：</p>
+
+    <div class="matrix-box">
+      <h4>📊 风险矩阵（点击格子查看）</h4>
+      <div class="mx-sub">纵轴：失效后果严重性 · 横轴：失效发生可能性</div>
+      <div class="mx-grid" id="mxGrid">
+        <div class="mx-corner"></div>
+        <div class="mx-head">低可能<br>（偶发/罕见）</div>
+        <div class="mx-head">中可能<br>（可能/几次）</div>
+        <div class="mx-head">高可能<br>（频繁/常见）</div>
+
+        <div class="mx-side">严重<br>（危及患者/批报废）</div>
+        <div class="mx-cell mx-med" data-d="严重×低可能：<strong>中风险</strong>。后果无法承受但概率低——需要针对性控制（如强制审计追踪 + 定期复核），不能只靠运气。">中</div>
+        <div class="mx-cell mx-high" data-d="严重×中可能：<strong>高风险</strong>。立即采取降低措施：强化测试、增加预防性控制，验证方案须经 QA 严格批准。">高</div>
+        <div class="mx-cell mx-high" data-d="严重×高可能：<strong>不可接受</strong>。必须在上线前消除或大幅降低风险——通常是设计层面的问题（重新设计、增加联锁），验证只是证据而非解药。">不可接受</div>
+
+        <div class="mx-side">中等<br>（返工/偏差/返工批次）</div>
+        <div class="mx-cell mx-low" data-d="中等×低可能：<strong>低风险</strong>。常规验证覆盖即可，把控制措施记录在风险评估中，周期性回顾确认仍有效。">低</div>
+        <div class="mx-cell mx-med" data-d="中等×中可能：<strong>中风险</strong>。标准验证力度 + 明确的检测手段（如异常报警、复核步骤），确保失效能被及时发现。">中</div>
+        <div class="mx-cell mx-high" data-d="中等×高可能：<strong>高风险</strong>。频繁发生的中度后果同样危险——优先提升"可检测性"，让失效暴露而不是潜伏。">高</div>
+
+        <div class="mx-side">轻微<br>（轻微不便/可纠正）</div>
+        <div class="mx-cell mx-low" data-d="轻微×低可能：<strong>可接受</strong>。记录在案即可，不必投入专门验证资源——把力气留给高风险格子。">可接受</div>
+        <div class="mx-cell mx-low" data-d="轻微×中可能：<strong>低风险</strong>。虽然常发生但无实质危害，纳入日常运维关注即可。">低</div>
+        <div class="mx-cell mx-med" data-d="轻微×高可能：<strong>中风险</strong>。低危害但高频会累积成本与疲劳，考虑流程优化，验证层面常规覆盖。">中</div>
+      </div>
+      <div class="mx-detail" id="mxDetail">👆 点击上方任意格子，查看该风险组合的等级与建议动作。</div>
+    </div>
+
+    <p>三个使用要点：<strong>其一</strong>，矩阵的真正价值不在颜色，而在<strong>格子里的理由</strong>——为什么你判它"严重"？依据必须写进风险评估文档（这就是"理由留痕"原则）。<strong>其二</strong>，矩阵是团队讨论的工具，不是个人打分表——QA、业务、IT 对同一格的分歧恰恰暴露了认知盲区。<strong>其三</strong>，评估结果会随时间与变更失效，重大变更或年度回顾时要重新评估。</p>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想要一套可直接参考的 CSV 风险矩阵实例？→ <a href="https://www.rdmcdowall.com/library/risk-management/McDowall_Risk-Management_CSV_Final.pdf" target="_blank" rel="noopener">Effective and Practical Risk Management for CSV</a>（RDMcDowall，含 3×3 Boston 网格与分级实例）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 从评估到策略：输出你的验证力度</h2>
+
+    <p>把本课两套工具与第 2 课的模拟器串起来，就是一个完整决策链：</p>
+
+    <div class="blockquote">
+      <strong>分类</strong>（软件性质）→ 给出默认力度起点 → <strong>关键性评估</strong>（它在本厂干什么）→ 判断是否 GxP 关键、哪些功能关键 → <strong>风险矩阵</strong>（后果 × 可能性）→ 微调最终力度 → 输出到<strong>系统验证计划</strong>：<br>
+      验什么（范围）· 验多深（脚本化/非脚本化）· 留什么证据（文档级别）
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">本课最重要的产出思维</span>
+      <p>一个合格的验证计划，开头一定有一段<strong>分类与风险评估的结论</strong>，并且能回答："我们为什么这样测？"——如果删掉这段，剩下的测试清单跟别家公司的完全一样，那就说明评估没做，只是在抄模板（第 1 课情境的重演）。</p>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://guidance-docs.ispe.org/doi/book/10.1002/9781946964571" target="_blank" rel="noopener">ISPE GAMP® 5 Second Edition — 第 12 章 Categories of Software</a>
+        </div>
+        <div class="reading-meta">ISPE · 官方指南（章节 12）</div>
+        <div class="reading-desc">类别定义的权威出处：12.3 节逐一给出 1/3/4/5 类与"Category 2 – Not Used"的官方表述。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://usvalidation.com/kb_article/gamp5-software-categories/" target="_blank" rel="noopener">GAMP 5 Software Categories and Validation Strategy</a>
+        </div>
+        <div class="reading-meta">US Validation · 知识库文章</div>
+        <div class="reading-desc">四类软件与验证策略的对应关系，含"类别 2 为何缺席"的沿革说明。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.technolynx.com/post/gamp-categories-explained-pharma-validation" target="_blank" rel="noopener">GAMP 5 Categories Explained: 1, 3, 4, 5 and the Missing Category 2</a>
+        </div>
+        <div class="reading-meta">TechnoLynx · 解读文章</div>
+        <div class="reading-desc">专门讲清缺失的类别 2（固件）的历史，适合对编号困惑的新人。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.rdmcdowall.com/library/risk-management/McDowall_Risk-Management_CSV_Final.pdf" target="_blank" rel="noopener">Effective and Practical Risk Management for CSV</a>
+        </div>
+        <div class="reading-meta">RDMcDowall · 方法论文档（PDF）</div>
+        <div class="reading-desc">把 ICH Q9 落到 CSV 的实操指南：3×3 风险网格、分级标准与文档化示例。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.yanyin.tech/cms/lab-quality-risk-management-ich-q9.html" target="_blank" rel="noopener">实验室质量风险管理：ICH Q9 框架、工具与落地步骤</a>
+        </div>
+        <div class="reading-meta">衍因科技 · 中文教程</div>
+        <div class="reading-desc">ICH Q9 的中文入门：风险评估工具选择、更新时机与文件化要求。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span> 课后测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">Q1：GAMP5 的软件类别编号为什么没有"类别 2"？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">因为类别 2 被第二版删除，第一版还有</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">GAMP4 的类别 2（固件类）在 GAMP5 重新划分时被撤并，编号保留空缺以防旧文件混淆</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">类别 2 只适用于非 GxP 系统，验证时不用管</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">类别 2 是第二版新增的，尚未正式启用</button>
+      <div class="quiz-feedback" id="quiz1-correct">✅ 正确！GAMP5 目录中明确写着"Category 2 – Not Used"，这是沿革自 GAMP4→GAMP5 的重排，第一版就已如此。</div>
+      <div class="quiz-feedback" id="quiz1-wrong">❌ 不对。类别 2 的空缺不是第二版才有的（A 错），而是 GAMP5 重排编号的历史结果。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">Q2：分类与风险评估的关系，下列哪项最准确？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">分类就够了，风险评估只在 FDA 检查前做</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">风险评估可以推翻分类，所以分类没有意义</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">分类给出默认力度起点，风险评估结合本厂实际做修正，两者互补</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">两者是同一件事的两种说法，任选其一即可</button>
+      <div class="quiz-feedback" id="quiz2-correct">✅ 正确！分类看软件性质（买车险的车型），风险评估看本厂用途（驾驶记录），合起来才是完整判断。</div>
+      <div class="quiz-feedback" id="quiz2-wrong">❌ 不对。分类是起点、评估是修正（C 才对）；评估不能只做一次（A 错），也不能取代分类（B/D 错）。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">Q3：某工厂采购标准版 LIMS，安装后修改了 30 多项配置以适配检验流程。它应归为？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">类别 3，因为基线是标准商品软件</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">类别 4，因为行为被配置显著改变，必须验证配置的正确性</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">类别 5，因为做了改动就算定制开发</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">类别 1，因为它是采购的基础设施</button>
+      <div class="quiz-feedback" id="quiz3-correct">✅ 正确！分类看"行为是否被我们改变"——深度配置的商业软件是类别 4；只有改到代码层才是类别 5。</div>
+      <div class="quiz-feedback" id="quiz3-wrong">❌ 不对。关键在"配置改变了行为"→ 类别 4。改配置≠写代码（不是 5），深度配置也绝不是原样（不是 3）。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">Q4：风险矩阵中"严重后果 × 高可能性"的格子，正确做法是？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">多写一些测试用例就算降低风险了</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">在风险评估报告中记录即可，接受风险上线</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">上线前必须消除或大幅降低——通常需要设计层面的措施，验证只是证据</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">因为概率高，所以归为中风险处理</button>
+      <div class="quiz-feedback" id="quiz4-correct">✅ 正确！"不可接受"级别的风险要从设计上消除（联锁、冗余、重新设计），事后补测试救不了根本问题。</div>
+      <div class="quiz-feedback" id="quiz4-wrong">❌ 不对。该格是"不可接受"级别——必须上线前消除/大幅降低（C），仅靠文档（B）或测试（A）不够。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">8</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：案例分析——给药厂的 6 个系统定策略</h3>
+      <div class="exercise-scenario">
+        <p>你是验证工程师，接手以下系统的验证规划。请为每个系统写出：① GAMP 类别；② 是否 GxP 关键；③ 建议的验证力度（轻/中/重），并给一句理由。</p>
+        <div class="blockquote">
+          A. VMware 虚拟化平台（承载全部 GxP 系统）<br>
+          B. 开箱即用的 Office 365（用于编制批记录草稿）<br>
+          C. 深度组态的 MES（管理称量与工艺参数）<br>
+          D. 员工自行开发的 Excel 宏（自动计算收率并录入报告）<br>
+          E. 企业邮箱（内部沟通用）<br>
+          F. 在线环境监测系统（洁净区粒子，数据用于放行）
+        </div>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>完成分类表后，回答：A 和 B 都"不是直接出数据的系统"，为什么 A 的力度反而比 B 重？（提示：想想"底座"失效的波及范围）</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          参考答案——A：类别 1，GxP 间接关键（承载全部关键系统），力度中偏重：供应商证据 + 环境确认 + 备份/恢复验证。B：类别 3，非关键（草稿非受控记录），力度轻：安装与基本功能。C：类别 4，直接关键，力度重：配置规范 + IQ/OQ/PQ + 数据完整性。D：类别 5，关键（数据进报告），力度重：完整生命周期（宏的逻辑必须被测试与版本控制）。E：类别 3，非关键，轻。F：类别 4（通常可配置），直接关键，力度重。<br>
+          A 比 B 重的原因：A 是<strong>共享底座</strong>——它的失效会同时击穿所有承载的 GxP 系统，属于"单点故障"，波及范围远大于只影响个人办公的 B。
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：风险评估分歧——矩阵前的争论</h3>
+      <div class="exercise-scenario">
+        <p>团队评估"CDS 报告模板格式错误"这一失效：检验员发现格式不对会手工修正后提交。业务同事认为"反正有人工把关，可能性低、后果轻，判低风险"；QA 认为"数据在系统里已经错了，人工修正本身就是数据完整性隐患，判中高风险"。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>你会支持哪一方？请分别从严重性、可能性、以及"人工把关是否算有效控制"三个角度论述，并写出你最终会放进风险评估文档的理由。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          关键在"人工把关"的性质：如果修正<strong>不留下审计追踪</strong>（改了什么、谁改的、为什么改），那么它违背 ALCOA+ 的"原始/准确"要求——控制措施本身就是缺陷，不能用来降低"可能性"。<br>
+          合理立场：严重性看数据流向——报告若用于放行，错误数据（即使被人工救回）仍是中等以上后果；可能性上，模板错误是常见配置问题，频率不低。多数团队会判<strong>中风险</strong>，控制措施是"修复模板 + 强制审计追踪 + 报告复核"，而不是"依赖检验员肉眼"。这道题的真正考点：<strong>风险评估的分歧要靠"控制措施是否有效"的证据来裁决，而不是靠职位高低</strong>。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../02-core-principles/lesson.html">← 上一课：核心理念</a>
+    <a href="../04-lifecycle/lesson.html">下一课：生命周期管理 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var CASES = [
+    { t: '公司新购一台 Windows 服务器，用于部署内部文件共享服务，不承载任何 GxP 系统。', a: '1',
+      e: '基础设施、成熟通用、不处理 GxP 数据 → 类别 1。' },
+    { t: '采购标准版电子实验记录本（ELN），安装后不做任何配置，直接按出厂流程使用。', a: '3',
+      e: '开箱即用的商业软件，行为未被改变 → 类别 3。' },
+    { t: 'SCADA 系统：买来后由工程组配置了 200 个测点、报警限值和报表格式。', a: '4',
+      e: '商业软件 + 显著配置改变其行为 → 类别 4（最常见的 GxP 系统类型）。' },
+    { t: '某高校毕业生自己写了一个 Python 脚本，从 LIMS 导出数据并生成月度报表。', a: '5',
+      e: '没有现成产品，代码自研 → 类别 5，需完整生命周期验证。' },
+    { t: '采购的 LIMS 基线版本，仅修改了公司名称和 logo，检验流程用的全是出厂默认功能。', a: '3',
+      e: '改动不改变功能行为（皮肤级改动）→ 仍按类别 3 处理，别被"改过"迷惑。' }
+  ];
+  var idx = 0, answered = false;
+  var caseEl = document.getElementById('clfCase');
+  var fb = document.getElementById('clfFb');
+  var opts = document.querySelectorAll('#clfOpts .clf-btn');
+  if (!caseEl) return;
+  function render() {
+    answered = false;
+    caseEl.textContent = CASES[idx].t;
+    fb.className = 'clf-feedback';
+    fb.innerHTML = '';
+    opts.forEach(function(b) {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+    });
+  }
+  opts.forEach(function(b) {
+    b.addEventListener('click', function() {
+      if (answered) return;
+      answered = true;
+      var ok = b.dataset.k === CASES[idx].a;
+      opts.forEach(function(o) { o.disabled = true; });
+      b.classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) {
+        opts.forEach(function(o) { if (o.dataset.k === CASES[idx].a) o.classList.add('correct'); });
+      }
+      fb.className = 'clf-feedback show ' + (ok ? 'ok' : 'no');
+      fb.innerHTML = (ok ? '✅ 正确！' : '❌ 不对。') + CASES[idx].e;
+    });
+  });
+  document.getElementById('clfNext').addEventListener('click', function() {
+    idx = (idx + 1) % CASES.length;
+    render();
+  });
+  render();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var cells = document.querySelectorAll('#mxGrid .mx-cell');
+  var detail = document.getElementById('mxDetail');
+  cells.forEach(function(c) {
+    c.addEventListener('click', function() {
+      cells.forEach(function(x) { x.classList.remove('selected'); });
+      c.classList.add('selected');
+      detail.innerHTML = c.dataset.d;
+    });
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第三课：系统分类与风险评估';
+  var COURSE_NAME  = 'GAMP5 第二版实战课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\uFE0F 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+<script>
+(function() {
+  var nav = document.getElementById('courseNav');
+  var btn = document.getElementById('cnToggle');
+  if (!nav || !btn) return;
+  btn.addEventListener('click', function() { nav.classList.toggle('open'); });
+})();
+</script>
+
+</body>
+</html>

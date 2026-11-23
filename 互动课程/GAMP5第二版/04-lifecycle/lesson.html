@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第四课：生命周期管理 — 从概念到退役 | GAMP5 第二版实战课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #2e7d6f;
+  --accent2: #8b6d5c;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Source Serif 4', Georgia, 'Noto Serif SC', serif;
+  line-height: 1.8;
+  padding-left: 260px;
+}
+.hero {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #fff;
+  padding: 56px 24px 48px;
+  text-align: center;
+}
+.hero .lesson-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.hero p { font-size: 16px; opacity: 0.92; max-width: 640px; margin: 0 auto; }
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.container > section { margin-bottom: 44px; }
+h2 {
+  font-size: 24px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+h3 { font-size: 18px; margin: 22px 0 10px; }
+p { margin-bottom: 14px; font-size: 16px; }
+a { color: var(--accent); }
+strong { color: var(--text); }
+
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 18px 0;
+}
+.story-card .story-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 18px 0;
+  font-size: 15.5px;
+}
+.insight-box .insight-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+  display: block;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 0 10px 10px 0;
+  padding: 16px 20px;
+  margin: 18px 0;
+  font-size: 15.5px;
+  color: var(--text-dim);
+}
+
+/* ---- 生命周期步进器 ---- */
+.lifecycle {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 20px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.lifecycle h4 { font-size: 16px; margin-bottom: 4px; }
+.lifecycle .lc-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.lc-steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.lc-step {
+  flex: 1;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+  line-height: 1.4;
+}
+.lc-step small { display: block; font-size: 11px; font-weight: 400; margin-top: 2px; }
+.lc-step:hover { border-color: var(--accent); }
+.lc-step.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.lc-progress {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 10px 0 16px;
+  overflow: hidden;
+}
+.lc-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  width: 25%;
+}
+.lc-panel {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-height: 180px;
+}
+.lc-panel .lc-phase { font-size: 20px; font-weight: 700; color: var(--accent); }
+.lc-panel .lc-goal { font-size: 15px; font-weight: 700; margin: 4px 0 10px; }
+.lc-panel .lc-body { font-size: 14.5px; color: var(--text-dim); line-height: 1.7; }
+.lc-panel .lc-body ul { padding-left: 20px; margin-top: 6px; }
+.lc-panel .lc-body li { margin-bottom: 4px; }
+
+/* ---- V 模型对照表 ---- */
+.vtable {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap: 8px;
+  margin: 18px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.vt-doc, .vt-test {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.vt-doc strong, .vt-test strong { display: block; font-size: 14.5px; margin-bottom: 2px; }
+.vt-doc span, .vt-test span { font-size: 12.5px; color: var(--text-dim); }
+.vt-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+}
+.vt-head {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-align: center;
+  padding-bottom: 2px;
+}
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.quiz .quiz-q { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.5;
+}
+.quiz-option:last-of-type { margin-bottom: 0; }
+.quiz-option:not([disabled]):hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; opacity: 1 !important; }
+.quiz-option.wrong { border-color: #c62828; background: #ffebee; color: #b71c1c; opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.quiz-feedback.show { display: block; }
+#quiz1-correct, #quiz2-correct, #quiz3-correct, #quiz4-correct { background: #e8f5e9; color: #1b5e20; }
+#quiz1-wrong, #quiz2-wrong, #quiz3-wrong, #quiz4-wrong { background: #ffebee; color: #b71c1c; }
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 8px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 思考练习 ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.exercise-card h3 { margin-top: 0; }
+.exercise-scenario p { font-size: 15px; }
+.exercise-question p { font-size: 15.5px; }
+.hint-toggle {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.hint-content.show { display: block; }
+
+/* ---- 练习开关 ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 20px auto 0;
+  padding: 0 24px;
+  display: flex;
+  justify-content: flex-end;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); }
+.toggle-wrap.active .toggle-track::after { transform: translateX(18px); }
+.hidden { display: none !important; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.lesson-nav a, .lesson-nav span {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent);
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); }
+.lesson-nav span { color: var(--text-dim); }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 25px; }
+  .lc-steps { flex-wrap: wrap; }
+  .lc-step { flex: 1 1 40%; }
+  .vtable { grid-template-columns: 1fr; }
+  .vt-link { transform: rotate(90deg); }
+}
+
+/* ---- 左侧课程导航 ---- */
+.course-nav {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 22px 16px;
+  overflow-y: auto;
+  z-index: 9000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.cn-home {
+  display: block;
+  text-align: center;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--surface2);
+  transition: all 0.15s;
+}
+.cn-home:hover { border-color: var(--accent); }
+.cn-title { font-size: 15.5px; font-weight: 700; margin: 16px 0 2px; line-height: 1.4; }
+.cn-sub { font-size: 11.5px; color: var(--text-dim); margin-bottom: 14px; }
+.cn-list { list-style: none; }
+.cn-list li { margin-bottom: 4px; }
+.cn-list a, .cn-list .cn-pending {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.15s;
+}
+.cn-list a:hover { background: var(--surface2); }
+.cn-list a.active { background: var(--accent); color: #fff; font-weight: 700; }
+.cn-list a.active .cn-no { color: #fff; }
+.cn-list .cn-pending { color: var(--text-dim); opacity: 0.55; cursor: default; }
+.cn-no { font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.cn-toggle-btn {
+  display: none;
+  position: fixed;
+  left: 14px; bottom: 20px;
+  z-index: 9500;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  body { padding-left: 0; }
+  .course-nav { transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+  .course-nav.open { transform: translateX(0); }
+  .cn-toggle-btn { display: block; }
+}
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+</style>
+</head>
+<body>
+
+<nav class="course-nav" id="courseNav">
+  <a class="cn-home" href="../../../index.html">⌂ 返回主菜单</a>
+  <div class="cn-title">GAMP5 第二版实战课</div>
+  <div class="cn-sub">制药企业验证新人 · 共 7 课</div>
+  <ul class="cn-list">
+    <li><a href="../01-what-is-gamp5/lesson.html"><span class="cn-no">01</span> GAMP5 是什么</a></li>
+    <li><a href="../02-core-principles/lesson.html"><span class="cn-no">02</span> 核心理念：务实验证</a></li>
+    <li><a href="../03-classification-risk/lesson.html"><span class="cn-no">03</span> 系统分类与风险评估</a></li>
+    <li><a href="../04-lifecycle/lesson.html" class="active"><span class="cn-no">04</span> 生命周期管理</a></li>
+    <li><a href="../05-supplier-assessment/lesson.html"><span class="cn-no">05</span> 供应商评估与审计</a></li>
+    <li><a href="../06-new-topics/lesson.html"><span class="cn-no">06</span> 新专题：数据完整性与云</a></li>
+    <li><a href="../07-strategy-audit/lesson.html"><span class="cn-no">07</span> 验证实战与审计准备</a></li>
+  </ul>
+</nav>
+<button class="cn-toggle-btn" id="cnToggle">☰ 课程目录</button>
+
+<div class="hero">
+  <span class="lesson-tag">LESSON 04 · GAMP5 第二版</span>
+  <h1>生命周期管理：从概念到退役</h1>
+  <p>验证不是上线前的一次性冲刺，而是覆盖系统"生老病死"的全程活动——本课拆解四个阶段各自的产出与检查点。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾</h2>
+    <p>上一课我们掌握了两套评估工具：<strong>分类</strong>（1/3/4/5 类给出默认力度）与<strong>风险评估</strong>（关键性三问 + 严重性×可能性矩阵），并把它们串成"分类 → 关键性 → 矩阵 → 验证策略"的决策链。这一课回答决策链之后的问题：<strong>拿到验证策略后，具体在什么时间点、做哪些活动？</strong>答案就是 GAMP5 的生命周期方法。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 生命周期总览：四个阶段</h2>
+
+    <p>GAMP5 第二版把系统生命周期划分为四个阶段：<strong>概念（Concept）→ 项目（Project）→ 运行（Operation）→ 退役（Retirement）</strong>。点击下面的步骤，查看每个阶段的核心任务与关键产出：</p>
+
+    <div class="lifecycle" id="lc">
+      <h4>🔄 系统生命周期步进器</h4>
+      <div class="lc-sub">点击阶段查看该阶段要做什么、产出什么</div>
+      <div class="lc-steps" id="lcSteps">
+        <button class="lc-step active" data-i="0">① 概念<small>Concept</small></button>
+        <button class="lc-step" data-i="1">② 项目<small>Project</small></button>
+        <button class="lc-step" data-i="2">③ 运行<small>Operation</small></button>
+        <button class="lc-step" data-i="3">④ 退役<small>Retirement</small></button>
+      </div>
+      <div class="lc-progress"><div class="lc-progress-fill" id="lcFill" style="width:25%"></div></div>
+      <div class="lc-panel">
+        <div class="lc-phase" id="lcPhase">① 概念 Concept</div>
+        <div class="lc-goal" id="lcGoal">目标：决定"要不要做、做多大"</div>
+        <div class="lc-body" id="lcBody">需求萌芽时，先回答三个问题：业务需求是什么？是否涉及 GxP？初步风险多大？本阶段产出业务需求说明与<strong>初步风险评估</strong>——它直接决定后续验证投入的量级（第 3 课的工具在这里第一次派上用场）。</div>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">为什么强调"生命周期"？</span>
+      <p>因为多数检查缺陷不是出在"没做验证"，而是出在<strong>验证断在某个节点</strong>：概念期拍脑袋立项没评估风险、上线后变更没走控制、退役时数据直接删掉。生命周期思维 = <strong>每个阶段都有明确的进入条件、产出和责任人</strong>，任何一个环节掉链子，前面的验证都会失去意义。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 概念与项目阶段：规格驱动的 V 模型</h2>
+
+    <p>项目阶段是验证的主战场。GAMP5 的核心方法是 <strong>V 模型</strong>——左侧每写一层规格，右侧就有一层测试与之对应，形成"可追溯"的对称结构：</p>
+
+    <div class="vtable">
+      <div class="vt-head">左侧：规格（我们想要什么）</div>
+      <div class="vt-head">↔</div>
+      <div class="vt-head">右侧：测试（证明做到了）</div>
+
+      <div class="vt-doc"><strong>用户需求 URS</strong><span>业务要什么、验收标准是什么</span></div>
+      <div class="vt-link">↔</div>
+      <div class="vt-test"><strong>用户验收测试 UAT / PQ</strong><span>业务用户按 URS 场景确认"好用、管用"</span></div>
+
+      <div class="vt-doc"><strong>功能规格 FS</strong><span>系统功能如何满足需求</span></div>
+      <div class="vt-link">↔</div>
+      <div class="vt-test"><strong>功能测试 OQ</strong><span>逐功能验证配置/功能符合规格</span></div>
+
+      <div class="vt-doc"><strong>配置/设计规格 CS/DS</strong><span>具体怎么配、怎么写</span></div>
+      <div class="vt-link">↔</div>
+      <div class="vt-test"><strong>配置确认 / 模块测试</strong><span>确认实现与设计一致（IQ 覆盖安装层）</span></div>
+    </div>
+
+    <p>理解 V 模型的三个要点：</p>
+
+    <div class="insight-box">
+      <span class="insight-title">V 模型要点</span>
+      <p><strong>1. 每条测试都要能向上追溯</strong>——测试用例必须能回答"我在验证哪条需求"。查不到需求的测试是浪费，验证不了的需求是缺陷（要么改需求，要么别写进 URS）。<br>
+      <strong>2. 左侧文档的深度按类别裁剪</strong>——类别 3 的标准软件可能只需 URS + 简化确认；类别 4/5 才需要完整的三层规格。这就是"与风险相称"在文档上的体现。<br>
+      <strong>3. 第二版允许迭代式 V</strong>——敏捷开发中 V 模型按迭代滚动执行，每轮迭代内仍然保持"规格 ↔ 测试"的对应关系（第 6 课展开）。</p>
+    </div>
+
+    <p>项目阶段的另一条主线是<strong>阶段门（Phase-Gate）</strong>：概念评审 → 规格评审 → 测试就绪评审 → 上线评审。每道门确认上一阶段产出合格才放行——它是"过程受控"的机制化表达，也给新人一个简单的工作习惯：<strong>没过评审的文档不要往下传。</strong></p>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看 V 模型与阶段门的完整讲解？→ <a href="https://qleanautomation.com/blog/gamp5-validation-lifecycle-overview.html" target="_blank" rel="noopener">The GAMP 5 Validation Lifecycle: Every Phase Explained</a>（QLean，含 V 模型与阶段门的配合关系）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 确认活动速览：IQ / OQ / PQ</h2>
+
+    <p>V 模型右侧的测试在制药行业有三个经典缩写，它们分别回答三个不同的问题：</p>
+
+    <div class="story-card">
+      <div class="story-label">IQ / OQ / PQ 一句话区分</div>
+      <p><strong>IQ（安装确认，Installation Qualification）</strong>——"装对了吗？"：硬件型号、软件版本、环境参数、补丁状态与设计文档一致。<br>
+      <strong>OQ（运行确认，Operational Qualification）</strong>——"功能对吗？"：在受控条件下逐项测试功能与报警，包括<strong>边界与异常</strong>（超限报警、非法输入、权限拒绝）。<br>
+      <strong>PQ（性能确认，Performance Qualification）</strong>——"在真实环境里管用吗？"：由真实用户、真实数据、真实流程跑通业务场景，验证系统在日常生产中持续符合预期。</p>
+    </div>
+
+    <p>新人最常见的两个误区：<strong>把 OQ 写成"点一遍按钮"</strong>——没有异常分支和预期结果的测试不是测试；<strong>把 PQ 做成第二遍 OQ</strong>——PQ 的价值在于真实场景与真实用户，不在于再点一遍功能。另外注意：第二版鼓励按风险决定三者的边界——低风险系统的 IQ/OQ 可以合并简化，但<strong>PQ 思维（真实场景验证）不可省略</strong>。</p>
+
+    <div class="blockquote">
+      一个实用的记忆框架：<strong>IQ 管"存在"（装了什么），OQ 管"能力"（能做什么），PQ 管"效果"（实际做得怎样）。</strong>三者叠加，才覆盖"安装—功能—场景"的完整证据链。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 运行阶段：验证不是一次性活动</h2>
+
+    <p>系统上线后，生命周期进入最长的一段——运行阶段。GAMP5 把它称为"<strong>保持验证状态</strong>"，核心活动有四类：</p>
+
+    <div class="insight-box">
+      <span class="insight-title">运行阶段四大活动</span>
+      <p><strong>① 变更控制</strong>——任何配置、接口、版本、计算逻辑的改动，先评估影响、再测试、后上线（第 2 课的 CDS 公式事故就是缺失此环节的典型）。<br>
+      <strong>② 定期复核 / 周期性确认</strong>——按计划回头检查：权限还合适吗？审计追踪还在记吗？备份恢复过吗？<br>
+      <strong>③ 偏差与 CAPA</strong>——发现问题走纠正预防流程，验证记录随之更新。<br>
+      <strong>④ 数据完整性日常控制</strong>——账号共享、审计追踪复核、数据备份与保留策略的持续执行（第 6 课展开）。</p>
+    </div>
+
+    <p>这个阶段的产出不再是"验证报告"，而是<strong>持续的证据流</strong>：变更控制记录、复核记录、年度回顾报告。检查官问"你们上线后怎么保证系统还可靠"，答案就在这里。</p>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>关于运行阶段的记录管理与系统管理要求，可参考 GAMP5 中文版目录第 4.3 节 → <a href="https://guidance-docs.ispe.org/doi/book/10.1002/9781931879699" target="_blank" rel="noopener">ISPE GAMP5 中文译本官方页面</a>（ISPE）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 退役：最容易被忽视的阶段</h2>
+
+    <p>系统总会老去——被新系统替代、供应商停止支持、技术栈淘汰。GAMP5 第二版把退役拆成三步，每一步都有明确的合规要求：</p>
+
+    <div class="story-card">
+      <div class="story-label">退役三步</div>
+      <p><strong>① 系统撤销（Withdrawal）</strong>——停止新数据进入，通知用户，冻结系统。<br>
+      <strong>② 系统退出使用（Exit from use）</strong>——<strong>把仍需保留的 GxP 数据迁移或归档</strong>，并验证迁移的完整性（数据能迁过去、能读出来、能对得上账）。<br>
+      <strong>③ 系统销毁（Destruction）</strong>——按保留政策处理软硬件，含介质清除与记录。</p>
+    </div>
+
+    <div class="story-card">
+      <div class="story-label">真实缺陷情境</div>
+      <p>某企业上新 LIMS 后，旧 LIMS 直接下线，十年检验数据只留在旧服务器硬盘里。三年后监管抽查要求调取某批次的历史检验原始数据——旧硬盘早已报废，数据永久丢失。检查结论：<strong>数据保留义务不随系统退役而消失</strong>。企业随后补做了数据迁移项目，代价远高于当初在退役计划里多写一步。</p>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">给新人的实操提醒</span>
+      <p>拿到"退役旧系统"的任务时，第一句话应该问：<strong>"哪些数据要活下来？活到什么时候？谁来验证迁移？"</strong>——把这三个问题写进退役计划，你就已经避免了大多数退役类检查缺陷。</p>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://guidance-docs.ispe.org/doi/book/10.1002/9781946964571" target="_blank" rel="noopener">ISPE GAMP® 5 Second Edition — 第 4 章 Life Cycle Phases</a>
+        </div>
+        <div class="reading-meta">ISPE · 官方指南（章节 4）</div>
+        <div class="reading-desc">四阶段划分的权威出处：4.1 Concept、4.2 Project（含计划/规格/验证/发布）、4.3 Operation、4.4 Retirement。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://kneat.com/article/what-is-gamp-5/" target="_blank" rel="noopener">GAMP 5 guide: categories, V-model, and validation</a>
+        </div>
+        <div class="reading-meta">Kneat · 行业实务文章</div>
+        <div class="reading-desc">把生命周期各阶段的验证期望逐阶段讲清，适合作为本课的配套重读材料。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://qleanautomation.com/blog/gamp5-validation-lifecycle-overview.html" target="_blank" rel="noopener">The GAMP 5 Validation Lifecycle: Every Phase Explained</a>
+        </div>
+        <div class="reading-meta">QLean Automation · 解读文章</div>
+        <div class="reading-desc">V 模型与阶段门如何配合的完整图解，含各阶段检查点清单。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://ec.europa.eu/health/sites/default/files/files/eudralex/vol-4/2015-10_annex15.pdf" target="_blank" rel="noopener">EU GMP Annex 15: Qualification and Validation</a>
+        </div>
+        <div class="reading-meta">欧盟委员会 · 法规原文 PDF</div>
+        <div class="reading-desc">IQ/OQ/PQ 与验证状态维持的法规定义来源，与 GAMP5 生命周期互为印证。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.ppbhk.org.hk/eng/files/Guidance_for_industry_CSV.pdf?v=xjgiej" target="_blank" rel="noopener">Guidance for Industry: Computerised System Validation v1.1</a>
+        </div>
+        <div class="reading-meta">行业指南（PDF）</div>
+        <div class="reading-desc">含 System Retirement 章节：退役计划、数据过渡与责任人的具体要求，可作退役清单参考。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 课后测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">Q1：GAMP5 第二版的生命周期四个阶段依次是？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">需求 → 设计 → 实现 → 测试</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">概念 → 项目 → 运行 → 退役</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">规划 → 采购 → 安装 → 验收</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">IQ → OQ → PQ → 年度回顾</button>
+      <div class="quiz-feedback" id="quiz1-correct">✅ 正确！Concept → Project → Operation → Retirement 是 GAMP5 第 4 章的官方划分；A 是项目阶段内部的 V 模型活动，D 只是确认活动序列。</div>
+      <div class="quiz-feedback" id="quiz1-wrong">❌ 不对。生命周期是概念→项目→运行→退役；A 是 V 模型内部的活动，D 是确认活动，都不完整。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">Q2：V 模型中"功能规格（FS）"对应哪一层测试？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">安装确认 IQ</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">功能测试 / 运行确认 OQ</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">用户验收测试 UAT / PQ</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">性能确认 PQ</button>
+      <div class="quiz-feedback" id="quiz2-correct">✅ 正确！URS↔UAT/PQ、FS↔OQ、配置/设计规格↔配置确认——层级对应、逐级追溯。</div>
+      <div class="quiz-feedback" id="quiz2-wrong">❌ 不对。FS 对应 OQ（功能层）；URS 才对应 UAT/PQ，配置规格对应配置确认。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">Q3：系统上线后，下列哪项活动最能体现"保持验证状态"？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">把验证报告存档后不再触碰</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">配置改动走变更控制、定期复核权限与审计追踪、年度回顾验证状态</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">每年把全套 OQ 重跑一遍，不管有没有变更</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">出现检查时再补做验证</button>
+      <div class="quiz-feedback" id="quiz3-correct">✅ 正确！运行阶段=变更控制+定期复核+偏差CAPA+数据完整性日常控制的持续证据流，而非一次性文档或机械重测。</div>
+      <div class="quiz-feedback" id="quiz3-wrong">❌ 不对。存档不动（A）、机械重跑（C）、临时补做（D）都不是"保持验证状态"——它靠的是持续的控制活动。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">Q4：旧 LIMS 退役时，最关键的合规动作是？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">尽快断电腾出机房空间</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">制定退役计划：识别需保留的 GxP 数据，迁移/归档并验证其完整性</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">让供应商远程卸载软件即可</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">数据保留是 QA 的事，IT 只负责硬件</button>
+      <div class="quiz-feedback" id="quiz4-correct">✅ 正确！退役的核心是数据——撤销、退出使用（迁移并验证）、销毁三步走，数据保留义务不随系统下线而消失。</div>
+      <div class="quiz-feedback" id="quiz4-wrong">❌ 不对。退役的合规核心是 GxP 数据的迁移/归档与验证（B），断电、卸载、甩锅都不是重点。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">7</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：案例分析——断在中途的生命周期</h3>
+      <div class="exercise-scenario">
+        <p>某企业新 SCADA 项目的现状：概念期立项时没有做初步风险评估；URS 写完直接进开发，规格评审从未召开；OQ 测试用例全部来自模板，没有一条追溯到 URS；上线半年后工程组直接改了 10 个报警限值，没走变更控制；昨天接到通知：三年后该 SCADA 将被新系统替代，目前没有退役计划。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>对照四阶段生命周期，逐一指出上面每处断裂违反了什么原则、可能导致什么检查缺陷，并按紧急程度排出你的整改顺序。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          断裂点——① 概念期无风险评估：无法证明验证力度与风险相称；② 跳过规格评审：V 模型左侧失守，后面全部失去基准；③ 测试不追溯 URS：证据链断裂，"测试过了"证明不了任何需求被满足；④ 报警限值改动无变更控制：运行阶段失控（第 1 课 CDS 事故同款）；⑤ 无退役计划：数据保留义务悬空。<br>
+          整改顺序建议：先补<strong>变更控制</strong>（正在发生的失控）→ 补<strong>URS 追溯与测试重关联</strong>（证据链核心）→ 补<strong>规格评审与风险评估</strong>（基准重建）→ 建立<strong>退役计划</strong>（时间尚有三年，但要立即将数据保留写入替代项目需求）。
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：阶段门判断——这份文档能往下传吗？</h3>
+      <div class="exercise-scenario">
+        <p>项目走到了"规格评审"阶段门。提交的 URS 里有这样几条需求："系统界面应美观大方"、"查询速度要快"、"检验结果不能被非授权修改"、"所有数据变更必须记录操作人与时间"、"系统应支持公司未来的扩展"。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>哪几条你认为<strong>不应通过评审</strong>？为什么（提示：想想它们能否被测试验证）？请把其中两条改写成可验收的需求条目。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          问题条目——"美观大方"（主观，无法客观验收；可改为"布局符合公司 UI 规范 vX"并引用规范附件）、"速度要快"（无量化标准；可改为"10 万条记录下查询响应 ≤ 3 秒（指定测试环境）"）、"支持未来扩展"（空泛，属于营销语言；应删除或具体化为"支持未来新增 3 类样品类型而无需修改核心代码"）。<br>
+          后两条是合格的（可测试：权限验证 + 审计追踪查询）。<br>
+          考点：<strong>URS 的每一条都必须可测试、可验收</strong>——阶段门的意义就是拦住不可测的需求流入 V 模型，否则右侧永远写不出有效用例。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../03-classification-risk/lesson.html">← 上一课：系统分类与风险评估</a>
+    <a href="../05-supplier-assessment/lesson.html">下一课：供应商评估与审计 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var PHASES = [
+    { phase: '① 概念 Concept',
+      goal: '目标：决定"要不要做、做多大"',
+      body: '需求萌芽时，先回答三个问题：业务需求是什么？是否涉及 GxP？初步风险多大？本阶段产出业务需求说明与<strong>初步风险评估</strong>——它直接决定后续验证投入的量级（第 3 课的工具在这里第一次派上用场）。' },
+    { phase: '② 项目 Project',
+      goal: '目标：把系统正确地建出来并证明它',
+      body: '五个子活动依次进行：<ul><li><strong>计划</strong>：验证计划、范围、资源与进度</li><li><strong>规格 / 配置 / 编码</strong>：V 模型左侧，层层细化</li><li><strong>验证</strong>：V 模型右侧，IQ/OQ/PQ 逐层测试与追溯</li><li><strong>报告与发布</strong>：汇总证据、上线评审、正式交付</li><li><strong>支持过程</strong>：变更控制、文档管理、培训同步进行</li></ul>每一子活动之间有阶段门把关，产出不合格不放行。' },
+    { phase: '③ 运行 Operation',
+      goal: '目标：保持验证状态，让系统持续可信',
+      body: '上线不是终点。四大日常活动：<ul><li><strong>变更控制</strong>：任何改动先评估影响再实施</li><li><strong>定期复核</strong>：权限、审计追踪、备份恢复的周期性检查</li><li><strong>偏差与 CAPA</strong>：问题闭环，验证记录随之更新</li><li><strong>安全与记录管理</strong>：账号生命周期、数据保留策略的持续执行</li></ul>本阶段的产出是<strong>持续的证据流</strong>与年度回顾报告。' },
+    { phase: '④ 退役 Retirement',
+      goal: '目标：让系统体面退场，让数据继续活着',
+      body: '三步走：<ul><li><strong>撤销</strong>：停止新数据、通知用户、冻结系统</li><li><strong>退出使用</strong>：迁移或归档需保留的 GxP 数据，<strong>验证迁移完整性</strong></li><li><strong>销毁</strong>：按保留政策清除介质与记录</li></ul>核心原则：<strong>数据保留义务不随系统下线而消失</strong>。' }
+  ];
+  var idx = 0;
+  var steps = document.querySelectorAll('#lcSteps .lc-step');
+  function render() {
+    var p = PHASES[idx];
+    document.getElementById('lcPhase').textContent = p.phase;
+    document.getElementById('lcGoal').textContent = p.goal;
+    document.getElementById('lcBody').innerHTML = p.body;
+    document.getElementById('lcFill').style.width = ((idx + 1) / PHASES.length * 100) + '%';
+    steps.forEach(function(s, i) { s.classList.toggle('active', i === idx); });
+  }
+  steps.forEach(function(s) {
+    s.addEventListener('click', function() {
+      idx = parseInt(s.dataset.i, 10);
+      render();
+    });
+  });
+  render();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第四课：生命周期管理 — 从概念到退役';
+  var COURSE_NAME  = 'GAMP5 第二版实战课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\uFE0F 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+<script>
+(function() {
+  var nav = document.getElementById('courseNav');
+  var btn = document.getElementById('cnToggle');
+  if (!nav || !btn) return;
+  btn.addEventListener('click', function() { nav.classList.toggle('open'); });
+})();
+</script>
+
+</body>
+</html>

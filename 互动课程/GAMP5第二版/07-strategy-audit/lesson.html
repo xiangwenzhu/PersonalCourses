@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第七课：验证实战——从验证策略到审计准备 | GAMP5 第二版实战课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #2e7d6f;
+  --accent2: #8b6d5c;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Source Serif 4', Georgia, 'Noto Serif SC', serif;
+  line-height: 1.8;
+  padding-left: 260px;
+}
+.hero {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #fff;
+  padding: 56px 24px 48px;
+  text-align: center;
+}
+.hero .lesson-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.hero p { font-size: 16px; opacity: 0.92; max-width: 640px; margin: 0 auto; }
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.container > section { margin-bottom: 44px; }
+h2 {
+  font-size: 24px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+h3 { font-size: 18px; margin: 22px 0 10px; }
+p { margin-bottom: 14px; font-size: 16px; }
+a { color: var(--accent); }
+strong { color: var(--text); }
+
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 18px 0;
+}
+.story-card .story-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 18px 0;
+  font-size: 15.5px;
+}
+.insight-box .insight-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+  display: block;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 15px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.compare-table th, .compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.compare-table th {
+  background: var(--surface2);
+  font-weight: 700;
+  color: var(--text);
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table td:first-child { font-weight: 600; white-space: nowrap; }
+
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 0 10px 10px 0;
+  padding: 16px 20px;
+  margin: 18px 0;
+  font-size: 15.5px;
+  color: var(--text-dim);
+}
+
+/* ---- 决策流程 ---- */
+.decider {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 20px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.decider h4 { font-size: 16px; margin-bottom: 4px; }
+.decider .dc-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.dc-step { margin-bottom: 14px; }
+.dc-q { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.dc-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.dc-opt {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.dc-opt:hover { border-color: var(--accent); }
+.dc-opt.chosen { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dc-result {
+  background: var(--surface2);
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  display: none;
+}
+.dc-result.show { display: block; }
+.dc-result strong { color: var(--accent); }
+.dc-result ul { margin: 8px 0 0 20px; }
+.dc-result li { margin-bottom: 4px; }
+
+/* ---- 流程管线 ---- */
+.pipeline {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+.pipeline-step {
+  flex: 1;
+  min-width: 120px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.pipeline-step strong { display: block; font-size: 14px; margin-bottom: 4px; color: var(--accent); }
+.pipeline-step span { color: var(--text-dim); font-size: 12.5px; line-height: 1.55; }
+
+/* ---- 案例卡片网格 ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  font-size: 14.5px;
+}
+.method-card h4 {
+  font-size: 15px;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.method-card p { font-size: 14px; color: var(--text-dim); margin-bottom: 0; line-height: 1.7; }
+.method-card .mc-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.quiz .quiz-q { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.5;
+}
+.quiz-option:last-of-type { margin-bottom: 0; }
+.quiz-option:not([disabled]):hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; opacity: 1 !important; }
+.quiz-option.wrong { border-color: #c62828; background: #ffebee; color: #b71c1c; opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.quiz-feedback.show { display: block; }
+#quiz1-correct, #quiz2-correct, #quiz3-correct, #quiz4-correct { background: #e8f5e9; color: #1b5e20; }
+#quiz1-wrong, #quiz2-wrong, #quiz3-wrong, #quiz4-wrong { background: #ffebee; color: #b71c1c; }
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 8px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 思考练习 ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.exercise-card h3 { margin-top: 0; }
+.exercise-scenario p { font-size: 15px; }
+.exercise-question p { font-size: 15.5px; }
+.hint-toggle {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.hint-content.show { display: block; }
+
+/* ---- 练习开关 ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 20px auto 0;
+  padding: 0 24px;
+  display: flex;
+  justify-content: flex-end;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); }
+.toggle-wrap.active .toggle-track::after { transform: translateX(18px); }
+.hidden { display: none !important; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.lesson-nav a, .lesson-nav span {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent);
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); }
+.lesson-nav span { color: var(--text-dim); }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 25px; }
+  .method-cards { grid-template-columns: 1fr; }
+}
+
+/* ---- 左侧课程导航 ---- */
+.course-nav {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 22px 16px;
+  overflow-y: auto;
+  z-index: 9000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.cn-home {
+  display: block;
+  text-align: center;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--surface2);
+  transition: all 0.15s;
+}
+.cn-home:hover { border-color: var(--accent); }
+.cn-title { font-size: 15.5px; font-weight: 700; margin: 16px 0 2px; line-height: 1.4; }
+.cn-sub { font-size: 11.5px; color: var(--text-dim); margin-bottom: 14px; }
+.cn-list { list-style: none; }
+.cn-list li { margin-bottom: 4px; }
+.cn-list a, .cn-list .cn-pending {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.15s;
+}
+.cn-list a:hover { background: var(--surface2); }
+.cn-list a.active { background: var(--accent); color: #fff; font-weight: 700; }
+.cn-list a.active .cn-no { color: #fff; }
+.cn-list .cn-pending { color: var(--text-dim); opacity: 0.55; cursor: default; }
+.cn-no { font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.cn-toggle-btn {
+  display: none;
+  position: fixed;
+  left: 14px; bottom: 20px;
+  z-index: 9500;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  body { padding-left: 0; }
+  .course-nav { transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+  .course-nav.open { transform: translateX(0); }
+  .cn-toggle-btn { display: block; }
+}
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+</style>
+</head>
+<body>
+
+<nav class="course-nav" id="courseNav">
+  <a class="cn-home" href="../../../index.html">⌂ 返回主菜单</a>
+  <div class="cn-title">GAMP5 第二版实战课</div>
+  <div class="cn-sub">制药企业验证新人 · 共 7 课</div>
+  <ul class="cn-list">
+    <li><a href="../01-what-is-gamp5/lesson.html"><span class="cn-no">01</span> GAMP5 是什么</a></li>
+    <li><a href="../02-core-principles/lesson.html"><span class="cn-no">02</span> 核心理念：务实验证</a></li>
+    <li><a href="../03-classification-risk/lesson.html"><span class="cn-no">03</span> 系统分类与风险评估</a></li>
+    <li><a href="../04-lifecycle/lesson.html"><span class="cn-no">04</span> 生命周期管理</a></li>
+    <li><a href="../05-supplier-assessment/lesson.html"><span class="cn-no">05</span> 供应商评估与审计</a></li>
+    <li><a href="../06-new-topics/lesson.html"><span class="cn-no">06</span> 新专题：数据完整性与云</a></li>
+    <li><a href="../07-strategy-audit/lesson.html" class="active"><span class="cn-no">07</span> 验证实战与审计准备</a></li>
+  </ul>
+</nav>
+<button class="cn-toggle-btn" id="cnToggle">☰ 课程目录</button>
+
+<div class="hero">
+  <span class="lesson-tag">LESSON 07 · GAMP5 第二版</span>
+  <h1>验证实战：从验证策略到审计准备</h1>
+  <p>最后一课把前六课串成一条实战线：验证策略统领文件体系，变更控制与定期回顾保持验证状态，检查官来了证据链要一调就出。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾</h2>
+    <p>前六课我们依次完成了：GAMP5 是什么（第 1 课）→ 五个关键概念与务实验证（第 2 课）→ 分类与风险评估（第 3 课）→ 生命周期四阶段（第 4 课）→ 供应商评估与审计（第 5 课）→ 数据完整性与敏捷/云新专题（第 6 课）。工具箱已经齐了，本课做一件事：<strong>把它们装进一个真实项目的执行顺序里</strong>——从写下第一份验证策略，到面对检查官的那一天。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 验证策略：所有文件的"总纲"</h2>
+
+    <p>新人面对一堆缩写（VP、URS、FDS、RA、IQ、OQ、PQ、RTM、VSR……）容易慌。其实文件体系只有<strong>一条主线</strong>：验证策略（Validation Plan/Strategy）回答"为什么验证、验证到什么程度"，其余文件都是它的展开。</p>
+
+    <table class="compare-table">
+      <tr><th>文件</th><th>回答的问题</th><th>谁写 / 何时</th></tr>
+      <tr><td>验证策略 VP</td><td>范围、方法、资源、验收标准——基于风险的总体计划</td><td>验证负责人 / 项目启动时</td></tr>
+      <tr><td>风险评估 RA</td><td>哪些功能、数据、环节风险高，据此分配测试深度</td><td>跨职能团队 / 策略之后、详设之前</td></tr>
+      <tr><td>用户需求 URS</td><td>业务上要什么（含 GxP 关键需求与数据完整性需求）</td><td>业务用户 / 项目初期</td></tr>
+      <tr><td>功能设计 FDS</td><td>系统如何满足每条 URS（配置项逐条对应）</td><td>供应商/配置团队 / 需求确认后</td></tr>
+      <tr><td>追溯矩阵 RTM</td><td>URS ↔ FDS ↔ 测试用例的对应关系，一条不断</td><td>贯穿全程动态维护</td></tr>
+      <tr><td>IQ/OQ/PQ</td><td>装对了没（IQ）→ 功能对了没（OQ）→ 业务上能用没（PQ）</td><td>测试执行阶段</td></tr>
+      <tr><td>验证总结报告 VSR</td><td>做了什么、结果如何、偏差怎么处理、能否放行</td><td>测试完成后 / 上线前</td></tr>
+    </table>
+
+    <div class="insight-box">
+      <span class="insight-title">写策略的四个必答</span>
+      <p><strong>① 范围</strong>——哪些系统、哪些模块、哪些接口在内？（用第 3 课的分类划定）<br>
+      <strong>② 方法与深度</strong>——基于风险的测试深度、复用哪些供应商证据（第 5 课）、是否采用敏捷/自动化（第 6 课）。<br>
+      <strong>③ 角色与责任</strong>——谁写、谁审、谁批；供应商做什么、你做什么。<br>
+      <strong>④ 验收与放行标准</strong>——偏差清零原则、遗留问题的接受条件——<strong>上线前定好，而不是上线后解释</strong>。</p>
+    </div>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>类别 4 系统完整文件包清单示例 → <a href="https://qleanautomation.com/blog/validation-documentation-pack-what-it-contains.html" target="_blank" rel="noopener">The Complete Validation Document Pack: What You Need for a Cat 4 System</a>（QLean，每份文件的用途与相互引用）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 策略决策器：选对测试深度</h2>
+
+    <p>验证策略最核心的决策是"测多深"。用下面的决策器走一遍——它的逻辑正是第 2、3 课的原则在项目层面的落地：</p>
+
+    <div class="decider" id="decider">
+      <h4>🧭 验证策略决策器</h4>
+      <div class="dc-sub">依次选择三个问题，得出推荐的验证策略</div>
+
+      <div class="dc-step">
+        <div class="dc-q">① 系统类别（第 3 课）？</div>
+        <div class="dc-opts" data-q="cat">
+          <button class="dc-opt" data-v="1">1 基础设施</button>
+          <button class="dc-opt" data-v="3">2-3 不配置/标准产品</button>
+          <button class="dc-opt" data-v="4">4 深度配置</button>
+          <button class="dc-opt" data-v="5">5 定制开发</button>
+        </div>
+      </div>
+
+      <div class="dc-step">
+        <div class="dc-q">② 是否 GxP 关键（影响数据完整性/患者安全/产品质量）？</div>
+        <div class="dc-opts" data-q="gxp">
+          <button class="dc-opt" data-v="yes">是，GxP 关键</button>
+          <button class="dc-opt" data-v="no">否，非 GxP</button>
+        </div>
+      </div>
+
+      <div class="dc-step">
+        <div class="dc-q">③ 数据敏感度（决定数据完整性控制强度）？</div>
+        <div class="dc-opts" data-q="data">
+          <button class="dc-opt" data-v="high">高——直接出放行/申报数据</button>
+          <button class="dc-opt" data-v="low">低——辅助/参考数据</button>
+        </div>
+      </div>
+
+      <div class="dc-result" id="dcResult"></div>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">决策器背后的不变逻辑</span>
+      <p>无论三个答案怎么组合，输出都遵循同一条规则：<strong>测试深度 ∝ 风险，验证文档的正式程度 ∝ 风险</strong>。高风险走完整 V 模型文件链，低风险可以合并简化（比如用供应商文档 + 一份简化的确认记录）——但<strong>简化的理由必须写进策略</strong>，这就是第 2 课"基于风险 + 理由留痕"的落地。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 变更控制：上线只是起点</h2>
+
+    <p>系统上线后，变更不会停：版本升级、配置调整、接口改造、权限变更——每一次变更都可能把系统推离"已验证状态"。变更控制就是<strong>让每次偏离都被评估、被处理、被记录</strong>的机制（第 4 课运行阶段的核心活动）：</p>
+
+    <div class="pipeline">
+      <div class="pipeline-step"><strong>① 提出</strong><span>变更申请：内容、原因、影响范围初判</span></div>
+      <div class="pipeline-step"><strong>② 评估</strong><span>GxP 影响 + 风险分级：需要重验证到什么深度？</span></div>
+      <div class="pipeline-step"><strong>③ 批准</strong><span>验证/质量部门审批，测试方案先行</span></div>
+      <div class="pipeline-step"><strong>④ 实施</strong><span>在受控环境执行，保留实施记录</span></div>
+      <div class="pipeline-step"><strong>⑤ 验证</strong><span>回归测试（范围与风险成比例）+ 追溯更新</span></div>
+      <div class="pipeline-step"><strong>⑥ 关闭</strong><span>文件归档，基线更新，放行通知</span></div>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">评估环节的三个常见错误</span>
+      <p><strong>1. "小变更"不评估直接改</strong>——配置字段的改动可能影响必填校验与数据完整性；"小"是技术视角，GxP 视角要看影响。<br>
+      <strong>2. 只测新增功能，不做回归</strong>——变更的破坏半径往往在你没动的地方；回归范围与风险成比例，但必须有。<br>
+      <strong>3. 供应商升级 = 我方无责</strong>——云/SaaS 强制升级（第 6 课）同样进你的变更控制：评估其对你方流程的影响，质量协议里约定提前告知。</p>
+    </div>
+
+    <div class="blockquote">
+      变更控制和验证是同一件事的两面：<strong>验证建立状态，变更控制保持状态。</strong>没有变更控制的"已验证"，只是一张过期的证书。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 定期回顾：每年问一次"还好吗"</h2>
+
+    <p>单次变更都受控，不代表系统整体没有漂移——权限悄悄放宽、审计追踪没人看、备份失败率上升、法规变了……定期回顾（Periodic Review，通常年度）就是系统性的体检。EU GMP Annex 11 第 11 条明确要求，GAMP5 第二版将其列为运行阶段的正式活动。</p>
+
+    <div class="insight-box">
+      <span class="insight-title">年度回顾检查清单（简化版）</span>
+      <p><strong>① 变更历史</strong>——自上次回顾以来的所有变更：都走了流程吗？有没有累积效应？<br>
+      <strong>② 偏差/CAPA</strong>——系统相关偏差趋势：重复出现的问题指向体系缺陷。<br>
+      <strong>③ 访问与权限</strong>——账号清单 vs 在职人员：离职账号是否及时禁用？权限复核做了吗？<br>
+      <strong>④ 审计追踪</strong>——是否开启、是否有人定期审阅（第 6 课数据完整性）。<br>
+      <strong>⑤ 备份与恢复</strong>——备份成功率、最近一次恢复演练何时？<br>
+      <strong>⑥ 供应商表现</strong>——SLA 达成、供应商审计结论、证书有效性。<br>
+      <strong>⑦ 外部变化</strong>——法规更新、业务流程变化、系统 GxP 关键性是否改变。</p>
+    </div>
+
+    <p>回顾的输出不是"打勾记录"，而是一个<strong>结论</strong>：系统仍处于验证状态 / 需要采取行动（触发再验证、CAPA 或变更）。发现问题就闭环——这正是定期回顾与变更控制互相咬合的地方：</p>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>定期回顾怎么做、查什么 → <a href="https://qleanautomation.com/blog/gamp5-periodic-review-guide.html" target="_blank" rel="noopener">GAMP 5 Periodic Review: What It Is, When It's Due and What to Check</a>（QLean，逐项检查表示例）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 检查准备：证据链一调就出</h2>
+
+    <p>验证做得好不好，最终要在检查（Inspection/Audit）中被证明。好消息是：检查官的问题模式高度可预测——他们不问"你们有没有体系"，而是<strong>顺着一条记录从头追到尾</strong>，看证据能否闭环。下面四张卡片是最高频的检查场景与应对：</p>
+
+    <div class="method-cards">
+      <div class="method-card">
+        <span class="mc-tag">场景 1 · 追溯</span>
+        <h4>"给我看这条需求的验证证据"</h4>
+        <p>从 URS 一条需求出发，要求现场展示：FDS 对应条目 → 测试用例 → 执行结果 → 缺陷处理。准备动作：RTM 动态维护、随时可导出。断链的那一条，就是发现。</p>
+      </div>
+      <div class="method-card">
+        <span class="mc-tag">场景 2 · 数据完整性</span>
+        <h4>"展示这条记录的审计追踪"</h4>
+        <p>检查官现场操作：找一条被修改过的记录，看审计追踪是否记录了原值/新值/时间/人员/原因（第 6 课 ALCOA+）。准备动作：审计追踪审阅记录、权限清单、时间同步证明。</p>
+      </div>
+      <div class="method-card">
+        <span class="mc-tag">场景 3 · 变更</span>
+        <h4>"上个版本升级做了什么评估？"</h4>
+        <p>挑一次真实变更，要求展示变更记录 → GxP 影响评估 → 测试范围 → 放行。准备动作：变更台账完整、评估理由与风险等级对应（第 3 课逻辑）。</p>
+      </div>
+      <div class="method-card">
+        <span class="mc-tag">场景 4 · 供应商</span>
+        <h4>"你们怎么保证供应商开发受控？"</h4>
+        <p>展示第 5 课的成果：供应商评估记录、质量协议、审计报告、复用证据的边界说明。准备动作：年度供应商审计计划执行情况。</p>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-title">检查准备的三条铁律</span>
+      <p><strong>1. 平时就是准备</strong>——证据链在日常工作中自然生成（RTM 动态维护、变更台账及时关闭），临时补的材料在检查官眼里处处是破绽。<br>
+      <strong>2. 答不上来就说"我去核实"</strong>——编造或含糊其辞会引发更深的挖掘；准确的边界感（"这属于供应商职责，我方记录在……"）是加分项。<br>
+      <strong>3. 主动给上下文</strong>——回答时顺手说明"我们基于风险这样做，理由记录在策略第 X 节"，把检查官引到你最扎实的证据上。</p>
+    </div>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>检查前自查 → <a href="https://klyverity.com/blog/fda-inspection-readiness-audit-trail" target="_blank" rel="noopener">FDA Audit Trail Inspection Readiness Checklist</a>（Klyverity，审计追踪维度的技术自查清单）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 课程收束：一条完整的实战线</h2>
+
+    <p>把七课串起来，就是一个新验证工程师的完整工作流：</p>
+
+    <div class="pipeline">
+      <div class="pipeline-step"><strong>分类定级</strong><span>类别 + GxP 关键性 + 风险（第 3 课）</span></div>
+      <div class="pipeline-step"><strong>写策略</strong><span>范围/方法/深度/验收标准（本课 §1-2）</span></div>
+      <div class="pipeline-step"><strong>管供应商</strong><span>评估 + 质量协议 + 证据复用（第 5 课）</span></div>
+      <div class="pipeline-step"><strong>执行验证</strong><span>生命周期 V 模型 / 敏捷（第 4、6 课）</span></div>
+      <div class="pipeline-step"><strong>保持状态</strong><span>变更控制 + 定期回顾（本课 §3-4）</span></div>
+      <div class="pipeline-step"><strong>接受检查</strong><span>证据链闭环（本课 §5）</span></div>
+    </div>
+
+    <div class="blockquote">
+      最后一句话，也是 GAMP5 第二版的精髓：<strong>验证不是一份报告，而是一种持续的、基于风险的思考方式。</strong>文件会过期，系统会更替，但"为什么这样做、理由是什么"的批判性思维——Critical Thinking——永远是你最值钱的资产。课程完结，祝你在下一次检查中从容不迫。
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://guidance-docs.ispe.org/doi/book/10.1002/9781946964571" target="_blank" rel="noopener">ISPE GAMP® 5: A Risk-Based Approach to Compliant GxP Computerized Systems (Second Edition)</a>
+        </div>
+        <div class="reading-meta">ISPE · 官方指南</div>
+        <div class="reading-desc">验证策略、生命周期运维、定期回顾、检查期望的权威出处，全课程的总参考书。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-guides/computerized-systems-drug-establishments-283" target="_blank" rel="noopener">Computerized Systems in Drug Establishments (FDA Inspection Guide)</a>
+        </div>
+        <div class="reading-meta">美国 FDA · 检查指南原文</div>
+        <div class="reading-desc">检查官视角的原始参考：他们对验证文档、测试充分性的具体期望，值得逐条对照。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.fdaguidelines.com/common-pitfalls-that-cause-scrambling-for-validation-evidence-during-inspections/" target="_blank" rel="noopener">Common pitfalls that cause scrambling for validation evidence during inspections</a>
+        </div>
+        <div class="reading-meta">FDA Guidelines · 实务文章</div>
+        <div class="reading-desc">检查现场"手忙脚乱找证据"的典型原因清单——正好是本课 §5 的反面教材。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://qleanautomation.com/blog/gamp5-periodic-review-guide.html" target="_blank" rel="noopener">GAMP 5 Periodic Review: What It Is, When It's Due and What to Check</a>
+        </div>
+        <div class="reading-meta">QLean · 实务指南</div>
+        <div class="reading-desc">定期回顾的时机、检查项与记录模板，可直接改造为贵司的年度回顾 SOP 附件。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://klyverity.com/blog/fda-inspection-readiness-audit-trail" target="_blank" rel="noopener">FDA Audit Trail Inspection Readiness Checklist</a>
+        </div>
+        <div class="reading-meta">Klyverity · 检查准备清单</div>
+        <div class="reading-desc">审计追踪维度的自查清单，检查前一周照着过一遍能堵住最常见的漏洞。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span> 课后测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">Q1：下列关于验证策略（VP）的说法，哪项正确？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">验证策略就是测试计划的别名，只列测试用例</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">它是所有验证文件的总纲：范围、基于风险的方法、角色、验收与放行标准</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">项目结束时补写即可，内容与实际执行不必一致</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz1')">所有类别系统必须使用完全相同的策略模板</button>
+      <div class="quiz-feedback" id="quiz1-correct">✅ 正确！VP 回答"为什么验证、验证到什么深度、怎么算通过"，是 URS/FDS/测试等全部下游文件的依据，且深度随风险分级而不同。</div>
+      <div class="quiz-feedback" id="quiz1-wrong">❌ 不对。策略远超测试范围（A 错），须在执行前定稿且与实际一致（C 错），模板应随类别与风险裁剪（D 错）。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">Q2：系统上线 18 个月后，某配置项被运维人员直接修改以修复一个报表显示问题，未走变更流程。这主要违反了什么？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">违反了供应商质量协议中的 SLA 条款</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">变更控制失效——任何偏离基线的改动都须评估 GxP 影响、测试并记录</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">没有违反，因为只是显示问题，不影响数据</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz2')">违反了定期回顾的频率要求（应每季度做一次）</button>
+      <div class="quiz-feedback" id="quiz2-correct">✅ 正确！"显示问题也可能影响关键数据的呈现与判断"——评估必须先行，即使结论是"仅需轻量回归"，流程本身不能跳过。</div>
+      <div class="quiz-feedback" id="quiz2-wrong">❌ 不对。核心问题是绕过了变更控制（B）；"不影响数据"不能免评估（C 错）；定期回顾频率非本题要害（D 错）。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">Q3：年度定期回顾发现：过去一年系统权限从未复核，且有 3 名离职员工账号仍可登录。恰当的处置是？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">记录在案即可，下年度回顾时再说</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">立即禁用账号，然后关闭回顾——问题已解决</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">立即处置 + 开 CAPA 查流程根因（为何离职流程未联动账号禁用）+ 纳入变更/再验证评估</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz3')">属于 IT 部门内部事务，质量部门无需介入</button>
+      <div class="quiz-feedback" id="quiz3-correct">✅ 正确！定期回顾的价值在闭环：处置（禁用）只是止血，根因（流程断链）与体系纠正（CAPA）才是回顾输出的"需采取行动"结论。</div>
+      <div class="quiz-feedback" id="quiz3-wrong">❌ 不对。遗留到下年会让风险持续暴露（A 错），只禁用不查根因会复发（B 错），访问控制是 GxP 数据完整性问题，质量必须介入（D 错）。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">Q4：检查官要求"展示某条 URS 需求的完整验证证据"。下列哪组证据链最能一次闭环？</div>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">只有最终的验证总结报告（VSR）</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">测试用例清单 + 执行截图，无需求对应关系</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">URS 条目 → FDS 对应配置项 → RTM 定位测试用例 → 执行结果与偏差处理 → VSR 放行结论</button>
+      <button class="quiz-option" data-correct="false" onclick="checkQuiz(this,'quiz4')">供应商声明"功能已测试通过"的邮件</button>
+      <div class="quiz-feedback" id="quiz4-correct">✅ 正确！这就是"追溯闭环"：需求-设计-测试-结果-结论一条线贯通，RTM 是让这条线随时可导出的关键工具。</div>
+      <div class="quiz-feedback" id="quiz4-wrong">❌ 不对。VSR 只是汇总（A 不足以逐条追溯），无对应关系的用例无法证明覆盖（B），供应商声明不是你方证据（D）。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">8</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：为新系统起草验证策略骨架</h3>
+      <div class="exercise-scenario">
+        <p>公司要实施一套新 LIMS：标准产品 + 深度配置（类别 4），出具放行检验报告（GxP 关键、数据高敏感），供应商上一课已完成现场审计。你被指定为验证负责人，需要在一周内提交验证策略。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>列出你的验证策略至少应包含的 6 个部分，并对每一部分写出你初步的决策或待确认事项（提示：范围、风险评估、文件清单、测试深度与复用、验收标准、角色分工）。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          ① <strong>范围</strong>：LIMS 模块清单、与 ERP/仪器的接口、GxP 功能边界（检验流程、电子签名、审计追踪）。<br>
+          ② <strong>风险评估方法</strong>：谁参与、用什么工具（GxP 关键性 + 失效模式初筛），输出高风险功能清单决定 OQ/PQ 重点。<br>
+          ③ <strong>文件清单与裁剪</strong>：类别 4 的标准文件链；哪些可复用供应商文档（FDS 级别、测试报告——引用第 5 课审计结论）。<br>
+          ④ <strong>测试深度与策略</strong>：IQ（我方环境）/OQ（配置功能，含高风险项加严）/PQ（真实检验流程）；数据完整性专项（账号、审计追踪、时间同步——第 6 课）。<br>
+          ⑤ <strong>验收与放行标准</strong>：偏差分级处理、零未关闭 S1、遗留项接受审批人。<br>
+          ⑥ <strong>角色与进度</strong>：业务/UAT 负责人、验证协调人、供应商配合项、里程碑。<br>
+          加分项：写明"本策略基于 GAMP5 第二版与风险评估 RA-001，裁剪理由见第 X 节"——理由留痕。
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：检查官追问模拟</h3>
+      <div class="exercise-scenario">
+        <p>检查中，检查官翻阅 LIMS 审计追踪后问："我看到这条检验结果在 16:42 被修改，修改人是检验员张三，原因栏填的是'输入错误'。请解释这次修改的完整过程——谁批准的？改之前的结果是什么？你们的程序允许检验员自己修改已保存的结果吗？"</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>（1）检查官这一连串问题分别在考察什么？（2）如果你是现场回答者，会按什么顺序出示哪些证据？（3）如果事实是"程序允许、无独立复核"，该怎样如实回应并给出整改方向？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">
+          （1）考察点依次是：变更的<strong>同步记录与可归因</strong>（原值/新值/时间/人员是否齐全）、<strong>流程合规</strong>（修改权限与复核是否受控——ALCOA+ Accurate/Attributable）、<strong>程序与实际一致性</strong>（SOP 是否允许、执行是否一致）。<br>
+          （2）出示顺序：审计追踪原始导出（原值/新值/原因全文）→ 该检验员的权限配置 → 检验结果修改的 SOP 条款 → 是否开偏差/复核记录 → 近期同类修改的统计与审阅记录。先给原始记录，再给规则，让证据自己说话。<br>
+          （3）如实承认"无独立复核"是控制缺口，不辩解；给出：临时措施（立即限制修改权限/启用复核）→ 根本调查（为何 SOP 设计允许）→ CAPA（修改流程加复核、权限重设、审计追踪定期审阅机制）→ 影响评估（回溯近 X 个月所有修改记录）。<br>
+          考点：<strong>证据链（本课 §5）+ 数据完整性（第 6 课）+ CAPA 闭环思维</strong>的综合运用。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../06-new-topics/lesson.html">← 上一课：新专题：数据完整性与云</a>
+    <span>🎓 课程完结 · 全 7 课已完成</span>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var state = { cat: null, gxp: null, data: null };
+  var result = document.getElementById('dcResult');
+  var groups = document.querySelectorAll('#decider .dc-opts');
+  if (!result || !groups.length) return;
+  function evaluate() {
+    if (!state.cat || !state.gxp || !state.data) { result.classList.remove('show'); return; }
+    var docs, depth, extra = [];
+    if (state.gxp === 'no') {
+      docs = '简化文档集：采购/配置记录 + 基本确认记录';
+      depth = '基本功能验证即可，无 GxP 专项';
+      extra = ['仍建议保留变更控制', '若未来转为 GxP 用途，触发再评估'];
+    } else if (state.cat === '1') {
+      docs = '供应商资质审查 + IQ 为主（基础设施确认）';
+      depth = '安装/连接确认，功能依赖供应商证据';
+      extra = ['备份与恢复确认', '访问控制确认'];
+    } else if (state.cat === '3') {
+      docs = '简化策略：URS 摘要 + IQ/OQ（可大量复用供应商测试）';
+      depth = '标准产品按配置项做 OQ，PQ 简化';
+      extra = ['配置清单基线', '数据迁移确认（如有）'];
+    } else if (state.cat === '4' || state.cat === '5') {
+      docs = '完整文件链：VP → RA → URS → FDS → RTM → IQ/OQ/PQ → VSR';
+      depth = '基于风险的完整 V 模型' + (state.cat === '5' ? '，类别 5 需加严设计评审与代码相关审查' : '，深度配置项逐条测试');
+      extra = ['供应商评估与证据复用（第 5 课）', '电子签名与审计追踪专项', 'UAT（业务真实流程）'];
+    }
+    if (state.data === 'high') {
+      extra.push('数据完整性专项：审计追踪、权限、时间同步、备份恢复演练');
+    } else {
+      extra.push('基础数据完整性控制：账号管理与定期备份');
+    }
+    var lis = extra.map(function(x) { return '<li>' + x + '</li>'; }).join('');
+    result.innerHTML = '<strong>推荐策略：</strong>' + docs + '<br><strong>测试深度：</strong>' + depth +
+      '<ul>' + lis + '</ul><div style="margin-top:8px;font-size:13px;color:var(--text-dim)">注：此为教学演示，实际策略须经跨职能风险评估确认，理由写入策略文件。</div>';
+    result.classList.add('show');
+  }
+  groups.forEach(function(g) {
+    g.addEventListener('click', function(e) {
+      var btn = e.target.closest('.dc-opt');
+      if (!btn) return;
+      g.querySelectorAll('.dc-opt').forEach(function(b) { b.classList.remove('chosen'); });
+      btn.classList.add('chosen');
+      state[g.dataset.q] = btn.dataset.v;
+      evaluate();
+    });
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第七课：验证实战——从验证策略到审计准备';
+  var COURSE_NAME  = 'GAMP5 第二版实战课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\uFE0F 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+<script>
+(function() {
+  var nav = document.getElementById('courseNav');
+  var btn = document.getElementById('cnToggle');
+  if (!nav || !btn) return;
+  btn.addEventListener('click', function() { nav.classList.toggle('open'); });
+})();
+</script>
+
+</body>
+</html>
