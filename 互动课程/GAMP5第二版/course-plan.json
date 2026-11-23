@@ -1,0 +1,79 @@
+{
+  "course_name": "GAMP5 第二版实战课",
+  "topic": "制药领域计算机化系统验证 GAMP5 第二版（GAMP 2nd Edition）",
+  "audience": "制药企业验证新人（刚进入制药/验证岗位的工程师、QA 人员，需要系统理解 GAMP5 框架）",
+  "language": "zh",
+  "lesson_count_target": 7,
+  "exercise_type": "thinking",
+  "output_path": "互动课程/GAMP5第二版",
+  "visual_scheme": "light",
+  "accent_base": "#2e7d6f",
+  "created_at": "2026-11-23",
+  "updated_at": "2026-11-23",
+  "nav_note": "每课 lesson.html 必须包含左侧课程导航（.course-nav：返回主菜单 ../../../index.html + 7 课目录，当前课加 active，未生成课用 .cn-pending），CSS/HTML/JS 结构复制自 01 或 02 课，并为本课目录项加 active、链接改为可点击。",
+  "lessons": [
+    {
+      "index": 1,
+      "slug": "01-what-is-gamp5",
+      "title": "GAMP5 是什么：计算机化系统验证的由来",
+      "core_concepts": ["GAMP 演进史", "监管背景（FDA 21 CFR Part 11 / EU Annex 11）", "GAMP5 第一版 vs 第二版定位"],
+      "presentation": "时间轴 + 故事卡 + 对比表",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 2,
+      "slug": "02-core-principles",
+      "title": "GAMP5 第二版的核心理念：基于风险的务实验证",
+      "core_concepts": ["质量源于设计 QbD", "验证主计划 VMP", "第二版关键概念", "CSV 到 CSA 的思维转变"],
+      "presentation": "流程管线 + 要点框 + A/B 对比",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 3,
+      "slug": "03-classification-risk",
+      "title": "系统分类与风险评估",
+      "core_concepts": ["软件类别 1-5", "第二版分类简化", "风险评估矩阵", "关键性评估"],
+      "presentation": "风险矩阵热力图 + 拖拽排序",
+      "exercise_type_override": null,
+      "status": "pending"
+    },
+    {
+      "index": 4,
+      "slug": "04-lifecycle",
+      "title": "生命周期管理：从概念到退役",
+      "core_concepts": ["计划阶段", "规范阶段", "配置与确认", "交付使用", "系统退役"],
+      "presentation": "步进动画（生命周期阶段）+ 流程图",
+      "exercise_type_override": null,
+      "status": "pending"
+    },
+    {
+      "index": 5,
+      "slug": "05-supplier-assessment",
+      "title": "供应商评估与供应商审计",
+      "core_concepts": ["供应商评估流程", "质量协议", "审计类型（文档/现场/远程）", "供应商生命周期管理"],
+      "presentation": "对比表 + 对话模拟（审计场景）",
+      "exercise_type_override": null,
+      "status": "pending"
+    },
+    {
+      "index": 6,
+      "slug": "06-new-topics",
+      "title": "第二版新专题：数据完整性与敏捷/云验证",
+      "core_concepts": ["数据完整性 ALCOA+", "云/SaaS 验证", "敏捷方法", "配置管理"],
+      "presentation": "三栏对比 + 案例故事卡",
+      "exercise_type_override": null,
+      "status": "pending"
+    },
+    {
+      "index": 7,
+      "slug": "07-strategy-audit",
+      "title": "验证实战：从验证策略到审计准备",
+      "core_concepts": ["验证策略与文件体系", "变更控制", "年度回顾", "检查/审计准备"],
+      "presentation": "决策流程图 + 案例卡片网格",
+      "exercise_type_override": null,
+      "status": "pending"
+    }
+  ]
+}

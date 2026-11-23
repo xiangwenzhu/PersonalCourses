@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMP 5 × 制药 SCADA：流程规范与产品能力 · 互动培训</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#596274;--border:#dce1e9;--primary:#4f46e5;--soft:#eef2ff;--ok:#15803d;--bad:#b91c1c;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#aab3c2;--border:#343c4e;--primary:#a5b4fc;--soft:#242341;--ok:#86efac;--bad:#fca5a5}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--primary)}button,input,select{font:inherit}button,select,input[type="number"],input[type="text"]{border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--text)}
+button{cursor:pointer}button:hover{border-color:var(--primary)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.topbar strong{flex:1}.layout{max-width:1320px;display:flex;margin:auto}.toc{width:240px;flex-shrink:0;position:sticky;top:72px;height:calc(100vh - 80px);overflow:auto;padding:22px 12px}
+.toc a{display:block;text-decoration:none;font-size:14px;padding:8px;border-radius:8px}.toc a:hover,.toc a.active{background:var(--soft)}.toc a.done::after{content:" ✓";color:var(--ok)}
+main{min-width:0;flex:1;padding:26px 24px 60px}.chapter{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px 32px;margin-bottom:24px}
+h1{font-size:32px;line-height:1.4}h2{font-size:25px;line-height:1.5}h3{font-size:19px;margin-top:26px}.badge{background:var(--soft);color:var(--primary);font-size:13px;padding:3px 10px;border-radius:20px}
+.tldr,.note,.warning{padding:14px 18px;border-left:4px solid var(--primary);background:var(--soft);border-radius:0 10px 10px 0;margin:16px 0}.warning{border-color:var(--bad)}.muted,small{color:var(--muted)}
+.widget{background:var(--bg);border:1px dashed var(--border);padding:20px;border-radius:12px;margin:20px 0}.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.controls label{display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px}
+.controls input,.controls select{width:100%}.result{padding:14px;background:var(--soft);border-radius:8px;margin-top:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}th{background:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.cards article{border:1px solid var(--border);padding:16px;border-radius:10px}.cards h3{margin-top:0}
+details{border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+.finish{color:var(--primary);margin-top:20px}.finish[aria-pressed="true"]{color:var(--ok)}.quiz fieldset{border:1px solid var(--border);border-radius:10px;margin:16px 0;padding:16px}.quiz legend{font-weight:600}.quiz label{display:block;padding:6px}.quiz .explanation{margin:8px 0 0}.correct{color:var(--ok)}.incorrect{color:var(--bad)}
+progress{width:100%;accent-color:var(--primary);height:12px}#storageStatus:not(:empty){border:1px solid var(--bad);padding:12px;color:var(--bad)}
+.gap-select{width:100%;min-width:125px}.gap-note{width:100%;min-width:160px}.flow{display:flex;gap:8px;flex-wrap:wrap}.flow span{background:var(--soft);padding:8px;border-radius:8px}pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);padding:16px;border-radius:10px;font-size:14px}
+.alarm-value{font-size:30px;font-weight:700}.mobile-nav{display:none}.audit{max-height:320px;overflow:auto}.chart{width:100%;height:auto;color:var(--primary)}
+@media(max-width:900px){.toc{display:none}.layout{display:block}main{padding:16px}.chapter{padding:20px}h1{font-size:27px}.mobile-nav{display:block;width:100%}.topbar{padding:10px 16px}.topbar strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.finish,button,.mobile-nav{display:none}.layout{display:block}main{padding:0}.chapter{break-inside:avoid;border:0}.table-wrap,.audit{overflow:visible;max-height:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header class="topbar"><a href="index.html">← 课程库</a><strong>GAMP 5 × 制药 SCADA</strong><span id="progressText">已学 0 / 10</span><button id="themeBtn" aria-label="切换深浅主题">切换主题</button><select id="mobileNav" class="mobile-nav" aria-label="章节导航"></select></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="课程目录"></nav>
+<main>
+<section class="chapter" id="intro" data-title="01 · 先弄清合规边界">
+<span class="badge">L1 · 直觉与边界</span>
+<h1>你的 SCADA 怎样进入 biotech 与制药行业？</h1>
+<p class="tldr">不是在软件上加一个“GAMP 5 模式”，而是交付一个<strong>适合预定用途、风险受控、记录可信、能够验证并持续维护</strong>的计算机化系统。</p>
+<p>本课面向 SCADA 产品经理、研发、售前和实施工程师。假设产品覆盖组态、采集、报警、历史库和报表，目标是 GMP 环境监控或生产控制；研究型 biotech 的非 GxP 用途不自动套用同样要求。建议用 90–120 分钟学习，随后与客户 QA（质量保证）、自动化和 IT 共同完成差距表。</p>
+<div class="cards"><article><h3>你最终能回答</h3><p>哪些项目流程必须建立？哪些能力应由平台提供？哪些必须由客户 SOP、基础设施或第三方承担？如何提供可审查证据？</p></article><article><h3>学习产出</h3><p>场景适用性判断、风险练习、生命周期交付地图、两套 URS 示例、报警与审计演示、可下载产品差距清单和 12 道测验。</p></article></div>
+<h3>四层概念不要混在一起</h3>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>回答的问题</th><th>对供应商的意义</th></tr></thead><tbody>
+<tr><td>适用法规 / GMP</td><td>客户必须履行什么义务？中国 GMP 附录、EU GMP Annex 11、FDA 相关规则等。</td><td>由目标市场、业务用途和记录类型确定，不是所有市场同时适用。</td></tr>
+<tr><td>GAMP 5 指南</td><td>怎样用风险导向的生命周期方法实现可信系统？</td><td>ISPE 行业良好实践指导，不是法律，也不是通用产品认证制度。[S1]</td></tr>
+<tr><td>CSV / 系统保证</td><td>如何以证据确认这个系统在这里适用？</td><td>CSV = 计算机化系统验证；供应商材料可以复用，但不能代替客户现场用途验证。</td></tr>
+<tr><td>产品 + 实施 + SOP</td><td>具体怎样控制风险并保持验证状态？</td><td>软件、PLC、传感器、历史库、网络、人员和程序共同形成系统。</td></tr>
+</tbody></table></div>
+<div class="warning"><strong>不能承诺：</strong>“GAMP 5 认证产品”“装上即符合 Part 11”“通过 FAT 就不用验证”。更准确的表述是：“提供支持目标法规要求的功能及供应商证据，项目需按预定用途完成验证与质量批准。”</div>
+<h3>GAMP 5 第二版的工作方式</h3>
+<p>本课基于 2022 年第二版的公开介绍，采用原创工程讲解，不复刻付费指南。核心是理解业务过程、以患者安全 / 产品质量 / 数据完整性为中心管理风险、采用生命周期方法、合理复用供应商工作。第二版支持迭代开发、工具自动化及专家的批判性思考，不要求机械地堆文件或固定瀑布模型。[S1]</p>
+<div class="note">内容核对日期：2026-11-23。EU 官方目录在核对时仍将 Annex 11 标为 2011 年修订版；不要把公开征求意见稿当作已经生效的要求。法规版本与适用性应由项目 QA 在立项时重新确认。[S2]</div>
+<p id="storageStatus" role="alert"></p>
+<progress id="courseProgress" max="10" value="0" aria-label="章节完成进度"></progress>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="scope" data-title="02 · 场景与软件分类">
+<span class="badge">L1 · 范围判断</span><h2>先判断用途，再判断验证深度</h2>
+<p class="tldr">同一个 SCADA，监控办公室空调和记录无菌生产区压差，验证策略可能完全不同。<strong>软件类别不是风险等级，也不是自动合规判据。</strong></p>
+<p>GxP 是各类受监管良好实践的统称。本课重点是 GMP（药品生产质量管理）。先问：失败是否影响质量或患者？数据是否支持批次处置、放行或法定记录？是否控制关键工艺？谁是正式记录的系统？把边界写入系统清单、数据流图和 URS（用户需求规格）。</p>
+<div class="widget"><h3>互动 1 · 选择你的客户应用</h3><div class="controls">
+<label>应用场景<select id="scenario"><option value="office">办公楼 HVAC / 能耗看板</option><option value="ems" selected>GMP 洁净区环境监控 EMS</option><option value="cold">药品 / 生物样品冷库监控</option><option value="bio">GMP 生物反应器 / 配液生产控制</option></select></label>
+<label>目标市场<select id="market"><option value="cn">中国</option><option value="eu">欧盟</option><option value="us">美国</option></select></label>
+<label>项目扩展<select id="extension"><option value="config">平台标准功能 + 组态</option><option value="custom">另有自定义脚本 / 接口 / 算法</option></select></label>
+</div><div id="scopeResult" class="result" aria-live="polite"></div></div>
+<div class="table-wrap"><table><thead><tr><th>常见软件类别</th><th>SCADA 中的对应示例</th><th>应该做什么</th></tr></thead><tbody>
+<tr><td>类别 1 · 基础设施软件</td><td>操作系统、数据库平台、网络基础服务</td><td>建立受控版本、配置、安装及运行证据；不能把业务应用验证完全省掉。</td></tr>
+<tr><td>类别 3 · 非配置产品</td><td>按固定能力使用、无业务流程组态的软件组件</td><td>核对供应商、版本、预定用途与运行行为。常规运行参数不等同业务流程组态。</td></tr>
+<tr><td>类别 4 · 配置产品</td><td>用受支持机制组态点位、报警、画面、工作流与报表</td><td>管理配置规格与基线，验证关键组态和集成行为。</td></tr>
+<tr><td>类别 5 · 定制应用</td><td>项目专用计算、特殊批次逻辑、自研接口或插件</td><td>增加设计 / 代码审查、单元与集成测试及可追溯的发布证据。</td></tr>
+</tbody></table></div>
+<p>GAMP 5 的常用软件分类没有类别 2。一个系统可有多个类别的组件：平台组态属于类别 4 的常见用法，并不意味着其中自定义代码也按类别 4 处理；具体分类须记录理由并由项目评估确认。</p>
+<details><summary>为什么办公楼看板不一定需要 GMP 验证？</summary><p>若与药品质量、受监管过程和正式记录无关联，可记录非 GxP 判断理由，按常规工程管理。若同一 HVAC 实际承担洁净区压差控制，或同一冷库保存关键原料，就不能仅根据“楼宇系统”名称排除。</p></details>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="lifecycle" data-title="03 · 项目流程与交付物">
+<span class="badge">L2 · 生命周期</span><h2>从售前到退役：流程规范到底有哪些？</h2>
+<p class="tldr">产品团队交付的是<strong>可验证能力 + 受控产品证据</strong>；客户质量体系批准的是<strong>现场系统的预定用途及持续受控状态</strong>。</p>
+<div class="flow"><span>概念与范围 →</span><span>项目规格与风险 →</span><span>配置 / 开发与验证 →</span><span>上线批准 →</span><span>运行与变更 →</span><span>迁移 / 退役</span></div>
+<div class="table-wrap"><table><thead><tr><th>阶段 / 质量门</th><th>客户侧流程与材料</th><th>供应商侧交付 / 支持</th></tr></thead><tbody>
+<tr><td>1 · 立项与范围</td><td>系统清单、GxP 适用性、记录归属、系统所有者 / 过程所有者、验证计划（VP）与验收责任。</td><td>功能边界、支持版本、系统架构与依赖、已知限制；不得夸大产品覆盖范围。</td></tr>
+<tr><td>2 · 供应商评估</td><td>风险导向的供应商评估 / 审计、质量与服务协议、数据所有权、支持与退出责任。</td><td>QMS、开发流程、人员培训、测试 / 缺陷 / 发布 / 安全管理资料；托管与分包责任。</td></tr>
+<tr><td>3 · 需求与风险</td><td>可测试 URS、数据流、关键记录与参数、风险评估、追溯策略及批准。</td><td>功能规格（FS）、设计 / 配置规格（DS / CS）、接口规格、风险控制建议与可用测试证据。</td></tr>
+<tr><td>4 · 实现与核验</td><td>确认测试充分性，审查偏差与影响，核验现场安装、运行及业务使用。</td><td>配置基线、代码审查、单元 / 集成 / 平台测试、FAT、SAT、安装和备份恢复证据。</td></tr>
+<tr><td>5 · 生产上线</td><td>追溯闭环、偏差关闭或有依据的处置、验证总结、SOP 与培训、授权、QA 批准。</td><td>受控发布包、版本 / 校验信息、交接培训、运维手册、回退方案与支持联系方式。</td></tr>
+<tr><td>6 · 持续运行</td><td>访问审核、审计追踪审核、事件 / 偏差 / CAPA、变更控制、定期评价、恢复演练。</td><td>缺陷与安全通报、补丁影响、回归证据、受控远程支持、兼容性与停服通知。</td></tr>
+<tr><td>7 · 迁移与退役</td><td>迁移验证、法定保存期限、历史记录可读性、签名 / 审计信息保留、批准销毁。</td><td>带元数据的完整导出、查看工具 / 文档、退出方案、迁移核对与技术支持。</td></tr>
+</tbody></table></div>
+<h3>IQ / OQ / PQ 与 FAT / SAT 怎样衔接？</h3>
+<ul><li><strong>IQ（安装确认）：</strong>服务器、软件、PLC、网络、版本、服务账户、配置与文档是否按规格部署。</li><li><strong>OQ（运行确认）：</strong>权限、报警边界、审计、接口、断网、故障与恢复是否按规格工作。</li><li><strong>PQ（性能确认）：</strong>在预定现场条件下，实际用户能否完成代表性环境记录审查或批次流程。</li><li><strong>FAT / SAT：</strong>工厂 / 现场验收测试。证据可经评估复用，避免重复测试；设备运输、现场网络、身份目录和配置变化须确认，不因“做过 FAT”自动免除现场确认。</li></ul>
+<p>以上是常见组织方式，不是 GAMP 强制的唯一文件名称或独立文件数量。敏捷迭代可以把需求、风险、测试和审批放进受控工具，但每次发布仍需可追溯证据与适当批准；基础架构需确认，应用需验证。[S1][S2]</p>
+<details><summary>责任分工：客户、集成商和平台厂商</summary><p><strong>客户过程所有者</strong>定义业务与使用要求；<strong>系统所有者 / IT / 自动化</strong>负责技术运行；<strong>QA</strong>监督质量与验证批准；<strong>集成商</strong>负责现场组态、接口、安装及测试；<strong>平台供应商</strong>负责产品开发、缺陷与发布证据。协议必须明确审计审核、备份、恢复、账户、补丁、数据保留和远程支持的责任。供应商不能替客户完成最终批次放行决定。</p></details>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="risk" data-title="04 · 风险与追溯练习">
+<span class="badge">L2 · 风险导向</span><h2>验证不是测完每个按钮，而是证明关键风险已被控制</h2>
+<p>从“记录丢失导致不能判定批次环境是否合格”出发，比从“数据库有多少张表”出发更有用。对风险写明危害、原因、现有控制、附加控制、测试证据、剩余风险与责任人。</p>
+<div class="widget"><h3>互动 2 · 断网导致关键环境记录丢失</h3><p>1–5 为教学尺度；D 越高表示<strong>越难发现</strong>。RPN = 严重性 S × 发生可能性 P × 难检出性 D。阈值仅为练习，不是 GAMP 5 的强制评分模型。</p><div class="controls">
+<label>严重性 S<input id="severity" type="range" min="1" max="5" value="5"></label>
+<label>发生可能性 P<input id="probability" type="range" min="1" max="5" value="3"></label>
+<label>难检出性 D<input id="detectability" type="range" min="1" max="5" value="4"></label>
+</div><label><input id="riskControl" type="checkbox"> 已实施并验证：持久化缓存、序号去重、缺口告警、定期核对</label><div id="riskResult" class="result" aria-live="polite"></div></div>
+<div class="warning"><strong>严重性不能被乘积掩盖：</strong>S = 5 时，本练习始终提示重点论证，即使 RPN 很低。勾选措施只是在教学中模拟 P / D 改善；真实剩余评分必须有容量、故障注入、检出效果等证据，不可自动减分。</div>
+<h3>把要求串成一条可审查的证据链</h3>
+<div class="table-wrap"><table><thead><tr><th>需求</th><th>风险</th><th>设计控制</th><th>验收证据</th></tr></thead><tbody>
+<tr><td>URS-EMS-03：采集链路中断时，不把旧值显示为有效新值。</td><td>R-01：断线被掩盖，错误判断洁净区状态。</td><td>DS-07：源时间戳、质量码、陈旧状态、通信报警、缓存容量监测。</td><td>OQ-12：切断网关连接，确认质量状态 / 报警；恢复后按序号核对数据，禁止伪造缺失点。</td></tr>
+<tr><td>URS-EMS-05：报警阈值变更可归因、可追溯。</td><td>R-02：为规避超限而提高阈值，记录仍显示“正常”。</td><td>CS-09：角色限制、变更理由、审批、配置版本与审计。</td><td>OQ-18：操作者拒绝修改；授权角色变更后旧值、新值、身份、时间、理由完整，记录不被覆盖。</td></tr>
+</tbody></table></div>
+<p>需求 → 风险 → 设计 / 配置 → 测试 → 偏差处置 → 批准构成追溯矩阵（RTM）。失败用例必须进入缺陷 / 偏差流程；不能删掉失败记录再只保留“通过”的截图。</p>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="features" data-title="05 · 产品功能与法规映射">
+<span class="badge">L3 · 产品架构</span><h2>产品需要满足哪些能力？</h2>
+<p class="tldr">下表是<strong>受监管用途下的工程能力清单</strong>，不是所有产品都要照抄的强制配置。每项需通过目标法规、风险与 URS 确定；外部实现也必须证明端到端控制有效。</p>
+<div class="table-wrap"><table><thead><tr><th>能力 / 根因控制</th><th>SCADA 产品设计重点</th><th>现场 / SOP 配套</th><th>参考依据</th></tr></thead><tbody>
+<tr><td>身份与权限</td><td>唯一身份、角色与最小权限、账户生命周期、会话控制；操作 / 配置 / 审查 / 管理分权；服务账户单独管理。</td><td>授权审批、离职撤权、访问复核、培训；避免共享操作员账号。</td><td>Annex 11 §12；Part 11 §11.10(d)(g)、§11.300</td></tr>
+<tr><td>审计追踪</td><td>对选定的 GxP 记录及关键配置保存谁、何时、何事、旧 / 新值与理由；不可由普通用户修改或关闭；覆盖 API、导入及后台路径。</td><td>定义审核范围 / 频次、责任、异常处置；数据库特权访问独立监督。</td><td>Annex 11 §9；§11.10(e)；FDA DI [S4]</td></tr>
+<tr><td>电子签名（适用时）</td><td>身份确认、签署含义、姓名 / 时间、记录版本关联；不能复制到另一记录；修改后的重签规则。</td><td>签名责任政策、身份核验和授权；FDA 所需法律等效声明由适用组织处理。</td><td>Annex 11 §14；§11.50、11.70、11.100、11.200、11.300</td></tr>
+<tr><td>可信采集链</td><td>保留源 / 接收时间、单位、质量码、序号 / 来源；缓冲、缺口检测、去重、断点续传；原始记录与聚合 / 修订分开。</td><td>时间源监控、传感器校准、点位核对、缺口调查及数据审核。</td><td>Annex 11 §5–7；§11.10(a)(h)；DI 工程控制</td></tr>
+<tr><td>报警与关键控制</td><td>分离报警发生、确认、恢复；超限与断线分开；抑制 / 搁置 / 阈值变更受控；关键命令权限、有效性与顺序检查。</td><td>报警响应 / 升级、质量偏差、联锁测试；现场过程与安全策略。</td><td>URS / 风险导向；§11.10(f)(g)；适用工艺 GMP</td></tr>
+<tr><td>记录、报表与保留</td><td>人可读及电子完整副本、元数据 / 审计 / 签名关联、受控计算及报表版本；长期检索，不仅截图 PDF。</td><td>记录归属、保留期限、定期归档 / 检索核验、正式记录审查。</td><td>Annex 11 §7、8、17；§11.10(b)(c)</td></tr>
+<tr><td>备份与业务连续性</td><td>备份数据 + 配置 + 相关身份 / 审计信息；恢复一致性与监控；容量、故障切换与不可用状态。</td><td>RPO / RTO、异地保护、恢复演练、人工应急 / 停产程序。</td><td>Annex 11 §7.2、16、17；中国附录 [S5]</td></tr>
+<tr><td>配置、接口与发布</td><td>配置导出 / 差异 / 版本、可重复部署、迁移核对；API 权限、传输校验、重复消息处理；补丁影响与受控回退。</td><td>变更申请、影响评估、回归、批准、维护窗口与版本清单。</td><td>Annex 11 §4、5、10；§11.10(k)</td></tr>
+<tr><td>审查与持续受控</td><td>按批次 / 时间 / 点位筛选审计与事件；记录审核结论和异常关联；运维健康、缺陷和安全通报。</td><td>定期评价、事件 / 偏差 / CAPA（纠正预防措施）、供应商持续管理。</td><td>Annex 11 §11、13；FDA DI [S4]</td></tr>
+</tbody></table></div>
+<h3>三个容易设计错的边界</h3>
+<ul><li><strong>电子签名 ≠ 登录 ≠ 点击确认报警：</strong>登录说明当前身份；报警确认说明事件已被看到；作为签署的电子签名还需表达签署含义并可靠关联记录。没有电子签署用途时，不应把签名模块强行列为通用必选项。</li><li><strong>系统日志 ≠ 审计追踪：</strong>应用报错日志通常没有旧 / 新值、理由和记录关联，也可能可删。审计设计必须覆盖实际可改变关键数据的路径。</li><li><strong>高可用 ≠ 备份 ≠ 归档：</strong>主备可以同时复制误删；备份用于恢复，归档用于长期保存和检索。三者各自验证。</li></ul>
+<p>网络分区、加密、MFA、远程访问审批、漏洞管理及组件清单是常见风险控制选择；不能把所有这些实现手段都称为 GAMP 5 逐项强制功能。云部署需额外明确数据位置、租户隔离、运维特权、分包、变更通知和退出责任。</p>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="ems" data-title="06 · EMS 与报警审计实验">
+<span class="badge">L3 · 环境监控实战</span><h2>洁净区 EMS：从测量值到可用于质量判断的记录</h2>
+<p>EMS = 环境监控系统。BMS（楼宇管理）负责 HVAC 控制，不等于独立 EMS 质量记录；二者可以集成，但需明确失效边界与数据归属。温湿度 / 压差只是部分指标，无菌工艺还涉及粒子与微生物监测、采样计划、趋势与污染控制策略，SCADA 不能代替整个环境监测体系。[S2，Annex 1]</p>
+<pre>已校准传感器 → PLC / 网关（时间、质量、缓存）→ 采集服务
+ → 历史记录（原始值 + 元数据）→ 趋势 / 报表 / 质量审查
+ → 报警工作流 → 事件调查 / 偏差
+身份与权限、配置版本、审计、时间同步、备份保护贯穿全链路</pre>
+<div class="table-wrap"><table><thead><tr><th>示例 URS</th><th>可测量的验收要求（均为教学设定）</th></tr></thead><tbody>
+<tr><td>URS-EMS-01 · 点位采集</td><td>指定压差点每 5 秒记录一次；保存单位、点位、源时间、质量状态；核对传感器量程与精度。这不是通用法规采样周期。</td></tr>
+<tr><td>URS-EMS-02 · 超限响应</td><td>小于 10 Pa 连续 15 秒产生报警，边界 / 延时 / 回差按批准规格；报警产生后 10 秒内在操作界面可见。限值须由工艺与 QA 确定。</td></tr>
+<tr><td>URS-EMS-03 · 通信失效</td><td>本地缓冲覆盖 2 小时；通信断开超过 30 秒显示缺失与报警；恢复后按序号核对完整性与重复。超过缓存容量必须明确缺口并调查。</td></tr>
+<tr><td>URS-EMS-04 · 记录审查</td><td>报表含超限、缺失、质量状态、时间范围、配置 / 模板版本；导出原始数据及关联审计；质量审核有结论与异常处理。</td></tr>
+<tr><td>URS-EMS-05 · 关键变更</td><td>仅授权工程角色修改阈值，理由必填，生产实施按批准程序；审计保留变更前后值、人员与时间；修订不改写旧配置记录。</td></tr>
+</tbody></table></div>
+<div class="widget"><h3>互动 3 · 压差超限、确认、恢复与阈值变更</h3><p>此沙盒仅展示<strong>低于阈值立即报警</strong>的逻辑，不模拟上述 15 秒延时或回差。所有账号、记录与时间均为培训模拟；不是合规审计实现。</p>
+<svg class="chart" viewBox="0 0 640 110" role="img" aria-label="当前压差相对报警阈值的示意图"><line x1="40" y1="80" x2="600" y2="80" stroke="currentColor"/><rect id="valueBar" x="40" y="42" width="280" height="28" fill="currentColor" opacity=".4"/><line id="limitLine" x1="320" x2="320" y1="20" y2="85" stroke="currentColor" stroke-width="3"/><text x="40" y="103" fill="currentColor">0 Pa</text><text x="552" y="103" fill="currentColor">20 Pa</text></svg>
+<div class="controls"><label>模拟压差（Pa）<input id="pressure" type="range" min="0" max="20" step="1" value="12"></label><label>模拟角色<select id="actor"><option value="operator">operator-01 · 操作者</option><option value="engineer">engineer-01 · 授权工程师</option></select></label><label>新低报警阈值（1–20 Pa）<input id="newLimit" type="number" min="1" max="20" step="1" value="10"></label></div>
+<label for="changeReason">变更理由（模拟已批准变更，真实项目还需审批）</label><input id="changeReason" type="text" maxlength="200" placeholder="例如：批准变更 CR-021 的参数更新" style="width:100%">
+<p><button id="changeLimit">尝试修改阈值</button> <button id="ackAlarm">确认当前报警</button> <button id="resetAlarm">重置实验</button></p>
+<div id="alarmState" class="result" aria-live="polite"></div><p id="alarmMessage" role="status"></p>
+<div class="table-wrap audit"><table><thead><tr><th>模拟时间</th><th>身份</th><th>事件</th><th>详情</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+</div>
+<details><summary>实验观察：把阈值从 10 改成 5，会发生什么？</summary><p>若压差为 8，数值将不再触发当前低限报警。但历史超限不能因此消失，阈值修改必须保留旧 / 新值及理由，仍需调查先前异常。点击“确认”不代表压差恢复，更不代表质量偏差已关闭。被拒绝操作在本实验记录为安全事件，与关键数据修改审计是不同性质的记录。</p></details>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="manufacturing" data-title="07 · 生物制造与批次控制">
+<span class="badge">L3 · 生产制造实战</span><h2>生物反应器、配液、CIP / SIP：难点不只是存趋势</h2>
+<p class="tldr">EMS 主要证明环境与记录；生产 SCADA 还要证明<strong>命令、配方、顺序、联锁、异常恢复及批次关联</strong>可靠。平台验证不等于工艺验证。</p>
+<p>CIP / SIP = 在线清洗 / 在线灭菌。CPP = 关键工艺参数；CQA = 关键质量属性。哪些参数属于 CPP、采用什么合格范围，应由过程知识与工艺验证确定，而不是 SCADA 厂商自行给 pH、温度或保持时间设“法规标准值”。</p>
+<div class="table-wrap"><table><thead><tr><th>功能 / 示例 URS</th><th>产品和集成设计</th><th>重点挑战测试</th></tr></thead><tbody>
+<tr><td>URS-BIO-01 · 批次 / 配方</td><td>每次执行关联唯一批次、设备、批准配方版本、参数及事件；草稿与批准版分开；启用前权限与状态检查。</td><td>未批准 / 过期版本不可启动；并发批准和下发不产生混合版本；批次记录保留当时配方。</td></tr>
+<tr><td>URS-BIO-02 · 关键参数</td><td>设定值范围、参数变更授权 / 理由、在线变更策略；原始过程值与计算值可追溯。</td><td>越界输入、非法单位、传感器故障、时间漂移、运算 / 报表版本变更。</td></tr>
+<tr><td>URS-BIO-03 · 步骤与联锁</td><td>关键顺序 / 条件由合适控制层执行；旁路有授权、期限、原因、可见状态与审计。</td><td>条件不满足无法进入下一步；PLC 与 SCADA 状态不一致；旁路未解除；网断 / 断电后的安全状态。</td></tr>
+<tr><td>URS-BIO-04 · 批次记录</td><td>开始 / 结束、步骤、事件、报警、人工干预及签署（适用时）关联批次；完整转交 MES / eBR。</td><td>批次切换时间边界、批次中断、补传重复、跨批数据归属、记录修订后的审核 / 重签。</td></tr>
+<tr><td>URS-BIO-05 · 命令可靠性</td><td>唯一请求 ID、命令确认与状态反馈；PLC 实际接受 / 完成状态可核验；丢失 / 超时不伪报成功。</td><td>断网重试不重复启动；恢复后对账；拒绝命令在界面可见；主备切换不双发。</td></tr>
+</tbody></table></div>
+<h3>SCADA 与 MES / eBR 的边界</h3>
+<p>MES 是制造执行系统，eBR 是电子批记录。若 SCADA 只提供过程数据，MES 负责批记录审核与签署，可不在 SCADA 重做完整放行工作流；但需证明批次标识、时间、参数、异常及接口完整可靠。若 SCADA 本身承担受监管记录或签署，就不能把相关控制全部推给 MES。</p>
+<div class="warning">SCADA 画面上的“停止”按钮不能替代已评估的现场安全功能。GAMP / CSV 关注系统适用性与质量风险，不替代功能安全评估、设备确认、清洗验证、灭菌验证或工艺验证。</div>
+<details><summary>怎样写一条不空泛的生产 URS？</summary><p>不要写“系统必须符合 GAMP 5”。可以写：“仅当配方状态为已批准、设备可用、必要联锁满足时，授权操作者方可启动批次；执行记录固定引用当时配方版本，拒绝事件可见且可检索；分别测试未批准配方、不可用设备和联锁不满足。”数值限度与安全策略另由批准规格明确。</p></details>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="integrity" data-title="08 · 数据完整性与运行">
+<span class="badge">L4 · 长期受控</span><h2>ALCOA+：不是口号，是数据链上的设计约束</h2>
+<div class="cards"><article><h3>A · 可归属</h3><p>人工操作有唯一身份；自动数据有明确设备 / 来源。禁止共享账号掩盖责任。</p></article><article><h3>L · 清晰可读</h3><p>长期可读，含单位、时间、状态和元数据；不能只存无法解释的二进制数。</p></article><article><h3>C · 同步记录</h3><p>发生时记录，不事后凭记忆补造；区分采样、接收、补传与修改时间。</p></article><article><h3>O · 原始或真实副本</h3><p>保存必要原始数据及元数据；汇总 PDF 不自动替代动态电子原始记录。</p></article><article><h3>A · 准确</h3><p>传感器校准、比例转换、计算 / 单位验证；错误修订保留原值和原因。</p></article><article><h3>+ · 完整、一致、持久、可用</h3><p>异常 / 中止 / 缺失也保留，时间与版本一致；保存期内受保护并可检索。</p></article></div>
+<p>ALCOA+ 是数据完整性原则的常见概括，不是一张产品证书。有效记录包含元数据与必要审计信息；不应让管理员绕开应用直接修改历史库而无独立控制。采用权限隔离、受控特权访问、外部监测 / 保存等组合，依据实际威胁评估证明有效。[S4]</p>
+<h3>上线后必须继续做的流程</h3>
+<ul><li><strong>审计追踪审核：</strong>按记录与风险确定范围、频次、人员及异常处理。与批次记录相关的关键变更应结合记录审查，而不是只每年看一次日志。记录审核证据。[S4]</li><li><strong>变更控制：</strong>升级、补丁、点位、阈值、脚本、接口、报表、身份目录、数据库及网络变化都评估影响；制定测试 / 回退、批准与实施记录。未经评估的自动升级可能破坏验证状态。</li><li><strong>事件 / 偏差 / CAPA：</strong>记录故障、数据缺口与安全事件，调查质量影响与根因，实施纠正预防；不能以重启后正常替代调查。</li><li><strong>定期评价：</strong>综合系统表现、变更、偏差、权限、审计、备份恢复、供应商和验证状态。周期依风险与 SOP，不是 GAMP 统一规定每年一次。</li><li><strong>灾难恢复：</strong>RPO = 可接受的数据丢失窗口，RTO = 可接受的恢复时间；按业务风险批准数值并实测。需要无丢失关键记录时，不能仅靠夜间备份。</li><li><strong>退役 / 归档：</strong>保留完整、可解释和可检索记录及签名 / 审计关联；迁移核对数量、范围、元数据和关键内容。保存年限由适用法规与记录类别确定，不是所有数据统一 5 年。</li></ul>
+<details><summary>为什么恢复测试要查的不只是“服务器启动了”？</summary><p>恢复后还要查数据时间范围与缺口、批次关联、用户与权限、配方 / 配置、审计追踪、电子签名、报表再现和接口状态；测实际 RPO / RTO；恢复中产生的事件也要受控。验证主备切换、错误备份、不可读归档和数据迁移失败等场景。</p></details>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="gap" data-title="09 · 产品差距与交付路线">
+<span class="badge">L4 · 落地工作台</span><h2>把课程转换成你的产品路线图</h2>
+<p>下面针对 <strong>GxP SCADA</strong>，与第二章场景选择独立。默认“未评估”，不假定你的产品缺失或已具备能力。标记“已具备并有证据”需填写证据 / 版本；外部实现需填写承担方与端到端验证；不适用需填写经确认的理由。</p>
+<div class="widget"><h3>互动 4 · 产品 / 项目差距评估</h3><div class="controls"><label>评估范围<select id="gapScope"><option value="ems">EMS / 冷库</option><option value="bio">生产制造</option></select></label><label>是否承担电子签署<select id="gapSignature"><option value="no">否 / 由其他系统承担</option><option value="yes">是</option></select></label></div>
+<div class="table-wrap"><table><thead><tr><th>能力与建议优先级</th><th>状态</th><th>证据 / 责任 / 理由</th></tr></thead><tbody id="gapRows"></tbody></table></div>
+<div id="gapResult" class="result" aria-live="polite"></div><p><button id="downloadGap">下载当前差距清单（JSON）</button> <button id="resetGap">重置差距表</button></p><small>此处完成率是评估记录的填写程度，不是法规符合率或验证通过率。培训数据仅保存在当前浏览器，不会上传。</small></div>
+<h3>建议的商业交付路线（非强制法规顺序）</h3>
+<ol><li><strong>第一步 · 定位与质量体系：</strong>选 EMS 或生产场景，确定产品边界、目标市场、支持版本；建立开发、测试、缺陷、变更、发布与供应商支持流程。</li><li><strong>第二步 · 核心数据与访问控制：</strong>先补身份 / 权限、可信采集、历史保护、审计、配置与恢复；把高质量影响缺口作为上线阻断项，不用低风险得分抵消。</li><li><strong>第三步 · 行业流程与证据包：</strong>EMS 的报警 / 缺口 / 审查，生产的配方 / 联锁 / 批次；提供测试材料、追溯模板与已知限制。</li><li><strong>第四步 · 客户试点验证：</strong>与 QA 共拟 URS 和风险，完成现场挑战测试、恢复演练、SOP / 培训及偏差处置；质量批准后上线。</li><li><strong>第五步 · 持续支持：</strong>补丁通知、回归与安全影响、长期兼容、定期评价支持、归档与退出。</li></ol>
+<h3>供应商证据包：至少能拿出什么？</h3>
+<p>产品与支持版本清单；功能 / 架构 / 数据流与接口说明；QMS 与 SDLC（软件开发生命周期）概述；风险与测试策略；版本化测试结果、缺陷及限制；审计 / 签名 / 权限说明；安装 / 配置 / 恢复 / 运维手册；发布与回归材料；客户培训；质量 / SLA（服务水平）协议与退出支持。敏感材料可在受控审计中提供，不等于必须把源代码公开给所有客户。</p>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+
+<section class="chapter" id="assessment" data-title="10 · 测验、术语与资料">
+<span class="badge">L4 · 自检与参考</span><h2>结课挑战：你会怎样回应制药客户？</h2>
+<p>12 道单选题，每次提交均解释答案，可修改后重试。成绩仅用于学习，不是岗位资格或法规认证。</p>
+<form class="quiz" id="quiz"><div id="quizQuestions"></div><button type="submit">提交并查看解析</button> <button type="button" id="resetQuiz">重做测验</button><div id="quizResult" class="result" role="status">尚未提交</div></form>
+<h3>术语速查</h3>
+<p><strong>QA</strong> 质量保证 · <strong>CSV</strong> 计算机化系统验证 · <strong>VP</strong> 验证计划 · <strong>URS / FS / DS / CS</strong> 用户需求 / 功能 / 设计 / 配置规格 · <strong>RTM</strong> 追溯矩阵 · <strong>IQ / OQ / PQ</strong> 安装 / 运行 / 性能确认 · <strong>FAT / SAT</strong> 工厂 / 现场验收 · <strong>SOP</strong> 标准操作规程 · <strong>CAPA</strong> 纠正预防措施 · <strong>EMS / BMS / MES / eBR</strong> 环境监控 / 楼宇管理 / 制造执行 / 电子批记录。</p>
+<h3>权威资料与适用性提示</h3>
+<ol>
+<li id="s1"><strong>[S1] ISPE：</strong><a href="https://ispe.org/publications/guidance-documents/gamp-5-guide-2nd-edition/" target="_blank" rel="noopener noreferrer">GAMP 5 第二版官方介绍（2022）</a>。付费行业指南；公开页面确认风险导向、供应商参与、迭代开发和批判性思考。本课不是该书的替代品。</li>
+<li id="s2"><strong>[S2] 欧盟委员会：</strong><a href="https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en" target="_blank" rel="noopener noreferrer">EudraLex Volume 4 官方目录</a>；<a href="https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf" target="_blank" rel="noopener noreferrer">Annex 11（2011）</a>覆盖计算机化系统；Annex 15 涉及确认与验证；Annex 1 涉及无菌生产。生物药另核对 Annex 2，先进治疗产品核对 Part IV。</li>
+<li id="s3"><strong>[S3] FDA：</strong><a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11" target="_blank" rel="noopener noreferrer">21 CFR Part 11 正式法规入口</a>（可能限制自动访问）；<a href="https://www.law.cornell.edu/cfr/text/21/11.10" target="_blank" rel="noopener noreferrer">§11.10 的 Cornell 镜像</a>；<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/part-11-electronic-records-electronic-signatures-scope-and-application" target="_blank" rel="noopener noreferrer">FDA Scope and Application（2003，最终指南）</a>。Part 11 的范围基于适用 FDA 记录要求与电子记录 / 签署用途，并非所有数字数据自动适用；指南的执法酌情政策不等于免除底层 CGMP 义务。</li>
+<li id="s4"><strong>[S4] FDA：</strong><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/data-integrity-and-compliance-drug-cgmp-questions-and-answers" target="_blank" rel="noopener noreferrer">Data Integrity and Compliance With Drug CGMP: Questions and Answers（2018，最终指南）</a>，适用于药品（含生物制品）的 CGMP 数据完整性。不要把面向医疗器械生产 / 质量体系软件的 CSA 文件直接当作所有制药系统的专属法规。</li>
+<li id="s5"><strong>[S5] 中国：</strong>《药品生产质量管理规范（2010 年修订）》及原总局 2015 年第 54 号公告《计算机化系统》《确认与验证》附录。<a href="https://www.nmpa.gov.cn/" target="_blank" rel="noopener noreferrer">NMPA 官方入口</a>，按公告名称 / 编号核对；<a href="https://ydzk.chineselaw.com/lawdetail/6/452/5f5708b198dd59c05fc6728376d4d16d.html" target="_blank" rel="noopener noreferrer">公告文本辅助镜像</a>（非官方，本次未获取官方公告直链）。项目应复核最新有效法规、附录及适用解释。</li>
+</ol>
+<div class="note"><strong>最终决策：</strong>工程清单只是起点。实际法规范围、关键限度、记录保留、签署、验证方案和放行条件，由客户质量体系结合预定用途批准。本课提供培训，不提供认证、审计结论或法律意见。</div>
+<button class="finish" aria-pressed="false">标记本章已学</button>
+</section>
+</main></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const key = 'gamp5-scada-training-v1';
+let state = {done:[],theme:'light',gaps:{},gapScope:'ems',gapSignature:'no',answers:{},submitted:false};
+function storageError(error){console.error('课程学习记录存储失败',error);$('storageStatus').textContent='浏览器学习记录不可用或格式异常。当前页面仍可学习和下载差距表，但进度可能无法保留。';}
+function validState(value){
+  const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  return object(value) && Array.isArray(value.done) && value.done.every(v => typeof v === 'string') &&
+    ['light','dark'].includes(value.theme) && ['ems','bio'].includes(value.gapScope) &&
+    ['yes','no'].includes(value.gapSignature) && object(value.gaps) &&
+    Object.values(value.gaps).every(v => object(v) && ['unknown','missing','partial','ready','external','na'].includes(v.status) && typeof v.note === 'string') &&
+    object(value.answers) && Object.values(value.answers).every(v => Number.isInteger(v) && v >= 0 && v <= 2) && typeof value.submitted === 'boolean';
+}
+try{const raw=localStorage.getItem(key);if(raw){const saved=JSON.parse(raw);if(!validState(saved))throw new Error('无效的课程记录格式');state=saved;}}catch(error){storageError(error);}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch(error){storageError(error);}}
+const chapters=Array.from(document.querySelectorAll('.chapter'));
+const tocLinks=[];
+chapters.forEach(chapter=>{
+  const link=document.createElement('a');link.href='#'+chapter.id;link.textContent=chapter.dataset.title;$('toc').append(link);tocLinks.push(link);
+  const option=document.createElement('option');option.value=chapter.id;option.textContent=chapter.dataset.title;$('mobileNav').append(option);
+  chapter.querySelector('.finish').addEventListener('click',()=>{state.done=state.done.includes(chapter.id)?state.done.filter(id=>id!==chapter.id):[...state.done,chapter.id];updateProgress();save();});
+});
+function updateProgress(){
+  const count=chapters.filter(c=>state.done.includes(c.id)).length;
+  $('progressText').textContent=`已学 ${count} / ${chapters.length}`;$('courseProgress').value=count;
+  chapters.forEach((chapter,i)=>{const done=state.done.includes(chapter.id);tocLinks[i].classList.toggle('done',done);const button=chapter.querySelector('.finish');button.setAttribute('aria-pressed',String(done));button.textContent=done?'✓ 已学 · 点击取消':'标记本章已学';});
+}
+$('mobileNav').addEventListener('change',()=>{$($('mobileNav').value).scrollIntoView();});
+const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(visible.length){const id=visible[0].target.id;tocLinks.forEach(link=>{const active=link.hash==='#'+id;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});$('mobileNav').value=id;}},{rootMargin:'-80px 0px -35% 0px',threshold:[0,.1,.3]});
+chapters.forEach(c=>observer.observe(c));
+document.documentElement.dataset.theme=state.theme;
+$('themeBtn').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=state.theme;save();});
+const scenarios={
+  office:'通常可为非 GxP：前提是仅办公舒适性 / 能耗展示，不承担 GMP 环境控制、正式质量记录或质量决策。需记录排除理由；用途一旦改变，应重新评估。',
+  ems:'通常 GxP 相关：洁净区质量记录、超限与缺口、趋势和审核属于重点。明确与 BMS 的边界，校准与采样计划由现场负责；SCADA 不替代微生物监测与污染控制策略。',
+  cold:'若保存药品、关键原料或用于受监管判断，通常 GxP 相关；研究样品要看实际用途。重点是温度超限、传感器校准、断网 / 断电、升级通知和记录长期保留。',
+  bio:'GMP 生产用途通常 GxP 相关：除数据完整性，还关注配方批准 / 版本、批次、顺序、关键命令、联锁及异常恢复；另有设备 / 工艺验证，不由 CSV 替代。'
+};
+const markets={
+  cn:'中国：核对 GMP 及《计算机化系统》《确认与验证》附录，结合现场适用要求；不是仅满足海外 Part 11 就够了。',
+  eu:'欧盟人用药：核对 EU GMP Annex 11 / 15；无菌生产关注 Annex 1，生物药与先进治疗产品分别核对 Annex 2 / Part IV。',
+  us:'美国：先确认底层 CGMP 记录要求及电子记录 / 电子签署用途，再判断 Part 11 范围；不能因为客户在美国就断言所有看板数据均适用 Part 11。'
+};
+function scopeResult(){$('scopeResult').textContent=scenarios[$('scenario').value]+' '+markets[$('market').value]+' '+($('extension').value==='custom'?'分类提示：平台组态与定制代码分别评估，自定义部分通常增加设计、代码及集成证据。':'分类提示：标准 SCADA 业务组态常按类别 4 评估；基础设施等组件分别分类，不能仅按产品名称判定。');}
+['scenario','market','extension'].forEach(id=>$(id).addEventListener('change',scopeResult));
+function riskResult(){
+  const s=Number($('severity').value),p=Number($('probability').value),d=Number($('detectability').value),controlled=$('riskControl').checked;
+  const rp=controlled?Math.max(1,p-1):p,rd=controlled?Math.max(1,d-2):d,rpn=s*rp*rd;
+  $('riskResult').textContent=`S=${s}，P=${rp}，D=${rd}；RPN=${rpn}。教学分层：${rpn>=40?'高关注':rpn>=15?'中关注':'较低乘积分值'}。${s===5?'严重性最高：仍须重点论证，不能仅凭低 RPN 放行。':''}${controlled?'模拟措施只降低 P / D，严重性不变；现场应以验证证据确认剩余风险。':'建议优先验证丢失检测、缓冲容量、补传和恢复，而不是只看正常趋势。'}`;
+}
+['severity','probability','detectability','riskControl'].forEach(id=>$(id).addEventListener('input',riskResult));
+let limit=10,alarmActive=false,acknowledged=false;
+function audit(event,detail){
+  const row=document.createElement('tr');
+  [new Date().toLocaleString('zh-CN',{hour12:false}),$('actor').value==='engineer'?'engineer-01':'operator-01',event,detail].forEach(value=>{const cell=document.createElement('td');cell.textContent=value;row.append(cell);});
+  $('auditRows').prepend(row);
+}
+function renderAlarm(){
+  const value=Number($('pressure').value),active=value<limit;
+  if(active!==alarmActive){audit(active?'低压差报警产生':'低压差恢复',`压差 ${value} Pa；当时低限 ${limit} Pa`);acknowledged=false;}
+  alarmActive=active;
+  $('alarmState').textContent=`当前 ${value} Pa · 低限 ${limit} Pa · ${alarmActive?'超限持续 · '+(acknowledged?'已确认（未恢复）':'未确认'):'当前正常 / 无活动低限报警'}。历史事件保留在下表。`;
+  $('ackAlarm').disabled=!alarmActive||acknowledged;
+  $('valueBar').setAttribute('width',String(value*28));$('limitLine').setAttribute('x1',String(40+limit*28));$('limitLine').setAttribute('x2',String(40+limit*28));
+}
+$('pressure').addEventListener('input',renderAlarm);
+$('ackAlarm').addEventListener('click',()=>{if(!alarmActive||acknowledged)return;acknowledged=true;audit('报警确认',`低压差仍为 ${$('pressure').value} Pa；确认不关闭质量偏差`);renderAlarm();});
+$('changeLimit').addEventListener('click',()=>{
+  const next=$('newLimit').valueAsNumber,reason=$('changeReason').value.trim();
+  if($('actor').value!=='engineer'){audit('拒绝操作（安全事件）','操作者无阈值修改权限');$('alarmMessage').textContent='拒绝：操作者无阈值修改权限。';return;}
+  if(!Number.isFinite(next)||!Number.isInteger(next)||next<1||next>20){$('alarmMessage').textContent='拒绝：阈值必须是 1–20 Pa 的整数。';return;}
+  if(!reason){$('alarmMessage').textContent='拒绝：请填写变更理由，不能匿名或无理由修改。';return;}
+  if(next===limit){$('alarmMessage').textContent='阈值未变化，不产生修改记录。';return;}
+  audit('阈值修改（审计）',`旧值 ${limit} Pa → 新值 ${next} Pa；理由：${reason}`);limit=next;$('alarmMessage').textContent='模拟变更已记录；真实项目还需批准与变更控制。';renderAlarm();
+});
+$('resetAlarm').addEventListener('click',()=>{limit=10;alarmActive=false;acknowledged=false;$('pressure').value='12';$('actor').value='operator';$('newLimit').value='10';$('changeReason').value='';$('auditRows').replaceChildren();$('alarmMessage').textContent='培训实验已重置（真实系统不得这样清空审计）。';renderAlarm();});
+const gaps=[
+  {id:'qms',name:'受控 SDLC / 缺陷 / 发布证据',priority:'P0',owner:'平台供应商'},
+  {id:'access',name:'唯一身份、分权与账户生命周期',priority:'P0',owner:'平台 + 客户 IT / SOP'},
+  {id:'audit',name:'关键记录 / 配置审计及审核支持',priority:'P0',owner:'平台 + QA'},
+  {id:'capture',name:'质量码、时间、缓存、补传、缺口',priority:'P0',owner:'平台 + 网关 / 自动化'},
+  {id:'records',name:'完整记录 / 元数据导出与长期检索',priority:'P0',owner:'平台 + 记录所有者'},
+  {id:'restore',name:'受保护备份、恢复与 RPO / RTO 证据',priority:'P0',owner:'平台 + 客户 IT'},
+  {id:'config',name:'配置版本、变更审批与回归证据',priority:'P0',owner:'平台 + 集成商 / QA'},
+  {id:'alarm',name:'报警确认 / 恢复、抑制与质量偏差衔接',priority:'P0',owner:'平台 + 现场 SOP'},
+  {id:'interface',name:'端到端接口 / 来源 / 完整性测试',priority:'P0',owner:'平台 + 集成商'},
+  {id:'operations',name:'权限 / 审计复核、定期评价与退出',priority:'P1',owner:'客户 + 供应商支持'},
+  {id:'batch',name:'批准配方、批次关联、联锁 / 命令',priority:'P0',owner:'平台 + PLC / MES / 自动化',scope:'bio'},
+  {id:'signature',name:'电子签名与固定记录版本关联',priority:'P0',owner:'承担签署的系统 + 客户身份流程',signature:true}
+];
+const statuses={unknown:'未评估',missing:'缺失',partial:'部分具备',ready:'已具备并有证据',external:'外部实现并验证',na:'不适用（需理由）'};
+function visibleGaps(){return gaps.filter(g=>(!g.scope||g.scope===state.gapScope)&&(!g.signature||state.gapSignature==='yes'));}
+function gapValue(id){return state.gaps[id]||{status:'unknown',note:''};}
+function renderGaps(){
+  $('gapRows').replaceChildren();visibleGaps().forEach(g=>{
+    const value=gapValue(g.id),row=document.createElement('tr'),name=document.createElement('td');name.textContent=`${g.priority} · ${g.name}（${g.owner}）`;row.append(name);
+    const statusCell=document.createElement('td'),select=document.createElement('select');select.className='gap-select';select.setAttribute('aria-label',g.name+'状态');
+    Object.entries(statuses).forEach(([id,text])=>{const option=document.createElement('option');option.value=id;option.textContent=text;select.append(option);});select.value=value.status;statusCell.append(select);row.append(statusCell);
+    const noteCell=document.createElement('td'),input=document.createElement('input');input.type='text';input.className='gap-note';input.maxLength=500;input.value=value.note;input.setAttribute('aria-label',g.name+'证据或理由');input.placeholder='版本、测试 ID、责任人 / 理由';noteCell.append(input);row.append(noteCell);
+    const update=()=>{state.gaps[g.id]={status:select.value,note:input.value};gapSummary();save();};select.addEventListener('change',update);input.addEventListener('input',update);$('gapRows').append(row);
+  });gapSummary();
+}
+function gapSummary(){
+  const current=visibleGaps(),closed=current.filter(g=>{const v=gapValue(g.id);return ['ready','external','na'].includes(v.status)&&v.note.trim();});
+  const unresolved=current.filter(g=>!closed.includes(g));
+  $('gapResult').textContent=`评估记录填写完成 ${closed.length}/${current.length}（${Math.round(closed.length/current.length*100)}%）。待落实：${unresolved.length?unresolved.map(g=>g.name).join('；'):'填写项已闭合，但仍需质量审核与验证批准，不能据此宣告合规。'}。P0 为本课建议的质量风险优先级，不是法规术语。`;
+}
+$('gapScope').value=state.gapScope;$('gapSignature').value=state.gapSignature;
+['gapScope','gapSignature'].forEach(id=>$(id).addEventListener('change',()=>{state[id]=$(id).value;renderGaps();save();}));
+$('resetGap').addEventListener('click',()=>{state.gaps={};renderGaps();save();});
+$('downloadGap').addEventListener('click',()=>{
+  const report={title:'GAMP 5 SCADA 培训差距评估',generatedAt:new Date().toISOString(),scope:state.gapScope,electronicSignature:state.gapSignature,notice:'教学自评，不是认证或法规符合率；不适用及外部实现需项目确认。',items:visibleGaps().map(g=>({...g,...gapValue(g.id)}))};
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='gamp5-scada-gap-assessment.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+const questions=[
+  {q:'客户问：买了你的软件就完成 GAMP 5 合规了吗？',a:['是，有审计日志即可','否，还需用途、风险、现场验证与运行管理','是，做一次 FAT 即可'],correct:1,e:'GAMP 5 是指导方法，不是装机认证。产品、实施、人员与 SOP 共同控制风险。'},
+  {q:'标准 SCADA 组态里加入自研批次计算脚本，应如何处理？',a:['整套一律类别 3','平台属于类别 4，因此脚本无需测试','组件分别评估，定制部分补设计与代码 / 集成证据'],correct:2,e:'分类是工作量规划工具；混合组件要分别评估，类别不代替风险判断。'},
+  {q:'压差报警被操作者确认后意味着什么？',a:['表示已看到，不代表恢复或质量偏差关闭','环境已恢复正常','历史超限可删除'],correct:0,e:'发生、确认、恢复是不同状态；质量调查与偏差处置是另一个流程。'},
+  {q:'美国客户的办公能耗看板是否必然适用 Part 11？',a:['所有软件都适用','只要存数据库就适用','需按底层记录要求与用途判断，不是自动适用'],correct:2,e:'Part 11 范围与适用 FDA 记录要求和电子记录 / 签署用途相关。'},
+  {q:'哪个最接近受控审计追踪？',a:['可被管理员任意删除的文本日志','保护旧 / 新值、身份、时间、理由和记录关联，并支持审核','只保存当前数值的趋势图'],correct:1,e:'关键变化必须可重建且不掩盖原始记录；审核与特权访问管理也不可缺。'},
+  {q:'断网时界面一直显示最后一次正常值，应怎么改？',a:['标记陈旧 / 失效并报警，按规格缓存、补传和核对','每秒复制旧值作为新记录','只隐藏通信状态'],correct:0,e:'旧值不能冒充有效新采样；缺口不得伪造，必须识别和调查。'},
+  {q:'主备服务器实时复制，是否可以不备份？',a:['可以，已经冗余','不可以，误删也可能同步，需要独立恢复与归档策略','只要服务器不关机就行'],correct:1,e:'高可用解决故障服务连续性，不等于历史误删保护、灾难恢复或长期归档。'},
+  {q:'风险 S=5、P=1、D=1，是否可凭低乘积免测？',a:['可以，RPN 低','可以，类别 4 就免测','不可以，严重质量影响仍需控制证据与重点论证'],correct:2,e:'不能让数学乘积掩盖严重危害；测试程度取决于完整风险评估。'},
+  {q:'每条传感器记录都必须手工电子签名吗？',a:['不必自动如此；按签署用途决定，自动数据要有来源与完整性','必须逐点签名','有用户名字段就已满足签名'],correct:0,e:'电子签名适用于具体签署行为，不等于登录或每次自动采样。'},
+  {q:'受监管生产系统上线后安装补丁，应怎么做？',a:['任何补丁都永久禁止','评估影响，按风险测试、批准、实施并保留证据','供应商说安全就直接自动更新'],correct:1,e:'补丁和配置变更需保持验证状态；风险管理不是拒绝所有更新。'},
+  {q:'SCADA 连到 MES 后，可以自动免除哪些责任？',a:['全部审计与数据保存','全部现场验证','不能自动免除；按记录归属和接口边界确认端到端控制'],correct:2,e:'MES 可承担签署 / 审查等工作，但 SCADA 数据来源与传输完整性仍要验证。'},
+  {q:'供应商 FAT 测试可否用于项目验证？',a:['可经评估复用，但现场变化与预定用途仍需确认','绝不能复用任何测试','有 FAT 就不需要 QA 批准'],correct:0,e:'合理利用供应商材料减少重复工作，不等于把最终验证责任交出去。'}
+];
+questions.forEach((item,i)=>{
+  const field=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=`${i+1}. ${item.q}`;field.append(legend);
+  item.a.forEach((text,j)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='q'+i;input.value=String(j);input.checked=state.answers[i]===j;input.addEventListener('change',()=>{state.answers[i]=j;state.submitted=false;clearQuizResults();save();});label.append(input,document.createTextNode(' '+text));field.append(label);});
+  const explanation=document.createElement('p');explanation.className='explanation';explanation.hidden=true;field.append(explanation);$('quizQuestions').append(field);
+});
+function clearQuizResults(){document.querySelectorAll('.explanation').forEach(e=>{e.hidden=true;e.textContent='';});$('quizResult').textContent='答案已更新，请提交查看解析。';}
+function gradeQuiz(){
+  let score=0,answered=0;questions.forEach((item,i)=>{const answer=state.answers[i],correct=answer===item.correct;if(answer!==undefined)answered++;if(correct)score++;const e=document.querySelectorAll('.explanation')[i];e.hidden=false;e.className='explanation '+(correct?'correct':'incorrect');e.textContent=`${answer===undefined?'未作答':correct?'正确':'需复习'} · 正确答案：${item.a[item.correct]}。${item.e}`;});
+  $('quizResult').textContent=`已作答 ${answered}/${questions.length}；答对 ${score}/${questions.length}。${score===questions.length?'很好！下一步用真实产品证据完成差距评估。':'根据解析复习，可修改答案后重新提交。'}成绩不构成认证。`;
+}
+$('quiz').addEventListener('submit',event=>{event.preventDefault();state.submitted=true;gradeQuiz();save();});
+$('resetQuiz').addEventListener('click',()=>{state.answers={};state.submitted=false;$('quiz').reset();document.querySelectorAll('#quiz input').forEach(input=>input.checked=false);clearQuizResults();$('quizResult').textContent='尚未提交';save();});
+updateProgress();scopeResult();riskResult();renderAlarm();renderGaps();if(state.submitted)gradeQuiz();
+</script>
+</body>
+</html>

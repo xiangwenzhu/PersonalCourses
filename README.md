@@ -8,6 +8,8 @@
 
 | 课程 | 主题 | 文件 |
 | --- | --- | --- |
+| GAMP 5 × 制药 SCADA：流程规范与产品能力 | 制药工程 · GAMP 5 / SCADA | [gamp5-scada-course.html](./gamp5-scada-course.html) |
+| GAMP5 第二版实战课（第 1 课：GAMP5 是什么） | 制药工程 · GAMP5 第二版 | [01-what-is-gamp5/lesson.html](./互动课程/GAMP5第二版/01-what-is-gamp5/lesson.html) |
 | 快速傅里叶变换（FFT） | 信号处理 · 数学 | [fft-course.html](./fft-course.html) |
 | Pi Agent 入门到进阶 | AI Agent · 工程实践 | [pi-agent-course.html](./pi-agent-course.html) |
 | 邓普顿的逆向投资方法 | 投资 · 金融 | [templeton-course.html](./templeton-course.html) |
