@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 03 · 上下文与 N-gram</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+/* ---- 本课定制：N-gram 探索器 ---- */
+.ng-ctrl{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.ng-ctrl label{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.ng-ctrl select,.ng-ctrl input{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:14px;font-family:inherit}
+.ng-ctrl input{flex:1;min-width:220px}
+.ng-ex{font-size:14px;color:var(--muted);margin-bottom:6px}
+.chip{padding:4px 12px;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--text);cursor:pointer;margin:3px 6px 3px 0;font-size:14px;font-family:inherit}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.ng-out{min-height:52px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);margin:8px 0}
+.hint{color:var(--muted);font-size:14px}
+.cand-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.cand-word{width:70px;font-weight:600;text-align:right;flex:none;font-size:15px}
+.cand-track{flex:1;height:20px;background:var(--bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.cand-fill{display:block;height:100%;background:var(--primary-soft-strong,#c7d2fe)}
+[data-theme="dark"] .cand-fill{background:#4338ca}
+.cand-pct{width:52px;font-size:13px;color:var(--muted);flex:none}
+.ng-cov{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.8}
+.ng-cov b{color:var(--text)}
+.ng-msg{padding:10px 14px;border-radius:10px;font-size:14.5px}
+.ng-msg.oov{background:var(--bad-soft);color:var(--bad)}
+.ng-msg.miss{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+[data-theme="dark"] .ng-msg.miss{background:#3a3414;color:#f1eec2}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 3 讲：上下文与 N-gram</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：同一个词，不同的未来">
+      <h2>开场：同一个词，不同的未来</h2>
+      <p class="tldr">只看前 1 个词猜不准；<b>看的上文越多、越相关，候选越集中</b>。上下文（Context）是预测的头号原料。</p>
+
+      <p>玩一轮新接龙。只给你两个字——「苹果」——猜下一个词：</p>
+      <p>「很甜」？「手机」？「派」？都有可能，你拿不准。现在补上上文再看：</p>
+      <table>
+        <tr><th>上文</th><th>下一个词的候选</th></tr>
+        <tr><td>（无）　苹果＿＿</td><td>很甜 / 手机 / 派 / 醋……都有可能</td></tr>
+        <tr><td>新款苹果发布了，这次的＿＿</td><td>手机 / 电脑（水果出局）</td></tr>
+        <tr><td>苹果派烤好了，满屋都是＿＿</td><td>香味 / 奶香（科技出局）</td></tr>
+      </table>
+      <p>词没变，变的是<mark>上文</mark>。上文越长、越相关，候选就越集中，猜得就越准。第 1 讲的接龙机其实已经在用上文了——只不过它每次只看 1 个词。看得多，就一定猜得准吗？看得多，查表就存得下吗？这正是本讲的问题。</p>
+
+      <div class="key">上下文（Context）= 用来做判断的前文。接下来你会看到：一味地「多看上文」会把查表法逼进死胡同——这个死胡同，正是后面所有新技术的出发点。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="统计学家的办法：N-gram 查表">
+      <h2>统计学家的办法：N-gram 查表</h2>
+      <p>怎么把「看得多」变成可操作的规则？上世纪的语言学家和工程师用的是最直接的办法：<b>查表</b>。这套方法叫 N-gram（N 元语法），规则只有一句话：<mark>预测时只看前 n−1 个词</mark>。</p>
+      <table>
+        <tr><th>模型</th><th>看多少上文</th><th>怎么预测</th></tr>
+        <tr><td>1-gram</td><td>不看</td><td>直接推荐全局最常出现的词</td></tr>
+        <tr><td>2-gram</td><td>前 1 个词</td><td>查「历史上它后面跟过什么」</td></tr>
+        <tr><td>3-gram</td><td>前 2 个词</td><td>查「这对搭档后面跟过什么」</td></tr>
+      </table>
+      <p>表从哪来？还是统计——把语料里所有相邻组合各数一遍（跟第 1 讲接龙机做的事完全一样）。顺便说一句，这套老技术今天还在工作：输入法打拼音时的「联想词」，就是 n-gram 的近亲。</p>
+
+      <div class="widget" id="ngDemo">
+        <div class="widget-title">N-gram 探索器 · 同一本「小猫语料」</div>
+        <div class="ng-ctrl">
+          <label>模型：
+            <select id="ngN">
+              <option value="1">1-gram（不看上文）</option>
+              <option value="2" selected>2-gram（看前 1 个词）</option>
+              <option value="3">3-gram（看前 2 个词）</option>
+            </select>
+          </label>
+          <input id="ngCtx" placeholder="输入上文（用空格分隔，如：小猫 追）">
+        </div>
+        <div class="ng-ex">快捷尝试：
+          <button class="chip" data-ctx="小猫 追" data-n="2">小猫 追＿＿</button>
+          <button class="chip" data-ctx="球 滚" data-n="2">球 滚＿＿</button>
+          <button class="chip" data-ctx="窗台 上" data-n="3">窗台 上＿＿</button>
+          <button class="chip" data-ctx="小狗 追" data-n="2">小狗 追＿＿（语料里没有）</button>
+        </div>
+        <div class="ng-out" id="ngOut"></div>
+        <div class="ng-cov" id="ngCov"></div>
+      </div>
+
+      <h3>观察点（建议每条都亲手试一次）</h3>
+      <p><b>1.</b> 输入「小猫 追」，在 2-gram 和 3-gram 之间切换：候选概率完全不同——看得越多，判断越精准。这就是上下文的力量。</p>
+      <p><b>2.</b> 点「小狗 追＿＿（语料里没有）」：2-gram 直接空白。更有趣的是切到 <b>1-gram</b>——它依然自信地推荐「牛奶」！因为它根本不看上文，管你前文是什么。</p>
+      <p><b>3.</b> 你自己还能轻松接出「小猫 追＿＿」之外的无数句子，而表里没记录的组合它一律懵——下一章解释为什么这是致命的。</p>
+      <p><b>4.</b> 看底部统计：语料才 40 来句，2-gram 已见过几百种组合、3-gram 上千种。这还只是 60 来个词的小词表——把词表换成真实模型的 5 万，数字会爆到天文量级。</p>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="查表的两大死穴">
+      <h2>查表的两大死穴</h2>
+
+      <h3>死穴一：表格爆炸</h3>
+      <p>真实模型的词表约有 5 万个 token。查表法的表格要给「每一种上文组合 × 每一个候选词」留格子：</p>
+      <table>
+        <tr><th>模型</th><th>理论格子数（词表 V = 5 万）</th><th>什么概念</th></tr>
+        <tr><td>2-gram</td><td>V² ≈ 2.5×10<sup>9</sup>（25 亿）</td><td>勉强能存，但绝大多数格子是空的</td></tr>
+        <tr><td>3-gram</td><td>V³ ≈ 1.25×10<sup>14</sup>（125 万亿）</td><td>存不下</td></tr>
+        <tr><td>4-gram</td><td>V⁴ ≈ 6.25×10<sup>18</sup></td><td>彻底没戏</td></tr>
+      </table>
+      <p>就算语料再大，绝大多数格子也<mark>永远是空的</mark>——因为语言偏偏是「无穷组合」的游戏。</p>
+
+      <h3>死穴二：没见过就不会</h3>
+      <p>看这句话：「小猫戴着墨镜，开着飞船去了月球。」每个词你都认识，整句话你从未见过——但你秒懂。</p>
+      <p>查表模型呢？它逐段去表里查，查不到就懵。语言的本质恰恰是：<b>用有限的词，做无限的组合</b>。查表把「见过的搭配」存下来，却抓不住「组合的规律」。真正的语言能力 = 掌握规律 + 重新组合，而不是背下所有搭配。</p>
+
+      <div class="warn">「记住了语料」≠「学会了语言」。检验方法很残忍但有效：喂一个没见过的组合，看它还会不会。</div>
+
+      <div class="analogy">查表像背题库，学习像理解方法。题库再大，也考不过出题人的想象力。</div>
+
+      <div class="key">两条死穴指向同一个出路：<b>不背搭配，学规律</b>——让模型从数据里把规律「压缩」进可调的参数里，遇到没见过的组合也能套用。怎么把词变成可计算的东西？下一讲从全课最温柔的数学课开始：向量。</div>
+
+      <div class="tip">小结：N-gram 证明了「多看上下文」有用，也暴露了查表的天花板——表格存不下、没见过就不会。突破它的钥匙，是接下来的向量、矩阵与学习。</div>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">1. 3-gram 在预测下一个词时，最多看几个词的上文？</p>
+        <button class="opt" data-fb="看 1 个词的是 2-gram——名字里的数字 = 上文长度 + 1。">1 个</button>
+        <button class="opt" data-fb="正确！3-gram 看前 2 个词（3 = 2 个上文词 + 1 个预测词）。名字里的 N 指整条片段的长度。">2 个</button>
+        <button class="opt" data-fb="这是最常见的误会：名字里的 3 指整条 n-gram 的长度，上文只占其中 2 个。">3 个</button>
+        <button class="opt" data-fb="查表法只能看固定长度的窗口——『看到全部上文』正是 Transformer 要解决的问题（第 7 讲起）。">全部上文</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">2. 词表 V = 5 万时，2-gram 的理论表格大约有多少格子？</p>
+        <button class="opt" data-fb="这是 V 本身，不是 V²。表格是『上文 × 候选』的二维结构。">5 万</button>
+        <button class="opt" data-fb="少算了——5 万×5 万 = 25 亿，不是 2500。">2,500</button>
+        <button class="opt" data-fb="正确！V² = 5 万 × 5 万 = 2.5×10⁹（25 亿）。3-gram 更夸张：V³ ≈ 125 万亿。">约 25 亿</button>
+        <button class="opt" data-fb="这是 3-gram（V³）的量级。2-gram 是 V²。">约 125 万亿</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">3. 语料里从未出现过「小狗」。2-gram 面对「小狗 追＿＿」会怎么做？</p>
+        <button class="opt" data-fb="那是 1-gram 的行为——实验里能看到，1-gram 确实不看上文瞎推荐，但 2-gram 是要查表的，查不到就是查不到。">按全局词频随便推荐一个</button>
+        <button class="opt" data-fb="正确！表里没有这个前词的任何记录，它无法给出有依据的预测（实际系统只能瞎猜或退到低阶模型）。">查不到任何记录，无法给出有依据的预测</button>
+        <button class="opt" data-fb="查表模型的表在训练后就固定了，运行时不会学任何新东西。">现场学习「小狗」的用法，下次就会了</button>
+        <button class="opt" data-fb="它不会崩溃，只是给出毫无依据的结果——这反而更危险，因为看起来还在正常回答。">直接报错崩溃</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">4. 为什么说查表法注定「不理解」语言？</p>
+        <button class="opt" data-fb="查询速度根本不是瓶颈，问题是表的内容。">因为表太大，查起来太慢</button>
+        <button class="opt" data-fb="正确！语言 = 用有限的词做无限的组合。表格只能覆盖见过的搭配，永远追不上组合的速度，无法泛化。">语言是无限组合，表格只能存见过的搭配，遇到新组合就失灵</button>
+        <button class="opt" data-fb="组合爆炸的速度远超存储的增长——这题做完上面第 2 题就有感觉了。">硬盘不够就多买几块，总能装下</button>
+        <button class="opt" data-fb="方法无关硬件——查表这个思路本身决定了它抓不住「规律」。">因为查表模型不用电脑</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <h3>下一讲</h3>
+      <p>查表行不通，出路是「学规律」。学的第一步，是把词变成能计算的数字——<b>第 4 讲《数学补给①：向量》</b>。请放心：这是全课最温柔的数学课，只需要「一串数字」和「画箭头」两个概念，配合拖一拖箭头的画板实验。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>本讲是全课程的枢纽：</b>它回答「为什么需要学习」。最有效的讲法是让孩子在探索器里亲手点「小狗 追＿＿」那个按钮，亲眼看到 2-gram 空白、而他自己却能秒答——结论让他自己说出来，比直接告诉他有效十倍。</p>
+        <p><b>孩子最常问的问题：</b>「大模型是不是就是一个更大的查表？」——不是。查表把搭配原样存进表里；现代模型把规律压缩进参数里，能泛化到没见过的组合。有趣的是，第 7 讲的注意力机制某种意义上是一种「学出来的、可微分的查表」——到时候可以回收这个问题。另一个常问：「输入法的联想算 AI 吗？」——算 n-gram 的近亲，曾经的主流技术；可以让孩子对比输入法联想的「笨」和实验器行为的一致性。</p>
+        <p><b>容易卡住的地方：</b>「为什么 5 万词表要 25 亿格子」——回到乘法本身：每种上文都要给每个候选词留一格，5 万 × 5 万。让他算一遍 2-gram、3-gram 的数字，震惊感就是理解。</p>
+        <p><b>本讲验收标准：</b>能说出 n-gram 的两个死穴（表格爆炸、没见过就不会），并能举一个「词都认识、整句没见过」的例子。做到就可以进第 4 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-02-tokenization.html">← 第 2 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<span class="dim">第 4 讲 · 向量（制作中）</span></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= N-gram 探索器 ================= */
+(() => {
+  const CORPUS = [
+    '小猫 追 蝴蝶 。','小猫 追 球 。','小猫 看 蝴蝶 。','小猫 喝 牛奶 。','小猫 喝 水 。',
+    '小猫 爬 树 。','小猫 睡 觉 了 。','小猫 睡 在 窗台 上 。','小猫 跳 上 沙发 。','小猫 跳 下 沙发 。',
+    '小猫 蹭 主人 的 腿 。','小猫 玩 毛线 球 。','小猫 玩 球 。','小猫 闻 了 闻 花 。','小猫 打 了 个 哈欠 。',
+    '小猫 醒 了 。','小猫 扑 向 逗猫棒 。','小猫 吓 了 一 跳 。','小猫 呼噜 呼噜 地 叫 。','小猫 蹲 在 窗台 上 看 蝴蝶 。',
+    '蝴蝶 飞 走 了 。','蝴蝶 飞 进 屋子 。','蝴蝶 落 在 窗台 上 。',
+    '球 滚 到 桌子 下 。','球 滚 到 沙发 下 。','球 弹 到 墙 上 。',
+    '毛线 球 滚 到 床 下 。',
+    '主人 回 家 了 。','主人 笑 了 。','主人 摸 了 摸 小猫 。','主人 给 小猫 倒 了 牛奶 。','主人 打开 窗户 。',
+    '主人 拿 起 逗猫棒 。','主人 轻 轻 拍 了 拍 小猫 。',
+    '阳光 洒 进 屋子 。','阳光 暖 暖 的 。',
+    '窗台 上 有 一 盆 花 。','花 香 香 的 。','牛奶 喝 完 了 。','水 喝 完 了 。','夜 深 了 。','小猫 睡 在 主人 身边 。'
+  ].map(s => s.split(/\s+/));
+
+  // g1: 全局词频；g2: 前词 -> 后词 -> 次数；g3: 前两词 -> 后词 -> 次数
+  const g1 = new Map(), g2 = new Map(), g3 = new Map();
+  const vocab = new Set();
+  for (const s of CORPUS) {
+    for (const w of s) { vocab.add(w); g1.set(w, (g1.get(w) || 0) + 1); }
+    for (let i = 0; i < s.length - 1; i++) {
+      if (!g2.has(s[i])) g2.set(s[i], new Map());
+      const m = g2.get(s[i]);
+      m.set(s[i+1], (m.get(s[i+1]) || 0) + 1);
+    }
+    for (let i = 0; i < s.length - 2; i++) {
+      const key = s[i] + ' ' + s[i+1];
+      if (!g3.has(key)) g3.set(key, new Map());
+      const m = g3.get(key);
+      m.set(s[i+2], (m.get(s[i+2]) || 0) + 1);
+    }
+  }
+  const V = vocab.size;
+  const bgCount = [...g2.values()].reduce((a, m) => a + m.size, 0);
+  const tgCount = [...g3.values()].reduce((a, m) => a + m.size, 0);
+  const loc = n => n.toLocaleString('zh-CN');
+
+  const root = document.getElementById('ngDemo');
+  if (!root) return;
+  const sel = document.getElementById('ngN');
+  const ctxIn = document.getElementById('ngCtx');
+  const out = document.getElementById('ngOut');
+  const cov = document.getElementById('ngCov');
+
+  cov.innerHTML = `本语料词表 V = <b>${V}</b> 个 token ｜ 2-gram 理论格子 V² = ${loc(V * V)}，实际有记录的组合 <b>${loc(bgCount)}</b> 个 ｜ 3-gram 理论格子 V³ = ${loc(V ** 3)}，实际有记录 <b>${loc(tgCount)}</b> 个`;
+
+  function bars(ds) {
+    return ds.map(d => `
+      <div class="cand-row">
+        <span class="cand-word">${d.w}</span>
+        <span class="cand-track"><span class="cand-fill" style="width:${Math.max(d.p * 100, 4).toFixed(0)}%"></span></span>
+        <span class="cand-pct">${(d.p * 100).toFixed(0)}% · ${d.c}次</span>
+      </div>`).join('');
+  }
+
+  function render() {
+    const n = +sel.value;
+    const toks = ctxIn.value.trim().split(/\s+/).filter(Boolean);
+
+    if (n === 1) {
+      const tot = CORPUS.reduce((a, s) => a + s.length, 0);
+      const ds = [...g1.entries()].map(([w, c]) => ({w, c, p: c / tot})).sort((a, b) => b.c - a.c).slice(0, 8);
+      out.innerHTML = '<div class="hint">1-gram 完全不看上文：不管你输入什么，它都推荐同一批全局高频词（试试在输入框里乱写一通，它照样推荐「牛奶」）。</div>' + bars(ds);
+      return;
+    }
+
+    const need = n - 1;
+    if (toks.length < need) {
+      out.innerHTML = `<div class="hint">${n}-gram 需要先输入 ${need} 个词的上文（用空格分隔），或点上面的快捷按钮。</div>`;
+      return;
+    }
+    const oov = toks.find(t => !vocab.has(t));
+    if (oov) {
+      out.innerHTML = `<div class="ng-msg oov">语料里根本没有「${oov}」这个词——${n}-gram 表里这一行是<b>空白</b>。没见过，就不会。你却轻松知道后面大概接什么（比如「跑」「叫」），这就是查表和理解的差距。</div>`;
+      return;
+    }
+    const key = toks.slice(-need).join(' ');
+    const m = (n === 2 ? g2.get(key) : g3.get(key));
+    if (!m || !m.size) {
+      out.innerHTML = `<div class="ng-msg miss">表里没有「${key}」这个${n === 2 ? '前词' : '上文组合'}的记录——它从未在语料中出现过，查表模型只能干瞪眼。而你能轻松接龙，因为你在用规律，不是查表。</div>`;
+      return;
+    }
+    const tot = [...m.values()].reduce((a, b) => a + b, 0);
+    const ds = [...m.entries()].map(([w, c]) => ({w, c, p: c / tot})).sort((a, b) => b.c - a.c);
+    out.innerHTML = `<div class="hint">「${key}」在语料中出现过 ${tot} 次，其后各候选：</div>` + bars(ds);
+  }
+
+  sel.addEventListener('change', render);
+  ctxIn.addEventListener('input', render);
+  root.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    sel.value = c.dataset.n;
+    ctxIn.value = c.dataset.ctx;
+    render();
+  });
+  ctxIn.value = '小猫 追';
+  render();
+})();
+</script>
+</body>
+</html>

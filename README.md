@@ -36,6 +36,10 @@
 | 大模型微调 · 第 3 课：数据工程与 SFT 实战 | AI 工程 · 大模型微调 | [llm-finetuning-03-data.html](./llm-finetuning-03-data.html) |
 | 大模型微调 · 第 4 课：训练机制与超参 | AI 工程 · 大模型微调 | [llm-finetuning-04-training.html](./llm-finetuning-04-training.html) |
 | 大模型微调 · 第 5 课：评估、对齐与上线 | AI 工程 · 大模型微调 | [llm-finetuning-05-alignment.html](./llm-finetuning-05-alignment.html) |
+| 大模型与 Transformer · 学习路径（系列入口页） | AI 工程 · 学习路线 | [llm-transformer.html](./llm-transformer.html) |
+| 大模型与 Transformer · 第 1 讲：猜下一个词的机器 | AI 工程 · 大模型入门 | [llm-transformer-01-next-word.html](./llm-transformer-01-next-word.html) |
+| 大模型与 Transformer · 第 2 讲：Token 与词表 | AI 工程 · 大模型入门 | [llm-transformer-02-tokenization.html](./llm-transformer-02-tokenization.html) |
+| 大模型与 Transformer · 第 3 讲：上下文与 N-gram | AI 工程 · 大模型入门 | [llm-transformer-03-context.html](./llm-transformer-03-context.html) |
 | 生信人的 Linux 命令行实战 | 生物信息学 · 工具链 | [bioinfo-linux-course.html](./bioinfo-linux-course.html) |
 | 生信文件格式完全指南：FASTA 到 VCF | 生物信息学 · 工具链 | [bioinfo-file-formats-course.html](./bioinfo-file-formats-course.html) |
 | 序列比对：从打分矩阵到 BLAST | 生物信息学 · 算法 | [bioinfo-alignment-course.html](./bioinfo-alignment-course.html) |

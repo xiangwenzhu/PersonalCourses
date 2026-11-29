@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 02 · Token 与词表</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+/* ---- 本课定制：BPE 实验室 ---- */
+.bpe-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-family:inherit;line-height:1.7;resize:vertical}
+.bpe-lab{display:flex;align-items:center;gap:12px;margin:12px 0 4px;font-size:14.5px}
+.bpe-lab input[type=range]{flex:1;accent-color:var(--primary)}
+.bpe-lab b{min-width:64px;color:var(--primary);font-variant-numeric:tabular-nums}
+.bpe-chips{min-height:52px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);margin:8px 0;line-height:2.2}
+.tokchip{display:inline-block;padding:2px 8px;margin:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:15px;color:var(--text)}
+.tokchip.t2{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);font-weight:600}
+.tokchip.t4{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.bpe-stats{font-size:14px;color:var(--muted);margin-top:6px}
+.bpe-stats b{color:var(--text)}
+.bpe-merges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;font-size:13.5px;max-height:220px;overflow:auto;padding:4px}
+.bpe-merges code{font-size:14px}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 2 讲：Token 与词表</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：电脑眼里的文字是什么样的">
+      <h2>开场：电脑眼里的文字是什么样的</h2>
+      <p class="tldr">模型不认识字，只认识数字。把文字<b>切成小片、编上号</b>的过程叫分词（Tokenization），每一片叫一个 token（词元）。</p>
+
+      <p>你在对话框里输入「我爱人工智能」，按下回车。在你看到任何回复之前，第一件事发生在你看不见的地方：</p>
+      <p>这句话被切成小片段，每一片被换成词表里的一个编号。比如可能是：<code>我 → 3712</code>，<code>爱 → 946</code>，<code>人工智能 → 10523</code>。</p>
+      <p>真正送进模型的，是 <code>[3712, 946, 10523]</code> 这串数字。模型从头到尾没有见过「字」——它眼里只有编号。第 1 讲说的「预测下一个词」，精确地说是<mark>预测下一个 token 的编号</mark>。</p>
+
+      <p>同一句话，其实有三种切法：</p>
+      <table>
+        <tr><th>切法</th><th>「我爱人工智能」</th><th>片数</th></tr>
+        <tr><td>按字切</td><td>我 / 爱 / 人 / 工 / 智 / 能</td><td>6</td></tr>
+        <tr><td>按词切</td><td>我 / 爱 / 人工智能</td><td>3</td></tr>
+        <tr><td>子词切（折中）</td><td>视词表而定，常用词整存、罕见词拆件</td><td>介于两者</td></tr>
+      </table>
+
+      <div class="key">token 是模型世界的「原子」。<b>怎么切</b>直接决定两件事：词表要有多大、每一片 token 携带多少信息。接下来看看三种切法各自的麻烦。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="三种切法的取舍">
+      <h2>三种切法的取舍</h2>
+
+      <h3>按字切：词表小，但一片太薄</h3>
+      <p>常用汉字就几千个，所以按字切的<b>词表最小</b>，而且永远不会遇到「没见过的字」。但代价是每一片携带的信息太少：「肺」字单独看，远不如「肺炎」一个词的信息量大。而且同样一句话被切得更碎、序列更长，处理起来更费劲。</p>
+
+      <h3>按词切：信息足，但词表会爆炸</h3>
+      <p>按词切每片信息足、序列短。但中文常用词就有十几万个；英文更麻烦，还有 run / runs / running 这种一家好几口的变形词。最要命的是<mark>新词无穷无尽</mark>：新的人名、新的产品名、新的网络热词每天都在诞生——固定大小的词表永远追不上。</p>
+
+      <h3>子词切（BPE）：高频整存、低频拆件</h3>
+      <p>折中方案叫<b>子词切分</b>，最流行的是 BPE（Byte Pair Encoding，字节对编码），GPT 系列用的正是它的变体。它的规则简单到可以写在一张便签上：</p>
+      <div class="key">BPE = 反复做一件事：<b>统计哪两个相邻片段最常一起出现，就把它们俩粘成一个新 token</b>。粘到词表够大为止。</div>
+      <p>「人工智能」在语料里出现成千上万次 → 很早就会被粘成一整块；某个生僻词从没被粘过 → 落到词表里时就拆成单字零件。英文同理：<code>unhappiness</code> 可能被切成 <code>un + happi + ness</code>。</p>
+
+      <div class="analogy">像攒乐高：常用的造型整块保存（「人工智能」），罕见的造型用小零件现场拼。零件永远够用——所以<mark>再新的词也难不倒它</mark>：把零件拼起来就行。</div>
+
+      <div class="warn">一个名场面的解释：为什么早期大模型数不清 strawberry 里有几个 r？因为在它眼里，<code>strawberry</code> 是 2–3 个 token 编号，字母 r 藏在 token 的<b>内部</b>——它从头到尾没有逐个字母看过这个词。这不是「笨」，是它看到的世界跟我们不一样。</div>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="交互实验：亲手跑一个 BPE">
+      <h2>交互实验：亲手跑一个 BPE</h2>
+      <p>下面的实验器是一个<b>真的 BPE</b>：它先从一段语料里学出合并规则（和真实模型一模一样的流程，只是语料小得多），再按学到的规则切你的输入。拖动滑块控制词表大小，看切分怎么从「全是单字」变成「常用词整块」。</p>
+
+      <div class="widget" id="bpeDemo">
+        <div class="widget-title">BPE 分词实验室 · 会自己从语料学规则</div>
+        <textarea id="bpeInput" class="bpe-input" rows="3">小猫追蝴蝶。人工智能正在改变世界。我的名字叫李小明。strawberry</textarea>
+        <label class="bpe-lab">词表大小（= 基础字 + 合并次数）：
+          <input type="range" id="bpeVocab" min="0" value="30">
+          <b id="bpeVocabVal"></b>
+        </label>
+        <div class="bpe-chips" id="bpeChips"></div>
+        <div class="bpe-stats" id="bpeStats"></div>
+        <details class="reveal">
+          <summary>已学到的合并规则（按学习顺序展开）</summary>
+          <div class="bpe-merges" id="bpeMerges"></div>
+        </details>
+      </div>
+
+      <h3>观察点（建议每条都亲手试一次）</h3>
+      <p><b>1.</b> 滑块拉到最左（词表最小）时，几乎一字一个 token。往右拖，「人工智能」「小猫」「主人」这些高频词会<mark>先</mark>被合并成整块——BPE 自动把「常用的」攒成大块，颜色越深代表片越长。</p>
+      <p><b>2.</b> 输入一个语料里绝对没有的词——你的名字、最新的网络热词——看它被拆成什么零件。真实模型遇到新词，也是这样现场拼装，永远不会卡住。</p>
+      <p><b>3.</b> 输入 <code>strawberry</code>：语料全是中文，没有可合并的字母组合，所以英文整词散成一个个字母——上一章「数不清 r」的名场面，眼见为实。</p>
+      <p><b>4.</b> 点开「已学到的合并规则」：每一条都是「统计频次 → 合并」一步学出来的，<b>没有任何语言学家参与</b>。GPT 的十几万条词表规则，就是这么自动学出来的放大版。</p>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="词表、编号与账单">
+      <h2>词表、编号与账单</h2>
+      <p>切好 token 之后，下一步是<b>查词表换编号</b>。词表就是一张目录：左边是 token，右边是编号，比如「猫 → 8217」。编号序列才真正进入模型——第 5 讲会看到，编号马上会变成「向量」。</p>
+      <p>token 还是 AI 世界的<b>计量单位</b>，两个地方都会用到它：</p>
+      <table>
+        <tr><th>场合</th><th>token 怎么用</th></tr>
+        <tr><td>上下文窗口</td><td>「模型一次能读多长」按 token 数计——第 21 讲的主角</td></tr>
+        <tr><td>API 计费</td><td>输入和输出都按 token 数收费；表达越精简，账单越便宜</td></tr>
+      </table>
+      <p>大致的换算感（不同模型差异很大，只求量级）：中文常用字约 1 字 ≈ 1 个 token（老模型可能 1.5–2 字/token），英文平均 1 token ≈ 0.75 个单词。<b>同样的内容，用不同语言写，花的 token 不一样。</b></p>
+
+      <div class="tip">小结：切分方式决定词表大小和信息密度；BPE 用「高频合并」自动找到折中点，新词永远能拼出来；token 是模型的原子，也是窗口和账单的单位。</div>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">1. 为什么不干脆按「词」建词表？</p>
+        <button class="opt" data-fb="切分本身的计算开销可以忽略，真正的问题出在词表上。">按词切太慢，电脑处理不过来</button>
+        <button class="opt" data-fb="正确！人名、产品名、网络热词每天都在诞生，固定词表永远追不上；子词方案靠拼零件，任何新词都表达得出来。">新词无穷无尽，词表永远追不上；子词能拼出任何新词</button>
+        <button class="opt" data-fb="恰恰相反——按词切的序列更短。是词表撑不住，不是序列太长。">按词切的 token 太多，超出模型上限</button>
+        <button class="opt" data-fb="英文同样可以按词切，麻烦一样：新词源源不断，还有 run/runs/running 这类变形词。">按词切没法处理英文</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">2. BPE 的每一步在学习什么？</p>
+        <button class="opt" data-fb="BPE 只做合并、从不删除；低频 token 会留在词表里备用。">把词表里出现最少的 token 删掉</button>
+        <button class="opt" data-fb="正确！统计哪两个相邻 token 最常一起出现，把它们粘成一个新 token，重复到词表够大。没有任何人工规则。">统计相邻 token 对的频次，合并最高频的一对，然后重复</button>
+        <button class="opt" data-fb="方向反了——BPE 是把高频短片段合并成更长的片段，不是替换。">按词典把长词替换成短词</button>
+        <button class="opt" data-fb="BPE 工作在原始文字上，不需要任何语言学预处理。">先把所有字转成拼音再合并</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">3. 按字切中文的主要缺点是什么？</p>
+        <button class="opt" data-fb="它有一个实打实的缺点，而且这个缺点正是按词切和子词切存在的理由。">没有缺点，按字切是最优方案</button>
+        <button class="opt" data-fb="说反了——按字切的词表反而是最小的（就几千个字）。">字太多，词表会爆炸</button>
+        <button class="opt" data-fb="正确！单字携带的信息太少（「肺」≠「肺炎」），而且同样一句话被切得更长，每一步要处理的序列更长。">单字信息量太薄，同样内容切出的序列更长</button>
+        <button class="opt" data-fb="按字切对中英文都能用——这是它的优点（永远不会遇到没见过的字），不是缺点。">按字切表示不了英文</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">4. 为什么早期大模型数不清 strawberry 里有几个 r？</p>
+        <button class="opt" data-fb="它在词表里（只是被切成几片）——问题不在认不认识，而在它看到的形态。">因为词表里没有 strawberry 这个词</button>
+        <button class="opt" data-fb="正确！在它眼里这是几个 token 编号，字母 r 藏在 token 内部——它从没逐个字母看过这个词。">它看到的是整个 token 的编号，字母藏在 token 内部，从没逐字母看过</button>
+        <button class="opt" data-fb="它读过海量英文文本，问题不在语料。">因为它没学过英文</button>
+        <button class="opt" data-fb="跟字母常见程度无关——任何被合并进 token 的字母序列，它都看不清内部结构。">因为 r 是生僻字母，训练数据太少</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <h3>下一讲</h3>
+      <p>现在模型认识字了，但还差一样东西。<mark>「新款苹果发布了」和「苹果派烤好了」里，苹果的下一个词完全不同</mark>——判断靠什么？靠上下文。下一讲《猜得更准的秘诀：上下文》，会解释为什么「多看前文」是猜得准的头号秘诀，以及最早的统计模型是怎么被上下文卡住的。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>先问孩子「电脑认识『猫』字吗？」——不认识，它只认电和数字。那「我爱人工智能」怎么变成数字？今天讲的就是这个翻译过程。然后直接进实验器玩。</p>
+        <p><b>实验效果最好的玩法：</b>让孩子输入自己的名字、班级同学的名字、最新的网络热词，看被拆成什么零件——每次都不一样，而且能直观体会「语料里没有的，就拆成零件」。输入 strawberry 看散成字母，是本讲的高光时刻。</p>
+        <p><b>孩子最常问的问题：</b>「为什么中文不按词切？」——真实模型两种形态都存在：GPT 系列的 BPE 常把中文切成一字一 token，新一代模型的词表更大、整词保存更多。本质都是「高频整存、低频拆件」，没有谁更高级。另一个常问：「token 怎么收费？」——API 按输入+输出的 token 数计费，所以表达精简 = 省钱，这也是练「把话说清楚」的实际动力。</p>
+        <p><b>容易卡住的误区：</b>孩子可能以为分词规则是语言学专家手工定的。要强调：BPE 的十几万条规则全部自动从数据里学出来，工程师只设定「词表多大」，其他交给统计。</p>
+        <p><b>本讲验收标准：</b>孩子能用一句话说出 BPE 的原理（高频相邻对合并），并能解释为什么再新的词也难不倒它（拆零件拼装）。做到就可以进第 3 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-01-next-word.html">← 第 1 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-03-context.html">第 3 讲 · 上下文 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= BPE 分词实验室 ================= */
+(() => {
+  const CORPUS = '小猫追蝴蝶。小猫喝牛奶。小猫睡在窗台上。主人给小猫倒了牛奶。主人摸了摸小猫。阳光洒进屋子。阳光暖暖的。蝴蝶落在窗台上。球滚到桌子下。小猫玩毛线球。小猫蹭主人的腿。主人笑了。小猫打了个哈欠。人工智能正在改变世界。大模型会预测下一个词。我们把文字切成一个个词元。模型学习数据里的规律。他们喜欢在沙发上晒太阳。小猫追着球跑。球弹到墙上。夜深了，小猫睡在主人身边。窗外下起了小雨。雨点打在玻璃上。猫是一种常见的宠物。狗也是一种常见的宠物。宠物让生活更有趣。学习是一件有趣的事。我们每天学习一点点。世界很大，宇宙更大。地球绕着太阳转。';
+
+  function trainBpe(text, maxMerges) {
+    let seq = [...text];
+    const merges = [];
+    for (let k = 0; k < maxMerges; k++) {
+      const cnt = new Map();
+      for (let i = 0; i < seq.length - 1; i++) {
+        const key = seq[i] + '\u0000' + seq[i+1];
+        cnt.set(key, (cnt.get(key) || 0) + 1);
+      }
+      let best = null, bc = 1;
+      for (const [key, c] of cnt) if (c > bc) { bc = c; best = key; }
+      if (!best) break;
+      const [a, b] = best.split('\u0000');
+      const out = [];
+      for (let i = 0; i < seq.length; i++) {
+        if (i < seq.length - 1 && seq[i] === a && seq[i+1] === b) { out.push(a + b); i++; }
+        else out.push(seq[i]);
+      }
+      seq = out;
+      merges.push([a, b, bc]);
+    }
+    return merges;
+  }
+
+  function applyBpe(text, merges) {
+    let seq = [...text];
+    for (const [a, b] of merges) {
+      const out = [];
+      for (let i = 0; i < seq.length; i++) {
+        if (i < seq.length - 1 && seq[i] === a && seq[i+1] === b) { out.push(a + b); i++; }
+        else out.push(seq[i]);
+      }
+      seq = out;
+    }
+    return seq;
+  }
+
+  const ALL_MERGES = trainBpe(CORPUS, 160);
+  const BASE = new Set([...CORPUS]).size;
+
+  const root = document.getElementById('bpeDemo');
+  if (!root) return;
+  const input = document.getElementById('bpeInput');
+  const slider = document.getElementById('bpeVocab');
+  const vocabVal = document.getElementById('bpeVocabVal');
+  const chipsEl = document.getElementById('bpeChips');
+  const statsEl = document.getElementById('bpeStats');
+  const mergesEl = document.getElementById('bpeMerges');
+
+  slider.max = ALL_MERGES.length;
+  slider.value = Math.min(30, ALL_MERGES.length);
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function render() {
+    const k = +slider.value;
+    const merges = ALL_MERGES.slice(0, k);
+    vocabVal.textContent = `${BASE} + ${k} = ${BASE + k}`;
+
+    const text = input.value;
+    const chars = [...text].length;
+    const tokens = applyBpe(text, merges);
+    chipsEl.innerHTML = tokens.length
+      ? tokens.map(t => {
+          const n = [...t].length;
+          const cls = n >= 4 ? 't4' : n >= 2 ? 't2' : '';
+          return `<span class="tokchip ${cls}">${esc(t)}</span>`;
+        }).join('')
+      : '<span class="hint">（输入为空）</span>';
+    const avg = tokens.length ? (chars / tokens.length).toFixed(2) : '0';
+    statsEl.innerHTML = `<b>${tokens.length}</b> 个 token ｜ <b>${chars}</b> 个字符 ｜ 平均每 token <b>${avg}</b> 个字符 ｜ 语料：${[...CORPUS].length} 字，基础字表 <b>${BASE}</b> 个`;
+
+    const shown = merges.slice(0, 80);
+    mergesEl.innerHTML = shown.map((m, i) =>
+      `<code>#${i + 1}  「${esc(m[0] + m[1])}」 = 「${esc(m[0])}」+「${esc(m[1])}」（合并 ${m[2]} 次）</code>`
+    ).join('') + (merges.length > shown.length ? `<code>… 共 ${merges.length} 条</code>` : '');
+  }
+
+  input.addEventListener('input', render);
+  slider.addEventListener('input', render);
+  render();
+})();
+</script>
+</body>
+</html>

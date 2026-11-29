@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer · 系列入口</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;--warn:#f59e0b;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--l6:#f59e0b;--l7:#64748b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar a.back{font-size:14px;color:var(--primary);text-decoration:none;white-space:nowrap}
+.topbar a.back:hover{text-decoration:underline}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+.hero{margin-bottom:22px}
+.hero h2{margin:0 0 8px;font-size:26px}
+.hero p{margin:0;color:var(--muted);max-width:70ch}
+.hero .lead{margin-top:10px}
+.hero .lead b{color:var(--primary)}
+.hero mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] .hero mark{background:#6b5d1f}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:14px}
+.stat b{font-size:17px;color:var(--primary);margin-right:4px}
+/* path map */
+.path{margin-top:26px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px}
+.path h3{margin:0 0 4px;font-size:18px}
+.path>p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.map{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 0}
+.mnode{flex:1;min-width:150px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding:14px 10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);text-decoration:none;color:var(--text)}
+.mnode:hover{border-color:var(--primary)}
+.mnode.core{border-color:var(--primary);border-width:1.5px;background:var(--primary-soft)}
+.mnode .lv{font-size:11px;font-weight:700;color:#fff;padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.mnode .t{font-weight:700;font-size:14.5px;line-height:1.4}
+.mnode .d{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.marrow{align-self:center;color:var(--muted);font-size:18px;padding:0 8px;flex:none}
+@media(max-width:860px){.map{flex-direction:column}.marrow{transform:rotate(90deg);padding:4px 0}}
+/* stages & cards */
+.stage{margin-top:30px}
+.stage>h3{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 4px}
+.stage>h3 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.stage>p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px 22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--primary)}
+.card .tag{align-self:flex-start;font-size:12px;padding:2px 10px;border-radius:99px;font-weight:600;color:#fff}
+.tag.b{background:var(--l4)}.tag.x{background:var(--l6)}.tag.e{background:var(--l7)}
+.card h3{margin:0;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+.card .more{font-size:14px;color:var(--primary);font-weight:600}
+.card.todo{opacity:.55}
+.card.todo:hover{border-color:var(--border)}
+.soon{font-size:13px;color:var(--muted);font-weight:600}
+/* quiz */
+.selftest{margin-top:34px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 28px}
+.selftest h3{margin:0 0 4px;font-size:18px}
+.selftest>p{margin:0 0 6px;color:var(--muted);font-size:14px}
+.selftest .guide{font-size:14px;padding:10px 14px;border-radius:10px;background:var(--primary-soft);border:1px solid var(--primary);display:none;margin:14px 0 4px}
+.selftest .guide.show{display:block}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:16px 18px;margin:16px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 "}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.6}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="index.html">← 返回课程库</a>
+  <h1>大模型与 Transformer · 学习路径</h1>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>大模型与 Transformer · 从零到一</h2>
+    <p>这门课写给零基础的高中生：不需要学过线性代数或微积分，数学在用到的前一讲随用随补。全程只用一个问题串起一切——<mark>ChatGPT 到底是怎么把话一句一句说出来的？</mark>我们从这个最直觉的问题出发，亲手拼出一台 Transformer，最后看看它在现实世界里的样子。</p>
+    <p class="lead">每讲 30 分钟：开场问题 3 分钟 → 讲解 10 分钟 → <b>交互实验 10 分钟</b> → 小测验 5 分钟 → 预告 2 分钟。每天一讲，四个月不用，一个月出头刚好走完必修部分。全课只有 4 讲数学补给课（琥珀色标签），其余章节遇到公式一律"一句话 + 一张图 + 一个能手算的小例子"。</p>
+    <div class="stats">
+      <span class="stat"><b>29</b>讲（22 必修 + 7 选学）</span>
+      <span class="stat"><b>30</b>分钟 / 讲</span>
+      <span class="stat"><b>4</b>讲数学补给</span>
+      <span class="stat"><b>0</b>基础要求</span>
+      <span class="stat"><b>7</b>个学习阶段</span>
+    </div>
+  </section>
+
+  <section class="path">
+    <h3>学习路径图</h3>
+    <p>七段递进：直觉 → 向量 → 注意力 → 组装 → 学习 → 拓展 → 结业。紫色高亮是全课核心；点击任意阶段跳到下方课程卡。</p>
+    <div class="map">
+      <a class="mnode" href="#stage1">
+        <span class="lv" style="background:var(--l1)">第 1–3 讲</span>
+        <span class="t">① 建立直觉</span>
+        <span class="d">接龙、分词、上下文——完全不用数学</span>
+      </a>
+      <span class="marrow">→</span>
+      <a class="mnode" href="#stage2">
+        <span class="lv" style="background:var(--l6)">第 4–6 讲</span>
+        <span class="t">② 把词变成箭头</span>
+        <span class="d">向量与词向量 · 含 2 讲数学补给</span>
+      </a>
+      <span class="marrow">→</span>
+      <a class="mnode core" href="#stage3">
+        <span class="lv" style="background:var(--l4)">第 7–10 讲</span>
+        <span class="t">③ 注意力机制 ★</span>
+        <span class="d">QKV、Softmax、多头与位置编码 · 全课核心</span>
+      </a>
+      <span class="marrow">→</span>
+      <a class="mnode" href="#stage4">
+        <span class="lv" style="background:var(--l3)">第 11–15 讲</span>
+        <span class="t">④ 组装 Transformer</span>
+        <span class="d">FFN、残差、Block、解码策略</span>
+      </a>
+      <span class="marrow">→</span>
+      <a class="mnode" href="#stage5">
+        <span class="lv" style="background:var(--l2)">第 16–20 讲</span>
+        <span class="t">⑤ 它是怎么学会的</span>
+        <span class="d">梯度下降、反向传播、预训练 · 含 1 讲数学补给</span>
+      </a>
+      <span class="marrow">→</span>
+      <a class="mnode" href="#stage6">
+        <span class="lv" style="background:var(--l7)">第 21–27 讲</span>
+        <span class="t">⑥ 拓展 · 选学</span>
+        <span class="d">幻觉、CNN、扩散模型、RAG 与 Agent</span>
+      </a>
+      <span class="marrow">→</span>
+      <a class="mnode" href="#stage7">
+        <span class="lv" style="background:var(--l1)">第 28–29 讲</span>
+        <span class="t">⑦ 结业</span>
+        <span class="d">迷你 GPT 项目与毕业考</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="stage" id="stage1">
+    <h3><span class="dot" style="background:var(--l1)"></span>阶段一 · 建立直觉（第 1–3 讲）</h3>
+    <p>完全不需要数学。先把"大模型在干什么"的直觉立起来，后面所有技术都是对这个直觉的升级。</p>
+    <div class="grid">
+      <a class="card" href="llm-transformer-01-next-word.html">
+        <span class="tag b">第 1 讲 · 建立直觉</span>
+        <h3>大模型只是"猜下一个词"的机器</h3>
+        <p>从"文字接龙"理解 ChatGPT 在做什么；为什么"逐词预测"这么简单的目标，能长出写作文、解数学题的能力。</p>
+        <span class="more">开始学习 →</span>
+      </a>
+      <a class="card" href="llm-transformer-02-tokenization.html">
+        <span class="tag b">第 2 讲 · 建立直觉</span>
+        <h3>电脑怎么读字：Token 与词表</h3>
+        <p>文字怎么变成数字；按字、按词、按子词切分的取舍；亲手跑一个真的 BPE 分词器，看新词怎么被拆成零件。</p>
+        <span class="more">开始学习 →</span>
+      </a>
+      <a class="card" href="llm-transformer-03-context.html">
+        <span class="tag b">第 3 讲 · 建立直觉</span>
+        <h3>猜得更准的秘诀：上下文</h3>
+        <p>看的上文越多猜得越准；N-gram 查表法的天花板——表格爆炸、没见过就不会；为什么必须"学习"而不是"背表"。</p>
+        <span class="more">开始学习 →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="stage" id="stage2">
+    <h3><span class="dot" style="background:var(--l6)"></span>阶段二 · 把词变成箭头（第 4–6 讲）</h3>
+    <p>"意思"怎么用数字表达？这一段补上向量与矩阵两讲数学，并认识全课最重要的数据结构：词向量。</p>
+    <div class="grid">
+      <div class="card todo">
+        <span class="tag x">第 4 讲 · 数学补给</span>
+        <h3>数学补给①：向量</h3>
+        <p>向量就是一串有序的数字；从平面上的箭头讲到几千维；向量加法与缩放——只需要"画箭头"的直觉。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 5 讲 · 建立直觉</span>
+        <h3>词向量 Embedding</h3>
+        <p>意思相近的词在地图上挨得近；点积衡量相似度；"国王 − 男人 + 女人 ≈ 女王"；嵌入其实就是查一张表。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag x">第 6 讲 · 数学补给</span>
+        <h3>数学补给②：矩阵</h3>
+        <p>矩阵是数字表格；矩阵 × 向量 = 一组加权求和；模型里几亿个"权重"，本质上都是可调的旋钮。</p>
+        <span class="soon">制作中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage3">
+    <h3><span class="dot" style="background:var(--l4)"></span>阶段三 · 注意力机制（第 7–10 讲）★ 全课核心</h3>
+    <p>Transformer 的心脏。搞懂这四讲，你就理解了大模型和之前所有模型最本质的区别。</p>
+    <div class="grid">
+      <div class="card todo">
+        <span class="tag b">第 7 讲 · 核心机制</span>
+        <h3>注意的直觉：读一个词时该看谁</h3>
+        <p>"它"指的是谁？相关性就是注意力；Q/K/V 的图书馆类比；注意力 = 按相关度加权平均。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag x">第 8 讲 · 数学补给</span>
+        <h3>数学补给③：Softmax</h3>
+        <p>什么叫概率分布（非负、加起来等于 1）；指数函数怎么放大差距；把一堆分数变成一组合计为 1 的比例。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 9 讲 · 核心机制</span>
+        <h3>QKV 计算：一步步算出注意力</h3>
+        <p>用三个矩阵造出 Query、Key、Value；点积打分、除以 √d、softmax、加权求和——一个 3 个词的完整手算例子。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 10 讲 · 核心机制</span>
+        <h3>多头注意力与位置编码</h3>
+        <p>一个头只管一种关系（指代、修饰、顺序……）；多头并行各司其职；词的先后顺序怎么告诉模型。</p>
+        <span class="soon">制作中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage4">
+    <h3><span class="dot" style="background:var(--l3)"></span>阶段四 · 组装 Transformer（第 11–15 讲）</h3>
+    <p>把注意力装进完整的机器：前馈网络、残差、归一化，最后拼出 GPT 的完整流水线。</p>
+    <div class="grid">
+      <div class="card todo">
+        <span class="tag b">第 11 讲 · 组装</span>
+        <h3>前馈网络 FFN：每个词独立思考</h3>
+        <p>神经元 = 加权求和 + 激活函数；没有非线性，叠一百层都等于一层；FFN 为什么先放大 4 倍再缩回。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 12 讲 · 组装</span>
+        <h3>残差连接与归一化</h3>
+        <p>x + f(x)：每层只做小修改，信息走"高速公路"；LayerNorm 把向量长度拉回标准，训练才稳得住。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 13 讲 · 组装</span>
+        <h3>组装一个 Block</h3>
+        <p>Attention → Add&Norm → FFN → Add&Norm，这就是一层；堆 N 层就是 GPT-2 的主体——它的真实数字长什么样。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 14 讲 · 组装</span>
+        <h3>GPT 完整流水线</h3>
+        <p>从一句话到下一个词的概率，中间的全程旅行：分词、嵌入、N 层 Block、输出层；因果掩码与自回归。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 15 讲 · 组装</span>
+        <h3>怎么选下一个词：解码策略</h3>
+        <p>贪心与采样；温度怎么改变"脑洞大小"；Top-k 和 Top-p；为什么同一个问题每次回答不一样。</p>
+        <span class="soon">制作中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage5">
+    <h3><span class="dot" style="background:var(--l2)"></span>阶段五 · 它是怎么学会的（第 16–20 讲）</h3>
+    <p>前面解决了"模型怎么算"，这一段解决"模型怎么学"：梯度、反向传播、预训练与对齐。</p>
+    <div class="grid">
+      <div class="card todo">
+        <span class="tag x">第 16 讲 · 数学补给</span>
+        <h3>数学补给④：导数与梯度</h3>
+        <p>变化率与切线斜率；多元函数的"最陡上坡方向"；只讲直觉，不背求导公式。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 17 讲 · 学习</span>
+        <h3>梯度下降与学习率</h3>
+        <p>损失函数 = "惊讶程度"；训练就是沿下坡走到谷底；学习率太大、太小、刚好时的三种表现。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 18 讲 · 学习</span>
+        <h3>反向传播</h3>
+        <p>链式法则的直觉：两段斜率相乘；误差怎么倒着传回每一个旋钮；参数更新公式原来这么简单。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 19 讲 · 学习</span>
+        <h3>预训练</h3>
+        <p>数据、算力与 GPU；损失曲线怎么读；规模定律与"涌现"——为什么大就是不一样。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 20 讲 · 学习</span>
+        <h3>从接龙到助手：SFT 与人类反馈</h3>
+        <p>基座模型与对话模型的差别；指令微调教它"听懂任务"；人类打分怎么变成训练信号（RLHF 的直觉）。</p>
+        <span class="soon">制作中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage6">
+    <h3><span class="dot" style="background:var(--l7)"></span>阶段六 · 拓展：更广的 AI 世界（第 21–27 讲，选学）</h3>
+    <p>必修内容之外的世界。各讲相互独立，孩子对哪讲感兴趣就先讲哪讲；建议整段留到最后。</p>
+    <div class="grid">
+      <div class="card todo">
+        <span class="tag e">第 21 讲 · 拓展</span>
+        <h3>为什么会一本正经地胡说八道</h3>
+        <p>幻觉的根源：模型优化的是"像不像"，不是"对不对"；知识截止与上下文限制各自造成什么。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag e">第 22 讲 · 拓展</span>
+        <h3>提示词与思维链</h3>
+        <p>清晰指令、少样本示例；"请一步步想"为什么真的有效——更多 token 等于更多计算步。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag e">第 23 讲 · 拓展</span>
+        <h3>模型有多大：参数与显存</h3>
+        <p>参数量怎么估算；一个参数占几个字节；训练为什么比推理更吃显存——动一动手就明白。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag e">第 24 讲 · 拓展</span>
+        <h3>电脑怎么认出猫：卷积神经网络（CNN）</h3>
+        <p>图片是像素网格；卷积核是滑动的"特征探测器"，一层层从线条认到眼睛再到猫脸；它的局限正是 Transformer 登场的伏笔。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag e">第 25 讲 · 拓展</span>
+        <h3>图片也变成 token：ViT 与 CLIP</h3>
+        <p>把图片切成小块当"词"送进 Transformer；CLIP 把图和文放进同一个向量空间，让"以文搜图"成为可能。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag e">第 26 讲 · 拓展</span>
+        <h3>AI 怎么"画"出图：扩散模型</h3>
+        <p>先一步步往图里加噪声，再教网络一步步去噪；文字通过"交叉注意力"引导去噪——注意力机制的漂亮复用。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag e">第 27 讲 · 拓展</span>
+        <h3>给模型装外挂：RAG 与 Agent</h3>
+        <p>模型知识会过时，用向量相似度检索资料再回答（呼应第 5 讲）；工具调用与 Agent 循环。</p>
+        <span class="soon">制作中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage7">
+    <h3><span class="dot" style="background:var(--l1)"></span>阶段七 · 结业（第 28–29 讲）</h3>
+    <p>把 28 讲的零件亲手拼起来，再正式"毕业"。</p>
+    <div class="grid">
+      <div class="card todo">
+        <span class="tag b">第 28 讲 · 结业项目</span>
+        <h3>结业项目：训练一个迷你 GPT</h3>
+        <p>在浏览器里亲手训练一个字符级小模型：数据、分词、训练、生成全流程——所有零件一个不少。</p>
+        <span class="soon">制作中</span>
+      </div>
+      <div class="card todo">
+        <span class="tag b">第 29 讲 · 结业</span>
+        <h3>毕业考与下一步</h3>
+        <p>全景知识地图回顾；20 题通关测验；想继续深入时的路线图与资源清单。</p>
+        <span class="soon">制作中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="selftest">
+    <h3>开课自测：你的直觉离大模型有多远</h3>
+    <p>5 道题，不考记忆、只考直觉，凭感觉选就行。全部答完后，根据得分判断怎么开课。</p>
+    <div class="guide" id="guide"></div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">1. 你向 ChatGPT 要一首关于秋天的诗，它唰唰输出一整段。你觉得它内部更像哪种情况？</p>
+      <button class="opt" data-fb="很多人第一直觉是这个。其实它并没有『先想好整段』——它是逐词生成，每写一个词才决定下一个词。这正是本系列第 1 讲要立起来的直觉。">像作家一样，先在心里把整首诗想好，再一次性抄出来</button>
+      <button class="opt" data-fb="正确！它每一步只做一件事：看前文，预测下一个词，接上去，再预测下一个。所谓『写一段话』其实是『猜了几百次下一个词』。">像接龙一样，一个词一个词往外蹦，每写一个词才决定下一个</button>
+      <button class="opt" data-fb="它离线也能生成，并没有实时『抄』某处现成的答案——训练之后，规律都存在模型参数里。">从网上现找一段现成的诗复制过来</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">2. 『大模型』的『大』，主要指什么？</p>
+      <button class="opt" data-fb="训练数据确实很大（数万亿词），但『大模型』这个名字更强调的是模型自身的规模。">训练用的文本数据量非常大</button>
+      <button class="opt" data-fb="正确。参数就是模型内部可调节的『旋钮』，从几亿个到上万亿个——旋钮越多，能记住和表达的规律越复杂。">模型内部可调参数（权重）的数量非常多</button>
+      <button class="opt" data-fb="词表（token 种类数）通常只有几万到十几万，这不是『大』的主要含义。">词表里收录的词特别多</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">3. Transformer 架构（GPT、Claude 等大模型的『骨架』）最核心的机制叫什么？</p>
+      <button class="opt" data-fb="卷积是 CNN（处理图像的经典架构）的核心机制，不是 Transformer 的。第 24 讲会讲到它。">卷积（Convolution）</button>
+      <button class="opt" data-fb="循环网络（RNN）是 2017 年之前的主流，正是因为处理不好『上下文』才被 Transformer 取代。">循环（Recurrence）</button>
+      <button class="opt" data-fb="正确！注意力机制让每个词都能『环顾全文』决定该关注谁，是 Transformer 的心脏，也是第 7–10 讲的主角。">注意力机制（Attention）</button>
+      <button class="opt" data-fb="决策树是另一种传统机器学习模型，和大模型不是一回事。">决策树（Decision Tree）</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">4. 模型『训练』的时候，主要在调什么？</p>
+      <button class="opt" data-fb="训练数据是固定的原料，训练过程中不会被修改。">训练数据的数量</button>
+      <button class="opt" data-fb="正确！训练 = 不断微调那几亿个参数，让模型对『下一个词』的预测误差越来越小。第 16–18 讲会拆开这个过程的每一环。">模型内部的参数（权重），让预测误差越来越小</button>
+      <button class="opt" data-fb="界面跟模型训练毫无关系。">聊天界面的排版</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">5. 下面哪件事，语言模型天生最容易翻车？</p>
+      <button class="opt" data-fb="改写风格属于『学得像』的范畴，恰恰是模型擅长的。">把一段话改写成更正式的风格</button>
+      <button class="opt" data-fb="翻译是语言模型的主场任务之一，相对可靠。">把中文翻译成英文</button>
+      <button class="opt" data-fb="正确！它优化的是『像不像人话』，不是『对不对』——所以会一本正经地编造事实。第 21 讲专门拆解这个现象。">保证自己说的话在事实上准确无误</button>
+      <button class="opt" data-fb="押韵属于统计规律，模型学得很好。">写一首押韵的小诗</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <footer>
+    每讲都是独立单文件 HTML，含开场问题、讲解、交互实验、小测验与"给家长的话"，无需安装任何依赖，浏览器直接打开。学习进度与主题偏好保存在浏览器本地。建议按顺序学习：第 1–3 讲是全课的地基。
+  </footer>
+</main>
+
+<div class="score" id="score">自测 0 / 5</div>
+
+<script>
+(() => {
+  // ---- 主题切换 ----
+  const KEY = 'llm-transformer-theme';
+  const saved = localStorage.getItem(KEY);
+  if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem(KEY, next);
+  });
+
+  // ---- 自测逻辑 ----
+  const quizzes = [...document.querySelectorAll('.quiz')];
+  let right = 0, answered = 0;
+  const scoreEl = document.getElementById('score');
+  const guideEl = document.getElementById('guide');
+  const updateScore = () => scoreEl.textContent = `自测 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = [...q.querySelectorAll('.opt')], fb = q.querySelector('.feedback');
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+      if (answered === quizzes.length) showGuide();
+    });
+  });
+  function showGuide() {
+    let html;
+    if (right >= 4) html = '<b>得分 ' + right + '/5，直觉在线！</b>仍然建议从 <b>第 1 讲</b> 开始——它负责把直觉变成精确的表述，但你可以加快讲解节奏，把更多时间留给每讲的交互实验。';
+    else if (right >= 2) html = '<b>得分 ' + right + '/5，方向对了但细节有偏差。</b>正适合从 <b>第 1 讲</b> 按顺序学，每讲半小时，不用预习任何东西。';
+    else html = '<b>得分 ' + right + '/5，完全零基础？没关系！</b>这门课就是为你设计的：不需要任何数学，从 <b>第 1 讲</b> 开始，每天一讲即可。答错的题对应的讲次会在后面自然讲到。';
+    guideEl.innerHTML = html;
+    guideEl.classList.add('show');
+    guideEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  updateScore();
+})();
+</script>
+
+</body>
+</html>
