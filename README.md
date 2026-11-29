@@ -11,6 +11,10 @@
 | GAMP 5 × 制药 SCADA：流程规范与产品能力 | 制药工程 · GAMP 5 / SCADA | [gamp5-scada-course.html](./gamp5-scada-course.html) |
 | GAMP5 第二版实战课（第 1 课：GAMP5 是什么） | 制药工程 · GAMP5 第二版 | [01-what-is-gamp5/lesson.html](./互动课程/GAMP5第二版/01-what-is-gamp5/lesson.html) |
 | 快速傅里叶变换（FFT） | 信号处理 · 数学 | [fft-course.html](./fft-course.html) |
+| 从文字接龙到 ChatGPT · 学习路径（28 章规划，已上线 3 章） | AI · 大模型与 Transformer | [llm-transformer-course.html](./llm-transformer-course.html) |
+| 大模型与 Transformer · 第 1 章：大模型到底是什么？ | AI · 零基础样课 | [llm-transformer-01-what-is-llm.html](./llm-transformer-01-what-is-llm.html) |
+| 大模型与 Transformer · 第 2 章：一切从文字接龙开始 | AI · 零基础样课 | [llm-transformer-02-next-token.html](./llm-transformer-02-next-token.html) |
+| 大模型与 Transformer · 第 3 章：计算机怎样阅读文字？ | AI · Token 与分词 | [llm-transformer-03-tokenization.html](./llm-transformer-03-tokenization.html) |
 | Pi Agent 入门到进阶 | AI Agent · 工程实践 | [pi-agent-course.html](./pi-agent-course.html) |
 | 邓普顿的逆向投资方法 | 投资 · 金融 | [templeton-course.html](./templeton-course.html) |
 | 读懂高赔率逆向评估报告（宁德时代案例） | 投资 · 金融 | [catl-report-course.html](./catl-report-course.html) |

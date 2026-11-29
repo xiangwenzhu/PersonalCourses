@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 2 章 · 一切从文字接龙开始</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600;background:var(--l1)}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.guess-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.guess{padding:13px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;cursor:pointer;font:16px inherit}.guess b{display:block;font-size:23px;color:var(--primary)}.guess.selected{border:2px solid var(--primary);background:var(--primary-soft)}.count-bars{display:grid;gap:10px;margin-top:16px}.count-row{display:grid;grid-template-columns:80px 1fr 80px;gap:10px;align-items:center}.bar-track{height:22px;border-radius:5px;background:var(--border);overflow:hidden}.bar{height:100%;background:var(--primary);border-radius:5px;transition:width .25s}.count-row span:last-child{font-size:14px;text-align:right}.sentence{padding:18px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:22px;line-height:1.8}.sentence .new{color:var(--primary);font-weight:700}.sentence .blank{color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}th,td{border:1px solid var(--border);padding:9px 12px;text-align:left}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:20px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.4;margin:0 5px}.fraction span:first-child{border-bottom:1px solid var(--text);padding:0 6px}.prob-buttons{display:flex;flex-wrap:wrap;gap:10px}.prob-buttons .selected{background:var(--primary);color:white}.prob-work{padding:13px 16px;border:1px solid var(--border);background:var(--card);border-radius:10px;margin-top:12px;font-size:17px}
+.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.flow .loop{width:100%;text-align:center;color:var(--muted);font-size:13px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.generator{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.gen-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.gen-top label{font-size:14px;font-weight:600}.gen-top select{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.gen-top input{accent-color:var(--primary);vertical-align:middle}.gen-context{padding:15px 17px;background:var(--primary-soft);border-radius:9px;font-size:19px;line-height:1.8;min-height:62px}.gen-context .added{background:var(--card);padding:1px 4px;border-radius:4px;color:var(--primary);font-weight:600}.gen-meta{font-size:12px;color:var(--muted);margin:6px 0 13px}.prob-list{display:grid;gap:8px}.prob-row{display:grid;grid-template-columns:85px 1fr 52px;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border:1px solid transparent;border-radius:8px;text-align:left;color:var(--text);font:14px inherit}.prob-row:not(:disabled){cursor:pointer}.prob-row:not(:disabled):hover{border-color:var(--primary)}.prob-row .bar-track{height:12px}.prob-row.chosen{border-color:var(--primary);background:var(--primary-soft)}.prob-row.dim{opacity:.5}.gen-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.gen-status{font-size:14px;color:var(--muted);margin:10px 0 0;min-height:1.6em}.gen-log{margin-top:12px;border-top:1px solid var(--border);padding-top:9px;font-size:13px;color:var(--muted)}.gen-log div+div{margin-top:5px}.sim-note{font-size:12.5px;color:var(--muted);margin:0 0 12px}.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--primary)}
+.order .item{display:flex;align-items:center;gap:7px;padding:8px 12px;margin:6px 0;border:1px solid var(--border);border-radius:8px;background:var(--card)}.order .item span{flex:1}.order .item button{border:none;background:var(--primary-soft);color:var(--primary);border-radius:6px;cursor:pointer;width:28px;height:28px}.fill input{border:none;border-bottom:2px solid var(--primary);background:transparent;color:var(--text);width:70px;text-align:center;font:16px inherit;padding:3px}.fill input.ok{border-color:var(--ok);color:var(--ok)}.fill input.bad{border-color:var(--bad);color:var(--bad)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.prob-row{grid-template-columns:70px 1fr 47px}.count-row{grid-template-columns:60px 1fr 68px}.gen-actions .btn{padding:7px 10px}}
+@media(max-width:400px){.guess-grid{grid-template-columns:1fr}.guess b{display:inline;margin-right:7px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>02 · 一切从文字接龙开始</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="predict" data-title="先玩一次：你会怎样接？">
+<span class="eyebrow">第 2 章 / 7 步 · 约 30 分钟</span><h2>一切从文字接龙开始</h2><p class="tldr">大语言模型生成文字的基本循环是：<strong>读已有内容 → 给候选 Token 分配概率 → 选出一个 → 接到后面 → 再预测</strong>。</p>
+<p>看到“今天天气很……”，你的脑海里可能已经出现了几个答案。先凭直觉选一个：</p>
+<div class="widget"><div class="widget-title">先猜，再看这一小班同学的答案</div><p>如果只能说一个字，你会接什么？</p><div class="sentence">今天天气很 <span class="blank">____</span></div><div class="guess-grid" style="margin-top:12px"><button class="guess" data-word="好" data-count="8"><b>好</b>来选我</button><button class="guess" data-word="冷" data-count="4"><b>冷</b>来选我</button><button class="guess" data-word="热" data-count="4"><b>热</b>来选我</button></div><div id="guessResult" aria-live="polite"><p style="font-size:14px;color:var(--muted)">这里没有唯一正确答案。关键是：不同答案被想到的次数可能不同。</p></div></div>
+<p>你刚才做的事和语言模型有一点相似：都利用了<strong>前文</strong>，也就是已经出现的文字。但人还会结合真实天气、生活经验与表达目的；我们的玩具模型只有页面预先给出的候选和数字。</p>
+<div class="key">生成不是一次把整段答案“倒出来”，而是把“接着写一点”这个动作重复许多次。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>让孩子先选，不追问“正确答案”。然后问：“为什么第一个想到它？其他词行不行？”</li><li>再把前文改成“冰箱里很……”或“我心里很……”，让孩子体会：前文改变，合适的候选也会改变。</li><li>提醒：玩具里的概率是假设值，不是今天真实天气，也不是某个真实大模型的输出。</li></ul></details>
+</section>
+<section class="chapter" id="probability" data-title="概率：候选不只有一个">
+<h2>概率：候选不只有一个</h2><p class="tldr"><strong>概率</strong>表示在某种规则下，一个结果出现的可能性有多大。0% 表示不会出现，100% 表示必然出现。</p>
+<p>假设我们问一个 16 人小班：“今天天气很……，你会填哪个字？”每人只能选一次，得到下面的结果：</p>
+<div class="table-wrap"><table><tr><th>候选</th><th>人数</th><th>占全班的比例</th><th>写成百分数</th></tr><tr><td>好</td><td>8</td><td>8 ÷ 16 = 0.50</td><td>50%</td></tr><tr><td>冷</td><td>4</td><td>4 ÷ 16 = 0.25</td><td>25%</td></tr><tr><td>热</td><td>4</td><td>4 ÷ 16 = 0.25</td><td>25%</td></tr><tr><td><strong>合计</strong></td><td><strong>16</strong></td><td><strong>1.00</strong></td><td><strong>100%</strong></td></tr></table></div>
+<div class="formula"><span class="fraction"><span>候选的人数</span><span>全部候选的总人数</span></span> = 这个候选的比例<small>再把小数乘 100%，就得到百分数。例如 0.50 = 50%。</small></div>
+<p>注意：“好”占 50% 并不代表一半的时间里天气一定好，只代表<strong>这个班的填词结果中</strong>，“好”占了一半。</p>
+<div class="widget"><div class="widget-title">选一选，亲手算出它的占比</div><div class="prob-buttons"><button class="btn" data-prob="好">好：8 人</button><button class="btn" data-prob="冷">冷：4 人</button><button class="btn" data-prob="热">热：4 人</button></div><div class="prob-work" id="probWork" aria-live="polite">任选一个候选，这里会显示完整计算。</div></div>
+<div class="key">一组包含所有可能结果的概率，加起来是 <strong>100%</strong>。50% + 25% + 25% = 100%。</div>
+<div class="warn">真实大模型不是先问 16 个人再数票数。它用神经网络根据前文计算候选的概率。这里只是借“人数占比”学习概率的含义。</div>
+</section>
+<section class="chapter" id="token" data-title="前文、候选与 Token">
+<h2>前文、候选与 Token</h2><p class="tldr">模型每次看到的是已经有的 Token 序列，要决定的是<strong>下一个 Token</strong>；它并不是预先知道整句话后再一次性说出来。</p>
+<p><strong>Token</strong> 是模型处理文字时使用的基本单位。现在先把它理解为“一小段文字”：可能是一个字、一个词、一个标点，也可能是词的一部分。不同模型的切分方式不同。</p>
+<div class="table-wrap"><table><tr><th>这句话里的角色</th><th>本章例子</th><th>意思</th></tr><tr><td>前文 / 上下文</td><td>今天天气很</td><td>当前已经存在的 Token</td></tr><tr><td>候选 Token</td><td>好、冷、热</td><td>下一个位置可能出现的单位</td></tr><tr><td>概率分布</td><td>50%、25%、25%</td><td>每个候选对应多少可能性，以及它们的整体情况</td></tr></table></div>
+<p>在我们的玩具实验里，Token 恰好都是一个汉字。真实模型可能把“很好”作为一个 Token，也可能使用不同的切分。第 3 章会专门研究这件事。</p>
+<div class="analogy">把接龙想成搭积木：桌面上的积木是“前文”，手里能选的积木是“候选”。放上一块后，桌面变了，下一块的选择也可能跟着变。类比边界是：真实模型用的 Token 不是一块块固定中文字，而是通过专门的分词方法得到的。</div>
+<div class="widget quiz" data-answer="1" data-qid="token"><p class="q">随堂检查：在玩具模型看到“今天天气很”，正准备接“好”时，哪个是前文？</p><button class="opt" data-fb="“好”是尚未放入句子的候选 Token，不是已有前文。">好</button><button class="opt" data-fb="正确。模型用已有内容来决定下一个 Token。“好”是这一步的候选。">今天天气很</button><button class="opt" data-fb="本章的例子中“好”是一个候选 Token，并不是已知答案；现实里也不存在永远正确的接法。">这句话唯一的标准答案</button><div class="feedback"></div></div>
+<div class="tip">请把这三个名词串起来：“模型根据<strong>前文</strong>，给多个<strong>候选 Token</strong>算出一组<strong>概率分布</strong>。”</div>
+</section>
+<section class="chapter" id="selection" data-title="从概率到真正的下一个 Token">
+<h2>从概率到真正的下一个 Token</h2><p class="tldr">概率只是候选的“可能性清单”。要生成文字，还得用一条规则从中<strong>选出一个</strong>。</p>
+<h3>办法一：总选最可能的</h3><p>在我们的例子里，每次选概率最高的“好”。这种做法直观、稳定，但如果所有前文仍一样，结果也一样。真实大模型还可以使用不同的解码策略，后续课程会详细介绍。</p>
+<h3>办法二：按概率随机抽选</h3><p>想象把 100 张纸条放进箱子：50 张写“好”，25 张写“冷”，25 张写“热”。搅匀后抽一张，就约有一半机会抽到“好”。多次重复，次数通常会接近这个比例，但不保证每次都一样。</p>
+<div class="widget steps"><div class="widget-title">一步一步：生成不是查唯一答案</div><div class="step"><strong>① 读前文：</strong>“今天天气很”。</div><div class="step"><strong>② 给概率：</strong>假设候选“好”50%、“冷”25%、“热”25%。</div><div class="step"><strong>③ 选一个：</strong>可以选最可能的，也可以按概率随机抽选。</div><div class="step"><strong>④ 放回前文：</strong>如果选到“冷”，新的前文就变成“今天天气很冷”。</div><button class="btn primary next-step">显示下一步</button></div>
+<div class="warn">50% 不是“每隔一次必出一次”。随机抽取时，连续两次都抽到 25% 的“冷”也完全可能。第 4 章会专门研究随机性。</div>
+<div class="widget quiz" data-answer="2" data-qid="selection"><p class="q">随堂检查：如果“好”的概率是 50%，下面哪种理解正确？</p><button class="opt" data-fb="概率高不等于每次必中，除非它是 100%。">按概率抽选，每次都会得到“好”</button><button class="opt" data-fb="50% 不是轮流中奖的规则；每次抽选仍有另一半机会得到其他候选。">按概率抽选，结果会严格按“好、冷、好、热”轮流出现</button><button class="opt" data-fb="正确。“好”可能性最大，但其他候选仍有机会；重复抽选时结果会有变化。">“好”出现的可能性最大，但不是必然被选中</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：让一句话长出来">
+<h2>核心实验：让一句话长出来</h2><p class="tldr">每次只选一个 Token；选完它就成为新前文的一部分。下面这个玩具接龙器，把这个循环完整跑给你看。</p>
+<p class="sim-note">这是<strong>预设规则的教学模拟</strong>，没有连接真实大模型。每个阶段的候选和概率由页面固定；手动选择相当于“假设这一步选了它”，用来观察前文怎样变化。</p>
+<div class="widget"><div class="widget-title">文字接龙实验室</div><div class="generator">
+<div class="gen-top"><label for="genMode">选择方式</label><select id="genMode"><option value="top">总选最可能的</option><option value="sample">按概率随机选</option><option value="manual">我来做选择</option></select><label><input type="checkbox" id="fastMode"> 连续生成到句号</label><button class="btn" id="resetGen">重置</button></div>
+<div class="gen-context" id="genContext" aria-live="polite"></div><div class="gen-meta" id="genMeta"></div><div class="prob-list" id="probList"></div><div class="gen-actions"><button class="btn primary" id="stepGen">生成下一个 Token</button><button class="btn" id="runGen">连续生成到句号</button></div><p class="gen-status" id="genStatus" aria-live="polite"></p><div class="gen-log" id="genLog"></div>
+</div></div>
+<p><strong>建议做三轮：</strong></p><ol><li>选“总选最可能的”，一步一步走到句号。预测每一步，再点击验证。</li><li>重置后选“按概率随机选”，多生成几次，比较句子是否相同。</li><li>选“我来做选择”，故意选较低概率的候选，看后面的候选是否改变。</li></ol>
+<div class="key">请特别观察：第一步若选到“热”，下一轮前文里就多了“热”，候选不再是“好 / 冷 / 热”。<strong>新生成的 Token 会影响后面的预测。</strong></div>
+<div class="legend"><span><i></i>紫色是这一步选中的 Token</span><span>所有概率合计 100%</span></div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>每点一步前，让孩子先说：“我觉得接下来会……，因为……”。</li><li>切换到“我来做选择”，让孩子造出与自动选择不同的句子。</li><li>最后问：“为什么第二次的候选表与第一次不同？”理想答案是：“因为上一个 Token 加入了前文。”</li></ul></details>
+</section>
+<section class="chapter" id="practice" data-title="把循环走一遍：手算与排序">
+<h2>把循环走一遍：手算与排序</h2><p class="tldr">不看模型内部复杂结构，也能检查自己是否掌握了这个循环：概率怎么算、先做什么后做什么。</p>
+<div class="widget fill" id="fillQuiz"><div class="widget-title">填空：把人数换成概率</div><p>另一个班有 20 人，其中 10 人填“好”。它的占比是 10 ÷ 20 = <input inputmode="decimal" aria-label="好的小数占比" data-answer="0.5|0.50|.5">，也就是 <input inputmode="numeric" aria-label="好的百分数占比" data-answer="50|50%">%。</p><p>其余 10 人平均分给“冷”和“热”。每个候选各有 5 人，概率都是 <input inputmode="numeric" aria-label="冷和热的百分数占比" data-answer="25|25%">%。</p><button class="btn primary" id="checkFill">检查计算</button><div class="feedback" id="fillFeedback"></div></div>
+<div class="widget order" id="orderQuiz" data-answer="read,score,choose,append"><div class="widget-title">排序：把打乱的生成步骤排好</div><div class="item" data-id="choose"><span>按规则选出一个候选 Token</span></div><div class="item" data-id="read"><span>读取当前已有的前文</span></div><div class="item" data-id="append"><span>把选中的 Token 加入前文，开始下一轮</span></div><div class="item" data-id="score"><span>为候选 Token 计算概率</span></div><button class="btn primary" id="checkOrder">检查顺序</button><div class="feedback" id="orderFeedback"></div></div>
+<div class="flow"><span>① 读取前文</span><i>→</i><span>② 计算候选概率</span><i>→</i><span>③ 选出一个 Token</span><i>→</i><span>④ 加入已有前文</span><div class="loop">↻ 新的前文又回到第 ① 步，直到遇到结束条件</div></div>
+<p>在真实模型中，候选通常非常多，概率由神经网络计算。但“读前文 → 计算 → 选择 → 拼接”的基本骨架仍然成立。模型停止生成还可能依靠特殊的结束标记、长度限制等机制。</p>
+<details class="reveal"><summary>思考题：模型为什么不能只看当前最后一个字？</summary>只看最后一个字，许多意思会丢失。例如“我喜欢吃很”和“今天天气很”都以“很”结尾，但合适的后续可能不同。真实模型会利用一定长度的上下文；它如何综合不同位置的信息，是后面注意力机制要解决的问题。</details>
+<div class="tip">试着不用任何术语解释：“模型先看看已经写了什么，再猜后面能接什么，选一个放进去，然后重复。”如果能说明“猜”其实有一组概率，就掌握了本章。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：一句话怎样长出来？</h2><p class="tldr">最后三题检查生成循环。答错可以修改；完成后回到系列入口，会显示本章的完成状态。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 大语言模型通常怎样生成长回答？</p><button class="opt" data-fb="模型并非必须找到同一句现成答案；它可以根据参数和前文生成新文本。">先从数据库找出一整段完全相同的答案，再一次显示</button><button class="opt" data-fb="正确。它根据当前上下文计算候选概率，选出一个 Token，再以更新后的上下文继续。">反复计算下一个 Token 的概率并选出一个，直到满足停止条件</button><button class="opt" data-fb="随机仍然受到概率和候选范围影响，并非任意敲字。">每次完全不受前文影响，随便打出一个字</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 为什么“选一个 Token 后，要把它加入前文”很重要？</p><button class="opt" data-fb="正确。后续预测基于更新后的上下文，所以早期选择会影响后面的内容。">因为下一轮要利用更新后的内容，前面的选择会影响后续生成</button><button class="opt" data-fb="加入新 Token 后，前文改变，合适的后续候选和概率也可能改变。">因为这样可以保证候选和概率永远不改变</button><button class="opt" data-fb="加入前文不代表每个词只出现一次，重复词仍可能合理地出现。">因为句子里的每个字只能使用一次</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 关于本章的文字接龙器，哪个说法正确？</p><button class="opt" data-fb="它是页面预设的教学模拟，没有连接真实大模型。">它就是完整的 ChatGPT，只是换了一个界面</button><button class="opt" data-fb="概率和候选是预设的；本实验的目的，是展示生成循环而不是真实模型的内部训练。">它证明了真实大模型只靠数人数来计算概率</button><button class="opt" data-fb="正确。它把不可见的生成循环变成可以逐点操作的实验，但真实模型的内部计算复杂得多。">它用预设概率演示“前文—候选—选择—拼接”的循环，不是真实大模型的复制品</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：语言模型根据前文计算候选 Token 的概率，按一定规则选出一个，把它加入前文，再重复。这个简单循环能产生新句子，也能让早期选择影响后续内容。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。你已经掌握后面理解大模型的第一块基石。下一站：Token——计算机究竟怎样切分文字？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-01-what-is-llm.html">← 第 1 章</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-03-tokenization.html">第 3 章 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-2')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-2',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+$$('.guess').forEach(b=>b.onclick=()=>{$$('.guess').forEach(x=>x.classList.toggle('selected',x===b));const counts=$$('.guess').map(x=>({word:x.dataset.word,n:+x.dataset.count}));$('#guessResult').innerHTML='<p style="margin-bottom:5px">假设 16 位同学的选择如下：</p><div class="count-bars">'+counts.map(c=>'<div class="count-row"><span>'+c.word+(c.word===b.dataset.word?' ← 你':'')+'</span><div class="bar-track"><div class="bar" style="width:'+(c.n/16*100)+'%"></div></div><span>'+c.n+' 人 · '+(c.n/16*100)+'%</span></div>').join('')+'</div>'});
+$$('[data-prob]').forEach(b=>b.onclick=()=>{$$('[data-prob]').forEach(x=>x.classList.toggle('selected',x===b));const n=b.dataset.prob==='好'?8:4;$('#probWork').innerHTML='<strong>'+b.dataset.prob+'</strong>：'+n+' ÷ 16 = '+(n/16)+'，所以是 <strong>'+(n/16*100)+'%</strong>。'});
+$$('.steps').forEach(s=>{const steps=$$('.step',s),btn=$('.next-step',s);let k=0;function show(){if(k<steps.length)steps[k++].classList.add('shown');btn.textContent=k>=steps.length?'重新走一遍':'显示下一步'}btn.onclick=()=>{if(k>=steps.length){steps.forEach(x=>x.classList.remove('shown'));k=0}show()};show()});
+// 预设的玩具语言模型：每个状态的概率合计为 1，仅用于展示生成循环。
+const transitions={
+'今天天气很':[['好',.5],['冷',.25],['热',.25]],
+'今天天气很好':[['，',.65],['。',.35]],
+'今天天气很好，':[['适合',.65],['我想',.35]],
+'今天天气很好，适合':[['去',.6],['在',.4]],
+'今天天气很好，适合去':[['散步',.7],['踢球',.3]],
+'今天天气很好，适合在':[['家',.55],['公园',.45]],
+'今天天气很好，适合在家':[['看书',.65],['休息',.35]],
+'今天天气很好，适合在公园':[['散步',.75],['野餐',.25]],
+'今天天气很好，我想':[['去',.6],['在',.4]],
+'今天天气很好，我想去':[['散步',.65],['踢球',.35]],
+'今天天气很好，我想在':[['家',.55],['公园',.45]],
+'今天天气很好，我想在家':[['看书',.7],['休息',.3]],
+'今天天气很好，我想在公园':[['散步',.7],['野餐',.3]],
+'今天天气很冷':[['，',.6],['。',.4]],
+'今天天气很冷，':[['记得',.6],['我想',.4]],
+'今天天气很冷，记得':[['穿',1]],
+'今天天气很冷，记得穿':[['外套',1]],
+'今天天气很冷，我想':[['喝',.55],['待',.45]],
+'今天天气很冷，我想喝':[['热汤',.6],['热茶',.4]],
+'今天天气很冷，我想待':[['在',1]],
+'今天天气很冷，我想待在':[['家',1]],
+'今天天气很热':[['，',.6],['。',.4]],
+'今天天气很热，':[['记得',.55],['我想',.45]],
+'今天天气很热，记得':[['喝水',.7],['防晒',.3]],
+'今天天气很热，我想':[['吃',.6],['吹',.4]],
+'今天天气很热，我想吃':[['西瓜',.65],['冰淇淋',.35]],
+'今天天气很热，我想吹':[['空调',1]],
+'今天天气很冷，我想在家':[['看书',.65],['休息',.35]]
+};
+const terminal=new Set(['散步','踢球','看书','休息','野餐','外套','热汤','热茶','家','喝水','防晒','西瓜','冰淇淋','空调']);let generated=[],historyLog=[],running=false;
+const current=()=> '今天天气很'+generated.join('');
+function choices(){return transitions[current()]||[['。',1]]}
+function pick(list){let x=Math.random();for(const [token,p] of list){x-=p;if(x<1e-10)return token}return list[list.length-1][0]}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(last=''){$('#genContext').innerHTML='今天天气很'+generated.map((t,i)=>'<span class="added">'+escapeHTML(t)+'</span>').join('');$('#genMeta').textContent=generated.length?'已生成 '+generated.length+' 个 Token。新的前文：'+current():'当前前文：今天天气很';const list=choices(),manual=$('#genMode').value==='manual';$('#probList').innerHTML=list.map(([t,p])=>'<button class="prob-row'+(t===last?' chosen':'')+'" data-token="'+escapeHTML(t)+'" '+(manual?'':'disabled')+' aria-label="选择 '+escapeHTML(t)+'，概率 '+(p*100)+'%"><strong>'+escapeHTML(t)+'</strong><span class="bar-track"><span class="bar" style="display:block;width:'+(p*100)+'%"></span></span><span>'+(p*100)+'%</span></button>').join('');$$('.prob-row').forEach(b=>b.onclick=()=>step(b.dataset.token));$('#genLog').innerHTML=historyLog.length?'<strong>生成记录</strong>'+historyLog.map((s,i)=>'<div>'+(i+1)+'. '+s+'</div>').join(''):'还没有生成记录。'}
+function step(forced){if(running)return;if(generated.length&&generated[generated.length-1]==='。'){$('#genStatus').textContent='这次生成已经结束。点击“重置”，再试一种选法。';return}const list=choices(),mode=$('#genMode').value;const token=forced||(mode==='top'?list.reduce((a,b)=>a[1]>=b[1]?a:b)[0]:mode==='sample'?pick(list):null);if(!token){$('#genStatus').textContent='请点击上面一个候选 Token，看看它怎样改变后续。';return}if(!list.some(([t])=>t===token))return;const p=list.find(([t])=>t===token)[1];generated.push(token);let log='选中“'+escapeHTML(token)+'”（'+p*100+'%）';if(terminal.has(token)&&token!=='。'){generated.push('。');log+='；句子已完整，补上结束标点'}log+='，前文变成“'+escapeHTML(current())+'”';historyLog.push(log);render(token);$('#genStatus').textContent=generated[generated.length-1]==='。'?'本次接龙完成。'+(!forced&&mode!=='manual'&&list.find(([t])=>t===token)[1]!==1?'玩具模型选到完整结尾后，自动补上了结束标点。':'')+'可重置后换一种选择方式。':'已选“'+token+'”。注意：下一轮候选已经根据新前文更新。';if($('#fastMode').checked&&generated[generated.length-1]!=='。'){running=true;setTimeout(()=>{running=false;step()},450)}}
+$('#stepGen').onclick=()=>step();$('#runGen').onclick=()=>{$('#fastMode').checked=true;step()};$('#genMode').onchange=()=>{render();$('#genStatus').textContent='选择方式已改变。'+( $('#genMode').value==='manual'?'请点击一个候选 Token。':'可一步一步生成，也可连续生成。')};$('#fastMode').onchange=()=>{$('#genStatus').textContent=$('#fastMode').checked?'下一次点击会连续生成到句号。':'已关闭自动连续生成。'};$('#resetGen').onclick=()=>{generated=[];historyLog=[];running=false;render();$('#genStatus').textContent='已回到“今天天气很”。先预测，再生成。'};render();
+const fill=$('#fillQuiz');$('#checkFill').onclick=()=>{let ok=true;$$('input',fill).forEach(inp=>{const good=inp.dataset.answer.split('|').some(a=>a.toLowerCase()===inp.value.trim().toLowerCase());inp.classList.toggle('ok',good);inp.classList.toggle('bad',!good);ok=ok&&good});$('#fillFeedback').className='feedback show '+(ok?'ok':'bad');$('#fillFeedback').textContent=ok?'✓ 全部正确：10/20 = 0.5 = 50%；5/20 = 0.25 = 25%。':'再检查：先用人数除以总人数，再把小数乘 100%。'};
+const order=$('#orderQuiz'),orderList=$$('.item',order);orderList.forEach((item,index)=>{const up=document.createElement('button'),down=document.createElement('button');up.textContent='↑';up.setAttribute('aria-label','上移');down.textContent='↓';down.setAttribute('aria-label','下移');item.append(up,down);up.disabled=index===0;down.disabled=index===orderList.length-1;up.onclick=()=>{const prev=item.previousElementSibling;if(prev&&prev.classList.contains('item'))order.insertBefore(item,prev)};down.onclick=()=>{const next=item.nextElementSibling;if(next&&next.classList.contains('item'))order.insertBefore(next,item)}});$('#checkOrder').onclick=()=>{const actual=$$('.item',order).map(i=>i.dataset.id).join(','),ok=actual===order.dataset.answer;$('#orderFeedback').className='feedback show '+(ok?'ok':'bad');$('#orderFeedback').textContent=ok?'✓ 顺序正确：读取前文 → 计算概率 → 选择 Token → 加入前文。':'还不对。记住：先有前文才有预测，选出的 Token 最后要加入前文。'};
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

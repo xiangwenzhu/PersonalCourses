@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 1 章 · 大模型到底是什么？</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600;background:var(--l1)}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"别急着下结论 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.family{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:stretch}.family svg{width:100%;height:auto;min-height:270px}.family .fam-node{cursor:pointer}.family .fam-node rect{fill:var(--card);stroke:var(--border);stroke-width:1.5}.family .fam-node text{fill:var(--text);font-size:14px;font-family:inherit;font-weight:600}.family .fam-node .en{font-size:10px;fill:var(--muted);font-weight:400}.family .fam-node.active rect{fill:var(--primary-soft);stroke:var(--primary);stroke-width:2.5}.family .fam-node:focus{outline:none}.family .fam-node:focus rect{stroke-width:3;stroke:var(--primary)}.family .connector{stroke:var(--muted);stroke-width:1.5;fill:none}.family .caption{fill:var(--muted);font-size:11px;font-family:inherit}.fam-info{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;font-size:14.5px}.fam-info h4{margin:0 0 7px;font-size:19px;color:var(--primary)}.fam-info p{margin:7px 0}.fam-info b{color:var(--text)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.class-row{padding:12px 0;border-bottom:1px solid var(--border)}.class-row:last-child{border-bottom:0}.class-row p{margin:0 0 8px}.choice{padding:5px 10px;margin:3px 4px 3px 0;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;cursor:pointer;font-size:13.5px}.choice.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}.choice.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}.class-fb{font-size:13.5px;color:var(--muted);margin-top:7px;min-height:1.3em}
+.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}.flip{perspective:900px;height:155px;cursor:pointer}.flip .inner{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}.flip.flipped .inner{transform:rotateY(180deg)}.flip .front,.flip .back{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border:1px solid var(--border)}.flip .front{background:var(--primary-soft);font-weight:700;font-size:18px}.flip .back{background:var(--card);transform:rotateY(180deg);font-size:14px}
+.source-tabs{display:flex;flex-wrap:wrap;gap:8px}.source-tabs button.active{background:var(--primary);color:white}.source-box{padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-top:12px}.source-box h4{margin:0 0 6px;color:var(--primary)}.source-box p{margin:7px 0}.mini-chat{border:1px solid var(--border);padding:13px 16px;border-radius:10px;background:var(--card);font-size:15px}.mini-chat b{color:var(--primary)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.family{grid-template-columns:1fr}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>01 · 大模型到底是什么？</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="start" data-title="先猜一猜：它们聪明在哪？">
+<span class="eyebrow">第 1 章 / 7 步 · 约 30 分钟</span><h2>大模型到底是什么？</h2><p class="tldr">一句话先记住：<strong>大语言模型是一种用神经网络处理语言的模型；它通过学习大量文本中的规律，计算接下来最可能出现什么。</strong></p>
+<p>先不谈公式。请观察三个生活场景：</p>
+<div class="mini-chat">📷 手机相册认出照片里有一只猫。<br>⌨️ 输入法在“今天天气”后面建议“不错”。<br>💬 ChatGPT 根据你的问题，写出一段解释。</div>
+<p>它们都会给出“看起来聪明”的结果，但输入、输出和本领并不一样。识猫处理的是<strong>图像</strong>，接词与聊天处理的是<strong>语言</strong>。它们也不能直接证明机器像人一样理解世界。</p>
+<details class="reveal"><summary>先猜想：这三样东西，哪一个一定属于大语言模型？</summary>只有第三个例子明确是在描述大语言模型的一种应用。输入法可能使用语言模型，但“会接词”本身不等于“大语言模型”；相册识猫通常使用图像模型。</details>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>先让孩子举一个“机器很聪明”的例子，不急着评价对错。</li><li>追问：“它是按人事先写好的规则做，还是从许多例子中找到了规律？”暂时答不出也没关系。</li><li>今天只画清地图，不讲 Transformer。看到陌生名词，先知道它在地图上的位置即可。</li></ul></details>
+<div class="key">本章结束，你应该能回答：大模型和 AI 是什么关系？模型从数据中学到了什么？为什么它不是人在后台回答，也不只是搜索复制？</div>
+</section>
+<section class="chapter" id="family" data-title="AI 家族：四个名词不是同义词">
+<h2>AI 家族：四个名词不是同义词</h2><p class="tldr">从大范围到小范围，可以先把它们看成四层套娃：<strong>人工智能 ⊃ 机器学习 ⊃ 神经网络 ⊃ 大语言模型</strong>。这里的“⊃”读作“包含”。</p>
+<p><strong>人工智能</strong>（Artificial Intelligence，简称 AI）是一个大领域：让机器完成原本需要人类智能才能做的任务，例如识别、预测、规划。实现它不一定靠学习，也可以靠人写规则。</p>
+<div class="widget"><div class="widget-title">点击四层地图，看每一层多做了什么</div><div class="family">
+<svg viewBox="0 0 440 300" role="group" aria-label="可点击的 AI 家族关系图">
+<path class="connector" d="M220 63V80M220 123V140M220 183V200"/><text class="caption" x="234" y="76">其中一种办法</text><text class="caption" x="234" y="136">其中一类模型</text><text class="caption" x="234" y="196">其中一种语言模型</text>
+<g class="fam-node active" data-family="ai" tabindex="0" role="button" aria-label="人工智能"><rect x="45" y="10" width="350" height="53" rx="11"/><text x="220" y="34" text-anchor="middle">人工智能 AI</text><text class="en" x="220" y="51" text-anchor="middle">让机器完成智能任务的整个领域</text></g>
+<g class="fam-node" data-family="ml" tabindex="0" role="button" aria-label="机器学习"><rect x="72" y="80" width="296" height="43" rx="10"/><text x="220" y="101" text-anchor="middle">机器学习</text><text class="en" x="220" y="116" text-anchor="middle">从数据中调整模型</text></g>
+<g class="fam-node" data-family="nn" tabindex="0" role="button" aria-label="神经网络"><rect x="100" y="140" width="240" height="43" rx="10"/><text x="220" y="161" text-anchor="middle">神经网络</text><text class="en" x="220" y="176" text-anchor="middle">许多简单计算连接成网络</text></g>
+<g class="fam-node" data-family="llm" tabindex="0" role="button" aria-label="大语言模型"><rect x="126" y="200" width="188" height="57" rx="10"/><text x="220" y="225" text-anchor="middle">大语言模型 LLM</text><text class="en" x="220" y="243" text-anchor="middle">用语言数据学习语言规律</text></g>
+<text class="caption" x="220" y="282" text-anchor="middle">范围逐渐变小，任务也逐渐具体</text>
+</svg>
+<div class="fam-info" id="familyInfo" aria-live="polite"><h4>人工智能 AI</h4><p><b>它是什么：</b>整个大领域，不是一个具体软件。</p><p><b>生活例子：</b>手机人脸解锁、导航规划路线。</p><p><b>别混淆：</b>按固定温度自动开关的空调也能自动化，但仅凭这一点，不必称为 AI。</p></div>
+</div></div>
+<p><strong>机器学习</strong>是 AI 的一种实现办法：不是把每种情况都写成规则，而是根据数据调整模型。<strong>神经网络</strong>是一类机器学习模型，名字受人脑启发，但它的计算单元并不等于真实神经元。<strong>大语言模型</strong>则是用大规模神经网络学习语言的模型。</p>
+<div class="analogy">“交通工具 ⊃ 汽车 ⊃ 电动汽车”能帮助理解包含关系。但类比有边界：大语言模型不是由普通语言模型简单“放大零件”得到的；规模、数据、训练方法都会影响它的表现。</div>
+<div class="widget quiz" data-answer="1" data-qid="family"><p class="q">随堂检查：下列哪个排列正确？</p><button class="opt" data-fb="把顺序倒过来了。人工智能是最大的领域，大语言模型是其中更具体的一类。">大语言模型 ⊃ 神经网络 ⊃ 机器学习 ⊃ 人工智能</button><button class="opt" data-fb="正确。大语言模型使用神经网络；神经网络是机器学习的一类模型；机器学习又是实现人工智能的一种办法。">人工智能 ⊃ 机器学习 ⊃ 神经网络 ⊃ 大语言模型</button><button class="opt" data-fb="神经网络只是机器学习的一类模型，两者不是并列同义词。">机器学习与神经网络是完全并列、互不相交的两种 AI</button><div class="feedback"></div></div>
+<div class="tip">请不看图说一遍：“AI 是大领域，机器学习是从数据学习的办法，神经网络是一类模型，大语言模型是用它处理语言的具体一类。”</div>
+</section>
+<section class="chapter" id="learning" data-title="从数据学习：不是每条规则都手写">
+<h2>从数据学习：不是每条规则都手写</h2><p class="tldr">人给模型许多例子和调整办法，模型据此改变内部的数；以后遇到新例子，就用这些数进行计算。</p>
+<p>假设要识别猫和狗。人工规则路线可能写：“尖耳朵就是猫，长鼻子就是狗。”很快会遇到反例。机器学习路线则准备许多带答案的照片，让模型根据“猜得对不对”反复调整。</p>
+<div class="table-wrap"><table><tr><th>路线</th><th>人主要提供什么</th><th>系统怎样得到做法</th></tr><tr><td>人工规则</td><td>“如果出现 A，就做 B”</td><td>程序员把判断步骤明确写出来</td></tr><tr><td>机器学习</td><td>例子、答案或反馈，以及学习算法</td><td>学习算法根据数据调整模型内部的数</td></tr></table></div>
+<div class="widget"><div class="widget-title">分类挑战：别把所有自动化都叫 AI</div>
+<div class="class-row" data-kind="rule"><p><strong>① 温控器：</strong>温度高于 28°C 就开空调，低于 26°C 就关。</p><button class="choice" data-choice="rule">人工规则</button><button class="choice" data-choice="learn">从数据学习</button><button class="choice" data-choice="none">两者都不是</button><div class="class-fb" aria-live="polite"></div></div>
+<div class="class-row" data-kind="learn"><p><strong>② 识猫器：</strong>用许多已标注“猫 / 不是猫”的照片训练，再判断新照片。</p><button class="choice" data-choice="rule">人工规则</button><button class="choice" data-choice="learn">从数据学习</button><button class="choice" data-choice="none">两者都不是</button><div class="class-fb" aria-live="polite"></div></div>
+<div class="class-row" data-kind="none"><p><strong>③ 通讯录：</strong>把已有联系人按姓名的拼音排序。</p><button class="choice" data-choice="rule">人工规则</button><button class="choice" data-choice="learn">从数据学习</button><button class="choice" data-choice="none">两者都不是</button><div class="class-fb" aria-live="polite"></div></div>
+<div class="class-row" data-kind="learn"><p><strong>④ 大语言模型：</strong>通过大量文本调整内部参数，再根据输入生成回答。</p><button class="choice" data-choice="rule">人工规则</button><button class="choice" data-choice="learn">从数据学习</button><button class="choice" data-choice="none">两者都不是</button><div class="class-fb" aria-live="polite"></div></div>
+<p id="classScore" style="color:var(--muted);font-size:14px;margin-bottom:0">已完成 0 / 4</p></div>
+<div class="warn">“从数据学习”不等于“自己主动找资料、像人一样有好奇心”。训练过程由人设计，数据由人或系统准备，调整规则也由学习算法指定。</div>
+<details class="parent"><summary>家长讲解提示 · 类比在哪里会失效</summary><p>可以说“像做题后订正”，但要补一句：模型不是在错题本上写中文心得，而是根据误差改变许多数值。人能从一次解释中明白抽象道理，模型通常需要大量计算与例子；两者的学习机制不同。</p></details>
+<div class="tip">看到“智能”产品时，先问两个问题：它处理什么数据？它的行为来自手写规则、从数据调整，还是两者结合？</div>
+</section>
+<section class="chapter" id="parameters" data-title="模型与参数：学到的规律放在哪里？">
+<h2>模型与参数：学到的规律放在哪里？</h2><p class="tldr">可以把模型想成一台有许许多多可调旋钮的计算机器；<strong>参数</strong>就是这些旋钮上的数值。训练是在调整它们，使用时是在计算它们。</p>
+<div class="analogy">调收音机时，旋钮的位置会改变声音。模型的“旋钮”多得难以想象，而且每个旋钮只是一个数，并不单独保存一条“猫有胡须”这样的知识。许多参数共同参与一次计算。</div>
+<p>先认识三个以后反复出现的词：</p>
+<div class="widget"><div class="widget-title">翻卡：训练、参数、推理分别是什么？</div><div class="cards">
+<div class="flip" tabindex="0" role="button" aria-label="翻开参数卡片"><div class="inner"><div class="front">参数</div><div class="back">模型内部参与计算的数值。它们由训练过程调整，不是每条规则的一句话说明。</div></div></div>
+<div class="flip" tabindex="0" role="button" aria-label="翻开训练卡片"><div class="inner"><div class="front">训练</div><div class="back">根据数据与学习算法，反复调整参数，让模型的表现更符合目标。</div></div></div>
+<div class="flip" tabindex="0" role="button" aria-label="翻开推理卡片"><div class="inner"><div class="front">推理</div><div class="back">训练完成后，把新输入交给模型计算输出的过程。这里不是“人类式思考”的同义词。</div></div></div>
+</div></div>
+<p>“大”通常首先指<strong>参数数量很多</strong>，也常伴随着庞大的训练数据与计算量。但没有一个全世界统一的规定，说超过某个数字才算“大”。参数多也不保证回答正确。</p>
+<div class="widget steps"><div class="widget-title">一张语言模型课程的简化流程</div><div class="step"><strong>准备：</strong>把大量文本整理成模型能处理的训练材料。</div><div class="step"><strong>练习：</strong>给模型一段前文，让它预测后面的内容。</div><div class="step"><strong>调整：</strong>比较预测与原文，按照学习算法调整参数。</div><div class="step"><strong>使用：</strong>训练完成后，输入新的问题，模型用这些参数计算回答。</div><button class="btn primary next-step">显示下一步</button></div>
+<p>真正的训练还涉及切分文本、表示数字、计算误差等细节，我们会在后面的章节逐一拆开。现在只需要知道：<mark>训练改变参数；推理使用参数。</mark></p>
+<div class="tip">如果孩子问“模型把知识存在哪个文件夹”，可以回答：“不是一条一条中文笔记，而是分散在许多共同计算的数值里。具体怎样形成这些数，就是这门课后面要学的。”</div>
+</section>
+<section class="chapter" id="not-human" data-title="不是后台真人，也不只是搜索复制">
+<h2>不是后台真人，也不只是搜索复制</h2><p class="tldr">语言模型根据输入和参数<strong>生成</strong>一段输出；这和真人实时作答、搜索后摘录网页，是三种不同的工作机制。</p>
+<p>让三种系统面对同一句话：“请用两句话向高中生解释彩虹。”点击比较：</p>
+<div class="widget"><div class="widget-title">同一个请求，三种回答来源</div><div class="source-tabs" role="tablist" aria-label="回答来源"><button class="btn primary source-tab active" data-source="human" role="tab" aria-selected="true">真人客服</button><button class="btn source-tab" data-source="search" role="tab" aria-selected="false">搜索后摘录</button><button class="btn source-tab" data-source="model" role="tab" aria-selected="false">语言模型</button></div><div class="source-box" id="sourceInfo" aria-live="polite"><h4>真人客服：人正在理解并作答</h4><p><strong>后台发生什么：</strong>人读到请求，调用自己的知识，组织语言后回复。</p><p><strong>和大模型的区别：</strong>语言模型的回答来自数值计算，不应把“像人在说话”误认为“背后坐着一个人”。</p></div></div>
+<p>语言模型在训练后，通常不需要为了你的每一句话去逐页搜索互联网。它根据当前输入计算接下来的内容。因此，它可以说出训练材料里没有原样出现的新句子，也可能生成看似合理但实际错误的内容。</p>
+<div class="warn">“不是简单搜索复制”不等于“绝不会复制”。模型可能复现训练文本中的片段；有些产品还会联网搜索，把查到的资料交给模型参考。这时是<strong>搜索工具 + 语言模型</strong>一起工作，不要混为一谈。</div>
+<div class="widget quiz" data-answer="2" data-qid="source"><p class="q">随堂检查：一个没开启联网功能的大语言模型回答了你的问题。最准确的说法是？</p><button class="opt" data-fb="这种拟人化说法会掩盖真实机制。课程讨论的模型没有证据表明背后有人实时作答。">有位工作人员临时编好答案发给我</button><button class="opt" data-fb="语言模型不是只能靠联网逐句找原文；即使没有联网，它也能根据训练得到的参数生成文本。">它一定即时搜到一篇相同回答，再原样复制</button><button class="opt" data-fb="正确。模型用输入和训练得到的参数计算输出；能生成新句子，但不保证内容真实。">它根据输入和训练得到的参数生成回答，但回答不保证真实</button><div class="feedback"></div></div>
+<div class="tip">能流畅说话，是一种语言表现；知道事实、理解意图、拥有人的体验，是另外的问题。本章不急着给“AI 有没有意识”下结论。</div>
+</section>
+<section class="chapter" id="boundaries" data-title="它能做什么，又不能保证什么？">
+<h2>它能做什么，又不能保证什么？</h2><p class="tldr">语言模型擅长处理和生成语言，但<strong>流畅不等于正确，像人说话不等于拥有人的生活经验</strong>。</p>
+<div class="table-wrap"><table><tr><th>它可以很有用</th><th>仍然需要人的判断</th></tr><tr><td>解释概念、改写文字、翻译</td><td>解释是否适合当前学习者</td></tr><tr><td>提供写作思路、代码草稿</td><td>事实、逻辑与代码是否真正正确</td></tr><tr><td>根据对话调整表达方式</td><td>隐私、偏见和安全问题</td></tr><tr><td>结合外部工具查资料或计算</td><td>工具结果是否可靠、引用是否相符</td></tr></table></div>
+<p>例如，大模型可以给出一段非常肯定的“历史事实”，其中却混入了不存在的人物。这不是本章要解决的全部问题，而是后续“幻觉”一章的重要线索。</p>
+<p>也请记住：本课说“模型学习”“模型预测”，是简洁的技术表述，不表示它一定具有人的主观体验。课程重点是能验证的计算过程。</p>
+<details class="reveal"><summary>思考题：如果模型写出一首让你感动的诗，能否证明它有人的感情？</summary>不能仅凭这一点证明。诗能感动你，说明它的输出与你的经历发生了共鸣；至于系统内部是否有感情，需要更多论证。不要从“输出很像人”直接跳到“内部一定和人一样”。</details>
+<details class="parent"><summary>家长讲解提示 · 不需要回避哲学问题</summary><p>孩子若问“它有没有意识”，可以回答：“这是开放问题。今天先分清哪些是可观察、可检验的机制，哪些是还在讨论的问题。”重点不是压住好奇心，而是练习不让一个生动类比替代证据。</p></details>
+<div class="key">把大语言模型当工具时，最有效的习惯是：理解它怎样生成，再检查它生成的内容。信任应该留给证据，不留给语气。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与毕业结论">
+<h2>综合小测：把第一张地图装进脑子</h2><p class="tldr">下面三题只考本章的核心区分。答错会看到对应解释，可以修改答案。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 哪个说法最准确？</p><button class="opt" data-fb="大语言模型属于人工智能，但人工智能还包括图像、规划等许多方向，不能画等号。">人工智能就是大语言模型，两者完全相同</button><button class="opt" data-fb="正确。它是人工智能领域中的一类模型，通常使用神经网络处理与生成语言。">大语言模型是人工智能领域中，一类用神经网络处理语言的模型</button><button class="opt" data-fb="机器学习是从数据调整模型的办法，并非所有 AI 都必须采用这种办法。">只要称为 AI，就一定使用机器学习</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 训练与推理的区别是什么？</p><button class="opt" data-fb="正确。训练根据数据调整参数；推理是在新输入上使用这些参数计算输出。">训练主要调整参数；推理主要使用参数计算新输入的输出</button><button class="opt" data-fb="训练不只是把输入照抄进去，它要通过学习算法调整参数；推理才是处理新输入。">训练就是把每句话背下来；推理就是翻笔记找答案</button><button class="opt" data-fb="两者不是同一过程。训练中目标是比较并改善，推理时是根据已有模型计算输出。">两者完全一样，都是人在后台修改答案</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 模型给出了非常流畅、语气肯定的回答，我们应该怎样对待？</p><button class="opt" data-fb="语言流畅和事实正确不是同一指标，不能因此免除核查。">流畅且肯定，所以一定正确</button><button class="opt" data-fb="会出错不等于毫无价值；关键是核查重要内容，并在合适场景使用。">既然可能出错，就完全不能使用</button><button class="opt" data-fb="正确。生成能力使它有用，不确定性又要求我们对重要内容进行验证。">可以利用它的语言能力，同时对重要事实和推理进行检查</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：大语言模型是 AI 大家族中的一类神经网络语言模型。训练通过数据调整参数，推理用参数生成输出；它既不是后台真人，也不只是搜索复制，流畅回答仍须核查。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：亲手玩一次“预测下一个词”，看看一段话是怎样长出来的。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-02-next-token.html">提前看看第 2 章</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-1')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-1',JSON.stringify(state))}catch{}};
+let cur=0;
+const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});
+const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+$$('.flip').forEach(f=>{f.onclick=()=>f.classList.toggle('flipped');f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.classList.toggle('flipped')}}});
+$$('.steps').forEach(s=>{const steps=$$('.step',s),btn=$('.next-step',s);let k=0;function show(){if(k<steps.length)steps[k++].classList.add('shown');btn.textContent=k>=steps.length?'重新走一遍':'显示下一步'}btn.onclick=()=>{if(k>=steps.length){steps.forEach(x=>x.classList.remove('shown'));k=0}show()};show()});
+const familyData={ai:{title:'人工智能 AI',what:'整个大领域，不是一个具体软件。',example:'手机人脸解锁、导航规划路线。',limit:'按固定温度自动开关的空调也能自动化，但仅凭这一点，不必称为 AI。'},ml:{title:'机器学习',what:'人工智能的一种实现办法：根据数据调整模型。',example:'用许多标注照片训练一个图像分类器。',limit:'需要人设计学习目标、准备数据；不是机器凭空决定学什么。'},nn:{title:'神经网络',what:'一类由许多简单计算连接而成的机器学习模型。',example:'可用于识别图像、翻译和生成语言。',limit:'名字受人脑启发，但不等于模拟了完整的人脑。'},llm:{title:'大语言模型 LLM',what:'Large Language Model：用大规模神经网络学习语言规律的模型。',example:'回答问题、翻译、协助写作或编程。',limit:'会生成语言不代表每句话都是真的，也不证明它有人的体验。'}};
+$$('.fam-node').forEach(n=>{function select(){const d=familyData[n.dataset.family];$$('.fam-node').forEach(x=>x.classList.toggle('active',x===n));$('#familyInfo').innerHTML='<h4>'+d.title+'</h4><p><b>它是什么：</b>'+d.what+'</p><p><b>生活例子：</b>'+d.example+'</p><p><b>别混淆：</b>'+d.limit+'</p>'}n.onclick=select;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+const classFb={rule:'温控器只执行人写好的阈值规则，没有从数据中调整模型。',learn:'这些照片和答案参与训练，模型通过数据调整参数。',none:'排序是明确的常规计算，不需要 AI，也没有从数据学习。'};
+$$('.class-row').forEach(row=>{$$('.choice',row).forEach(b=>b.onclick=()=>{const choice=b.dataset.choice,right=choice===row.dataset.kind;$$('.choice',row).forEach(x=>x.classList.remove('right','wrong'));b.classList.add(right?'right':'wrong');$('.class-fb',row).textContent=(right?'✓ ':'再想一步：')+classFb[row.dataset.kind];row.dataset.done='true';$('#classScore').textContent='已完成 '+$$('.class-row[data-done="true"]').length+' / 4'})});
+const sourceData={human:{title:'真人客服：人正在理解并作答',body:'<p><strong>后台发生什么：</strong>人读到请求，调用自己的知识，组织语言后回复。</p><p><strong>和大模型的区别：</strong>语言模型的回答来自数值计算，不应把“像人在说话”误认为“背后坐着一个人”。</p>'},search:{title:'搜索后摘录：先找网页，再选取内容',body:'<p><strong>后台发生什么：</strong>搜索系统根据关键词寻找资料，再由人或程序选取相关片段。</p><p><strong>和大模型的区别：</strong>没有现成原文时，普通搜索不会自己写出新解释；语言模型则能逐段生成，但也可能编造。</p>'},model:{title:'语言模型：根据输入与参数生成',body:'<p><strong>后台发生什么：</strong>输入被转换为数值，经过模型内部许多层计算，逐步产生回答。</p><p><strong>回答从哪来：</strong>不是每句话都由人临时写好，也不是必须找到一整段原文后复制。具体怎样逐步生成，就是下一章。</p>'}};
+$$('.source-tab').forEach(b=>b.onclick=()=>{$$('.source-tab').forEach(x=>{const active=x===b;x.classList.toggle('active',x===b);x.classList.toggle('primary',active);x.setAttribute('aria-selected',String(active))});const d=sourceData[b.dataset.source];$('#sourceInfo').innerHTML='<h4>'+d.title+'</h4>'+d.body});
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

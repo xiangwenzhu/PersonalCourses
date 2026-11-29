@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从文字接龙到 ChatGPT · 大模型与 Transformer 系列</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--shadow:none}
+*{box-sizing:border-box}body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:17px;margin:0;flex:1}.topbar a{color:var(--primary);text-decoration:none;font-size:14px}.topbar button,.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}.hero{padding:16px 0 8px}.hero h2{font-size:31px;line-height:1.35;margin:0 0 12px;letter-spacing:-.03em}.hero p{color:var(--muted);max-width:70ch;margin:8px 0}.hero strong{color:var(--text)}.stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:14px}.stat b{font-size:18px;color:var(--primary);margin-right:4px}
+.note{padding:14px 18px;background:var(--primary-soft);border-left:4px solid var(--primary);border-radius:0 10px 10px 0;margin:20px 0}.note strong{color:var(--primary)}
+.path{margin:28px 0;padding:20px 22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}.path h3{margin:0 0 5px;font-size:19px}.path>p{margin:0 0 18px;color:var(--muted);font-size:14px}.map{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.mnode{padding:13px 9px;background:var(--bg);border:1px solid var(--border);border-radius:10px;text-align:center}.mnode b{display:block;font-size:14px}.mnode span{display:block;font-size:12px;color:var(--muted);margin-top:5px}.mnode i{display:block;width:9px;height:9px;border-radius:50%;margin:0 auto 8px}.mnode em{display:block;font-style:normal;font-size:11px;margin-top:7px;color:var(--primary)}
+.section-title{margin:30px 0 12px}.section-title h3{margin:0;font-size:20px}.section-title p{margin:3px 0;color:var(--muted);font-size:14px}.stage{margin:20px 0}.stage h4{display:flex;align-items:center;gap:9px;margin:0 0 4px;font-size:17px}.stage h4 i{width:9px;height:9px;border-radius:50%}.stage>p{margin:0 0 12px;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.card{display:flex;flex-direction:column;gap:7px;padding:18px 20px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}.card.available:hover{border-color:var(--primary);transform:translateY(-2px)}.card.pending{opacity:.7;box-shadow:none;background:transparent}.card .meta{font-size:12px;color:var(--primary);font-weight:600}.card h5{margin:0;font-size:17px;line-height:1.45}.card p{margin:0;color:var(--muted);font-size:14px;flex:1}.card .more{font-size:14px;font-weight:600;color:var(--primary)}.card.pending .more{color:var(--muted)}.card .done{color:var(--ok)}
+.parent{margin-top:30px;border:1px solid var(--border);border-radius:12px;background:var(--card);padding:16px 20px}.parent summary{cursor:pointer;font-weight:700}.parent ul{padding-left:20px;margin-bottom:0;color:var(--muted)}footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:13.5px;color:var(--muted)}
+@media(max-width:760px){.map{grid-template-columns:repeat(3,1fr)}.hero h2{font-size:27px}.topbar h1{font-size:14px}.topbar{padding:10px 14px}.topbar a{font-size:13px}.grid{grid-template-columns:1fr}.card.pending{opacity:.8}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><a href="index.html">← 返回课程库</a><h1>大模型与 Transformer · 零基础系列</h1><button id="themeBtn" aria-label="切换主题">🌓</button></header>
+<main class="wrap">
+<section class="hero">
+<h2>从文字接龙到 ChatGPT</h2>
+<p>一门给高中生的 <strong>28 章互动课</strong>：先弄懂大模型怎样接出下一句话，再补齐真正用得上的数学，最后拆开 Transformer 的每一块积木。</p>
+<div class="stats"><span class="stat"><b>28</b>章完整路径</span><span class="stat"><b>30</b>分钟 / 章</span><span class="stat"><b>0</b>数学与编程先修</span><span class="stat"><b>3</b>章课程已开放</span></div>
+<div class="note"><strong>当前进度：</strong>第 1 章认识大模型与 AI 家族；第 2 章亲手完成“预测下一个词”的生成循环；第 3 章用分词实验看清 Token、上下文与费用。第 4 章及后续章节暂未开放。</div>
+</section>
+<section class="path"><h3>六阶段学习路线</h3><p>先建立直觉，再学机制；数学只在真正需要时出现。</p><div class="map">
+<div class="mnode"><i style="background:var(--l1)"></i><b>建立整体直觉</b><span>01–04</span><em>当前样课</em></div>
+<div class="mnode"><i style="background:var(--l2)"></i><b>数学与神经网络</b><span>05–10</span><em>待制作</em></div>
+<div class="mnode"><i style="background:var(--l2)"></i><b>从词向量到注意力</b><span>11–14</span><em>待制作</em></div>
+<div class="mnode"><i style="background:var(--l3)"></i><b>拆开 Transformer</b><span>15–21</span><em>待制作</em></div>
+<div class="mnode"><i style="background:var(--l3)"></i><b>模型怎样训练</b><span>22–25</span><em>待制作</em></div>
+<div class="mnode"><i style="background:var(--l4)"></i><b>成为 AI 助手</b><span>26–28</span><em>待制作</em></div>
+</div></section>
+<div class="section-title"><h3>章节目录</h3><p>每章都按“观察 → 猜想 → 动手 → 讲出来”的节奏展开。</p></div>
+<section class="stage"><h4><i style="background:var(--l1)"></i>第一阶段 · 先建立整体直觉</h4><p>理解语言模型的基本任务，而不是背一串名词。</p><div class="grid">
+<a class="card available" id="lesson1" href="llm-transformer-01-what-is-llm.html"><span class="meta">第 01 章 · 样课</span><h5>大模型到底是什么？</h5><p>从手机识猫、输入法接词和 ChatGPT 出发，看懂 AI、机器学习、神经网络与大语言模型的关系。</p><span class="more" data-progress="1">开始学习 →</span></a>
+<a class="card available" id="lesson2" href="llm-transformer-02-next-token.html"><span class="meta">第 02 章 · 样课</span><h5>一切从文字接龙开始</h5><p>补全“今天天气很……”，观察候选词、概率和生成循环，亲手让文字一段一段长出来。</p><span class="more" data-progress="2">开始学习 →</span></a>
+<a class="card available" id="lesson3" href="llm-transformer-03-tokenization.html"><span class="meta">第 03 章 · 新课</span><h5>计算机怎样阅读文字？</h5><p>亲手切分中英文，认识 Token、子词、词表和 ID，理解上下文窗口与 Token 计费。</p><span class="more" data-progress="3">开始学习 →</span></a>
+<div class="card pending"><span class="meta">第 04 章</span><h5>模型不是在背唯一答案</h5><p>概率、随机性，以及创造力与错误从哪里来。</p><span class="more">待制作</span></div>
+</div></section>
+<section class="stage"><h4><i style="background:var(--l2)"></i>第二阶段 · 用最少数学看懂神经网络｜05–10</h4><p>向量与相似度、矩阵、神经元、损失函数、梯度下降。</p><div class="grid"><div class="card pending"><h5>05 把东西表示成数字：向量</h5><p>从坐标和游戏属性面板理解向量。</p><span class="more">待制作</span></div><div class="card pending"><h5>06 两个向量有多像？</h5><p>只用加法、乘法理解点积和相似度。</p><span class="more">待制作</span></div><div class="card pending"><h5>07 矩阵其实是一台数字加工机</h5><p>用旋转与拉伸认识矩阵乘法。</p><span class="more">待制作</span></div><div class="card pending"><h5>08 神经网络：许多简单计算叠起来</h5><p>权重、偏置和激活函数。</p><span class="more">待制作</span></div><div class="card pending"><h5>09 模型怎样知道自己错了？</h5><p>预测与损失函数。</p><span class="more">待制作</span></div><div class="card pending"><h5>10 梯度下降：蒙着眼走下山</h5><p>导数直觉与学习率。</p><span class="more">待制作</span></div></div></section>
+<section class="stage"><h4><i style="background:var(--l2)"></i>第三阶段 · 从词向量走到注意力｜11–14</h4><p>意义地图、长距离依赖、注意力和 Softmax。</p><div class="grid"><div class="card pending"><h5>11 词向量：把词语放进意义地图</h5><p>Token 如何变成 Embedding。</p><span class="more">待制作</span></div><div class="card pending"><h5>12 为什么只看下一个词还不够？</h5><p>指代、语序与长距离依赖。</p><span class="more">待制作</span></div><div class="card pending"><h5>13 注意力：有选择地查看相关信息</h5><p>根据相关性分配权重。</p><span class="more">待制作</span></div><div class="card pending"><h5>14 Softmax：把分数变成一组权重</h5><p>为什么所有权重加起来是 1。</p><span class="more">待制作</span></div></div></section>
+<section class="stage"><h4><i style="background:var(--l3)"></i>第四阶段 · 逐块拆开 Transformer｜15–21</h4><p>从 Q/K/V 手算到完整数据流。</p><div class="grid"><div class="card pending"><h5>15 Query、Key、Value：一次信息检索</h5><p>我要找什么、我有什么特征、我提供什么内容。</p><span class="more">待制作</span></div><div class="card pending"><h5>16 手算一次注意力</h5><p>用二维小向量走完整套计算。</p><span class="more">待制作</span></div><div class="card pending"><h5>17 自注意力：一句话内部互相查看</h5><p>每个位置怎样更新表示。</p><span class="more">待制作</span></div><div class="card pending"><h5>18 多头注意力：同时从多个角度观察</h5><p>不同的头为什么关注不同信息。</p><span class="more">待制作</span></div><div class="card pending"><h5>19 位置编码：模型怎样知道先后顺序？</h5><p>为什么语序也需要被告诉模型。</p><span class="more">待制作</span></div><div class="card pending"><h5>20 残差、归一化与前馈网络</h5><p>信息交换、逐位置加工和稳定训练。</p><span class="more">待制作</span></div><div class="card pending"><h5>21 把完整 Transformer 串起来</h5><p>从输入 Token 到下一个词概率。</p><span class="more">待制作</span></div></div></section>
+<section class="stage"><h4><i style="background:var(--l3)"></i>第五阶段 · 模型怎样被训练出来｜22–25</h4><p>预训练、交叉熵、反向传播、迷你模型训练与 GPU。</p><div class="grid"><div class="card pending"><h5>22 预训练：海量文字上的接龙练习</h5><p>一句话怎样变成许多预测题。</p><span class="more">待制作</span></div><div class="card pending"><h5>23 交叉熵与反向传播</h5><p>错误如何逐层变成改进线索。</p><span class="more">待制作</span></div><div class="card pending"><h5>24 在浏览器里训练一个迷你模型</h5><p>观察损失下降与预测改善。</p><span class="more">待制作</span></div><div class="card pending"><h5>25 为什么大模型需要这么多 GPU？</h5><p>参数、显存、计算量与并行。</p><span class="more">待制作</span></div></div></section>
+<section class="stage"><h4><i style="background:var(--l4)"></i>第六阶段 · 从会接龙到能助手｜26–28</h4><p>解码、指令微调、偏好对齐、幻觉与工具。</p><div class="grid"><div class="card pending"><h5>26 温度、Top-k、Top-p 与逐词生成</h5><p>控制输出怎样被一步步选出来。</p><span class="more">待制作</span></div><div class="card pending"><h5>27 指令微调、偏好对齐与安全</h5><p>会接龙为什么不等于会帮忙。</p><span class="more">待制作</span></div><div class="card pending"><h5>28 幻觉、RAG、工具与毕业项目</h5><p>把全部知识串成一次查证任务。</p><span class="more">待制作</span></div></div></section>
+<details class="parent"><summary>给家长：怎样使用每天 30 分钟</summary><ul><li>不必预先懂技术。每章“家长讲解提示”提供可照读的问题，先听孩子猜，再一起实验。</li><li>翻页表示阅读步骤，不自动算作学会。最后一步完成小测并点击“完成本章”，入口才会显示完成。</li><li>让孩子用自己的话讲出本章的一句话结论；讲不出来时，回到实验再操作一次即可。</li><li>进度与成绩仅保存在当前浏览器，不上传。页面无需联网，也不用安装软件。</li></ul></details>
+<footer>当前版本：第 1–3 章已开放。后续章节将根据试学反馈继续制作。</footer>
+</main>
+<script>
+(()=>{
+const button=document.getElementById('themeBtn');
+function apply(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{apply(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{apply('light')}
+button.onclick=()=>apply(document.documentElement.dataset.theme==='dark'?'light':'dark');
+[1,2,3].forEach(n=>{try{const state=JSON.parse(localStorage.getItem('llm-transformer:lesson-'+n)||'{}');if(state.completed){const el=document.querySelector('[data-progress="'+n+'"]');el.textContent='✓ 已完成 · 再次学习';el.classList.add('done')}}catch{}});
+})();
+</script>
+</body>
+</html>
