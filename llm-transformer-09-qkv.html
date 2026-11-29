@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 09 · QKV：一步步算出注意力</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本讲定制：QKV 分步放映厅 ---- */
+.step-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.step-tab{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:99px;padding:4px 12px;font-size:13px}
+.step-tab.on{border-color:var(--primary);background:var(--primary);color:#fff;font-weight:600}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px;font-family:inherit}
+.btn.primary{background:var(--primary);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.ctrl .stepno{font-size:14px;color:var(--muted)}
+.step-note{padding:10px 14px;border-radius:8px;background:var(--primary-soft);border:1px solid var(--primary);font-size:14.5px;margin-bottom:12px}
+.mat-cap{font-size:13.5px;color:var(--muted);margin:12px 0 2px}
+.mat-cap b{color:var(--text)}
+.qkv-tbl{font-size:13.5px}
+.qkv-tbl td,.qkv-tbl th{padding:5px 8px;text-align:center}
+.qkv-tbl td.hd,.qkv-tbl th.hd{text-align:left;font-weight:600;white-space:nowrap;background:var(--card)}
+.qkv-tbl .cell-f{display:block;font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
+.mat-hl{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+.qkv-final{padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--border);font-size:14.5px}
+.hint{font-size:13.5px;color:var(--muted);margin:8px 0}
+.obs{margin:14px 0 0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.obs li{margin:4px 0}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 9 讲：QKV 计算：一步步算出注意力</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="开场：零件齐了，拼机器">
+    <h2>开场：零件齐了，拼机器</h2>
+    <p class="tldr">先问一个问题：<mark>点积、矩阵乘法、注意力的直觉、Softmax——四样零件都在手上了，怎么把它们咬合成一台真正能算的机器？</mark>今天拼出来，而且要亲手算一遍。口诀先给你：<b>打分 → 除以 √d → Softmax → 加权求和</b>，四步算出注意力。</p>
+
+    <p>盘点一下我们攒下的家底：</p>
+    <table>
+      <tr><th>零件</th><th>一句话作用</th><th>出处</th></tr>
+      <tr><td>点积</td><td>对暗号的打分器：两组数对应相乘再相加，越匹配分越高</td><td>第 5 讲</td></tr>
+      <tr><td>矩阵 × 向量</td><td>给向量「换装」：一组数换一套新坐标</td><td>第 6 讲</td></tr>
+      <tr><td>注意力的直觉</td><td>按相关度回头拿信息；Q / K / V 三副面孔</td><td>第 7 讲</td></tr>
+      <tr><td>Softmax</td><td>把任意分数变成非负、总和为 1 的比例</td><td>第 8 讲</td></tr>
+    </table>
+
+    <p>零件之间怎么咬合？今天就是「总装日」：给定一句话的词向量（每个词进模型时先变成的一串数字，第 4 讲的向量）和三个权重矩阵，你将一步步<b>手算出整句的注意力</b>。这是本课程第一次完整跑通这台机器——之后所有的课，都只是在这台机器上加东西。</p>
+
+    <div class="key">今天的目标：给定词向量 + 三个权重矩阵，按「打分 → 缩放 → 归一 → 混合」四步，算出每个词的新表示。学完这台机器，第 10 讲讲「一次开好几个」，第 13 讲起组装整机。</div>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="三个变换矩阵：把一个词变成 Q、K、V">
+    <h2>三个变换矩阵：把一个词变成 Q、K、V</h2>
+    <p class="tldr">第 7 讲说每个词要带 Q、K、V 进场。它们从哪来？答案简单得惊人：<mark>都从同一个词向量变换出来</mark>——分别乘上三个不同的矩阵（矩阵 × 向量，第 6 讲的老动作）。</p>
+
+    <p>每个词的词向量 x，分别经过三道「换装」：</p>
+    <table>
+      <tr><th>变换</th><th>换出来的面孔</th><th>回答的问题</th></tr>
+      <tr><td>x · W_Q</td><td>Q（查询）</td><td>我在找什么？</td></tr>
+      <tr><td>x · W_K</td><td>K（键，标签）</td><td>我能被怎样找到？</td></tr>
+      <tr><td>x · W_V</td><td>V（值，内容）</td><td>我实际携带什么信息？</td></tr>
+    </table>
+
+    <p>为什么一定要换装？因为<mark>「我是什么词」和「我在找什么」是两回事</mark>。拿「它」来说：它自己的词向量刻画的是「一个占位代词」；但它要找的是「一个名词本尊」（这是它的 Q）；同时它作为被查者，亮给别人的标签（K）和真正携带的内容（V）又是另外两副面孔。一副底子，三副面孔——全靠三个矩阵变出来。第 7 讲图书馆里的读者、标签、内容，今天有了数学出身。</p>
+
+    <p>三个矩阵 W_Q、W_K、W_V 都是<b>参数</b>（Parameter，模型里可学习的数字）：训练开始前随机乱填，训练中被一点点拧准——第 7 讲说「没有人手工设定权重」，拧的就是这些矩阵。顺带一提：GPT-2 的每个注意力模块其实有 4 个这样的矩阵，Q、K、V 之外还有一个「输出矩阵」，负责把结果揉回原形——它要到第 10 讲才登场。</p>
+
+    <div class="analogy">把 W_Q、W_K、W_V 想成同一张底片的三台洗印机：一台洗出「你想问什么」（Q），一台洗出「你的封面标题」（K），一台洗出「你的内页正文」（V）。三台洗印机的旋钮（参数）怎么调，决定了每个词怎么提问、怎么被找到、被拿走什么。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="手算例子：三个词、四维向量">
+    <h2>手算例子：三个词、四维向量</h2>
+    <p class="tldr">设定：句子「小猫 追 它」，共 3 个词；为了能写在纸上，维度只用 4（真实 GPT-2 是 768 维，算法一模一样）。每个词一个 4 维词向量、三个 4×4 权重矩阵——<mark>全部是示意数据</mark>，编选时特意用 0、1、−1、0.5 这类小数字，保证每一步都算得动。</p>
+
+    <p>先预告结局：走完下面五步，你会发现「它」那一行的最大权重落在「小猫」身上——和第 7 讲连线剧场的判断方向一致（示意权重特意调成了这个方向）。放映厅一共五步，配「上一步 / 下一步 / 重播」按钮，所有数字由 JS 当场算出，一个都不硬编码。</p>
+
+    <div class="widget" id="qkvDemo">
+      <div class="widget-title">QKV 分步放映厅 · 一步步算注意力</div>
+      <div class="step-tabs" id="qkvTabs"></div>
+      <div class="ctrl">
+        <button class="btn" id="qkvPrev">← 上一步</button>
+        <button class="btn primary" id="qkvNext">下一步 →</button>
+        <button class="btn" id="qkvReplay">↺ 重播</button>
+        <span class="stepno" id="qkvNo"></span>
+      </div>
+      <div class="step-note" id="qkvNote"></div>
+      <div id="qkvBody"></div>
+      <p class="hint">全部数值由 JS 实时计算；词向量 X 与三个权重矩阵 W_Q / W_K / W_V 为示意数据（每行已标注）。当前步骤用到的矩阵会高亮。</p>
+    </div>
+
+    <h3>观察点（建议连走两遍）</h3>
+    <p><b>1.</b> 第②步的打分矩阵里，「它」那一行最大的分落在「小猫」那格——第④步 Softmax 之后，它自然拿到最大的份额：先赢分数，再赢比例。</p>
+    <p><b>2.</b> 第③步除以 2 之后分数整体变小——这不是装饰：对照第 8 讲调音台，分数越大分布越尖，÷√d 是防止「一家独大」的标配降温。</p>
+    <p><b>3.</b> 第④步每行右边的「合计」都是 1.00——三块蛋糕，每行独立切一次；行和行之间互不干扰。</p>
+    <p><b>4.</b> 第⑤步逐项看新「它」的每个维度：它混进了「小猫」的 V 的成分——「指代」这个语义动作，在数字上就这样完成了。</p>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="四步口诀总结">
+    <h2>四步口诀总结</h2>
+    <p class="tldr">把放映厅的五步浓缩成四步口诀（第②③两步合起来看）：<mark>打分 → 缩放 → 归一 → 混合</mark>。全世界的 Transformer，注意力的核心都是这四步，差别只在数字大小。</p>
+
+    <table>
+      <tr><th>步骤</th><th>动作</th><th>用到的零件</th><th>出处</th></tr>
+      <tr><td>① 打分</td><td>每个 Q 对每个 K 做点积，得 n×n 打分矩阵（n = 词数）</td><td>点积</td><td>第 5 讲</td></tr>
+      <tr><td>② 缩放</td><td>全部除以 √d（本例 √4 = 2），给分数降温</td><td>开方与除法</td><td>本讲新客</td></tr>
+      <tr><td>③ 归一</td><td>每行独立过 Softmax，变成总和为 1 的权重</td><td>Softmax</td><td>第 8 讲</td></tr>
+      <tr><td>④ 混合</td><td>用权重对 V 加权求和，得每个词的新表示</td><td>加权平均</td><td>第 7 讲</td></tr>
+    </table>
+
+    <p>对照真实模型：GPT-2 的维度 d = 768，√d ≈ <span id="sqrt768"></span>（JS 实算）——同样的四步，只是矩阵大得多、除数大得多，道理一模一样。至于「一次开 12 个头」的玩法，下一讲专门讲。</p>
+
+    <div class="key">背下四步口诀：<b>打分（Q·Kᵀ）→ 缩放（÷√d）→ 归一（每行 Softmax）→ 混合（权重 × V 求和）</b>。它就是注意力引擎的四缸序，第 13 讲组装整机时这四步会原封不动地出现。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="伏笔：不许偷看未来词">
+    <h2>伏笔：不许偷看未来词</h2>
+    <p class="tldr">我们今天的例句只有 3 个词、彼此全都看得见。但 GPT 的任务是「预测下一个词」，训练时必须<mark>假装还没看到后面的词</mark>——它的注意力里还藏着一个「不许偷看未来」的小机关，第 14 讲拆开。</p>
+
+    <p>回忆第 1 讲的接龙纪律：猜「下一个词」时，答案还没发生，谁也不能提前看。可我们今天算注意力时，「它」看得见「小猫」和「追」没问题——要是句子更长，排在后面的词也能被前面的词看到吗？在 GPT 里，答案是不行：<mark>算每个词的注意力时，排在它后面的词会被强行遮住</mark>，就像考试时用挡板隔开同桌的卷子。</p>
+
+    <div class="warn">GPT 的注意力里还有一个「不许偷看未来词」的小机关：凡是排在当前词后面的位置，匹配分会被压成负无穷——经过第 8 讲的 Softmax（指数把负无穷压到 0），这些词的权重恰好变成 0，未来就被彻底遮住了。这个机关叫因果掩码（Causal Mask，「掩码」即遮罩，负责挡住不该看的位置）。怎么实现、为什么训练时特别重要，第 14 讲《流水线》专门拆开。</div>
+
+    <p>今天记住结论就够：你在放映厅里手算的这台机器，加上「遮住未来」的开关，就是 GPT 每一层里真正运行的注意力。机器本身你已经会开了，开关只是多一条规则。</p>
+  </section>
+
+  <!-- ========== 第 6 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="测验：概念把关">
+    <h2>测验：概念把关</h2>
+    <p class="tldr">四道题对应本讲四大要点：四步顺序、÷√d 的理由、Softmax 的位置、加权求和的原料。</p>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 1 题 · 注意力四步的正确顺序是？</p>
+      <button class="opt" data-fb="顺序反了——必须先有打分矩阵，才有得缩放；Softmax 更不能抢在最前面，它处理的是「缩放后的分数」。">Softmax → 打分 → 缩放 → 加权求和</button>
+      <button class="opt" data-fb="正确！打分（点积）→ 缩放（÷√d）→ 归一（每行 Softmax）→ 混合（加权求和）——放映厅五步的主干。">打分 → 缩放 → Softmax → 加权求和</button>
+      <button class="opt" data-fb="缩放必须在 Softmax 之前——它就是要给「即将进 Softmax 的分数」降温；先归一再缩放，权重就不总和为 1 了。">打分 → Softmax → 缩放 → 加权求和</button>
+      <button class="opt" data-fb="完全颠倒——加权求和是最后一步：拿到权重才有资格去混合 V。">加权求和 → Softmax → 打分 → 缩放</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 2 题 · 打分之后为什么要把所有分数除以 √d？</p>
+      <button class="opt" data-fb="点积出来本来就是小数，除法不会把它变整数——这一步跟「整洁」无关。">为了让分数都变成整数，好看</button>
+      <button class="opt" data-fb="维度才几十到几百，数字远算不爆——真正的原因和分布的形状有关，不是溢出。">防止数字太大，电脑算不动</button>
+      <button class="opt" data-fb="正确！分数太大时 Softmax 会一家独大（第 8 讲调音台验证过），÷√d 给分数降温，让注意力更均衡。">分数太大时 Softmax 会一家独大，÷√d 让分布不至于过尖</button>
+      <button class="opt" data-fb="除一次法的耗时可以忽略不计——这步是为「分布质量」服务，不是为「速度」服务。">为了减少计算量，跑得更快</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 3 题 · Softmax 用在哪一步？它的输出是什么？</p>
+      <button class="opt" data-fb="打分靠的是点积——Softmax 在打分之后才出场，它不动匹配分，只把分数变成比例。">在打分之前，输出匹配分</button>
+      <button class="opt" data-fb="加权求和是 Softmax 的下一站——它消费 Softmax 的输出，而不是被 Softmax 处理。">在加权求和之后，输出最终向量</button>
+      <button class="opt" data-fb="正确！缩放之后、加权求和之前；输出是每一行「总和为 1」的权重——正是第 7 讲说的关注度。">在缩放之后、加权求和之前；输出每行总和为 1 的权重</button>
+      <button class="opt" data-fb="恰恰相反——没有 Softmax，打分矩阵就只是一堆可为负、总和不为 1 的分数，没法当「比例」用。">Softmax 与注意力无关，是另一台机器的零件</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 4 题 · 最后的加权求和这一步，真正被混合的原料是什么？</p>
+      <button class="opt" data-fb="Q 只负责提问——它是「找东西的问法」，不是能被拿走的内容。">Q，因为它是「我在找什么」</button>
+      <button class="opt" data-fb="K 只负责被找到——书脊标签帮你定位书，但你带走的不是标签，是内容。">K，因为标签决定能不能被看到</button>
+      <button class="opt" data-fb="正确！图书馆里按标签（K）找书、按匹配度（权重）决定看几本，但带走的永远是内容（V）。">V——每个词实际携带的信息</button>
+      <button class="opt" data-fb="分数只是「拿多少」的比例，比例本身不是被拿的东西——被拿的是各词的 V。">Softmax 算出的权重本身</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ========== 第 7 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>现在可以回答开场的问题了：零件咬合的方式就是那套四步口诀——<b>打分（点积）、缩放（÷√d）、归一（Softmax）、混合（加权求和）</b>，而且你在放映厅里亲手跑了一遍：三个 4 维词向量、三个 4×4 矩阵，「它」的新表示就这样在数字里诞生。但还剩两个问题没答：一个头只有一副 Q/K/V，句子里的关系却不止一种，怎么办？词的先后顺序，注意力又从哪里知道？下一讲<mark>《多头注意力与位置编码》</mark>一次回答这两个问题——注意力拼图的最后两块。</p>
+
+    <details class="reveal">
+      <summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>把四讲零件像工具一样摆在桌面上逐个复习（每个一句话），然后宣布「今天总装」。孩子若对矩阵乘法生疏，先回第 6 讲实验室热身五分钟。强调仪式感：这是全课程第一次完整算出注意力——算完让他独自在放映厅里连走五步，当「毕业考」。</p>
+      <p><b>孩子最常问的问题：</b>①「为什么一个词要三副面孔？」——找东西的问法、被找到的标签、被拿走的内容是三种不同信息，混用会互相干扰；②「÷√d 的根号哪来的？」——数学上让训练更稳的标配（深究要等梯度那几讲），今天先记「给分数降温」；③「真实模型也是 4 维吗？」——GPT-2 是 768 维，四步一模一样，只是大到没法手算，所以才用 JS 帮我们算。</p>
+      <p><b>容易卡住的地方：</b>第②步打分矩阵的「行是谁、列是谁」最易看反——口诀：行 = 正在找的词（它出 Q），列 = 被查的词（它出 K）。另外，「它」这一行的权重比例取决于示意矩阵的数值：若孩子问「为什么『它』不是百分之百看『小猫』」，答：示意权重只调到「主要看小猫」，真实模型里的比例由训练决定，方向一致即可。</p>
+      <p><b>本讲验收标准：</b>①闭卷排出四步顺序；②能说出除以 √d 的理由；③能指出 Softmax 的位置（缩放后、求和前）和输出性质（行内总和 1）；④能答出「被混合的是 V」。四条齐了就可以进第 10 讲。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-08-softmax.html">← 第 8 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-10-multi-head.html">第 10 讲 · 多头与位置编码 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= GPT-2 对照：√768 ================= */
+(() => {
+  const el = document.getElementById('sqrt768');
+  if (!el) return;
+  el.textContent = Math.sqrt(768).toFixed(1);
+})();
+
+/* ================= QKV 分步放映厅 ================= */
+(() => {
+  const root = document.getElementById('qkvDemo');
+  if (!root) return;
+
+  const WORDS = ['小猫', '追', '它'];
+  const DIMS = ['维 1', '维 2', '维 3', '维 4'];
+  // ---- 示意数据：词向量（3×4）与三个权重矩阵（4×4）----
+  const X  = [[1, 0, 0.5, -1], [0.5, 1, -1, 0], [1, -1, 0, 0.5]];
+  const WQ = [[0, -1, 0, -1], [-1, -1, 0, 0], [0, 0, -0.5, 0], [0, 0.5, 0.5, -1]];
+  const WK = [[0, 0.5, -1, 0.5], [-0.5, 0, -0.5, 0], [-0.5, 0.5, 0, 0], [-0.5, 0, -1, 1]];
+  const WV = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0.5, 0, 0, 1]];
+
+  const mulMV = (x, M) => M[0].map((_, j) => x.reduce((s, xv, k) => s + xv * M[k][j], 0));
+  const Q = X.map(x => mulMV(x, WQ));            // Q = X·W_Q
+  const K = X.map(x => mulMV(x, WK));            // K = X·W_K
+  const V = X.map(x => mulMV(x, WV));            // V = X·W_V
+  const S = Q.map(q => K.map(k => q.reduce((s, v, i) => s + v * k[i], 0)));   // S = Q·Kᵀ
+  const SC = S.map(r => r.map(v => v / Math.sqrt(4)));                        // ÷√d = ÷2
+  const softmaxRow = r => {
+    const m = Math.max(...r);
+    const ex = r.map(v => Math.exp(v - m));
+    const s = ex.reduce((a, b) => a + b, 0);
+    return ex.map(e => e / s);
+  };
+  const P = SC.map(softmaxRow);                                              // 每行 Softmax
+  const newIt = [0, 1, 2, 3].map(j => [0, 1, 2].reduce((s, i) => s + P[2][i] * V[i][j], 0)); // 加权求和：它
+
+  const f = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+  const term = (a, b) => (a < 0 ? '(−' + Math.abs(a).toFixed(2) + ')' : a.toFixed(2)) + '×' + (b < 0 ? '(−' + Math.abs(b).toFixed(2) + ')' : b.toFixed(2));
+
+  function plainMat(M, rows, cols, hl) {
+    return '<table class="qkv-tbl' + (hl ? ' mat-hl' : '') + '"><tr><th class="hd"></th>' +
+      cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+      M.map((r, i) => '<tr><td class="hd">' + rows[i] + '</td>' + r.map(v => '<td>' + f(v) + '</td>').join('') + '</tr>').join('') + '</table>';
+  }
+  function cellMat(M, rows, cols, cellFn) {
+    return '<table class="qkv-tbl"><tr><th class="hd"></th>' +
+      cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+      M.map((r, i) => '<tr><td class="hd">' + rows[i] + '</td>' + r.map((v, j) => '<td><b>' + f(v) + '</b><span class="cell-f">' + cellFn(v, i, j) + '</span></td>').join('') + '</tr>').join('') + '</table>';
+  }
+  function probMat(M, rows, cols) {
+    return '<table class="qkv-tbl"><tr><th class="hd"></th>' +
+      cols.map(c => '<th>' + c + '</th>').join('') + '<th>合计</th></tr>' +
+      M.map((r, i) => '<tr><td class="hd">' + rows[i] + '</td>' +
+        r.map(v => '<td><b>' + f(v) + '</b></td>').join('') +
+        '<td>' + f(r.reduce((a, b) => a + b, 0)) + '</td></tr>').join('') + '</table>';
+  }
+
+  let wtbl = '<table class="qkv-tbl"><tr><th class="hd">新「它」的维度</th><th>逐项算式</th><th>结果</th></tr>';
+  for (let j = 0; j < 4; j++) {
+    wtbl += '<tr><td class="hd">维 ' + (j + 1) + '</td><td>' +
+      term(P[2][0], V[0][j]) + ' + ' + term(P[2][1], V[1][j]) + ' + ' + term(P[2][2], V[2][j]) +
+      '</td><td><b>' + f(newIt[j]) + '</b></td></tr>';
+  }
+  wtbl += '</table>';
+
+  const steps = [
+    { name: '① 备料',
+      note: '备料：左边是 3 个词的词向量 X（3 词 × 4 维）；右边是三个权重矩阵——每个词向量将被分别乘上 W_Q、W_K、W_V，变出 Q、K、V 三副面孔。',
+      html: () =>
+        '<div class="mat-cap">输入词向量 <b>X</b>（3 词 × 4 维，示意数据）</div>' + plainMat(X, WORDS, DIMS, false) +
+        '<div class="mat-cap">三个权重矩阵（示意数据，训练学出来的参数）——本步<b>全部</b>用到</div>' +
+        '<div class="mat-cap"><b>W_Q</b>：把词向量翻译成「我在找什么」（Q）</div>' + plainMat(WQ, ['行 1', '行 2', '行 3', '行 4'], DIMS, true) +
+        '<div class="mat-cap"><b>W_K</b>：翻译成「我能被怎样找到」（K）</div>' + plainMat(WK, ['行 1', '行 2', '行 3', '行 4'], DIMS, true) +
+        '<div class="mat-cap"><b>W_V</b>：翻译成「我实际携带的信息」（V）</div>' + plainMat(WV, ['行 1', '行 2', '行 3', '行 4'], DIMS, true)
+    },
+    { name: '② 打分',
+      note: '打分：Q = X·W_Q，K = X·W_K；每个 Q 和每个 K 做点积（第 5 讲），得 3×3 打分矩阵——第 i 行第 j 格 = 词 i 对词 j 的匹配分，逐格算式见格内小字。',
+      html: () =>
+        '<div class="mat-cap"><b>Q = X·W_Q</b>（本步用到 W_Q，已高亮）</div>' + plainMat(Q, WORDS, DIMS, true) +
+        '<div class="mat-cap"><b>K = X·W_K</b>（本步用到 W_K，已高亮）</div>' + plainMat(K, WORDS, DIMS, true) +
+        '<div class="mat-cap">打分矩阵 <b>S = Q·Kᵀ</b>（每格 = Q(i)·K(j) 点积，逐格算式）</div>' +
+        cellMat(S, WORDS, WORDS, (v, i, j) => Q[i].map((q, k) => term(q, K[j][k])).join(' + ') + ' = ' + f(v))
+    },
+    { name: '③ ÷√d',
+      note: '缩放：全部除以 √4 = 2。分数太大时 Softmax 会一家独大（回看第 8 讲调音台：分数越大分布越尖），除以 √d 相当于给分数降温。',
+      html: () =>
+        '<div class="mat-cap">缩放后的打分 <b>S′ = S ÷ √4</b>（√4 = 2，逐格算式）</div>' +
+        cellMat(SC, WORDS, WORDS, (v, i, j) => f(S[i][j]) + ' ÷ 2 = ' + f(v))
+    },
+    { name: '④ Softmax',
+      note: '归一：每一行独立过第 8 讲的三步口诀（先指数、再求和、除以总和），变成总和为 1 的权重——每一行就是「这个词该看谁」的比例，合计列是行内校验。',
+      html: () =>
+        '<div class="mat-cap">权重矩阵 <b>P = 每行 Softmax(S′)</b>（2 位小数；合计 = 行内总和，应均为 1.00）</div>' +
+        probMat(P, WORDS, WORDS) +
+        '<p>以「它」那一行为例：Softmax(' + SC[2].map(f).join(', ') + ') → (' + P[2].map(f).join(', ') + ')——最大份额落在「小猫」身上，和第 7 讲剧场的方向一致。</p>'
+    },
+    { name: '⑤ 加权求和',
+      note: '混合：拿「它」这一行的权重去加权混合各词的 V——被混合的原料是 V（内容），不是 Q 或 K。新「它」就此诞生，它不再是空白的占位符。',
+      html: () =>
+        '<div class="mat-cap"><b>V = X·W_V</b>（本步用到 W_V，已高亮）</div>' + plainMat(V, WORDS, DIMS, true) +
+        '<div class="mat-cap">用「它」那行的权重（第④步 JS 实算）加权混合</div>' +
+        '<p>新「它」 = ' + f(P[2][0]) + '×V(小猫) + ' + f(P[2][1]) + '×V(追) + ' + f(P[2][2]) + '×V(它)</p>' +
+        wtbl +
+        '<div class="qkv-final">新「它」 = [' + newIt.map(f).join(', ') + ']——「指代」这个语义动作，在四个数字上完成了。</div>'
+    }
+  ];
+
+  const tabsBox = document.getElementById('qkvTabs');
+  const note = document.getElementById('qkvNote');
+  const bodyBox = document.getElementById('qkvBody');
+  const no = document.getElementById('qkvNo');
+  const prevB = document.getElementById('qkvPrev');
+  const nextB = document.getElementById('qkvNext');
+  const TOTAL = steps.length;
+  let cur = 1;
+
+  function render() {
+    tabsBox.innerHTML = steps.map((s, i) => '<span class="step-tab' + (i + 1 === cur ? ' on' : '') + '">' + s.name + '</span>').join('');
+    note.textContent = steps[cur - 1].note;
+    bodyBox.innerHTML = steps[cur - 1].html();
+    no.textContent = '第 ' + cur + ' / ' + TOTAL + ' 步';
+    prevB.disabled = cur === 1;
+    nextB.disabled = cur === TOTAL;
+  }
+  prevB.onclick = () => { if (cur > 1) { cur--; render(); } };
+  nextB.onclick = () => { if (cur < TOTAL) { cur++; render(); } };
+  document.getElementById('qkvReplay').onclick = () => { cur = 1; render(); };
+  render();
+})();
+</script>
+</body>
+</html>

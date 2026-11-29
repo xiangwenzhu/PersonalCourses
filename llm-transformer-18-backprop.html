@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 18 · 反向传播</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar a.back{font-size:14px;color:var(--primary);text-decoration:none;white-space:nowrap;font-weight:600}
+.topbar a.back:hover{text-decoration:underline}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series */
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted)}
+.series-link a{color:var(--primary);font-weight:600}
+/* ===== 本讲 demo 样式 ===== */
+.bp-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px}
+.bp-wrap svg{width:100%;height:auto;display:block}
+.bp-wrap text{fill:var(--text);font-family:sans-serif}
+.bp-wrap .mut{fill:var(--muted)}
+.bp-wrap .edge{stroke:var(--border);stroke-width:3;fill:none}
+.bp-wrap .edge.fwd{stroke:var(--primary);stroke-width:4}
+.bp-wrap .edge.flowing{stroke:var(--warn);stroke-width:4;stroke-dasharray:7 5;animation:dashmove .8s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-12}}
+.bp-wrap circle{fill:var(--card);stroke:var(--border);stroke-width:2}
+.bp-wrap circle.lit{stroke:var(--primary);stroke-width:3.5}
+.bp-wrap circle.blit{stroke:var(--warn);stroke-width:3.5}
+.bp-wrap .slope{fill:var(--bad);font-weight:600}
+.bp-wrap .resp{fill:var(--warn);font-weight:600}
+.bp-wrap .anno{fill:var(--primary);font-size:11px}
+.bp-hide{opacity:0}
+.bp-stage{font-size:14.5px;margin-top:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.bp-slopes{margin-top:10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.9;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--muted)}
+.bp-ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.bp-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
+.bp-row .bp-name{width:130px;flex:none}
+.bp-row .bp-track{flex:1;height:14px;background:var(--bg);border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.bp-row .bp-bar{height:100%;background:var(--ok)}
+.bp-row .bp-delta{width:70px;flex:none;text-align:right;color:var(--ok);font-weight:600}
+.bp-row .bp-new{width:130px;flex:none;font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 18 讲：反向传播</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="几亿个斜率，怎么一次算完">
+    <h2>几亿个斜率，怎么一次算完</h2>
+    <p class="tldr"><b>反向传播</b>（Backpropagation）= 高效算出所有旋钮斜率的算法：<b>前向</b>算输出、<b>反向</b>传误差；它的核心直觉是链式法则——「两段斜率相乘」，误差信号沿着网络<b>倒着流</b>一遍，几亿个斜率同时到手。</p>
+
+    <p>先把上一讲留下的问题摆上桌：<mark>下山公式「新位置 = 旧位置 − 学习率 × 斜率」要用到每个旋钮的斜率——GPT 有几亿个旋钮，这些斜率从哪来？</mark>最笨的办法是逐个试：把某个旋钮轻轻拧一点点，跑一遍整个模型看损失变了多少；再拧下一个……1 亿个旋钮 × 每次跑一遍完整模型 = 天文数字般的计算量，试到天荒地老也试不完一轮。</p>
+    <p>但聪明的工程师发现了一个惊人的事实：<mark>这些斜率不用试，它们可以「算」出来——而且全部同时算出来。</mark>诀窍是换个方向想：损失站在网络的最后面，它对每个旋钮的「责任」，其实会沿着网络结构<b>倒着一层层传回去</b>，像多米诺骨牌反向倒放。这个算法就叫<b>反向传播</b>（Backpropagation，简称 backprop）：一次反向扫描，所有斜率同时到手。它是深度学习真正的发动机——没有它，就没有今天的大模型。</p>
+
+    <div class="key">反向传播分两个阶段配合干活：<mark>前向传播</mark>把输入一层层算到输出和损失（第 14 讲的流水线）；<mark>反向传播</mark>再从损失出发倒着扫一遍，把「责任」（也就是斜率）分给每一个权重。前向管「算出答案」，反向管「算出谁的错」。</div>
+
+    <p>这一讲依然不背公式。你只需要理解两件事：斜率怎么「相乘着传」（链式法则的直觉），以及误差信号怎么沿网络倒流。最后去放映厅亲眼看一遍动画，一切就通了。</p>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="链式法则：两段斜率相乘">
+    <h2>链式法则：两段斜率相乘</h2>
+
+    <p>反向传播的全部数学内核，其实就一句话：<mark>一段斜率乘下一段斜率，等于总斜率。</mark>这个规则在数学书里叫<b>链式法则</b>（Chain Rule），名字唬人，道理极朴素——来看一根两段水管。</p>
+    <p>想象水从旋钮流向水库要经过两段水管：旋钮拧大 1 格，<b>中间水池</b>的水位涨 2 格（第一段斜率 = 2）；中间水位涨 1 格，<b>最后损失</b>涨 3 格（第二段斜率 = 3）。那么问：旋钮拧大 1 格，损失涨多少？不用犹豫——<mark>2 × 3 = 6 格</mark>。因为拧 1 格先让中间涨 2 格，而这 2 格每格又推损失涨 3 格。两段效果连乘，就是总效果。</p>
+
+    <div class="analogy">多米诺骨牌：推倒第一张的力气，经过每张牌「放大或缩小」后传到最后一张。想知道第一张对最后一张的总影响？把一路上每一段的影响倍数<b>连乘</b>就行——不用真的去推一次试一试。神经网络就是一长串多米诺：输入碰第一层，第一层碰第二层……最后碰倒「损失」这张牌。责任（斜率）从损失出发反向传递，每过一段就乘一次那段的倍数。</div>
+
+    <p>用训练的语言再说一遍：某个旋钮拧一点点 → 中间结果变多少（第一段斜率）；中间结果变多少 → 损失变多少（第二段斜率）。<mark>这个旋钮对损失的总斜率 = 两段相乘。</mark>网络有很多层？那就一路乘下去——三段就乘三个数，一百层就乘一百个数。乘法，是每个小学生都会的。</p>
+
+    <div class="key">链式法则的直觉 = 「两段斜率相乘」：<mark>总斜率 = 通往损失的路上每一段斜率的连乘积</mark>。不需要记住这个名字，只需要记住：影响是可以乘着传递的。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="前向算输出，反向分责任">
+    <h2>前向算输出，反向分责任</h2>
+
+    <p>现在把链式法则装进一张网络图。图上有输入（x₁、x₂）、一层隐藏神经元（h₁、h₂，中间用 <code>ReLU</code> 激活——第 11 讲 FFN 里见过的那个「负数归零、正数照传」的简单函数）、一个输出 ŷ，最后是损失 L。连接线上标着权重（也就是旋钮）：a、b、c、d 在第一层，p、q 在第二层。</p>
+    <p><b>前向传播</b>（往右算）：输入加权求和 → ReLU → 输出 → 和目标比对，得到损失。走到头，我们只知道「错得有多离谱」（损失值）。<b>反向传播</b>（往左算）：从损失出发，把「责任」沿同一张图<b>倒着</b>往回分：每条线乘上自己的斜率，责任越分越细，最后<mark>每个权重都领到属于自己的那份斜率</mark>——它就是下山公式里要用的那个斜率。拿到后立刻按老规矩更新：<code>θ ← θ − 学习率 × 斜率</code>（回收第 17 讲）。</p>
+
+    <div class="widget">
+      <div class="widget-title">反向传播放映厅 · 看误差倒着流</div>
+      <div class="bp-wrap">
+        <svg id="bpSvg" viewBox="0 0 760 360" aria-label="两输入两层小网络的反向传播示意图">
+          <text x="20" y="26" class="mut" font-size="12">固定输入 x₁=1.0、x₂=0.5，目标 y=1（权重为教学示意，数值全部实时计算）</text>
+          <line class="edge" id="ea" x1="70" y1="110" x2="340" y2="100"/>
+          <line class="edge" id="eb" x1="70" y1="250" x2="340" y2="100"/>
+          <line class="edge" id="ec" x1="70" y1="110" x2="340" y2="260"/>
+          <line class="edge" id="ed" x1="70" y1="250" x2="340" y2="260"/>
+          <line class="edge" id="ep" x1="340" y1="100" x2="555" y2="180"/>
+          <line class="edge" id="eq" x1="340" y1="260" x2="555" y2="180"/>
+          <line class="edge" id="eL" x1="555" y1="180" x2="685" y2="180"/>
+          <text class="mut" font-size="12" text-anchor="middle" x="200" y="80" id="wa">a=0.50</text>
+          <text class="mut" font-size="12" text-anchor="middle" x="242" y="146" id="wb">b=0.20</text>
+          <text class="mut" font-size="12" text-anchor="middle" x="245" y="224" id="wc">c=0.20</text>
+          <text class="mut" font-size="12" text-anchor="middle" x="200" y="282" id="wd">d=0.40</text>
+          <text class="mut" font-size="12" text-anchor="middle" x="440" y="116" id="wp">p=0.50</text>
+          <text class="mut" font-size="12" text-anchor="middle" x="440" y="248" id="wq">q=0.50</text>
+          <text class="mut" font-size="12" text-anchor="middle" x="620" y="156" id="wL">损失差距</text>
+          <text class="slope bp-hide" font-size="11" text-anchor="middle" x="620" y="208" id="sL">δ = 2×误差 = −1.00</text>
+          <text class="slope bp-hide" font-size="11" text-anchor="middle" x="480" y="100" id="sp">p 斜率 −0.60</text>
+          <text class="slope bp-hide" font-size="11" text-anchor="middle" x="480" y="268" id="sq">q 斜率 −0.40</text>
+          <text class="slope bp-hide" font-size="11" text-anchor="middle" x="140" y="84" id="sa">a −0.50</text>
+          <text class="slope bp-hide" font-size="11" text-anchor="middle" x="265" y="138" id="sb">b −0.25</text>
+          <text class="slope bp-hide" font-size="11" text-anchor="middle" x="265" y="232" id="sc">c −0.50</text>
+          <text class="slope bp-hide" font-size="11" text-anchor="middle" x="140" y="284" id="sd">d −0.25</text>
+          <text class="resp bp-hide" font-size="11" text-anchor="middle" x="340" y="54" id="rh1">传回 h₁ 的责任 = −0.50</text>
+          <text class="resp bp-hide" font-size="11" text-anchor="middle" x="340" y="338" id="rh2">传回 h₂ 的责任 = −0.50</text>
+          <text class="anno bp-hide" font-size="11" text-anchor="middle" x="340" y="152" id="an1">ReLU(0.60) = 0.60</text>
+          <text class="anno bp-hide" font-size="11" text-anchor="middle" x="340" y="315" id="an2">ReLU(0.40) = 0.40</text>
+          <text class="anno bp-hide" font-size="11" text-anchor="middle" x="555" y="242" id="ay">ŷ = 0.5×0.60 + 0.5×0.40 = 0.50</text>
+          <text class="anno bp-hide" font-size="11" text-anchor="middle" x="685" y="244" id="al1">误差 = −0.50</text>
+          <text class="anno bp-hide" font-size="11" text-anchor="middle" x="685" y="262" id="al2">损失 = 误差² = 0.25</text>
+          <circle cx="70" cy="110" r="30" id="cx1"/>
+          <circle cx="70" cy="250" r="30" id="cx2"/>
+          <circle cx="340" cy="100" r="30" id="ch1"/>
+          <circle cx="340" cy="260" r="30" id="ch2"/>
+          <circle cx="555" cy="180" r="30" id="cy"/>
+          <circle cx="685" cy="180" r="30" id="cL"/>
+          <text font-size="13" text-anchor="middle" x="70" y="106">x₁</text>
+          <text font-size="11" text-anchor="middle" x="70" y="122" class="mut" id="vx1">1.0</text>
+          <text font-size="13" text-anchor="middle" x="70" y="246">x₂</text>
+          <text font-size="11" text-anchor="middle" x="70" y="262" class="mut" id="vx2">0.5</text>
+          <text font-size="13" text-anchor="middle" x="340" y="96">h₁</text>
+          <text font-size="11" text-anchor="middle" x="340" y="112" class="mut" id="vh1">?</text>
+          <text font-size="13" text-anchor="middle" x="340" y="256">h₂</text>
+          <text font-size="11" text-anchor="middle" x="340" y="272" class="mut" id="vh2">?</text>
+          <text font-size="13" text-anchor="middle" x="555" y="176">ŷ</text>
+          <text font-size="11" text-anchor="middle" x="555" y="192" class="mut" id="vy">?</text>
+          <text font-size="13" text-anchor="middle" x="685" y="176">L</text>
+          <text font-size="11" text-anchor="middle" x="685" y="192" class="mut" id="vL">?</text>
+        </svg>
+      </div>
+      <div class="bp-ctrl">
+        <button class="btn primary" id="bpFwd">① 前向</button>
+        <button class="btn" id="bpBwd" disabled>② 反向</button>
+        <button class="btn" id="bpUpd" disabled>③ 更新</button>
+        <button class="btn" id="bpReset">重置</button>
+      </div>
+      <div class="bp-stage" id="bpStage">三步放映：①前向把数值从左算到右；②反向让误差信号（琥珀色虚线）从右倒着流回每个权重，标出每段的斜率；③按 θ ← θ − 0.5×斜率 更新，看每个权重动了多少。先点「① 前向」。</div>
+      <div class="bp-slopes bp-hide" id="bpSlopes"></div>
+      <div id="bpBars" class="bp-hide"></div>
+      <div class="bp-slopes bp-hide" id="bpAgain"></div>
+      <ul>
+        <li><b>反向阶段</b>注意看颜色的流法：琥珀色虚线从损失出发<mark>倒着</mark>流向输入——责任在「倒流」，每条边上还标出了那一段的斜率（红色数字）。</li>
+        <li><b>乘法看清楚</b>：p 的斜率 −0.60 = δ(−1.00) × h₁(0.60)——正是「两段斜率相乘」；a 的斜率 −0.50 = 传到 h₁ 的责任(−0.50) × ReLU 斜率 1 × x₁(1.0)。</li>
+        <li><b>更新阶段</b>：误差是负的（预测 0.50 低于目标 1），所以所有权重都被「调大」一点；更新后再前向，损失从 0.25 降到约 0.05——这就是一步训练的全部。</li>
+      </ul>
+    </div>
+
+    <div class="key">前向 = 从左到右算数值；反向 = 从右到左分责任。<mark>责任每过一条连线就乘一次那段的斜率</mark>（链式法则），分到每个权重头上的那份，就是它自己的下山斜率。</div>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="真实规模：为什么 GPU 显存吃紧">
+    <h2>真实规模：为什么 GPU 显存吃紧</h2>
+
+    <p>放映厅里那个小网络走一遍只要几秒。真实的 GPT 呢？每一步训练 = <mark>前向一次 + 反向一次 + 更新一次</mark>，重复几百万步，而且每一步是几千张 GPU 一起抬。其中反向传播的计算量大约是前向的 <b>2 倍</b>——因为前向只算数值，反向除了算还要「记账」：每条链路相乘用的那些中间结果都得先存下来，反向时才有的乘。</p>
+    <p>这正是训练大模型时 GPU <b>显存吃紧</b>的原因之一：显存要同时装三样东西——模型权重本身、反向传播要用的<mark>中间结果</mark>（前向每一层的输出），以及刚算出来的<mark>所有梯度</mark>（每个权重一份斜率清单）。后两样都是「额外的行李」，模型越大、层越多，行李越沉。具体一笔一笔怎么算、为什么几亿参数动辄几十 GB 显存，第 23 讲我们拿计算器细算，这里先混个脸熟。</p>
+
+    <div class="tip">回收开场的问题——几亿个斜率怎么一次算完？答案：<mark>不试，只算。</mark>利用网络本身的结构，让责任从损失出发倒着流一遍，每个权重沿路把自己的几段斜率乘起来，全部斜率一次到手。前向算「答案」，反向算「责任」，更新拧旋钮——训练三部曲齐了。单步下山已经学会，下一讲去看它在真实世界里的宏大版本：预训练。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2）测验 ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：四道题验收">
+    <h2>小测验：四道题验收</h2>
+    <p>继续只考直觉。放映厅的三个阶段记得越清楚，答得越顺。</p>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">某旋钮拧大 1 格，中间量涨 2 格；中间量涨 1 格，损失涨 3 格。这个旋钮对损失的总斜率是多少？</p>
+      <button class="opt" data-fb="2 只是第一段（旋钮→中间量）的斜率，还没算第二段；两段影响要相乘，不是只看第一段。">2</button>
+      <button class="opt" data-fb="相加不对——影响是接力传递的：1 格先变成 2 格，这 2 格每格再变 3 格，效果要连乘。">2 + 3 = 5</button>
+      <button class="opt" data-fb="对！拧 1 格 → 中间涨 2 格 → 每格再推损失 3 格：总斜率 = 2 × 3 = 6。这就是链式法则的全部直觉。">2 × 3 = 6</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">前向传播和反向传播各干什么？</p>
+      <button class="opt" data-fb="对！前向从左到右算出输出与损失；反向从损失倒着把责任（斜率）分回每个权重——一个管『算答案』，一个管『追责任』。">前向算输出和损失；反向把责任倒着分回每个权重</button>
+      <button class="opt" data-fb="两次方向一样的话就没人『追责任』了；反向的关键恰恰是把顺序倒过来，沿同一张图往回传。">两个都是从左到右，只是算两遍</button>
+      <button class="opt" data-fb="训练数据在训练前就准备好了；反向传播处理的是模型内部的数值，不碰数据本身。">前向读训练数据；反向把数据存回硬盘</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">每个权重领到自己的斜率之后，按什么规则更新？</p>
+      <button class="opt" data-fb="没有『加』这一说——斜率指上坡，直接加会往山上走，损失越调越大。">θ ← θ + 学习率 × 斜率</button>
+      <button class="opt" data-fb="对！第 17 讲的下山公式原封不动：减号实现『反着上坡方向走』，学习率控制步幅。反向传播只是高效供斜率的，更新规则不变。">θ ← θ − 学习率 × 斜率</button>
+      <button class="opt" data-fb="权重是连续的旋钮，不是开关；按斜率比例微调才是下山，直接归零等于拆房子。">θ ← 0，全部清零重来</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="3">
+      <p class="q">为什么说反向传播「高效」？</p>
+      <button class="opt" data-fb="数据清洗是预训练前的工序（第 19 讲），跟反向传播没关系。">它能把杂乱的训练数据自动洗干净</button>
+      <button class="opt" data-fb="恰恰相反——反向传播免去了逐个试错；它是确定性算法，一次扫描全部算出，不碰运气。">它靠随机尝试碰运气，总能碰对</button>
+      <button class="opt" data-fb="学习率还是人定的超参数（第 17 讲）；反向传播的功劳在『算斜率』这一步。">它能自动把学习率调到最合适</button>
+      <button class="opt" data-fb="对！逐个试错要跑 1 亿遍模型；反向传播利用链式法则，一次倒着扫描就同时得到所有斜率——一次顶一亿次。">一次反向扫描，同时算出全部权重的斜率，不用逐个试错</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ========== 第 6 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>单步训练的全部零件已经到齐：前向算输出、算损失，反向一次算出所有斜率，更新公式拧旋钮。但到目前为止，我们只演示了一个 6 个权重的小玩具。下一讲《预训练》把镜头拉到真实世界：<mark>几万亿词的文本、几千张 GPU、跑几个月、电费以千万计</mark>——孩子还会亲手操作一个「预训练模拟器」，看着损失曲线从乱码时代一路练到能写出通顺小段落，亲眼见证「模型越大练得越好」和神秘的「涌现」现象。</p>
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>用「公司追责」打比方——客服搞砸了一单，经理不会把全公司 1 万人各骂一遍，而是顺着流程倒着查：哪一环节出的错、责任怎么层层传导。模型的「损失」就是那单投诉，反向传播就是顺着流程图倒查责任的机制。然后再进放映厅看动画，把比喻落到图上。</p>
+      <p><b>孩子最常问的问题：</b>「链式法则要不要会算？」——不用，本讲只需要接受『两段斜率相乘』这个直觉，放映厅里的乘法全部由页面实时算出。「误差是负的怎么还会有责任？」——负责任也是责任：预测 0.50 低于目标 1，负号说明所有权重都该调大一点，方向信息就藏在符号里。「为什么叫反向、不叫追责算法？」——历史名字（Backpropagation），学术圈叫法而已。</p>
+      <p><b>容易卡住的地方：</b>最容易卡的是「责任 × 本地斜率」这两段乘法——请务必在动画第②阶段暂停式地讲：先看传到 h₁ 的责任 −0.50，再看 a 的斜率 = 责任 × x₁。其次是「为什么反向计算量是前向 2 倍」——只需说『反向要边乘边记账，中间结果都得存着』，不必深入。最后，别试图讲清偏导数符号，本系列全程用「斜率清单」替代。</p>
+      <p><b>本讲验收标准：</b>孩子能不看讲义说出：① 链式法则直觉 = 两段斜率相乘（能复述 2×3=6 的例子）；② 前向算输出、反向分责任；③ 拿到斜率后按 θ ← θ − 学习率 × 斜率 更新；④ 反向传播高效在『一次扫描同时算出所有斜率』。全中即可进入第 19 讲。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link" style="padding:0 16px 40px"><a href="llm-transformer-17-gradient-descent.html">← 第 17 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-19-pretraining.html">第 19 讲 · 预训练 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 本讲 demo：反向传播放映厅 ================= */
+(() => {
+  const G = id => document.getElementById(id);
+  const svg = G('bpSvg');
+  if (!svg) return;
+  // ---- 预置示意权重，全部数值由 JS 实时计算 ----
+  const X1 = 1.0, X2 = 0.5, T = 1, LR = 0.5;
+  const W = { a: 0.5, b: 0.2, c: 0.2, d: 0.4, p: 0.5, q: 0.5 };
+  // 前向
+  const pre1 = W.a * X1 + W.b * X2, h1 = Math.max(0, pre1);
+  const pre2 = W.c * X1 + W.d * X2, h2 = Math.max(0, pre2);
+  const yhat = W.p * h1 + W.q * h2;
+  const err = yhat - T, L = err * err;
+  // 反向（链式法则）
+  const delta = 2 * err;
+  const sP = delta * h1, sQ = delta * h2;
+  const rh1v = delta * W.p, rh2v = delta * W.q;
+  const sA = rh1v * 1 * X1, sB = rh1v * 1 * X2, sC = rh2v * 1 * X1, sD = rh2v * 1 * X2;
+  // 更新
+  const W2 = { a: W.a - LR * sA, b: W.b - LR * sB, c: W.c - LR * sC, d: W.d - LR * sD, p: W.p - LR * sP, q: W.q - LR * sQ };
+  // 再前向一次
+  const pre1b = W2.a * X1 + W2.b * X2, h1b = Math.max(0, pre1b);
+  const pre2b = W2.c * X1 + W2.d * X2, h2b = Math.max(0, pre2b);
+  const yb = W2.p * h1b + W2.q * h2b, Lb = (yb - T) * (yb - T);
+
+  const fwdBtn = G('bpFwd'), bwdBtn = G('bpBwd'), updBtn = G('bpUpd'), resetBtn = G('bpReset');
+  const stageEl = G('bpStage'), slopesEl = G('bpSlopes'), barsEl = G('bpBars'), againEl = G('bpAgain');
+  let busy = false, fwdDone = false, bwdDone = false, updDone = false;
+
+  const fmt = n => (n >= 0 ? '+' : '') + n.toFixed(2);
+  const setStage = t => stageEl.textContent = t;
+
+  function seq(list, ms, done) {
+    busy = true;
+    [fwdBtn, bwdBtn, updBtn].forEach(b => b.disabled = true);
+    list.forEach((fn, i) => setTimeout(() => { fn(); if (i === list.length - 1) { busy = false; done(); } }, i * ms + 120));
+  }
+  const clearFwd = () => ['ea','eb','ec','ed','ep','eq','eL'].forEach(id => G(id).classList.remove('fwd'));
+  const clearFlow = () => ['ea','eb','ec','ed','ep','eq','eL'].forEach(id => G(id).classList.remove('flowing'));
+  const litNode = (id, cls) => G(id).classList.add(cls);
+
+  function runFwd() {
+    if (busy || fwdDone) return;
+    setStage('① 前向传播：从左到右，逐层算数值……');
+    seq([
+      () => { litNode('cx1','lit'); litNode('cx2','lit'); },
+      () => { ['ea','eb','ec','ed'].forEach(id => G(id).classList.add('fwd')); litNode('ch1','lit'); litNode('ch2','lit');
+              G('vh1').textContent = h1.toFixed(2); G('vh2').textContent = h2.toFixed(2);
+              G('an1').classList.remove('bp-hide'); G('an2').classList.remove('bp-hide'); },
+      () => { ['ep','eq'].forEach(id => G(id).classList.add('fwd')); litNode('cy','lit');
+              G('vy').textContent = yhat.toFixed(2); G('ay').classList.remove('bp-hide');
+              G('ay').textContent = 'ŷ = ' + W.p.toFixed(1) + '×' + h1.toFixed(2) + ' + ' + W.q.toFixed(1) + '×' + h2.toFixed(2) + ' = ' + yhat.toFixed(2); },
+      () => { G('eL').classList.add('fwd'); litNode('cL','lit');
+              G('vL').textContent = L.toFixed(2);
+              G('al1').classList.remove('bp-hide'); G('al2').classList.remove('bp-hide');
+              G('al1').textContent = '误差 = ' + err.toFixed(2); G('al2').textContent = '损失 = 误差² = ' + L.toFixed(2); },
+    ], 850, () => { fwdDone = true; bwdBtn.disabled = false;
+      setStage('① 完成：预测 ŷ=' + yhat.toFixed(2) + '，目标 1，损失 ' + L.toFixed(2) + '——模型答得不准。现在点「② 反向」，看误差怎么倒着追责。'); });
+  }
+
+  function runBwd() {
+    if (busy || !fwdDone || bwdDone) return;
+    setStage('② 反向传播：误差信号（琥珀色虚线）从损失出发，倒着流回每个权重……');
+    clearFwd();
+    seq([
+      () => { G('eL').classList.add('flowing'); G('sL').classList.remove('bp-hide');
+              G('sL').textContent = 'δ = 2×误差 = ' + fmt(delta); },
+      () => { G('ep').classList.add('flowing'); G('eq').classList.add('flowing');
+              G('sp').classList.remove('bp-hide'); G('sq').classList.remove('bp-hide');
+              G('sp').textContent = 'p 斜率 ' + fmt(sP); G('sq').textContent = 'q 斜率 ' + fmt(sQ);
+              G('rh1').classList.remove('bp-hide'); G('rh2').classList.remove('bp-hide');
+              G('rh1').textContent = '传回 h₁ 的责任 = ' + fmt(rh1v); G('rh2').textContent = '传回 h₂ 的责任 = ' + fmt(rh2v);
+              G('ch1').classList.remove('lit'); G('ch1').classList.add('blit'); G('ch2').classList.remove('lit'); G('ch2').classList.add('blit'); },
+      () => { ['ea','eb','ec','ed'].forEach(id => G(id).classList.add('flowing'));
+              ['sa','sb','sc','sd'].forEach(id => G(id).classList.remove('bp-hide'));
+              G('sa').textContent = 'a ' + fmt(sA); G('sb').textContent = 'b ' + fmt(sB);
+              G('sc').textContent = 'c ' + fmt(sC); G('sd').textContent = 'd ' + fmt(sD);
+              G('cx1').classList.remove('lit'); G('cx1').classList.add('blit'); G('cx2').classList.remove('lit'); G('cx2').classList.add('blit'); },
+    ], 1100, () => {
+      bwdDone = true; updBtn.disabled = false;
+      slopesEl.classList.remove('bp-hide');
+      slopesEl.innerHTML = '';
+      const rows = [
+        ['p（h₁→输出）', 'δ(' + fmt(delta) + ') × h₁(' + h1.toFixed(2) + ') = ' + fmt(sP)],
+        ['q（h₂→输出）', 'δ(' + fmt(delta) + ') × h₂(' + h2.toFixed(2) + ') = ' + fmt(sQ)],
+        ['a（x₁→h₁）', '责任(' + fmt(rh1v) + ') × ReLU(1) × x₁(' + X1.toFixed(1) + ') = ' + fmt(sA)],
+        ['b（x₂→h₁）', '责任(' + fmt(rh1v) + ') × ReLU(1) × x₂(' + X2.toFixed(1) + ') = ' + fmt(sB)],
+        ['c（x₁→h₂）', '责任(' + fmt(rh2v) + ') × ReLU(1) × x₁(' + X1.toFixed(1) + ') = ' + fmt(sC)],
+        ['d（x₂→h₂）', '责任(' + fmt(rh2v) + ') × ReLU(1) × x₂(' + X2.toFixed(1) + ') = ' + fmt(sD)]
+      ];
+      rows.forEach(r => { const d = document.createElement('div'); d.textContent = r[0] + '：' + r[1]; slopesEl.appendChild(d); });
+      setStage('② 完成：每个权重都领到了自己的斜率（两段斜率相乘）。点「③ 更新」看看它们怎么动。');
+    });
+  }
+
+  function runUpd() {
+    if (busy || !bwdDone || updDone) return;
+    setStage('③ 更新：每个权重按 θ ← θ − ' + LR + ' × 斜率 移动一点点……');
+    const items = [
+      ['p（h₁→输出）', sP, W.p, W2.p], ['q（h₂→输出）', sQ, W.q, W2.q],
+      ['a（x₁→h₁）', sA, W.a, W2.a], ['b（x₂→h₁）', sB, W.b, W2.b],
+      ['c（x₁→h₂）', sC, W.c, W2.c], ['d（x₂→h₂）', sD, W.d, W2.d]
+    ];
+    const maxD = Math.max(...items.map(it => Math.abs(LR * it[1])));
+    barsEl.innerHTML = '';
+    items.forEach(it => {
+      const d = LR * it[1];
+      const row = document.createElement('div'); row.className = 'bp-row';
+      const name = document.createElement('span'); name.className = 'bp-name'; name.textContent = it[0];
+      const track = document.createElement('div'); track.className = 'bp-track';
+      const bar = document.createElement('div'); bar.className = 'bp-bar'; bar.style.width = (Math.abs(d) / maxD * 100).toFixed(1) + '%';
+      const dl = document.createElement('span'); dl.className = 'bp-delta'; dl.textContent = (d >= 0 ? '调大 +' : '调小 ') + Math.abs(d).toFixed(3);
+      const nw = document.createElement('span'); nw.className = 'bp-new'; nw.textContent = it[2].toFixed(2) + ' → ' + it[3].toFixed(3);
+      track.appendChild(bar); row.append(name, track, dl, nw); barsEl.appendChild(row);
+    });
+    barsEl.classList.remove('bp-hide');
+    ['wa','wb','wc','wd','wp','wq'].forEach(id => G(id).classList.add('anno'));
+    G('wa').textContent = 'a=' + W2.a.toFixed(2); G('wb').textContent = 'b=' + W2.b.toFixed(3);
+    G('wc').textContent = 'c=' + W2.c.toFixed(2); G('wd').textContent = 'd=' + W2.d.toFixed(3);
+    G('wp').textContent = 'p=' + W2.p.toFixed(2); G('wq').textContent = 'q=' + W2.q.toFixed(2);
+    againEl.classList.remove('bp-hide');
+    againEl.textContent = '若用新权重再前向一次：预测 ' + yhat.toFixed(2) + ' → ' + yb.toFixed(2) + '，损失 ' + L.toFixed(2) + ' → ' + Lb.toFixed(2) + '——更接近目标了（JS 实时算出）。这只是一步；真实训练要重复几百万步。';
+    setStage('③ 完成：一步训练全部结束。真实 GPT 的每一步 = 前向 + 反向 + 更新，重复几百万次。点「重置」可以再看一遍。');
+    updDone = true;
+  }
+
+  function resetAll() {
+    if (busy) return;
+    clearFwd(); clearFlow();
+    ['cx1','cx2','ch1','ch2','cy','cL'].forEach(id => G(id).classList.remove('lit','blit'));
+    G('vh1').textContent = '?'; G('vh2').textContent = '?'; G('vy').textContent = '?'; G('vL').textContent = '?';
+    ['sL','sp','sq','sa','sb','sc','sd','rh1','rh2','an1','an2','ay','al1','al2'].forEach(id => G(id).classList.add('bp-hide'));
+    slopesEl.classList.add('bp-hide'); slopesEl.innerHTML = '';
+    barsEl.classList.add('bp-hide'); barsEl.innerHTML = '';
+    againEl.classList.add('bp-hide'); againEl.textContent = '';
+    G('wa').textContent = 'a=' + W.a.toFixed(2); G('wb').textContent = 'b=' + W.b.toFixed(2);
+    G('wc').textContent = 'c=' + W.c.toFixed(2); G('wd').textContent = 'd=' + W.d.toFixed(2);
+    G('wp').textContent = 'p=' + W.p.toFixed(2); G('wq').textContent = 'q=' + W.q.toFixed(2);
+    ['wa','wb','wc','wd','wp','wq'].forEach(id => G(id).classList.remove('anno'));
+    fwdDone = bwdDone = updDone = false;
+    bwdBtn.disabled = true; updBtn.disabled = true;
+    setStage('三步放映：①前向把数值从左算到右；②反向让误差信号（琥珀色虚线）从右倒着流回每个权重，标出每段的斜率；③按 θ ← θ − 0.5×斜率 更新，看每个权重动了多少。先点「① 前向」。');
+  }
+
+  fwdBtn.onclick = runFwd;
+  bwdBtn.onclick = runBwd;
+  updBtn.onclick = runUpd;
+  resetBtn.onclick = resetAll;
+})();
+</script>
+</body>
+</html>

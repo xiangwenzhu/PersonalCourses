@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 13 · 组装一个 Block</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px;white-space:nowrap}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+/* demo */
+.demo canvas,.demo svg{width:100%;background:var(--card);border-radius:10px;border:1px solid var(--border)}
+.demo .controls{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+.demo label{display:flex;flex-direction:column;font-size:14px;min-width:180px;flex:1}
+.demo input[type=range]{width:100%;accent-color:var(--primary)}
+.readout{font-size:14.5px;margin-top:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series nav */
+.series-link{max-width:860px;margin:0 auto 30px;padding:12px 18px;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:center;font-size:14.5px}
+.series-link a{color:var(--primary);text-decoration:none;font-weight:600}
+.series-link a:hover{text-decoration:underline}
+/* ===== 本讲定制：Block 拼装机 ===== */
+.kit-hint{font-size:14px;color:var(--muted);margin:6px 0 10px}
+.slots{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.slot{flex:1;min-width:108px;height:66px;border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14.5px;font-weight:700;color:var(--muted);background:var(--card);transition:border-color .3s,background .3s,box-shadow .3s;text-align:center;padding:2px}
+.slot .num{font-size:17px;line-height:1.2}
+.slot.filled{border-style:solid;border-color:var(--primary);color:var(--text);background:var(--primary-soft)}
+.slot.travel{border-color:var(--warn);box-shadow:0 0 0 3px rgba(245,158,11,.28)}
+.tray{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.part{padding:10px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.part:hover:not(:disabled){border-color:var(--primary)}
+.part.used{opacity:.3;cursor:default;text-decoration:line-through}
+.part.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.kit-bar{display:flex;gap:10px;margin-top:6px}
+.kit-dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--warn);box-shadow:0 0 12px var(--warn);transform:translate(-50%,-50%);transition:left .45s ease, top .45s ease;display:none;z-index:5;pointer-events:none}
+.obs{margin:14px 0 0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.obs li{margin:4px 0}
+.flow-tbl td:first-child{white-space:nowrap;font-weight:600}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 13 讲：组装一个 Block</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="零件到齐，开始拼整机">
+    <h2>零件到齐，开始拼整机</h2>
+    <p class="tldr">先想一个问题：<mark>零件都造好了，怎么拼、按什么顺序拼，才能拼出一台真正会「思考」的机器？</mark>今天我们把注意力、FFN、残差连接、LayerNorm 四件零件按标准顺序拼成一个 Block，再复制 N 份，就是 GPT 的主体。</p>
+
+    <p>先盘点仓库。过去六讲，我们一个零件一个零件地造：</p>
+    <ul>
+      <li><b>注意力</b>（第 7～10 讲）：让每个词抬头开会，从别的词那里搬运信息；多头注意力还把会议分成 12 个小组同时开。</li>
+      <li><b>FFN</b>（第 11 讲）：开完会每个词独自消化——加权求和、过激活函数、先放大 4 倍打草稿再收回，模型参数的大头都在这里。</li>
+      <li><b>残差连接 + LayerNorm</b>（第 12 讲）：安全装置。残差让每层只写批注不改原文，LayerNorm 每层自动调音量，保证楼叠得再高也不塌。</li>
+    </ul>
+
+    <div class="analogy">这就像组装一台洗衣机：<mark>电机（注意力）负责让衣物和洗涤剂充分混合，滚筒（FFN）负责真正把污渍搓掉，减震器和平衡环（残差 + LayerNorm）保证机器高转速也不散架</mark>。零件单独看都不神秘——让它成为「洗衣机」的，是把零件<b>按正确的顺序和结构</b>组装起来的那张图纸。今天要拼的这台标准机器，名字叫 <b>Block</b>（块，Transformer 的标准层，把四个零件装在一起的一整层）。</div>
+
+    <p>拼好一个 Block 之后还有一步妙棋：<b>复制</b>。同一个 Block 结构原封不动复印 12 份竖着叠起来（GPT-2 是 12 份，更大的模型 96 份），上一层输出接下一层输入——这就是 GPT 的主体骨架。每一份的参数各学各的，但图纸完全相同。<mark>今天这 30 分钟，是整个系列最接近「看懂 GPT 全身」的一讲</mark>：拼完这台机器，GPT 对你来说就不再是一个黑盒，而是一张你亲眼见过每个车间的图纸。</p>
+
+    <div class="key">一个 Block = 四步流水线：<b>注意力（开会）→ 加回原文并调音量 → FFN（消化）→ 再加回原文并调音量</b>。下一章先看图纸，再亲手在拼装机里把它装起来。</div>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="标准结构：四步流水线">
+    <h2>标准结构：四步流水线</h2>
+    <p class="tldr">一个 Block 的标准流程是：<mark>输入 x → 多头注意力 → ⊕残差 → LayerNorm → FFN → ⊕残差 → LayerNorm → 输出</mark>。两段加工，每段后面都跟一次「加回原文 + 调音量」，像流水线上两道质检工序。</p>
+
+    <p>把每个环节的职责一句话写清楚（记不住没关系，第 2 章末尾你会在拼装机里亲手装一遍）：</p>
+    <table class="flow-tbl">
+      <tr><th>步骤</th><th>零件</th><th>一句话职责</th></tr>
+      <tr><td>① 输入</td><td>x（每个词一行向量）</td><td>上一层的输出（最底层则是词向量 + 位置信息），排队进入本层。</td></tr>
+      <tr><td>② 开会</td><td>多头注意力</td><td>每个词和句子里的其他词交流，把相关信息搬运回来。</td></tr>
+      <tr><td>③ 落章一</td><td>⊕ 残差</td><td>把注意力输出加回原文：x + f(x)，原文直通，批注另加。</td></tr>
+      <tr><td>④ 调音一</td><td>LayerNorm</td><td>把加完的向量拉回标准幅度，防止越加越大。</td></tr>
+      <tr><td>⑤ 消化</td><td>FFN</td><td>每个词独立加工：放大 4 倍打草稿，再收回，知识在这里沉淀。</td></tr>
+      <tr><td>⑥ 落章二</td><td>⊕ 残差</td><td>再把 FFN 输出加回原文。第二次「只写批注不改原文」。</td></tr>
+      <tr><td>⑦ 调音二</td><td>LayerNorm</td><td>再调一次音量，输出交给下一层。</td></tr>
+    </table>
+
+    <p>注意一个细节：<mark>⊕（残差加法）出现了两次</mark>——注意力后面一次，FFN 后面一次。每个「会改写信息」的大零件（注意力、FFN）后面，都紧跟一对「安全装置」（⊕ + LayerNorm）。这正是第 12 讲说的 Pre-Norm 摆法的直通结构；Post-Norm 只是把调音挪到落章之后，思想一样。</p>
+
+    <p>下面是拼装实战。规则很简单：流水线有 6 个槽位等着部件，托盘里的部件被打乱了顺序——<b>从「输入 x」开始，按正确顺序依次点击部件装进槽位</b>。装错了部件会抖动提示；装错也可以撤销一步重来。</p>
+
+    <div class="widget" id="blockKit">
+      <div class="widget-title">Block 拼装机 · 按顺序点亮流水线</div>
+      <p class="kit-hint">从托盘按正确顺序点击部件装进槽位（共 6 个）；装错会抖动提示，可撤销一步或重置。</p>
+      <div class="slots" id="kitSlots"></div>
+      <p class="kit-hint" style="margin-top:14px">⬇ 部件托盘（顺序被打乱了）：</p>
+      <div class="tray" id="kitTray"></div>
+      <div class="kit-bar">
+        <button class="btn" id="kitUndo">撤销一步</button>
+        <button class="btn" id="kitReset">重置</button>
+      </div>
+      <div class="feedback" id="kitFb"></div>
+      <ul class="obs">
+        <li><b>观察点 ①</b>：顺序口诀——<b>先开会（注意力），落一章；再消化（FFN），再落一章</b>。输入打头，输出收尾。</li>
+        <li><b>观察点 ②</b>：两个 Add &amp; Norm 长得一模一样，位置却不能随便换——每个会改写信息的零件后面都要紧跟一个。</li>
+        <li><b>观察点 ③</b>：拼对后看光点动画：数据从输入出发，先交流、再消化、两次落章，才走出 Block——GPT-2 就是让数据这样连走 12 遍。</li>
+      </ul>
+    </div>
+
+    <div class="tip">拼对之后，屏幕上会出现这句话：<b>这就是一层 Block</b>。你刚刚亲手装出来的，正是几乎所有大模型里重复出现次数最多的结构。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="堆层：一层聪明一点点，十二层聪明很多">
+    <h2>堆层：一层聪明一点点，十二层聪明很多</h2>
+    <p class="tldr">一个 Block 的输出，原封不动地接进下一个 Block 的输入——<mark>堆层就是深度</mark>。每层只让表示「聪明一点点」，但 12 层叠起来，中间的表示会一步步从「表面语法」走向「抽象语义」。</p>
+
+    <p>第 2 章拼好的 Block，出口就是下一章的入口：输出向量原样接进下一个 Block。就像工厂里的 12 道工序串联——<mark>每道工序只完成一点点加工，但连起来就是一次脱胎换骨</mark>。为什么每层只进步一点点反而更好？因为「聪明一点点」好学：每层的任务简单，参数好调；指望一层吃成胖子（一层学会所有复杂推理），反而谁都学不会。这是第 12 讲「深楼能训稳」之后的意义面：深，不只是能训，而是值得训。</p>
+
+    <p>那层层叠叠的过程里，词向量内部到底在发生什么？一个简化的（<mark>注意：是示意说法，不是严格的科学结论</mark>）图景是：</p>
+    <ul>
+      <li><b>浅层</b>（比如第 1～4 层）：处理表面信息——这个词是什么词性、主语谓语怎么搭配、短语边界在哪，偏「语法活」。</li>
+      <li><b>中层</b>（第 5～8 层）：开始组合含义——「小猫」这个词在这一句里指的是宠物、是主语、还是比喻？句子的整体意思逐渐成形。</li>
+      <li><b>深层</b>（第 9～12 层）：抽象与决策准备——话题是什么、隐含的态度、接下来最可能往哪个方向走，偏「语义活」。</li>
+    </ul>
+
+    <div class="analogy">像榨果汁：<mark>第一道工序洗果子（洗掉表面杂质＝整理语法），中间几道切块、破碎（组合含义），最后一道压榨、过滤（提炼出最浓的汁＝抽象语义）</mark>。每一道都只做一小步，连起来才从「一筐苹果」变成「一杯果汁」。词向量也一样：进 Block 堆之前是 12 个「认识字」的向量，出来时已经是 12 个「读懂了这句话」的向量。</div>
+
+    <div class="warn">别把上面的三层分工当成精确事实——真实模型里语法、语义并非严格按层分家，研究者们是通过在各层输出上跑不同任务来观察出这个大致倾向的。准确的表述是：<mark>表示随着深度逐渐抽象</mark>，具体到第几层管什么，没有硬边界。</div>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="GPT-2 真实数字表">
+    <h2>GPT-2 真实数字表</h2>
+    <p class="tldr">图纸会画了，机器也拼过了——现在把 GPT-2 这台真实机器的出厂参数贴出来：<mark>12 层、768 维、12 个头、1024 上下文、50257 词表、FFN 中间层 3072、总参数约 1.24 亿</mark>。每个数字你都认识它的零件。</p>
+
+    <p>这张表里的每一行，都对应你前几讲亲手摸过的零件。盖住「人话解读」列，先自己说说每个数字是什么意思，再对答案：</p>
+    <table>
+      <tr><th>项目</th><th>GPT-2 的数字</th><th>人话解读（对应哪一讲）</th></tr>
+      <tr><td>层数（Block 数）</td><td>12</td><td>今天拼的这台机器，原样复印 12 份竖着叠（本讲）。</td></tr>
+      <tr><td>隐藏维</td><td>768</td><td>每个词用 768 个数来描述（第 4、5 讲的向量，全系列统一尺寸）。</td></tr>
+      <tr><td>注意力头</td><td>12</td><td>每层开会分 12 个小组，各看各的关系再汇总（第 10 讲）。</td></tr>
+      <tr><td>上下文长度</td><td>1024</td><td>一次最多读 1024 个 token，开会的「会议室容量」（第 3 讲）。</td></tr>
+      <tr><td>词表大小</td><td>50257</td><td>它认识 50257 种 token——第 2 讲分词器的产物（第 14 讲会再遇到它）。</td></tr>
+      <tr><td>FFN 中间层</td><td>3072</td><td>草稿纸宽度 = 768 × 4，先放大再收回（第 11 讲）。</td></tr>
+      <tr><td>总参数</td><td>约 1.24 亿</td><td>全部可学习的旋钮总数（第 11 讲算过：FFN 占大头；第 23 讲讲它们占多少内存）。</td></tr>
+    </table>
+
+    <div class="analogy">把这张表想象成一辆车的出厂规格：<mark>12 缸发动机（12 层 Block）、缸径 768 毫米（隐藏维）、每缸 12 气门（注意力头）、油箱 1024 升（上下文）、能识别 50257 种路况（词表）</mark>。规格单背不下来没关系——关键是每行你都能指出「这是车上哪个零件」。这辆 2019 年下线的「车」放今天算小车，但骨架和今天几百亿参数的大模型一模一样：还是这台 Block，只是复印了更多份、缸径更大。</div>
+
+    <div class="key">看到任何一个模型的参数表，先找三样：<b>层数（复印几份 Block）、隐藏维（向量多宽）、词表（认识多少 token）</b>。这三个数字一确定，这个模型的骨架你基本就看清了。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：4 道题查一查">
+    <h2>小测验：4 道题查一查</h2>
+    <p class="tldr">四道题对应本讲四大要点：Block 的四步顺序、Add &amp; Norm 里 Add 的身份、GPT-2 的层数、FFN 与注意力谁参数多。</p>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">第 1 题 · 一个标准 Block 里，四步的正确顺序是？</p>
+      <button class="opt" data-fb="对：注意力 → Add &amp; Norm → FFN → Add &amp; Norm——先开会消化前，后独自消化，每段加工后都紧跟安全装置。">注意力 → Add &amp; Norm → FFN → Add &amp; Norm</button>
+      <button class="opt" data-fb="顺序反了：先开会交流，才有得消化。先 FFN 等于还没拿到别人的情报就开始加工。">FFN → Add &amp; Norm → 注意力 → Add &amp; Norm</button>
+      <button class="opt" data-fb="安全装置要紧跟在每个加工零件后面，攒到最后一起做，信号早就漂走了。">注意力 → FFN → 最后做一次 Add &amp; Norm</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 2 题 · Add &amp; Norm 里的 Add，加的是什么？</p>
+      <button class="opt" data-fb="位置信息早在进第一层之前就加进词向量了（第 10 讲）；Block 里的 Add 是每层都发生的残差加法。">给词向量加上位置编码</button>
+      <button class="opt" data-fb="对：Add 是残差连接——把这层的输入 x 和子层输出 f(x) 相加，原文直通、批注另加（第 12 讲）。">把本层输入 x 与子层输出 f(x) 相加（残差）</button>
+      <button class="opt" data-fb="把整句话所有词加成一句话向量是另一回事（池化），Block 里每个词的向量始终各是各的。">把句子里所有词向量求和成一句向量</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 3 题 · GPT-2 一共叠了几个 Block？</p>
+      <button class="opt" data-fb="96 层是更大模型的配置；GPT-2 这个 1.24 亿参数的小模型是 12 层。">96 个</button>
+      <button class="opt" data-fb="1 个只是我们教学用的示意；GPT-2 把流水线连跑了 12 遍。">1 个</button>
+      <button class="opt" data-fb="对：12 个结构相同、参数各自学习的 Block 串联——「一层聪明一点点，十二层聪明很多」。">12 个</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">第 4 题 · 同一个 Block 里，FFN 和注意力谁的参数多？</p>
+      <button class="opt" data-fb="对：FFN 约 2/3（第 11 讲实算过：471 万 vs 236 万）。模型的「知识储量」大头在 FFN 的草稿纸里。">FFN 多，约占 2/3</button>
+      <button class="opt" data-fb="注意力只有 Q/K/V/O 四个 768×768 的矩阵，参数量约为 FFN 的一半。">注意力多</button>
+      <button class="opt" data-fb="两者是 2 : 1 的关系，差得不小——这决定了「消化」比「开会」更占家底。">一样多</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="tip">机器拼好了、规格表也读懂了。但它现在只是一台「加工机器」——一句话怎么进、加工完怎么变成答案？下一讲我们把<b>整条完整流水线</b>跑给你看：从一句话进，到「下一个词的概率」出。</div>
+  </section>
+
+  <!-- ========== 第 6 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>开头的问题是「怎么拼才能拼出会思考的机器」，现在可以回答了：<mark>答案不是发明新零件，而是按标准顺序组装</mark>——注意力开会、⊕落章、LayerNorm 调音、FFN 消化、再落章、再调音；这台叫 Block 的机器复印 12 份串起来，就是 GPT-2 的全部身体。下一讲《GPT 完整流水线》，我们让一句话真的走进这台机器：从分词、嵌入，穿过 12 层 Block，最后变成「下一个词的概率表」——前面十几讲的所有零件，将在一条流水线上同框亮相。</p>
+
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>先让孩子报菜名——「我们手上有哪些零件了？」让孩子自己数：注意力、FFN、残差、LayerNorm。然后抛出问题：「零件都会造了，为什么还造不出 GPT？」引出今天的主题：组装与顺序。也可以用乐高类比：零件盒里的积木都会拼了，但照着图纸才能拼出飞船。</p>
+      <p><b>孩子最常问的问题：</b>①「12 个 Block 的参数一样吗？」——结构图纸一样，参数各学各的；②「为什么恰好 12 层？」——工程选择，不是魔法数；大模型 96 层甚至更多；③「层与层之间还有别的零件吗？」——没有，就是输出直接接输入；④「Block 这个词要记吗？」——值得记，读任何大模型文章都会遇到「N 层 Block / N 层 Decoder」。</p>
+      <p><b>容易卡住的地方：</b>①拼装机环节孩子可能急着乱点——让他先念一遍第 2 章表格再动手；②「两个 Add &amp; Norm 位置不能换」容易不当回事，用观察点②强调「每个加工后面都要紧跟安全装置」；③第 3 章「一层语法、深层语义」是简化说法，如果孩子较真，直接告诉他这是示意图景，重点是「越深越抽象」这个趋势。</p>
+      <p><b>本讲验收标准：</b>①不看表能说出 Block 四步顺序；②能解释 Add 加的是 x + f(x) 而不是位置编码；③知道 GPT-2 是 12 层、隐藏维 768、词表 50257；④能说出 FFN 参数约占 2/3；⑤能用一句话讲清「堆层为什么有用」（每层进步一点点、表示越来越抽象）。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-12-residual-norm.html">← 第 12 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-14-pipeline.html">第 14 讲 · GPT 完整流水线 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= Block 拼装机 ================= */
+(() => {
+  const slotsBox = document.getElementById('kitSlots');
+  const tray = document.getElementById('kitTray');
+  if (!slotsBox || !tray) return;
+  const fb = document.getElementById('kitFb');
+  const SEQ = ['输入 x', '多头注意力', 'Add & Norm', 'FFN', 'Add & Norm', '输出'];
+  const TRAY = ['多头注意力', 'FFN', '输入 x', 'Add & Norm', '输出', 'Add & Norm']; // 打乱顺序
+  const NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+  const slots = [], slotPh = [], slotCard = [];
+  let ptr = 0, running = false, timers = [];
+
+  const setFb = (cls, html) => { fb.className = 'feedback show ' + cls; fb.innerHTML = html; };
+  const clearFb = () => { fb.className = 'feedback'; fb.textContent = ''; };
+
+  SEQ.forEach((_, i) => {
+    const s = document.createElement('div');
+    s.className = 'slot';
+    s.innerHTML = '<span class="num">' + NUMS[i] + '</span><span style="font-size:12px">待装</span>';
+    slotsBox.append(s);
+    slots.push(s); slotPh.push(s.innerHTML); slotCard.push(null);
+  });
+  const dot = document.createElement('div');
+  dot.className = 'kit-dot';
+  slotsBox.append(dot);
+
+  TRAY.forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'part';
+    b.textContent = name;
+    b.dataset.part = name;
+    tray.append(b);
+  });
+
+  function fill(i, card) {
+    slotCard[i] = card;
+    card.classList.add('used');
+    card.disabled = true;
+    slots[i].innerHTML = '<span>' + card.textContent + '</span>';
+    slots[i].classList.add('filled');
+  }
+
+  function unfill(i) {
+    const card = slotCard[i];
+    if (card) { card.classList.remove('used'); card.disabled = false; slotCard[i] = null; }
+    slots[i].innerHTML = slotPh[i];
+    slots[i].classList.remove('filled', 'travel');
+  }
+
+  function travel() {
+    running = true;
+    dot.style.display = 'block';
+    const boxRect = slotsBox.getBoundingClientRect();
+    const centers = slots.map(s => {
+      const r = s.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - boxRect.left, y: r.top + r.height / 2 - boxRect.top };
+    });
+    dot.style.left = centers[0].x + 'px';
+    dot.style.top = (centers[0].y - 52) + 'px';
+    slots.forEach((s, k) => {
+      timers.push(setTimeout(() => {
+        slots.forEach(x => x.classList.remove('travel'));
+        s.classList.add('travel');
+        dot.style.left = centers[k].x + 'px';
+        dot.style.top = centers[k].y + 'px';
+        if (k === SEQ.length - 1) {
+          timers.push(setTimeout(() => {
+            dot.style.display = 'none';
+            setFb('ok', '<b>✅ 数据在 Block 里走了一遍！</b>先交流、再消化、两次落章——这就是一层 Block。GPT-2 就是让每个词的向量这样连走 12 遍。');
+            running = false;
+          }, 900));
+        }
+      }, k * 620));
+    });
+  }
+
+  tray.addEventListener('click', e => {
+    const card = e.target.closest('.part');
+    if (!card || running) return;
+    if (ptr >= SEQ.length) return;
+    if (card.dataset.part === SEQ[ptr] && !card.classList.contains('used')) {
+      fill(ptr, card);
+      ptr++;
+      clearFb();
+      if (ptr === SEQ.length) travel();
+    } else {
+      card.classList.remove('shake');
+      void card.offsetWidth; // 重新触发抖动动画
+      card.classList.add('shake');
+      setFb('bad', '这个部件现在装不进去——想一想口诀：<b>先开会（注意力），落一章；再消化（FFN），再落一章</b>。当前该装第 ' + NUMS[ptr] + ' 个槽位。');
+    }
+  });
+
+  document.getElementById('kitUndo').onclick = () => {
+    if (running || ptr === 0) return;
+    ptr--;
+    unfill(ptr);
+    clearFb();
+  };
+  document.getElementById('kitReset').onclick = () => {
+    timers.forEach(clearTimeout); timers = [];
+    running = false;
+    dot.style.display = 'none';
+    for (let i = SEQ.length - 1; i >= 0; i--) unfill(i);
+    ptr = 0;
+    clearFb();
+  };
+})();
+</script>
+</body>
+</html>

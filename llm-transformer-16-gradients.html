@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 16 · 数学补给：导数与梯度</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar a.back{font-size:14px;color:var(--primary);text-decoration:none;white-space:nowrap;font-weight:600}
+.topbar a.back:hover{text-decoration:underline}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series */
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted)}
+.series-link a{color:var(--primary);font-weight:600}
+/* ===== 本讲 demo 样式 ===== */
+.widget canvas{width:100%;height:auto;display:block;background:var(--card);border-radius:10px;border:1px solid var(--border);touch-action:none}
+.g16-read{font-size:14.5px;margin-top:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;min-height:2.4em}
+.g16-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;margin-top:8px;color:var(--muted)}
+.g16-legend i{font-style:normal}
+.g16-legend b{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 16 讲：数学补给④：导数与梯度</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="指路人：每个旋钮该往哪边拧">
+    <h2>指路人：每个旋钮该往哪边拧</h2>
+    <p class="tldr"><b>导数</b> = 旋钮动一点点、结果变多少（也就是<b>斜率</b>）；<b>梯度</b> = 所有旋钮的斜率打包成的向量，指向「最陡上坡」；反着走，就是最陡下坡。</p>
+
+    <p>先问你一个问题：<mark>如果模型里有 1 亿个可拧的旋钮，你怎么知道每一个该往左拧还是往右拧？</mark>别急着答，这一整讲就是冲着它来的。</p>
+
+    <p>前 15 讲，我们回答的是「模型怎么<b>算</b>」：词怎么切碎（第 2 讲）、词怎么变成向量（第 4、5 讲）、注意力怎么互相关照（第 7 讲）、一层层积木怎么拼成 Transformer（第 13 讲）、最后怎么一个字一个字往外蹦（第 15 讲）。你可能已经发现，模型里到处都是数字——注意力打分的数字、变换用的矩阵数字。每一个数字，都是一个可以拧的<b>旋钮</b>（正式名字叫参数）。</p>
+    <p>但从第 16 讲起（也就是现在），我们换一个大问题：「模型怎么<b>学</b>？」学的本质，说白了就是调旋钮：答错了，就把某些旋钮拧一点点，下次答得好一点。麻烦在于旋钮有 1 亿个——谁先动？往哪边动？动多少？靠瞎拧，拧到天荒地老也拧不出一个 ChatGPT。</p>
+
+    <div class="analogy">想象你蒙着眼睛、站在一片黑漆漆的山坡上，任务是走到山谷最低点。你看不见路，但你的脚<b>能感觉到坡度</b>：左脚这边高、右脚那边低，你就知道该往右挪。坡度就是你身边免费的「指路人」——它不告诉你谷底在哪，但它随时告诉你：<mark>往哪边走会更低、哪边更陡</mark>。模型学习需要的，正是这样一位指路人。</div>
+
+    <div class="key">模型学习 = 反复微调几亿个旋钮。指路人 = <b>导数与梯度</b>：导数告诉你「单个旋钮动一点点，结果变多少」，梯度把所有旋钮的报告打包成一列，指向最陡的上坡方向——反着走，就是最陡的下坡。</div>
+
+    <p>说好这是数学补给课，所以先把丑话放在前面：这一讲<mark>不背任何求导公式，不做任何计算题</mark>。我们只建立两个直觉——「斜率」和「梯度」。到本讲最后，开头那个问题你就能自己答上来。</p>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="变化率：从「长得慢了」说起">
+    <h2>变化率：从「长得慢了」说起</h2>
+
+    <p>你肯定听长辈说过：「你这一年长了 6 厘米！」一年 6 厘米，就是一个<b>变化率</b>——单位时间里变化的量。变化率回答的永远是两个问题：<mark>往哪个方向变（长高还是变矮），变得多快（6 厘米一年算快，0.5 厘米一年算慢）</mark>。</p>
+    <p>更有意思的是：变化率本身还在变。青春期蹭蹭长，一年 6 厘米；过了这个村，可能一年只长 1 厘米。所以「变化率」不是一整个人的固定属性，而是<mark>每一时刻各有一个值</mark>。函数也一样：曲线在不同的点上，有各自不同的变化率。</p>
+
+    <p>在曲线上，某一点的「此刻变化率」有一个形象的几何名字：<b>切线</b>的斜率。切线就是一条<mark>贴着曲线、只碰这一点</mark>的直线；斜率（这条线有多陡、往哪边倾斜）就代表曲线在这一点的变化快慢和方向。斜率为正，曲线往右走是上坡；为负，往右走是下坡；为零——这里暂时不升不降，多半是山顶或谷底。</p>
+
+    <div class="warn">很多同学一听「导数」就条件反射想到背公式。本系列的态度：导数这个词，你只需要记住它=「动一点点，变多少」的斜率。<mark>我们永远只问两件事：往哪边？多快？</mark>至于怎么用符号算斜率，那是计算器（和第 18 讲的反向传播）的事，不是你的事。</div>
+
+    <div class="widget">
+      <div class="widget-title">切线斜坡 · 拖小球看斜率</div>
+      <canvas id="g16cv" width="800" height="340"></canvas>
+      <div class="g16-legend">
+        <i><b style="background:var(--bad)"></b>红箭头：上坡方向（变化率指的方向）</i>
+        <i><b style="background:var(--ok)"></b>绿箭头：下坡方向</i>
+        <i>用鼠标或手指左右拖动小球</i>
+      </div>
+      <div class="g16-read" id="g16read">拖动小球，看看不同位置的斜率怎么变。</div>
+      <ul>
+        <li>把小球拖到<b>谷底</b>：切线变水平，斜率 = 0——不升不降，这正是我们以后梦寐以求的位置。</li>
+        <li>把小球放在<b>左半坡</b>：斜率是负的——往右走函数值才下降，所以「下坡 = 往右」。</li>
+        <li>注意<b>斜率的绝对值</b>：越偏离谷底，数字越大——绝对值越大，坡越陡。</li>
+      </ul>
+    </div>
+
+    <div class="key">曲线上每一点都有自己的变化率，几何上就是该点切线的斜率。它只回答两件事：<mark>往哪边（正负号）多快（绝对值大小）</mark>。谷底斜率为 0。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="两个旋钮怎么办：梯度 = 斜率清单">
+    <h2>两个旋钮怎么办：梯度 = 斜率清单</h2>
+
+    <p>刚才的山谷只有一根横轴：往左或往右。但真实的模型有 1 亿个旋钮，「位置」不是山路上的一点，而是飘在一片<mark>1 亿维的立体大山</mark>里。这座山的高度代表<b>损失</b>（模型这次答得有多差的一个分数）——站得越高，模型答得越差；山谷最低处，就是模型答得最好的那个位置。</p>
+    <p>在这座大山里，<mark>每一个旋钮都各自有一个斜率</mark>：旋钮 A 拧一点点，损失变多少？旋钮 B 拧一点点，损失变多少？……1 亿个旋钮，就有 1 亿个斜率。把它们按顺序排成一列（这样的「一列数」有个正式名字：向量），得到的东西就叫<b>梯度</b>。</p>
+
+    <div class="key">一句话记住：<mark>梯度 = 每根旋钮的斜率清单</mark>。清单里每一项的符号告诉你这个旋钮该往哪边拧，绝对值告诉你它对结果的影响有多急。整份清单合起来，指向山上「最陡的上坡方向」；把它反过来（每一项都反号），就是最陡的下坡方向。</div>
+
+    <div class="analogy">1 亿个旋钮的模型太抽象？那就先想象只有两个旋钮的迷你模型：一个旋钮管东西方向，一个管南北方向。你站在一片起伏的地面上，脚底能同时感觉两个方向的坡度。把「东西方向斜率 + 南北方向斜率」写成一张两行的清单——这就是这个迷你模型的梯度。它不直接告诉你谷底在哪，但它告诉你：<mark>哪个方向最陡</mark>。</div>
+
+    <div class="widget">
+      <div class="widget-title">等高线俯视图 · 找最陡方向</div>
+      <canvas id="g16cv2" width="800" height="430"></canvas>
+      <div class="g16-legend">
+        <i><b style="background:var(--bad)"></b>红箭头：上坡方向（梯度）</i>
+        <i><b style="background:var(--ok)"></b>绿箭头：下坡方向（负梯度）</i>
+        <i>在地形图上按下并拖动，站到任意位置</i>
+      </div>
+      <div class="g16-read" id="g16read2">点击地形图上的任意一点，看看站在这儿时最陡的方向指向哪。</div>
+      <ul>
+        <li><b>无论你站在哪一圈</b>，最陡下坡的箭头都直指谷底的小旗子——不用思考，跟着绿箭头走就行。</li>
+        <li><b>离谷底越远，箭头越长</b>：坡越陡，变化越快；靠近谷底时箭头越来越短。</li>
+        <li>把点拖到谷底正中心：两个箭头一起消失——梯度为 0，四面八方都不陡，这里就是终点。</li>
+      </ul>
+    </div>
+
+    <p>这个俯视图有个耐人寻味的好处：在真实的 1 亿维大山里，你根本「看不见」整座山，但<mark>梯度这份清单随时随身携带</mark>——它是坡度写在每一个旋钮上的现场报告。有了它，蒙眼下山才不是碰运气。</p>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="回收：1 亿个旋钮的答案">
+    <h2>回收：1 亿个旋钮的答案</h2>
+
+    <p>现在回收开头的问题：<mark>1 亿个旋钮，每个该往左拧还是往右拧？</mark>答案分两步。第一步，问指路人要清单——对每个旋钮算出「拧一点点，损失变多少」的斜率，打包成梯度。第二步，反着清单拧——清单说这个旋钮的正方向会让损失变大，那就往负方向拧一点点。1 亿个旋钮，同一时刻、按同一份清单、各拧各的一小步。</p>
+    <p>「反着清单拧」这个动作每做一次，模型就往山谷挪一步；做几百万次，就走到了谷底附近——这就是训练。所以别被「导数」「梯度」这两个数学词吓到，它们在你的模型里干的就是导游的活。</p>
+
+    <div class="key">本讲只需要带走两句话：<mark>① 导数 = 单个旋钮动一点点、结果变多少（斜率）；② 梯度 = 所有旋钮的斜率清单，指向上坡，反着走是下坡。</mark>公式一个没背，直觉已经到手。</div>
+
+    <p>但还有两个新问题排队等着：其一，<b>拿到清单后，具体怎么一步步下山？</b>步子迈多大合适？——这是第 17 讲《梯度下降与学习率》的主角。其二，更狠的：<mark>这 1 亿个斜率本身，是怎么在一步之内全部算出来的？</mark>一个一个试肯定来不及，一定有个聪明的巧办法——这是第 18 讲《反向传播》的主角。在下山之前，先把装备检查好：斜率、梯度，你都有了。</p>
+  </section>
+
+  <!-- ========== 第 5 章（L2）测验 ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：四道题验收直觉">
+    <h2>小测验：四道题验收直觉</h2>
+    <p>不考计算，只考直觉。每题选完都会解释为什么——答错也没关系，看懂解释就赚到了。</p>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">小球停在山谷曲线的最低点（谷底）。这里的切线斜率是多少？</p>
+      <button class="opt" data-fb="谷底是整条曲线最低的地方，但『低』不等于『平』——判断斜率看的是切线倾不倾斜，最低点的切线恰好水平。">一个负数，因为位置最低</button>
+      <button class="opt" data-fb="对！谷底两侧都往上翘，此处切线水平，不升不降，斜率正好是 0——这也是训练最想到达的状态。">0</button>
+      <button class="opt" data-fb="斜率描述的是坡的倾斜程度，不是高度；最低点恰恰是唯一『四周都不陡』的位置。">一个正数，因为站在最低处</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">「梯度」这个清单，本身指向的是哪个方向？</p>
+      <button class="opt" data-fb="对！梯度是所有旋钮斜率的清单，指向最陡上坡；所以下山时要反着走（负梯度方向）。">最陡的上坡方向</button>
+      <button class="opt" data-fb="方向反了——直指谷底（下坡）的是负梯度；梯度本身指上坡。教材和代码里那个随处可见的减号，就是在反这个方向。">直指谷底的下坡方向</button>
+      <button class="opt" data-fb="梯度不指路也不指方向盘——它是一份『每个旋钮各自斜率』的清单，方向是这份清单合起来含义。">旋钮该拧的圈数</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">你站在山坡某点，测得此处切线斜率是负的（比如 −0.8）。往哪边走能让函数值降低？</p>
+      <button class="opt" data-fb="斜率为负的意思恰恰是『往右走函数在降』——所以再往左走是上坡，越走越高。">往左走</button>
+      <button class="opt" data-fb="斜率已经把方向告诉我们了：负号说明右降左升，原地不动损失不变，问题是训练要的就是『变好』。">原地不动，等它自己降</button>
+      <button class="opt" data-fb="对！斜率为负 = 越往右（横轴增大方向）函数值越低；想下坡就往右走。记住口诀：斜率的负号，就是往右走的绿灯。">往右走</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">为什么说导数是模型学习的「指路人」？</p>
+      <button class="opt" data-fb="导数只看脚下的坡，不预测整条路；『直接给出终点』那是地图的事，指路人只负责当前这一步往哪边不亏。">因为它能直接算出谷底的准确位置</button>
+      <button class="opt" data-fb="对！导数告诉每个旋钮『往哪边调、当下有多急』，模型照着一步步挪，不用瞎试——这正是蒙眼下山最需要的信息。">因为它告诉每个旋钮往哪边调、调得多急，不用瞎试</button>
+      <button class="opt" data-fb="导数不管数据——数据是燃料（第 19 讲的事），导数只报告脚下的坡度。">因为它能把训练数据变得更多</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ========== 第 6 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>指路人已经站定了：斜率告诉每个旋钮往哪边拧，梯度把 1 亿条斜率打包成一份清单。但知道方向只是第一步——<mark>每一步该迈多大？迈错了会怎样？</mark>下一讲《梯度下降与学习率》正式下山：孩子会亲手拖动「学习率」滑块，亲眼看到步子太小时在半坡磨蹭、刚好时几步到底、太大时来回乱跳甚至飞出山谷——那个「刚刚好」的手感，就是深度学习训练里最重要的一个旋钮。</p>
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>先别提任何数学词。问孩子一个问题：「淋浴的水温不合适，你是怎么调到刚好的？」他会说「往热拧一点试试，太烫了再往回」。追问：你怎么知道往哪边拧、拧多少？——这就是本讲全部内容：凭手感（坡度）一步步逼近目标。然后告诉孩子：模型有 1 亿个这样的「水温旋钮」，接下来给它配一位科学的指路人。</p>
+      <p><b>孩子最常问的问题：</b>「导数是不是很难的数学？要不要先学公式？」——请明确回答：不用背公式。本系列把导数降维成「动一点点、变多少」的坡度感，实验里所有数字都由页面实时算出，孩子只负责拖和看。「1 亿维的山」长什么样？——告诉他没人能画出来，但坡度可以一个旋钮一个旋钮地「用脚感觉」，这正是梯度的作用。</p>
+      <p><b>容易卡住的地方：</b>一是「斜率的正负号」——左半坡斜率为负但下坡在右边，孩子容易绕晕，请回到切线实验把小球拖到左半坡看绿箭头，眼见为实。二是「梯度是清单不是箭头」——用等高线实验总结：两个箭头（上坡/下坡）只是两个旋钮清单的直观化身。三是不必纠缠「向量」术语，说「一列按顺序排好的数」即可。</p>
+      <p><b>本讲验收标准：</b>孩子能不看讲义说出：① 谷底斜率是 0；② 斜率为负表示往右走会降低；③ 梯度指向最陡上坡，训练要反着走；④ 「导数是指路人」指它告诉每个旋钮往哪边调、调多急。四条全中，就可以放心下山（第 17 讲）了。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link" style="padding:0 16px 40px"><a href="llm-transformer-15-decoding.html">← 第 15 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-17-gradient-descent.html">第 17 讲 · 梯度下降与学习率 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 本讲 demo 1：切线斜坡 ================= */
+(() => {
+  const cv = document.getElementById('g16cv');
+  const read = document.getElementById('g16read');
+  if (!cv || !read) return;
+  const ctx = cv.getContext('2d');
+  const css = getComputedStyle(document.documentElement);
+  const v = n => css.getPropertyValue(n).trim() || '#888';
+  const f = x => 0.15 * (x - 4) * (x - 4) + 1;      // 山谷曲线
+  const df = x => 0.3 * (x - 4);                     // 斜率（切线的陡度）
+  const X0 = 40, XS = 90;                            // 横轴：x=0 映射到 40px，每单位 90px
+  const YTOP = 4.2, YBOT = 0.4, YS = 300 / (4.2 - 0.4);
+  const px = x => X0 + x * XS;
+  const py = y => 20 + (YTOP - y) * YS;
+  let bx = 2, drag = false;
+
+  function arrow(x1, y1, x2, y2, color, label) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1), L = 11;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - L * Math.cos(ang - 0.45), y2 - L * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - L * Math.cos(ang + 0.45), y2 - L * Math.sin(ang + 0.45));
+    ctx.closePath(); ctx.fill();
+    if (label) ctx.fillText(label, x2 + (x2 > x1 ? 6 : -58), y2 - 8);
+  }
+
+  function draw() {
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '13px sans-serif';
+    // 横轴刻度
+    ctx.strokeStyle = v('--border'); ctx.lineWidth = 1; ctx.fillStyle = v('--muted');
+    for (let g = 0; g <= 8; g++) {
+      ctx.beginPath(); ctx.moveTo(px(g), py(0.4)); ctx.lineTo(px(g), py(4.2)); ctx.stroke();
+      ctx.fillText(g === 0 ? 'x=0' : g, px(g) - (g === 0 ? 22 : 4), py(0.4) + 16);
+    }
+    // 谷底标记
+    ctx.fillStyle = v('--muted');
+    ctx.fillText('谷底 x=4', px(4) - 30, py(1) - 12);
+    ctx.beginPath(); ctx.arc(px(4), py(1), 4, 0, 7); ctx.fillStyle = v('--warn'); ctx.fill();
+    // 曲线
+    ctx.strokeStyle = v('--primary'); ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x <= 8.001; x += 0.05) {
+      const X = px(x), Y = py(f(x));
+      x === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
+    }
+    ctx.stroke();
+    // 切线
+    const s = df(bx), y0 = f(bx);
+    ctx.strokeStyle = v('--warn'); ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px(bx - 1.6), py(y0 + s * -1.6));
+    ctx.lineTo(px(bx + 1.6), py(y0 + s * 1.6));
+    ctx.stroke();
+    // 上下坡箭头（沿切线方向）
+    if (Math.abs(s) > 0.03) {
+      const ux = s > 0 ? 1 : -1, L = 66, k = YS / XS;
+      const ax = px(bx), ay = py(y0);
+      arrow(ax, ay, ax + ux * L, ay - s * ux * k * L, v('--bad'), '上坡');
+      arrow(ax, ay, ax - ux * L, ay + s * ux * k * L, v('--ok'), '下坡');
+    }
+    // 小球
+    ctx.beginPath(); ctx.arc(px(bx), py(y0), 11, 0, 7);
+    ctx.fillStyle = v('--primary'); ctx.fill();
+    ctx.strokeStyle = v('--card'); ctx.lineWidth = 3; ctx.stroke();
+    // 读数
+    const st = Math.abs(s) < 0.03
+      ? '斜率 ≈ 0：谷底！切线水平，往哪边走都是上坡——训练最想到达的位置。'
+      : s < 0
+        ? '斜率是负的（' + s.toFixed(2) + '）→ 越往右函数值越低：想下坡就往右走。'
+        : '斜率是正的（+' + s.toFixed(2) + '）→ 越往右函数值越高：想下坡就往左走。';
+    read.textContent = '当前位置 x = ' + bx.toFixed(2) + '，函数值 = ' + y0.toFixed(2) + '，切线斜率 = ' + (s >= 0 ? '+' : '') + s.toFixed(2) + '。' + st;
+  }
+
+  const toX = e => { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) * (cv.width / r.width); };
+  const move = e => { bx = Math.max(0.3, Math.min(7.7, (toX(e) - X0) / XS)); draw(); };
+  cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); move(e); });
+  cv.addEventListener('pointermove', e => { if (drag) move(e); });
+  cv.addEventListener('pointerup', () => drag = false);
+  document.getElementById('themeBtn').addEventListener('click', () => setTimeout(draw, 0));
+  draw();
+})();
+
+/* ================= 本讲 demo 2：等高线俯视图 ================= */
+(() => {
+  const cv = document.getElementById('g16cv2');
+  const read = document.getElementById('g16read2');
+  if (!cv || !read) return;
+  const ctx = cv.getContext('2d');
+  const css = getComputedStyle(document.documentElement);
+  const v = n => css.getPropertyValue(n).trim() || '#888';
+  const CX = 230, CY = 225, S = 32;                 // 谷底屏幕坐标与缩放（每单位 32px）
+  const px = x => CX + (x - 5) * S;
+  const py = y => CY - (y - 5) * S;
+  let P = { x: 2.6, y: 3.2 }, drag = false;
+
+  function draw() {
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '13px sans-serif';
+    // 同心圆等高线：f(x,y) = (x-5)^2 + (y-5)^2，圆圈半径 = √f
+    ctx.textAlign = 'left';
+    for (let i = 1; i <= 6; i++) {
+      ctx.beginPath(); ctx.arc(CX, CY, i * S, 0, 7);
+      ctx.strokeStyle = v(i % 2 ? '--border' : '--muted'); ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = v('--muted');
+      ctx.fillText('f=' + (i * i), CX + i * S * 0.7071 + 4, CY - i * S * 0.7071 - 4);
+    }
+    // 谷底小旗
+    ctx.font = '20px sans-serif'; ctx.fillText('🚩', CX - 12, CY + 8);
+    ctx.font = '13px sans-serif'; ctx.fillStyle = v('--muted'); ctx.fillText('谷底', CX - 14, CY + 26);
+    // 当前点与两个箭头
+    const dx = P.x - 5, dy = P.y - 5, dist = Math.hypot(dx, dy);
+    if (dist > 0.18) {
+      const ux = dx / dist, uy = dy / dist, len = Math.min(30 + dist * 24, 175);
+      const ax = px(P.x), ay = py(P.y);
+      const arrow = (sx, sy, color) => {
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + ux * len, sy - uy * len); ctx.stroke();
+        const ang = Math.atan2(-uy, ux), L = 12;
+        ctx.beginPath();
+        ctx.moveTo(sx + ux * len, sy - uy * len);
+        ctx.lineTo(sx + ux * len - L * Math.cos(ang - 0.45), sy - uy * len - L * Math.sin(ang - 0.45));
+        ctx.lineTo(sx + ux * len - L * Math.cos(ang + 0.45), sy - uy * len - L * Math.sin(ang + 0.45));
+        ctx.closePath(); ctx.fill();
+      };
+      // 上坡箭头指向远离谷底的方向（梯度方向）
+      arrow(ax, ay, v('--bad'));
+      // 下坡箭头指向谷底（负梯度）
+      ctx.strokeStyle = v('--ok'); ctx.fillStyle = v('--ok'); ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - ux * len, ay + uy * len); ctx.stroke();
+      const ang2 = Math.atan2(uy, -ux), L2 = 12;
+      ctx.beginPath();
+      ctx.moveTo(ax - ux * len, ay + uy * len);
+      ctx.lineTo(ax - ux * len - L2 * Math.cos(ang2 - 0.45), ay + uy * len - L2 * Math.sin(ang2 - 0.45));
+      ctx.lineTo(ax - ux * len - L2 * Math.cos(ang2 + 0.45), ay + uy * len - L2 * Math.sin(ang2 + 0.45));
+      ctx.closePath(); ctx.fill();
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = v('--bad'); ctx.fillText('上坡（梯度）', ax + ux * len + 6, ay - uy * len);
+      ctx.fillStyle = v('--ok'); ctx.fillText('下坡', ax - ux * len - 74, ay + uy * len + 14);
+    }
+    // 当前点
+    ctx.beginPath(); ctx.arc(px(P.x), py(P.y), 9, 0, 7);
+    ctx.fillStyle = v('--primary'); ctx.fill();
+    ctx.strokeStyle = v('--card'); ctx.lineWidth = 3; ctx.stroke();
+    // 说明文字
+    const grad = 2 * dist;
+    const st = dist <= 0.18
+      ? '你已经站在谷底！梯度是 0，两个箭头都消失了——无论往哪边走都是上坡，这里就是最优点。'
+      : '你站在 (' + P.x.toFixed(1) + ', ' + P.y.toFixed(1) + ')，离谷底 ' + dist.toFixed(2) + '。此处的坡度（梯度大小）≈ 2 × 距离 = ' + grad.toFixed(1) + '：红箭头是梯度（上坡），绿箭头是负梯度（下坡），直指谷底小旗。离谷底越远，箭头越长。';
+    read.textContent = st;
+  }
+
+  const locate = e => {
+    const r = cv.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * (cv.width / r.width), my = (e.clientY - r.top) * (cv.height / r.height);
+    P.x = Math.max(0.3, Math.min(9.7, 5 + (mx - CX) / S));
+    P.y = Math.max(0.3, Math.min(9.7, 5 - (my - CY) / S));
+    draw();
+  };
+  cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); locate(e); });
+  cv.addEventListener('pointermove', e => { if (drag) locate(e); });
+  cv.addEventListener('pointerup', () => drag = false);
+  document.getElementById('themeBtn').addEventListener('click', () => setTimeout(draw, 0));
+  draw();
+})();
+</script>
+</body>
+</html>

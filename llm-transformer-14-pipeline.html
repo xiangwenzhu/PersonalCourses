@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 14 · GPT 完整流水线</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px;white-space:nowrap}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+/* demo */
+.demo canvas,.demo svg{width:100%;background:var(--card);border-radius:10px;border:1px solid var(--border)}
+.demo .controls{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+.demo label{display:flex;flex-direction:column;font-size:14px;min-width:180px;flex:1}
+.demo input[type=range]{width:100%;accent-color:var(--primary)}
+.readout{font-size:14.5px;margin-top:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series nav */
+.series-link{max-width:860px;margin:0 auto 30px;padding:12px 18px;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:center;font-size:14.5px}
+.series-link a{color:var(--primary);text-decoration:none;font-weight:600}
+.series-link a:hover{text-decoration:underline}
+/* ===== 本讲定制：流水线旅行 + 因果掩码 ===== */
+.pl-input-line{font-size:15px;margin-bottom:10px}
+.pl-input-line b{font-size:18px;letter-spacing:2px}
+.pl-dots{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+.pl-dot{font-size:13px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);white-space:nowrap}
+.pl-dot.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
+.pl-station{display:none;animation:fade .3s}
+.pl-station.on{display:block}
+.pl-cap{font-size:14.5px;color:var(--muted);margin:8px 0}
+.pl-shape{display:inline-block;background:var(--ok-soft);color:var(--ok);border-radius:8px;padding:2px 10px;font-weight:700;font-size:13.5px}
+.tok-chip{display:inline-block;background:var(--primary-soft);border:1.5px solid var(--primary);color:var(--primary);border-radius:10px;padding:8px 18px;font-size:17px;font-weight:700;margin:4px 6px}
+.pl-mat{border-collapse:collapse;margin:8px auto}
+.pl-mat td,.pl-mat th{border:1px solid var(--border);width:64px;height:44px;text-align:center;font-size:14px;padding:2px}
+.pl-mat th{background:var(--card);font-weight:600;color:var(--muted)}
+.pl-blkrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pl-blk{width:64px;height:42px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;transition:all .25s}
+.pl-blk.on{background:var(--primary);border-color:var(--primary);color:#fff;transform:translateY(-2px)}
+.logit-row{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-bottom:1px dashed var(--border);font-size:14.5px}
+.logit-row b{color:var(--primary)}
+.prob-row{margin:8px 0}
+.prob-row .pname{display:flex;justify-content:space-between;font-size:14px}
+.prob-row .ptrack{height:14px;background:var(--primary-soft);border-radius:99px;overflow:hidden;margin-top:3px}
+.prob-row .pfill{height:100%;background:var(--primary);border-radius:99px;transition:width .5s}
+.cm-grid{display:grid;grid-template-columns:repeat(6,minmax(56px,1fr));gap:6px;max-width:520px;margin:10px auto}
+.cm-head{font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:600}
+.cm-cell{height:52px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);cursor:pointer;position:relative;font-family:inherit;font-size:16px;color:var(--muted)}
+.cm-cell.ok{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.cm-cell.no{background:repeating-linear-gradient(45deg,var(--card),var(--card) 6px,var(--border) 6px,var(--border) 8px)}
+.cm-cell .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cm-grid.cheat .cm-cell.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.cm-btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.obs{margin:14px 0 0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.obs li{margin:4px 0}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 14 讲：GPT 完整流水线</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="一句话进，一个概率分布出">
+    <h2>一句话进，一个概率分布出</h2>
+    <p class="tldr">先想一个问题：<mark>一句话喂给 GPT，里面到底发生了什么？</mark>答案是过五站——分词 → 嵌入+位置 → N 层 Block → 取最后一行的 logits → softmax 成概率。每一站只做一件小事，连起来就是「从一句话进，到下一个词的概率分布出」。</p>
+
+    <p>前十三个台阶，我们一个一个爬过来的：分词（第 2 讲）、向量与嵌入（第 4、5 讲）、注意力（第 7～10 讲）、FFN（第 11 讲）、安全装置（第 12 讲）、整机组装（第 13 讲）。今天的任务像旅行社做行程单：<mark>把所有零件按顺序串成一条完整的流水线</mark>，然后押着一句话从第一站走到最后一站，亲眼看着它一步步变成「下一个词的概率表」。</p>
+
+    <div class="analogy">GPT 像一座五道工序的食品厂：<mark>原料入库切件（分词）→ 给每件贴标签码放整齐（嵌入+位置）→ 十二道深加工车间（Block 堆）→ 只取最后一道工序刚完成的成品去化验（最后一行 × 输出矩阵）→ 化验单上列出每种口味的可能度（softmax 出概率）</mark>。下一讲再决定「今天生产哪种口味」——那是选词的事，今天先把化验单做出来。</div>
+
+    <div class="key">记住五站的名字：<b>① 分词 ② 嵌入 + 位置 ③ N 层 Block ④ 取最后一行，乘输出矩阵得 logits ⑤ softmax</b>。其中 logits（分数，词表上每个 token 拿到的原始打分，还没变成概率）是新面孔，第 2 章细讲；其余四站全是老朋友。</div>
+
+    <p>这一讲还有一个隐藏任务：流水线里藏着一个很多人不知道的「防作弊装置」（因果掩码），它决定了 GPT 为什么只会「顺着往前预测」。我们先走流程，再拆开这个装置看。</p>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="五站总览：每站只做一件小事">
+    <h2>五站总览：每站只做一件小事</h2>
+    <p class="tldr">五站每站职责一句话：<mark>① 分词把文字切成 token；② 嵌入+位置把 token 变成带位置信息的向量；③ N 层 Block 反复加工；④ 只看最后一个位置的输出，乘输出矩阵得到全词表分数 logits；⑤ softmax 把分数变成概率</mark>。</p>
+
+    <table>
+      <tr><th>站</th><th>做什么</th><th>形状变化</th><th>回收哪一讲</th></tr>
+      <tr><td>① 分词</td><td>把文字切成 token（模型认识的最小文字单元）</td><td>文字 → 3 个 token</td><td>第 2 讲</td></tr>
+      <tr><td>② 嵌入 + 位置</td><td>每个 token 查嵌入表变成向量，再叠加位置信息</td><td>3 个 token → 3×768 矩阵</td><td>第 5 讲 + 第 10 讲</td></tr>
+      <tr><td>③ N 层 Block</td><td>整块矩阵穿过 N 层 Block（每层：注意力开会 + FFN 消化 + 两道安全装置）</td><td>3×768 → 3×768（尺寸不变，内容进化）</td><td>第 13 讲</td></tr>
+      <tr><td>④ 取最后一行</td><td>只拿最后一个位置的输出向量，乘一个「输出矩阵」（映射到词表大小的投影层），得到词表上每个 token 的分数 logits</td><td>768 → 50257 个分数</td><td>本讲新零件</td></tr>
+      <tr><td>⑤ softmax</td><td>把 50257 个分数压成 50257 个概率，总和为 1</td><td>分数 → 概率分布</td><td>第 8 讲</td></tr>
+    </table>
+
+    <p>两个容易忽略的细节：<mark>第③站进出尺寸完全一样</mark>——Block 堆是「原地进化」，12 层加工不改变矩阵形状，改的是内容（表示越来越抽象）；<mark>第④站只看最后一行</mark>——预测「下一个词」时，全句的信息都已经汇聚到最后一个位置的向量里（注意力让每个词都能看到它之前的所有词），所以前面几行的输出这次用不上。</p>
+
+    <p>下面这趟「流水线旅行」用一个 3×4 的迷你模型（真实 GPT-2 是 3×768，原理完全一样），押着「小猫 追 球」逐站走一遍，每一站都显示数据的形状和长相：</p>
+
+    <div class="widget" id="plTrip">
+      <div class="widget-title">流水线旅行 · 逐站看形状</div>
+      <p class="pl-input-line">🧳 本次行李：输入一句话 <b>小猫 追 球</b>（迷你模型：隐藏维 4，真实 GPT-2 是 768）</p>
+      <div class="pl-dots" id="plDots"></div>
+      <div class="pl-station" data-st="0">
+        <p><span class="pl-shape">第 ① 站 · 分词</span>　形状：<b>3 个 token</b></p>
+        <div id="plToks"></div>
+        <p class="pl-cap">「小猫 追 球」被切成 3 个 token——每个 token 是词表里的一个编号（第 2 讲的分词器干的活）。</p>
+      </div>
+      <div class="pl-station" data-st="1">
+        <p><span class="pl-shape">第 ② 站 · 嵌入 + 位置</span>　形状：<b>3 × 4 矩阵</b></p>
+        <table class="pl-mat" id="plMat"></table>
+        <p class="pl-cap">每个 token 查嵌入表变成一行 4 维向量（示意数据），再叠上位置信息——现在每个词既知道自己「是什么」，也知道自己「排第几」。</p>
+      </div>
+      <div class="pl-station" data-st="2">
+        <p><span class="pl-shape">第 ③ 站 · 12 层 Block</span>　形状：<b>3 × 4（尺寸不变，内容进化）</b></p>
+        <div class="pl-blkrow" id="plBlocks"></div>
+        <p class="pl-cap">矩阵逐层穿过 12 个 Block（上一讲拼的机器）：每层先开会、再消化、两次落章。颜色亮起一层，表示数据穿过了这一层。</p>
+      </div>
+      <div class="pl-station" data-st="3">
+        <p><span class="pl-shape">第 ④ 站 · 取最后一行 × 输出矩阵</span>　形状：<b>[4] × [4 × 50257] → 50257 个分数</b></p>
+        <p style="font-size:14px">最后一行向量 = [<span id="plLast"></span>]（从上面矩阵取第三行）</p>
+        <div id="plLogits" style="max-width:420px;margin:8px auto"></div>
+        <p class="pl-cap">只拿最后一个位置（「球」）的输出向量，乘输出矩阵，得到词表里 50257 个 token 各自的分数 logits。下面只展示分数最高的 5 个（示意数据，其余 50252 个分数更低）。</p>
+      </div>
+      <div class="pl-station" data-st="4">
+        <p><span class="pl-shape">第 ⑤ 站 · softmax</span>　形状：<b>50257 个概率（总和 = 1）</b></p>
+        <div id="plProbs"></div>
+        <p class="pl-cap" id="plProbCap">softmax 把分数变成概率（这里只在这 5 个候选内部做 softmax，真实模型要对全部 50257 个分数做——原理一样；概率为 JS 实算）。</p>
+        <p class="readout">概率表做好了。选哪个词输出？——这正是<b>下一讲《解码策略》</b>要回答的问题 🎯</p>
+      </div>
+      <div class="cm-btnrow">
+        <button class="btn primary" id="plNext">下一站 →</button>
+        <button class="btn" id="plReplay">🔁 重播</button>
+      </div>
+    </div>
+
+    <div class="tip">五站走完，GPT 的「一次前向」你就全见过了：<mark>文字 → 向量 → 更聪明的向量 → 分数 → 概率</mark>。下一章我们回到训练时的一处关键机关：为什么第③站里每个词只许「往回看」。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="因果掩码：不许偷看未来的词">
+    <h2>因果掩码：不许偷看未来的词</h2>
+    <p class="tldr">训练时一整句一起算注意力，如果不设限制，算第 1 个词时会「偷看」后面的词——等于抄了答案再答题。<mark>因果掩码（Causal Mask）把所有未来位置的注意力分数压成 −∞，softmax 之后权重恰为 0</mark>，未来就被彻底遮住了。</p>
+
+    <div class="warn">为什么这是大问题？GPT 的任务是「只看前文，预测下一个词」。训练时为了效率，一整句话是一起送进注意力里算的——注意力本可以环顾四周。如果不加限制：<mark>算「小猫」这个位置的注意力时，「追」「球」都在场，「小猫」直接看到整句</mark>。它预测第二个词时等于开卷抄答案，训练分数虚高，模型什么都没学到；等到真用它时后面没有词可抄，立刻翻车。</div>
+
+    <p><b>解决方法优雅到一行字</b>：在第 8 讲学过，softmax 会把特别小的分数（负无穷级别）压成几乎为 0 的权重。因果掩码就利用这一点——<mark>凡是 j &gt; i（列在行后面）的位置，把分数改成 −∞</mark>；softmax 一算，这些位置的权重精确变成 0，「未来的词」虽然坐在教室里，但对当前词完全不可见。掩码长成一个下三角形状：</p>
+    <pre>正在算的词 ↓      被看的词 →   小猫  追   球   玩   累了
+   小猫                       ✓    ✗    ✗    ✗    ✗
+   追                         ✓    ✓    ✗    ✗    ✗
+   球                         ✓    ✓    ✓    ✗    ✗
+   玩                         ✓    ✓    ✓    ✓    ✗
+   累了                       ✓    ✓    ✓    ✓    ✓      （✓ = 允许看，✗ = 掩码盖住）</pre>
+
+    <p>亲手点一点这个网格，感受「谁能看谁」：</p>
+
+    <div class="widget" id="cmGrid">
+      <div class="widget-title">因果掩码网格 · 点格子看能不能偷看</div>
+      <p class="kit-hint" style="font-size:14px;color:var(--muted);margin:6px 0">行 = 正在算注意力的词 i，列 = 被看的词 j。<b style="color:var(--primary)">蓝色格</b> = 允许看，<b>斜纹格</b> = 被掩码盖住。点击任意格子看裁判怎么说。</p>
+      <div class="cm-grid" id="cmCells"></div>
+      <div class="feedback" id="cmFb"></div>
+      <div class="cm-btnrow">
+        <button class="btn" id="cmCheat">🔓 开启作弊模式</button>
+      </div>
+      <ul class="obs">
+        <li><b>观察点 ①</b>：对角线永远允许——每个词可以看自己（j = i 不算未来）。</li>
+        <li><b>观察点 ②</b>：允许区恰是一个<b>左下三角形</b>——只有自己和自己以前的词可见；右上三角全是斜纹（未来被遮）。</li>
+        <li><b>观察点 ③</b>：开作弊模式想象后果——第 1 个词直接看到整句的答案，训练就成了开卷抄答案，模型什么都学不到。</li>
+      </ul>
+    </div>
+
+    <div class="tip">因果掩码一句话：<mark>未来位置分数改 −∞，softmax 后权重为 0——「看得见座位，看不见内容」</mark>。它只在实际训练和生成时用；理解了它，你就理解了 GPT 名字里 Generative（生成式）背后的纪律：永远只靠过去说话。</div>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="自回归循环：吐一个词，拼回去，再来一遍">
+    <h2>自回归循环：吐一个词，拼回去，再来一遍</h2>
+    <p class="tldr">GPT 一次只吐<b>一个</b>词；吐出来的词被拼回输入末尾，整条流水线再跑一遍，吐下一个词——这个循环叫<b>自回归</b>（Autoregressive，自己的输出回头当自己的输入，一步步往外生成）。</p>
+
+    <p>第 1 讲我们说过：GPT 像文字接龙，只会「看上文、猜下词」。现在你可以完整说清这个接龙是怎么转起来的：</p>
+    <ol>
+      <li>输入「小猫 追」→ 跑一遍五站流水线 → 输出概率表 → 选出「球」；</li>
+      <li>把「球」拼回输入：「小猫 追 球」→ <mark>整条流水线从头再跑一遍</mark> → 输出新概率表 → 选出下一个词；</li>
+      <li>再拼回去、再跑、再选……直到选出表示结束的 token（或达到长度上限）。</li>
+    </ol>
+
+    <div class="analogy">像很较真的接龙选手：<mark>每写一个字，都把已经写好的整句话从头再读一遍，再决定下一个字</mark>——绝不会凭记忆偷懒。这也是为什么你看着 ChatGPT「一个字一个字往外蹦」：不是表演，它真的在逐词地跑流水线（工程上有一套缓存技巧避免重复计算，思想仍是逐词自回归）。</div>
+
+    <p>注意一个容易误解的点：<mark>五站流水线一次前向只产出「下一个词的概率」这一样东西</mark>——不是一次生成一整句。所谓「写一段话」，是同一个循环转了很多圈。每个零件你现在都认识了：分词切件、嵌入定位、Block 加工、输出矩阵打分、softmax 出概率、解码策略（下一讲）拍板、自回归循环连轴转。<mark>开篇的问题到这里有了完整答案：一句话进 GPT，就是这五站加一个循环。</mark></p>
+
+    <div class="key">自回归 = <b>输出拼回输入，流水线整条重跑，一次一个词</b>。它和因果掩码是一对配套设计：正因为训练时看不见未来（掩码），生成时才能安心地「只靠已生成的词」一步步往外走。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：4 道题查一查">
+    <h2>小测验：4 道题查一查</h2>
+    <p class="tldr">四道题对应本讲四大要点：五站顺序、logits 的身份、因果掩码存在的理由、自回归的含义。</p>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 1 题 · 五站的正确顺序是？</p>
+      <button class="opt" data-fb="顺序错了：必须先分词、再嵌入，Block 加工完才能取最后一行打分；softmax 永远在 logits 之后。">softmax → 分词 → 嵌入 → Block → 输出矩阵</button>
+      <button class="opt" data-fb="对：分词 → 嵌入+位置 → N 层 Block → 取最后一行乘输出矩阵 → softmax。每站只做一件小事。">分词 → 嵌入+位置 → N 层 Block → 取最后一行×输出矩阵 → softmax</button>
+      <button class="opt" data-fb="softmax 在 Block 之前没有意义——它要对的是最终的 50257 个 logits 分数，而分数要等 Block 加工完才有。">分词 → softmax → 嵌入 → 输出矩阵 → Block</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 2 题 · logits 是什么？</p>
+      <button class="opt" data-fb="变成概率是 softmax 的事；logits 是它处理之前的原始原料。">已经归一化好、总和为 1 的概率</button>
+      <button class="opt" data-fb="词向量是 Block 里流动的东西；logits 是最后一站之前把向量投影到词表得到的分数。">每个 token 的词向量</button>
+      <button class="opt" data-fb="对：logits 是词表上每个 token 的原始分数——还没过 softmax，不保证总和为 1，甚至可以是负数。">词表上每个 token 的原始打分，还没变成概率</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">第 3 题 · 训练时为什么必须加因果掩码？</p>
+      <button class="opt" data-fb="对：不遮住未来，第 1 个词就能看到整句答案，预测变成开卷抄答案，训练分数虚高、实际能力为零。">防止算前面的词时偷看后面的词（作弊）</button>
+      <button class="opt" data-fb="掩码会让计算少做一些（右上三角不参与），但这只是顺带效果，不是目的。">为了省算力、跑得更快</button>
+      <button class="opt" data-fb="准确率虚高恰恰是不加掩码的症状——模型在考试里抄答案，考分好看，能力为零。">为了让训练准确率显得更高</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 4 题 · 「自回归」是什么意思？</p>
+      <button class="opt" data-fb="流水线一次前向只产出「下一个词的概率」；一整句是循环跑很多圈的结果。">一次前向直接生成一整句话</button>
+      <button class="opt" data-fb="对：Autoregressive——把自己的输出拼回输入，再跑一遍流水线，一次只吐一个词，吐完再想。">把刚生成的词拼回输入，再跑一遍流水线生成下一个词</button>
+      <button class="opt" data-fb="名字像回归分析，但这里是生成方式：自指的循环——输出回头当输入。">一种统计分析方法，和生成无关</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="tip">流水线通了、防作弊装置拆完了、自回归循环也转起来了。就差最后一步：<mark>概率表摆在面前，到底选哪个词？</mark>下一讲《解码策略》揭晓——为什么同一个问题，GPT 每次回答还不太一样。</div>
+  </section>
+
+  <!-- ========== 第 6 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>开篇的问题——「一句话到底怎么变成下一个词」——答案是五站一线：<mark>分词、嵌入+位置、N 层 Block、取最后一行打分、softmax 出概率</mark>；训练时靠因果掩码不偷看未来，生成时靠自回归循环一次吐一词。还剩最后一个悬念：概率表在手（小猫 0.44、小狗 0.33……），到底输出哪个词？下一讲《解码策略》讲怎么选词：为什么有时稳如复读机、有时妙笔生花，以及你在 ChatGPT 界面里调的那些旋钮到底是什么。</p>
+
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>把前十三讲比作「零件车间」，今天开「整车装配线」。可以让孩子先闭卷说出能想起的零件名，再进入五站总览表对答案。旅行实验建议一站一站慢慢点，每站让孩子先猜「形状会变成什么」再看答案，参与感最强。</p>
+      <p><b>孩子最常问的问题：</b>①「为什么只看最后一行？」——注意力让每个位置都能看到它之前的全部词，最后一行的向量已经汇聚了整句信息；②「输出矩阵是什么？」——一个 768×50257 的投影层，把向量翻译成词表上每个 token 的分数；③「−∞ 是真的负无穷吗？」——工程上用一个非常大的负数代替；④「为什么 ChatGPT 出字是一跳一跳的？」——自回归，每跳一次就是流水线跑了一遍。</p>
+      <p><b>容易卡住的地方：</b>①「形状不变但内容进化」（第③站）需要强调：Block 堆不改变矩阵尺寸，变的是每个向量代表的含义；②掩码的行列表方向容易看反——让孩子先点几个格子，用「第几个词在算、看第几个词」的口吻读出来再总结；③softmax 只在 5 个候选上做是教学简化，别让孩子误以为真实模型只算 5 个词。</p>
+      <p><b>本讲验收标准：</b>①闭卷说出五站名称和顺序；②能解释 logits 与概率的区别；③能画出（或指出）掩码的下三角形状并说明 j &gt; i 被禁止；④能用一句话说清自回归循环；⑤能答出「一次前向产出什么」——只是下一个词的概率分布。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-13-block.html">← 第 13 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-15-decoding.html">第 15 讲 · 解码策略 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 流水线旅行 ================= */
+(() => {
+  const widget = document.getElementById('plTrip');
+  if (!widget) return;
+  const stations = [...widget.querySelectorAll('.pl-station')];
+  const dotsBox = document.getElementById('plDots');
+  const NAMES = ['① 分词', '② 嵌入+位置', '③ 12 层 Block', '④ 打分 logits', '⑤ softmax'];
+  NAMES.forEach((n, i) => {
+    const d = document.createElement('span');
+    d.className = 'pl-dot';
+    d.textContent = n;
+    dotsBox.append(d);
+  });
+  const dots = [...dotsBox.children];
+  const nextBtn = document.getElementById('plNext');
+
+  // 3×4 迷你矩阵（示意数据）
+  const MAT = [[0.8, -0.2, 1.3, 0.4], [-0.5, 0.9, 0.2, -0.7], [1.1, 0.3, -0.4, 0.6]];
+  const WORDS = ['小猫', '追', '球'];
+  const LOGITS = [['小狗', 8.2], ['球', 7.9], ['玩具', 7.1], ['跑', 6.5], ['月亮', 3.0]]; // 示意数据：词表里分数最高的 5 个
+
+  // 第一站：token 芯片
+  const toks = document.getElementById('plToks');
+  WORDS.forEach(w => {
+    const s = document.createElement('span');
+    s.className = 'tok-chip';
+    s.textContent = w;
+    toks.append(s);
+  });
+
+  // 第二站：矩阵（正负值染色）
+  const mat = document.getElementById('plMat');
+  let head = '<tr><th></th>' + MAT[0].map((_, j) => '<th>第' + (j + 1) + '维</th>').join('') + '</tr>';
+  mat.innerHTML = head + MAT.map((row, i) =>
+    '<tr><th>' + WORDS[i] + '</th>' + row.map(v => {
+      const bg = v >= 0 ? 'rgba(79,70,229,' + Math.min(0.85, 0.12 + v * 0.5) + ')' : 'rgba(220,38,38,' + Math.min(0.85, 0.12 + (-v) * 0.5) + ')';
+      const fg = Math.abs(v) > 0.55 ? '#fff' : 'var(--text)';
+      return '<td style="background:' + bg + ';color:' + fg + '">' + v.toFixed(1) + '</td>';
+    }).join('') + '</tr>').join('');
+  document.getElementById('plLast').textContent = MAT[2].join(', ');
+
+  // 第三站：12 层 Block 图标
+  const blocksBox = document.getElementById('plBlocks');
+  for (let i = 1; i <= 12; i++) {
+    const b = document.createElement('div');
+    b.className = 'pl-blk';
+    b.textContent = 'Block ' + i;
+    blocksBox.append(b);
+  }
+  let blkTimer = null;
+  function runBlocks() {
+    clearInterval(blkTimer);
+    const blks = [...blocksBox.children];
+    blks.forEach(b => b.classList.remove('on'));
+    let k = 0;
+    blkTimer = setInterval(() => {
+      if (k >= blks.length) { clearInterval(blkTimer); return; }
+      blks[k++].classList.add('on');
+    }, 130);
+  }
+
+  // 第四站：logits 列表
+  const logitsBox = document.getElementById('plLogits');
+  logitsBox.innerHTML = LOGITS.map(([w, s]) =>
+    '<div class="logit-row"><span>' + w + '</span><b>logit = ' + s.toFixed(1) + '</b></div>').join('');
+
+  // 第五站：softmax 概率条（JS 实算）
+  const probsBox = document.getElementById('plProbs');
+  const exps = LOGITS.map(([, s]) => Math.exp(s));
+  const sum = exps.reduce((a, b) => a + b, 0);
+  const probs = exps.map(e => e / sum);
+  probsBox.innerHTML = LOGITS.map(([w], i) =>
+    '<div class="prob-row"><div class="pname"><span>' + (i === 0 ? '🏆 ' : '') + w + '</span><span>' + (probs[i] * 100).toFixed(1) + '%</span></div>' +
+    '<div class="ptrack"><div class="pfill" style="width:' + (probs[i] * 100).toFixed(1) + '%"></div></div></div>').join('');
+
+  let st = 0;
+  function show(i) {
+    st = i;
+    stations.forEach((s, k) => s.classList.toggle('on', k === i));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    nextBtn.disabled = i === stations.length - 1;
+    nextBtn.textContent = i === stations.length - 1 ? '🏁 到站了' : '下一站 →';
+    if (i === 2) runBlocks();
+  }
+  nextBtn.onclick = () => show(Math.min(stations.length - 1, st + 1));
+  document.getElementById('plReplay').onclick = () => show(0);
+  show(0);
+})();
+
+/* ================= 因果掩码网格 ================= */
+(() => {
+  const box = document.getElementById('cmCells');
+  if (!box) return;
+  const fb = document.getElementById('cmFb');
+  const WORDS = ['小猫', '追', '球', '玩', '累了'];
+  const corner = document.createElement('div');
+  corner.className = 'cm-head';
+  corner.textContent = '算 ↓ ／ 看 →';
+  box.append(corner);
+  WORDS.forEach(w => {
+    const h = document.createElement('div');
+    h.className = 'cm-head';
+    h.textContent = w;
+    box.append(h);
+  });
+  WORDS.forEach((rw, i) => {
+    const rh = document.createElement('div');
+    rh.className = 'cm-head';
+    rh.textContent = rw;
+    box.append(rh);
+    WORDS.forEach((cw, j) => {
+      const c = document.createElement('button');
+      c.className = 'cm-cell ' + (j <= i ? 'ok' : 'no');
+      const ic = document.createElement('span');
+      ic.className = 'ic';
+      ic.textContent = j <= i ? '👁' : '🚫';
+      c.append(ic);
+      c.onclick = () => {
+        fb.className = 'feedback show ' + (j <= i ? 'ok' : 'bad');
+        fb.textContent = '第 ' + (i + 1) + ' 个词「' + rw + '」算注意力时，看第 ' + (j + 1) + ' 个词「' + cw + '」：' +
+          (j <= i ? '允许 ✅（它在 i 的过去或就是 i 自己，不构成偷看）' : '禁止 🚫（j > i，这是未来——分数被压成 −∞，softmax 后权重为 0）');
+      };
+      box.append(c);
+    });
+  });
+  const cheatBtn = document.getElementById('cmCheat');
+  cheatBtn.onclick = () => {
+    const on = box.classList.toggle('cheat');
+    cheatBtn.textContent = on ? '🔓 恢复正常掩码' : '🔓 开启作弊模式';
+    fb.className = 'feedback show ' + (on ? 'bad' : 'ok');
+    fb.textContent = on
+      ? '作弊模式：所有格子都可见。第 1 个词「小猫」直接看到「追、球、玩、累了」——预测第 2 个词等于照抄答案，训练分数虚高、真实能力为零，这就是没有掩码的下场。'
+      : '掩码已恢复：右上三角重新被盖住。每个词只能看自己和过去，训练才算数。';
+  };
+})();
+</script>
+</body>
+</html>

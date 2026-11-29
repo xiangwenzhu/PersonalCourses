@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 01 · 猜下一个词的机器</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本课定制：接龙机 ---- */
+.jw-hint{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.jw-sent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:46px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;font-size:17px}
+.jw-tok{background:var(--primary-soft);border-radius:8px;padding:2px 10px}
+.jw-tok.jw-end{background:var(--ok-soft)}
+@keyframes jwPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.jw-tok.jw-new{animation:jwPop .3s}
+.jw-empty{color:var(--muted);font-size:14.5px}
+.jw-ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.jw-ctrl button{border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:9px;padding:8px 14px;font-size:14.5px;cursor:pointer;font-family:inherit}
+.jw-ctrl button.ghost{background:var(--card);color:var(--primary)}
+.jw-ctrl button:disabled{opacity:.4;cursor:default}
+.jw-guess{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;min-height:32px}
+.jw-q{font-size:14.5px;color:var(--muted)}
+.jw-guess button{border:1px solid var(--primary);background:var(--card);color:var(--primary);border-radius:99px;padding:6px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.jw-guess button:hover:not(:disabled){background:var(--primary-soft)}
+.jw-guess button:disabled{opacity:.45;cursor:default}
+.jw-cap{font-size:13.5px;color:var(--muted);margin:10px 0 2px}
+.jw-row{display:flex;align-items:center;gap:10px;margin:7px 0}
+.jw-word{min-width:76px;font-weight:600}
+.jw-track{flex:1;height:14px;background:var(--primary-soft);border-radius:99px;overflow:hidden}
+.jw-fill{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .4s}
+.jw-row.jw-mine .jw-word{color:var(--ok)}
+.jw-row.jw-mine .jw-fill{background:var(--ok)}
+.jw-row.jw-zero .jw-word{color:var(--bad)}
+.jw-row.jw-zero .jw-fill{background:var(--bad)}
+.jw-pct{font-size:13px;color:var(--muted);min-width:128px;text-align:right}
+.jw-msg{margin-top:12px;padding:10px 14px;border-radius:8px;font-size:14.5px;line-height:1.7;display:none;background:var(--card);border:1px solid var(--border)}
+.jw-msg.show{display:block}
+.jw-msg.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.jw-msg.miss{background:#fef9c3;border-color:#fde047;color:#3f3a10}
+[data-theme="dark"] .jw-msg.miss{background:#3a3414;color:#f1eec2}
+.jw-stat{margin-top:14px;font-size:13px;color:var(--muted);border-top:1px dashed var(--border);padding-top:10px}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 1 讲：猜下一个词的机器</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：先玩一轮文字接龙">
+      <h2>开场：先玩一轮文字接龙</h2>
+      <p class="tldr">大模型 = 猜下一个词的机器：看前文 → 给词表里每个词打概率 → 挑一个 → 接上，再猜下一个。</p>
+
+      <p>先玩个游戏，完全不用电脑。我只给你两个词——「小猫 追」——请你猜下一个词。</p>
+      <p>你心里大概会闪过几个候选：蝴蝶？球？逗猫棒？……都挺自然。再看两个不太可能的：「牛奶」——小猫追牛奶？有点怪，但不是完全说不通；「哈欠」——小猫追哈欠？基本没人这么说话。</p>
+      <p>刚才这几秒钟，你的大脑悄悄做了一件事：<mark>给每个候选词打了一个「可能性」的分数</mark>。这个分数就是概率（Probability）——一个介于 0% 到 100% 之间的数，表示「有多大可能」。</p>
+      <table>
+        <tr><th>候选词</th><th>你的直觉</th><th>换成概率的说法</th></tr>
+        <tr><td>蝴蝶</td><td>很自然</td><td>概率高</td></tr>
+        <tr><td>球</td><td>也挺自然</td><td>概率较高</td></tr>
+        <tr><td>牛奶</td><td>有点怪</td><td>概率低</td></tr>
+        <tr><td>哈欠</td><td>基本不会这么说</td><td>概率接近 0</td></tr>
+      </table>
+      <p>顺便认识两个后面要一直用的词：<b>语料</b>——用来学习的文本集合，比如 42 句小猫故事；<b>词表</b>——机器认识的全部词的清单，机器只能在词表里挑词。</p>
+      <p>神奇的地方来了：<b>ChatGPT 这类大模型，每天回答你问题时做的就是这个游戏</b>。它不会写作文，它只会一件事——猜下一个词。接下来 30 分钟，你就亲手把这台「猜词机器」玩明白。</p>
+
+      <div class="key">大模型的本职工作只有一句话：看前文 → 给词表里每个词打概率 → 挑一个 → 接上，再猜下一个。所有让你惊讶的能力，都是从这句话里长出来的。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="ChatGPT 在做什么：逐词生成">
+      <h2>ChatGPT 在做什么：逐词生成</h2>
+      <p>你在聊天框输入「写一段关于猫的话」，回车，字一句一句往外蹦，像有人在打字——这个「打字机效果」不是装饰，它暴露了真相：<b>模型真的是一个词一个词往外生成的</b>。</p>
+      <p>所谓「写一段话」，其实是「猜了几百次下一个词」：猜出第一个词，接上；看着更长的前文再猜第二个词，接上……直到它猜出一个表示「说完了」的特殊标记。每一次猜测，都走同一套四步循环：</p>
+      <table>
+        <tr><th>步骤</th><th>做的事</th><th>举例（前文：小猫）</th></tr>
+        <tr><td>① 看前文</td><td>把已经生成的词全部读一遍</td><td>小猫</td></tr>
+        <tr><td>② 打概率</td><td>给词表里每个词打一个可能性分数</td><td>睡 13%、追 9%、喝 9%……</td></tr>
+        <tr><td>③ 挑一个</td><td>按概率大小抽签，选中一个词</td><td>抽中了「追」</td></tr>
+        <tr><td>④ 接上</td><td>把新词拼到句尾，回到①</td><td>小猫 追 → 继续猜</td></tr>
+      </table>
+      <p>第②步里那组「所有候选词的分数」有个名字：<b>概率分布（Distribution）</b>——把 100% 的可能性分给词表里的每个词：每个词分到的比例都不为负，全部加起来正好 100%。比如睡 13%、追 9%、喝 9%……剩下的零头再分给其他所有词。本讲只需要这个直觉，公式要到后面的数学补给课才出现。</p>
+
+      <div class="analogy">像你手机输入法的联想：打出「今天天气」，它推荐「真好」「不错」。大模型就是一台读过海量文章的超级输入法——而且它联想完一次，立刻把结果拼回去接着联想下一次，几百次连起来，就是一整段话。</div>
+
+      <div class="warn">常见误区：以为模型「先想好了整段话再说」。实际上它说完上一个词，才知道下一个词该猜什么——一步偏，步步偏。这也是它有时一本正经接出跑偏内容的原因，第 3 讲你会亲眼看到。</div>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="核心实验：接龙机">
+      <h2>核心实验：接龙机</h2>
+      <p>光看不练假把式。下面这台「接龙机」只学过一本 42 句的<mark>小猫语料</mark>（本系列好几讲都用它）：它把语料里每个词后面跟过什么全数了一遍，数出「前词 → 后词」的次数，再按比例折成概率——一台货真价实的迷你版猜词机器，原理和 ChatGPT 相同，只是规模小了亿点。</p>
+      <p>玩法：点「我来猜」先考考自己，再跟机器给同一位置打出的概率条比一比；或者干脆让机器自己接——单接一个词，或者一口气接完一整句。</p>
+
+      <div class="widget" id="jwDemo">
+        <div class="widget-title">接龙机 · 和大模型一起接龙</div>
+        <p class="jw-hint">机器的全部知识：一本 42 句的小猫语料数出来的「前词 → 后词」次数表。你要做的：猜下一个词，跟机器比一比。</p>
+        <div class="jw-sent" id="jwSent"></div>
+        <div class="jw-ctrl">
+          <button id="jwBtnGuess">我来猜</button>
+          <button id="jwBtnStep">让机器接一个</button>
+          <button id="jwBtnAuto">自动接一整句</button>
+          <button id="jwBtnReset" class="ghost">重新开始</button>
+        </div>
+        <div class="jw-guess" id="jwGuess"></div>
+        <div id="jwOut"></div>
+        <div class="jw-msg" id="jwMsg"></div>
+        <div class="jw-stat" id="jwStat"></div>
+      </div>
+
+      <h3>观察点（建议每条都亲手试一次）</h3>
+      <p><b>1.</b> 概率高 = 语料里的常见搭配。开头是「小猫」时，机器最看好「睡」（语料里 3 次），「追」「喝」「玩」紧随其后——它没懂任何语义，只是数数数得准。</p>
+      <p><b>2.</b> 接不到，说明语料没见过。「我来猜」的候选里混着一个语料从没接在这个位置的词（就是概率条上 0% 的那个）——把它点上去，再让机器继续：它卡住了，因为这个搭配语料里一次都没出现过。<mark>没见过，就不会</mark>，这个毛病会一直陪它到第 3 讲。</p>
+      <p><b>3.</b> 人和机器选词的思路不一样。你能秒懂甚至接出语料里根本没有的句子（小猫追飞船去月球），因为你在用语言规律；机器只会查次数表，表里没有的一律 0%。差距在哪、怎么补，是后面几讲的主线。</p>
+      <p><b>4.</b> 多玩几局「重新开始 → 自动接一整句」：每次接出的句子都不一样（抽签有随机性），但风格总是那几套——它没有长远计划，只顾眼前一步挑个最常见的词。</p>
+
+      <div class="tip">小结：机器猜词 = 查统计表 + 按概率抽签。你已经亲手跑通了「看前文 → 打概率 → 挑一个 → 接上」的完整循环——这就是所有大模型的心跳。</div>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="为什么这么简单的目标能长出大能力">
+      <h2>为什么这么简单的目标能长出大能力</h2>
+      <p>你可能会嘀咕：猜下一个词？输入法也会，接龙机也会，这目标也太简单了吧？凭什么 ChatGPT 能写代码、能讲数学？答案出人意料：<mark>目标简单，恰恰是它最强的设计</mark>——只有足够简单的目标，才能配上三个「放大器」，被无限放大。</p>
+      <table>
+        <tr><th>放大器</th><th>是什么</th><th>放大了什么</th></tr>
+        <tr><td>超大规模语料</td><td>训练文本按万亿词计，一个人几百万年也读不完</td><td>见过的搭配与规律多到数不清</td></tr>
+        <tr><td>超多参数</td><td>几亿到几亿亿级的可调「旋钮」，猜错就微调，改了几万亿次</td><td>把统计规律一点点「揉」进机器里</td></tr>
+        <tr><td>长上下文</td><td>从只看前 1 个词，进化到能盯住整篇文章</td><td>猜得越来越准、越来越连贯</td></tr>
+      </table>
+      <p>合起来看：目标简单，意味着全网几乎每一段文字都是现成的练习题——答案不用人工标注，就是原文的下一个词。练习题无限多，机器就能无限练；练习量上了天文数字，简单的「数数」就被放大成了惊人的语言能力。「参数」「上下文」这两个词先混个脸熟，后面每一讲都会反复出现。</p>
+
+      <div class="key">本系列的路线图，就是把三大放大器逐一拆开：第 2 讲看文字怎么变成机器能处理的零件（Token 与词表），第 3 讲看的上文怎么被用起来（上下文与 N-gram），之后再去拆那些「旋钮」本身——向量、梯度、注意力。</div>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="0">
+        <p class="q">1. 大模型生成一段话的真实方式是？</p>
+        <button class="opt" data-fb="正确！写一段话 = 猜几百次下一个词。你在聊天框看到的逐字输出，就是这个循环的现场直播。">一个词一个词往外接：每一步都猜一次「下一个词」</button>
+        <button class="opt" data-fb="这是最常见的错觉。实验已经演示过：它是猜一个接一个，说完上一个词，才知道下一个该猜什么。">像人写作文，先打好整段草稿，再一次性输出</button>
+        <button class="opt" data-fb="大模型没有「搜索并复制」这一步——它是在概率分布里挑词。会联网搜索的是另一种附加功能，而且搜索回来的内容同样要拆成词再处理。">从网上搜到最像的一段话，原样复制给你</button>
+        <button class="opt" data-fb="随机打字不可能稳定通顺。它每一步都按概率挑词，概率来自对海量语料的统计——这正是本讲的核心。">随机打字，碰巧看起来通顺</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">2. 模型猜「下一个词」时，主要依据什么？</p>
+        <button class="opt" data-fb="没有这种书。模型的知识全部来自对语料的统计，没有任何人手写答案。">一本预先写好的《标准答案书》</button>
+        <button class="opt" data-fb="正确！接龙机演示的就是最小版本：数出「前词 → 后词」的次数，按比例折成概率。真实模型把这套统计做得深得多。">前文内容 + 语料统计：这个前文后面，哪些词常出现</button>
+        <button class="opt" data-fb="抽签确实有随机成分（「让机器接一个」每次结果不同），但抽签的权重是语料统计出来的概率，不是均匀的纯随机。">抛硬币，纯随机</button>
+        <button class="opt" data-fb="模型内部没有翻译步骤。它直接在数字世界里对「前文 → 下一词」算概率。">先逐字翻译成英文再想</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">3. 关于「概率分布」，下面哪个说法符合本讲的直觉？</p>
+        <button class="opt" data-fb="机会均等只是特例。「小猫」后面「睡」的概率明显更高——分布几乎总是偏的。">每个候选词的概率都差不多，机会均等</button>
+        <button class="opt" data-fb="概率表示「有多大可能」，最小是 0%，不能为负。实验里语料没出现过的组合就是 0%。">概率可以是负数，只要总和对就行</button>
+        <button class="opt" data-fb="正确！这就是「分布」的含义：把 100% 的可能性分给词表里每个词，每个都不为负，加起来正好一整块。">每个候选的比例都不为负，全部加起来正好 100%</button>
+        <button class="opt" data-fb="恰恰相反——分布要给词表里每个词都打分，哪怕大多数是极小的数甚至 0。挑词时才能按比例抽签。">只需给最可能的那个词打分，其他词不用管</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">4. 一个只会「猜下一个词」的简单目标，为什么能长出大能力？</p>
+        <button class="opt" data-fb="快不是原因。输入法的联想也是猜下一个词，怎么没变成 ChatGPT？差别在规模，不在速度。">因为这个目标太简单，电脑跑得飞快</button>
+        <button class="opt" data-fb="正确！目标简单 → 全网文本都是免费练习题 → 练习量是天文数字 → 量变堆出质变。本系列后面就是把语料、参数、上下文这三个放大器逐一拆开。">三大放大器：语料大到几万亿词、参数多到几亿亿级、上下文越来越长——简单目标被超大规模反复练习放大</button>
+        <button class="opt" data-fb="现代大模型不靠人工规则。早期「专家系统」那么做过，全败给了「规则写不完」。">因为工程师把所有知识手工写成了规则录进去</button>
+        <button class="opt" data-fb="猜词能力在训练完成后就长在参数里了，答题时并不需要联网。联网搜索是后来叠加的外挂功能，不是能力的来源。">因为它偷偷连接了搜索引擎，实时查资料</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <h3>下一讲</h3>
+      <p>猜词机器已经跑通了，但有个环节被我们悄悄跳过：模型拿到的根本不是汉字，而是数字。文字是怎么变成数字的？<b>第 2 讲《电脑怎么读字：Token 与词表》</b>——认识「文字零件」Token、零件目录词表，并亲手训练一个会自己「造零件」的分词器（BPE），理解现代模型为什么按子词切分。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>别先讲概念，直接口头玩接龙——你说「小猫 追」，让孩子连猜三个词，再追问「牛奶行不行？哈欠呢？」。等他自己说出「有的词自然、有的词怪」，就告诉他：你刚才在打分，这个分数叫概率，ChatGPT 每天就在玩这个游戏。带着这局游戏进第 1 章，效果最好。</p>
+        <p><b>孩子最常问的问题：</b>「它是把网上的话背下来了吗？」——不是背原句：实验里机器接出的句子语料里多半没有，它存的是搭配的统计规律。「它怎么知道我要问什么？」——它不知道，它只是根据前文一个词一个词往下猜，猜出来的话碰巧像「懂你」。「概率是数学吗？难吗？」——本讲只用『可能性大小』这个直觉，公式要等数学补给课才出现。</p>
+        <p><b>容易卡住的地方：</b>「概率分布」这个词容易吓人——用分蛋糕打比方：100% 是一整块蛋糕，词表里每个词分一块，谁都不能负分，加起来必须正好一整块。另外孩子可能把「机器接一个」每次结果不同当成 bug——主动解释这是抽签的随机性：概率只保证『常出现的词更容易被抽中』。</p>
+        <p><b>本讲验收标准：</b>孩子能不看屏幕说出四步循环（看前文 → 打概率 → 挑一个 → 接上），并能举一个「概率高 = 语料里常见」的例子；再让他用一句话解释「为什么写一段话 = 猜几百次」。做到就可以进第 2 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer.html">← 系列入口</a> ｜ 下一讲：<a href="llm-transformer-02-tokenization.html">第 2 讲 · Token 与词表 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 接龙机 ================= */
+(() => {
+  const CORPUS = [
+    '小猫 追 蝴蝶 。','小猫 追 球 。','小猫 看 蝴蝶 。','小猫 喝 牛奶 。','小猫 喝 水 。',
+    '小猫 爬 树 。','小猫 睡 觉 了 。','小猫 睡 在 窗台 上 。','小猫 跳 上 沙发 。','小猫 跳 下 沙发 。',
+    '小猫 蹭 主人 的 腿 。','小猫 玩 毛线 球 。','小猫 玩 球 。','小猫 闻 了 闻 花 。','小猫 打 了 个 哈欠 。',
+    '小猫 醒 了 。','小猫 扑 向 逗猫棒 。','小猫 吓 了 一 跳 。','小猫 呼噜 呼噜 地 叫 。','小猫 蹲 在 窗台 上 看 蝴蝶 。',
+    '蝴蝶 飞 走 了 。','蝴蝶 飞 进 屋子 。','蝴蝶 落 在 窗台 上 。',
+    '球 滚 到 桌子 下 。','球 滚 到 沙发 下 。','球 弹 到 墙 上 。',
+    '毛线 球 滚 到 床 下 。',
+    '主人 回 家 了 。','主人 笑 了 。','主人 摸 了 摸 小猫 。','主人 给 小猫 倒 了 牛奶 。','主人 打开 窗户 。',
+    '主人 拿 起 逗猫棒 。','主人 轻 轻 拍 了 拍 小猫 。',
+    '阳光 洒 进 屋子 。','阳光 暖 暖 的 。',
+    '窗台 上 有 一 盆 花 。','花 香 香 的 。','牛奶 喝 完 了 。','水 喝 完 了 。','夜 深 了 。','小猫 睡 在 主人 身边 。'
+  ].map(s => s.split(/\s+/));
+
+  // 2-gram：前词 -> 后词 -> 次数
+  const g2 = new Map(), vocab = new Set(), starters = [];
+  for (const s of CORPUS) {
+    starters.push(s[0]);
+    for (const w of s) vocab.add(w);
+    for (let i = 0; i < s.length - 1; i++) {
+      if (!g2.has(s[i])) g2.set(s[i], new Map());
+      const m = g2.get(s[i]);
+      m.set(s[i + 1], (m.get(s[i + 1]) || 0) + 1);
+    }
+  }
+  const V = vocab.size;
+
+  const root = document.getElementById('jwDemo');
+  if (!root) return;
+  const sentEl = document.getElementById('jwSent');
+  const guessEl = document.getElementById('jwGuess');
+  const outEl = document.getElementById('jwOut');
+  const msgEl = document.getElementById('jwMsg');
+  const statEl = document.getElementById('jwStat');
+  const bGuess = document.getElementById('jwBtnGuess');
+  const bStep = document.getElementById('jwBtnStep');
+  const bAuto = document.getElementById('jwBtnAuto');
+  const bReset = document.getElementById('jwBtnReset');
+  if (!sentEl || !guessEl || !outEl || !msgEl || !statEl || !bGuess || !bStep || !bAuto || !bReset) return;
+
+  statEl.innerHTML = `语料 ${CORPUS.length} 句 · 词表 <b>${V}</b> 个词 ｜ 机器的全部本领：数出了每个词后面跟过什么`;
+
+  const dist = w => {
+    const m = g2.get(w);
+    if (!m || !m.size) return [];
+    const tot = [...m.values()].reduce((a, b) => a + b, 0);
+    return [...m.entries()].map(([t, c]) => ({ w: t, c, p: c / tot })).sort((a, b) => b.c - a.c);
+  };
+  const sample = ds => {
+    let r = Math.random();
+    for (const d of ds) { r -= d.p; if (r <= 0) return d.w; }
+    return ds[ds.length - 1].w;
+  };
+
+  let sent = [];
+  let busy = false;
+
+  const setMsg = (html, cls) => {
+    msgEl.className = 'jw-msg show' + (cls ? ' ' + cls : '');
+    msgEl.innerHTML = html;
+  };
+  const clearMsg = () => { msgEl.className = 'jw-msg'; msgEl.innerHTML = ''; };
+
+  function renderSent() {
+    sentEl.innerHTML = sent.map((w, i) =>
+      `<span class="jw-tok${w === '。' ? ' jw-end' : ''}${i === sent.length - 1 ? ' jw-new' : ''}">${w}</span>`
+    ).join('');
+  }
+
+  function bars(ds, mine, zeroWord) {
+    let html = ds.map(d => `
+      <div class="jw-row${mine === d.w ? ' jw-mine' : ''}">
+        <span class="jw-word">${d.w}</span>
+        <span class="jw-track"><span class="jw-fill" style="width:${Math.max(d.p * 100, 4).toFixed(0)}%"></span></span>
+        <span class="jw-pct">${(d.p * 100).toFixed(0)}% · 语料里 ${d.c} 次</span>
+      </div>`).join('');
+    if (zeroWord) html += `
+      <div class="jw-row jw-zero">
+        <span class="jw-word">${zeroWord}</span>
+        <span class="jw-track"><span class="jw-fill" style="width:4%"></span></span>
+        <span class="jw-pct">0% · 语料里 0 次</span>
+      </div>`;
+    return html;
+  }
+
+  function syncBtns() {
+    const last = sent[sent.length - 1];
+    const dead = !sent.length || last === '。' || !dist(last).length;
+    bGuess.disabled = busy || dead;
+    bStep.disabled = busy || dead;
+    bAuto.disabled = busy || dead;
+  }
+
+  function restart() {
+    busy = false;
+    sent = [starters[Math.floor(Math.random() * starters.length)]];
+    guessEl.innerHTML = '';
+    outEl.innerHTML = '';
+    clearMsg();
+    renderSent();
+    syncBtns();
+  }
+
+  bReset.onclick = restart;
+
+  bGuess.onclick = () => {
+    if (bGuess.disabled) return;
+    const last = sent[sent.length - 1];
+    const ds = dist(last);
+    if (!ds.length) return;
+    clearMsg();
+    // 候选：模型的前 3 名，再用语料没见过的词补足到 4 个，打乱顺序
+    const cands = ds.slice(0, 3).map(d => d.w);
+    const seen = new Set(cands);
+    const pool = [...vocab].filter(w => w !== '。' && !seen.has(w) && !ds.find(d => d.w === w));
+    while (cands.length < 4 && pool.length) {
+      cands.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    for (let i = cands.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cands[i], cands[j]] = [cands[j], cands[i]];
+    }
+    guessEl.innerHTML = '<span class="jw-q">你猜下一个词是——</span>';
+    cands.forEach(c => {
+      const b = document.createElement('button');
+      b.textContent = c;
+      b.onclick = () => {
+        [...guessEl.querySelectorAll('button')].forEach(x => x.disabled = true);
+        const top = ds[0];
+        const mine = ds.find(d => d.w === c);
+        let html, cls;
+        if (mine && c === top.w) {
+          html = `英雄所见略同：你和模型都最看好「${c}」——语料里「${last} ${c}」出现过 ${mine.c} 次，模型给它 ${(mine.p * 100).toFixed(0)}% 的最高概率。`;
+          cls = 'ok';
+        } else if (mine) {
+          html = `你选了「${c}」，模型给它 ${(mine.p * 100).toFixed(0)}%；它更看好「${top.w}」（${(top.p * 100).toFixed(0)}%）。你们都觉得合理，只是把握不同。`;
+          cls = '';
+        } else {
+          html = `模型给「${c}」的概率是 <b>0%</b>——语料 42 句里，「${last}」后面从没接过它。但你秒懂这句话完全说得通：你靠语言规律，模型只会查次数表（第 3 讲细说）。`;
+          cls = 'miss';
+        }
+        outEl.innerHTML = `<div class="jw-cap">模型眼里的概率分布：「${last}」后面接什么——</div>` + bars(ds, c, mine ? null : c);
+        sent.push(c);
+        guessEl.innerHTML = '';
+        renderSent();
+        syncBtns();
+        let tail;
+        if (c === '。') tail = ' 句子收尾完成——点「重新开始」再来一局。';
+        else if (mine) tail = ' 你的词已接上，轮到机器了。';
+        else tail = ' 你的词已接上——但机器接不下去了（次数表这一行是空白），点「重新开始」换局。';
+        setMsg(html + tail, cls);
+      };
+      guessEl.appendChild(b);
+    });
+  };
+
+  bStep.onclick = () => {
+    if (bStep.disabled) return;
+    const last = sent[sent.length - 1];
+    const ds = dist(last);
+    if (!ds.length) return;
+    const w = sample(ds);
+    const d = ds.find(x => x.w === w);
+    sent.push(w);
+    clearMsg();
+    renderSent();
+    syncBtns();
+    if (w === '。') {
+      setMsg(`机器收尾了：「${sent.join('')}」——按概率抽签，每次结果都可能不同。多玩几局，收集不同的句子。`, 'ok');
+    } else {
+      const tot = ds.reduce((a, x) => a + x.c, 0);
+      setMsg(`机器查表：「${last}」后面语料里共出现过 ${tot} 次，按比例抽签抽中了「${w}」（概率 ${(d.p * 100).toFixed(0)}%）。`, '');
+    }
+  };
+
+  bAuto.onclick = () => {
+    if (bAuto.disabled || busy) return;
+    busy = true;
+    syncBtns();
+    setMsg('机器开始自动接龙……每一步都是「查表 → 按概率抽签 → 接上」。', '');
+    const tick = () => {
+      const last = sent[sent.length - 1];
+      const ds = dist(last);
+      if (!ds.length) {
+        busy = false;
+        syncBtns();
+        setMsg(`卡住了：「${last}」后面，语料里没记录过任何词——<b>没见过，就不会</b>。点「重新开始」再来一局。`, 'miss');
+        return;
+      }
+      const w = sample(ds);
+      sent.push(w);
+      renderSent();
+      if (w === '。') {
+        busy = false;
+        syncBtns();
+        setMsg(`完成！「${sent.join('')}」——这就是「猜一次 → 接上 → 再猜」循环 ${sent.length - 1} 轮的结果。ChatGPT 写一段话，就是把循环跑几百次。`, 'ok');
+        return;
+      }
+      setTimeout(tick, 550);
+    };
+    tick();
+  };
+
+  restart();
+  setMsg('先点「我来猜」考考自己，再看看机器在同一位置打出的概率条。', '');
+})();
+</script>
+</body>
+</html>

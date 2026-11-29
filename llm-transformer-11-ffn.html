@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 11 · 前馈网络 FFN</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px;white-space:nowrap}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+/* demo */
+.demo canvas,.demo svg{width:100%;background:var(--card);border-radius:10px;border:1px solid var(--border)}
+.demo .controls{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+.demo label{display:flex;flex-direction:column;font-size:14px;min-width:180px;flex:1}
+.demo input[type=range]{width:100%;accent-color:var(--primary)}
+.readout{font-size:14.5px;margin-top:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series nav */
+.series-link{max-width:860px;margin:0 auto 30px;padding:12px 18px;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:center;font-size:14.5px}
+.series-link a{color:var(--primary);text-decoration:none;font-weight:600}
+.series-link a:hover{text-decoration:underline}
+/* ===== 本讲定制：神经元实验室 ===== */
+.neuro-wrap{max-width:600px;margin:0 auto}
+.neuro-svg text{fill:var(--text);font-size:11px;font-family:inherit}
+.neuro-svg .wlab{fill:var(--muted);font-size:9.5px}
+.neuro-svg .vlab{font-weight:600}
+.demo select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:14px}
+.demo .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.out-bars{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
+.out-bar{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.out-bar .track{height:12px;background:var(--primary-soft);border-radius:99px;overflow:hidden;margin-top:6px}
+.out-bar .fill{height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .2s}
+.out-bar.neg .fill{background:var(--bad)}
+.neuro-note{margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--border);font-size:14.5px}
+.obs{margin:14px 0 0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.obs li{margin:4px 0}
+.mini-mat{display:inline-grid;grid-template-columns:auto auto;gap:2px;vertical-align:middle;margin:0 6px}
+.mini-mat span{background:var(--primary-soft);border-radius:4px;padding:0 10px;text-align:center;font-size:14px}
+.param-tbl td:first-child{white-space:nowrap}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 11 讲：前馈网络 FFN：每个词独立思考</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="开会之后，每个词还要「独自消化」">
+    <h2>开会之后，每个词还要「独自消化」</h2>
+    <p class="tldr">先想一个问题：<mark>注意力开完会，每个词就自动变聪明了吗？</mark>答案是——没有。开会只是交换信息，真正把信息「消化成自己的本事」的，是 FFN（前馈网络，Feed-Forward Network，对每个词独立做「加权求和 + 激活」加工的两层小网络）：它占掉了模型参数的大头。</p>
+
+    <p>前四讲（第 7～10 讲）我们一直在讲注意力：每个词抬头环顾四周，和句子里的其他词「开会交流」，把跟自己有关的信息汇总回来。这很像课堂上的小组讨论——讨论完，大家的脑子里都装进了别人的观点。</p>
+    <p>可是你有没有想过：<mark>讨论完就散伙，你真的学会了吗？</mark>多半没有。真正让你学会的，是讨论之后<b>自己一个人做题、整理笔记、把别人的观点和自己的想法揉在一起</b>的那段时间。Transformer 里也有这道「独自消化」的工序，干这活的零件叫 <b>FFN（前馈网络）</b>。「前馈」的意思是：数据只往一个方向流、不回头打转——进去、加工、出来，就这么简单。</p>
+
+    <div class="analogy">把 Transformer 的每一层想象成一间办公室：先开圆桌会议（注意力，大家七嘴八舌交换情报），然后<b>每个人回到自己的工位，独自处理刚拿到的材料</b>（FFN，一人一张桌子，互不打扰）。开会解决「我该听谁的」，坐工位解决「我拿这些情报干什么」。</div>
+
+    <p>还有一个让你吃惊的事实：别看注意力讲了好几讲，<mark>模型里大部分参数其实不在注意力，而在 FFN</mark>。第 4 章我们会用 JavaScript 当场算给你看：GPT-2 每一层里，FFN 的参数大约占三分之二。也就是说，模型的「知识」大量储存在这些独自消化的工位里。</p>
+
+    <div class="key">一句话记住分工：<b>注意力管「词与词交流」，FFN 管「每个词自己消化」</b>。两个零件轮流干活，缺一不可。这一讲我们钻进 FFN 内部，看看「独自消化」到底是怎么算的。</div>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="神经元：加权求和，再过一道「弯折器」">
+    <h2>神经元：加权求和，再过一道「弯折器」</h2>
+    <p class="tldr">FFN 的最小零件叫神经元：几个输入各乘一个权重、加起来，再过一个<b>激活函数</b>（Activation Function，给加权和做一次非线性变形的「弯折器」）才输出。权重管「听谁的」，激活函数管「能不能拐弯」。</p>
+
+    <p>一个<b>神经元</b>（Neuron，神经网络里最小的计算单元）干的事，三步就说完了：</p>
+    <ol>
+      <li><b>加权求和</b>：每个输入乘上自己的权重（Weight，一个表示「这个输入有多重要」的旋钮），再全部加起来。比如权重是 0.8 和 −0.6，输入是 2 和 3，加权和就是 0.8×2 + (−0.6)×3 = −0.2。</li>
+      <li><b>过激活函数</b>：把加权和喂给一个固定的数学函数。最常用的 <b>ReLU</b>（Rectified Linear Unit，修正线性单元）简单粗暴：<mark>正数原样通过，负数全部归零</mark>——像一盏「负数关灯」的开关。还有 Sigmoid（把任何数压到 0 到 1 之间，像油门踩不死）、tanh（压到 −1 到 1 之间）。</li>
+      <li><b>输出结果</b>：弯折器吐出来的数，就是这个神经元的输出，交给下一层。</li>
+    </ol>
+
+    <p>很多神经元并排站成一层，一层接一层，就是网络。FFN 正是「两层小加工」：第一层把词向量放大着加工一遍，第二层再收回来（形状在第 4 章讲）。下面这台「神经元实验室」就是一个 2 → 4 → 2 的迷你 FFN，你可以亲手拧滑块、换弯折器，看看信号怎么一层层流过去。</p>
+
+    <div class="widget demo" id="neuroLab">
+      <div class="widget-title">神经元实验室 · 点亮你的小网络</div>
+      <div class="neuro-wrap">
+        <svg id="neuroSvg" class="neuro-svg" viewBox="0 0 470 270" role="img" aria-label="两层神经元小网络示意图"></svg>
+      </div>
+      <div class="controls">
+        <label>输入 x₁（<span id="nx1v">1.0</span>）<input type="range" id="nx1" min="-2" max="2" step="0.1" value="1"></label>
+        <label>输入 x₂（<span id="nx2v">-0.5</span>）<input type="range" id="nx2" min="-2" max="2" step="0.1" value="-0.5"></label>
+        <label>激活函数<select id="nAct">
+          <option value="relu">ReLU · 负数关灯</option>
+          <option value="sigmoid">Sigmoid · 压到 0～1</option>
+          <option value="tanh">tanh · 压到 −1～1</option>
+        </select></label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="nKill">关掉激活函数</button>
+        <button class="btn" id="nRestore">恢复激活函数</button>
+      </div>
+      <div class="out-bars">
+        <div class="out-bar" id="obar1"><b>输出 y₁</b> = <span id="ny1v">0</span><div class="track"><div class="fill" id="ny1f"></div></div></div>
+        <div class="out-bar" id="obar2"><b>输出 y₂</b> = <span id="ny2v">0</span><div class="track"><div class="fill" id="ny2f"></div></div></div>
+      </div>
+      <div class="neuro-note" id="neuroNote"></div>
+      <ul class="obs">
+        <li><b>观察点 ①</b>：拖动两个输入滑块，看隐层节点的亮度和数值怎么跟着变——亮度深浅就是激活值大小。</li>
+        <li><b>观察点 ②</b>：切换 ReLU / Sigmoid / tanh，输入负数时差别最明显：ReLU 直接关灯归零，Sigmoid 和 tanh 给出柔和的小数。</li>
+        <li><b>观察点 ③</b>：点「关掉激活函数」，再拖滑块——输出和输入永远保持固定的「放大 + 平移」关系，怎么拧都弯不出花样。</li>
+        <li><b>观察点 ④</b>：同样的权重，开关激活函数输出完全不同。弯折器才是网络表达曲线的来源，权重只是「音量旋钮」。</li>
+      </ul>
+    </div>
+
+    <div class="tip">记住这个三步流水线：<b>加权求和 → 过激活函数 → 输出</b>。整个 FFN，无论多大，都是这同一个动作在几百上千个神经元上的重复。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="为什么必须非线性：没有弯折器，十层白搭">
+    <h2>为什么必须非线性：没有弯折器，十层白搭</h2>
+    <p class="tldr">数学上有一条铁律：<mark>(x·A)·B = x·(A·B)</mark>——两层线性加工连着做，等于一层更大的线性加工。所以没有激活函数，叠 100 层和 1 层的表达能力一模一样；激活函数是网络能「拐弯」的唯一来源。</p>
+
+    <p>先解释两个词。<b>线性</b>：只会「放大 + 平移」的变换，图像上永远是一条直线（或平面）。<b>非线性</b>：能拐弯、能折断的变换。上一章的弯折器（激活函数）就是非线性零件。</p>
+    <p>现在做个思想实验：假如我们偷懒，把激活函数去掉（或者换成 f(x) = x 这种「直通」函数），会怎样？设第一层的加工是矩阵 A，第二层是矩阵 B，输入是行向量 x。两层连着算：</p>
+    <p style="text-align:center"><code>(x·A)·B = x·(A·B) = x·M</code>，其中 <code>M = A·B</code></p>
+    <p>看清了吗？<mark>不管 A 和 B 里装的是什么数，两层连乘的结果永远是「先乘出一个新矩阵 M，再乘一次」</mark>——也就是说，十层的纯线性网络，数学上完全可以折叠成一层。你在第 3 层费劲加工的信息，在数学上和只过一层没有任何区别。</p>
+
+    <div class="widget demo" id="linDemo">
+      <div class="widget-title">袖珍实算 · 两层线性折叠成一层（数值由 JS 当场计算）</div>
+      <p>取 2×2 的小矩阵 A = <span class="mini-mat"><span>1</span><span>1</span><span>0</span><span>1</span></span>，B = <span class="mini-mat"><span>1</span><span>0</span><span>1</span><span>1</span></span>，输入 x = [<span id="linX">2, 3</span>]（行向量）。</p>
+      <table>
+        <tr><th>路径</th><th>计算过程（JS 实算）</th><th>结果</th></tr>
+        <tr><td>先过 A，再过 B</td><td>x·A = [<span id="linXA"></span>]，再 ·B = [<span id="linXAB"></span>]</td><td><b id="linR1"></b></td></tr>
+        <tr><td>先算 M = A·B，再一步乘</td><td>M = <span id="linM"></span>，x·M = [<span id="linXM"></span>]</td><td><b id="linR2"></b></td></tr>
+      </table>
+      <div class="feedback show ok">两条路的结果完全一样——两层线性网络 ≡ 一层线性网络 M。这就是为什么「叠层」必须搭配非线性才有意义。</div>
+    </div>
+
+    <div class="warn">常见误区：以为「层数越多一定越聪明」。前提是有激活函数！没有非线性的深层网络等于一层，白白浪费几十倍的参数和算力。反过来说，有了弯折器，每层都能在前一层的基础上拐一个新弯——很多段小折线接起来，就能逼近任意复杂的曲线（学过一次函数和分段函数的话，可以想想「分段折线拼出圆滑曲线」）。</div>
+
+    <p>所以，激活函数在 FFN 里的地位极高：权重决定「听多少」，激活函数决定「能不能拐弯」。<mark>前者是旋钮，后者是方向盘</mark>——没有方向盘，旋钮拧到最大也只能在直线上狂飙。</p>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="FFN 的形状：先放大 4 倍，再缩回去">
+    <h2>FFN 的形状：先放大 4 倍，再缩回去</h2>
+    <p class="tldr">GPT-2 的 FFN 是 <mark>768 → 3072 → 768</mark>：先放大到 4 倍宽的「草稿纸」上算一遍，再压缩回原尺寸。中间层就是思考草稿纸——宽了才好打草稿；而 FFN 两层加起来，占了每层 Block 参数的约 2/3。</p>
+
+    <p>一个词向量从注意力那里开会回来后，走进 FFN，经历两步：</p>
+    <ol>
+      <li><b>放大</b>：768 维 → 3072 维。乘一个 768×3072 的大矩阵，再过一次激活函数。相当于把一张便条摊开在一张 4 倍大的草稿纸上，从各个角度重新审视、拆解、组合。</li>
+      <li><b>收回</b>：3072 维 → 768 维。乘一个 3072×768 的矩阵压回原尺寸。草稿打完，誊写到一张和原来一样大的便条上，交给下一层。</li>
+    </ol>
+
+    <div class="analogy">为什么先放大再缩小？想想你解一道难题：直接在便条大小的空间里硬想，很憋屈；先铺开一张大白纸，把所有想法、中间结果全摊开（4 倍宽的中间层），挑出有用的，再誊回便条。<mark>中间层就是思考草稿纸</mark>——4 倍的宽度给了模型「展开想」的空间。</div>
+
+    <p>这个「放大 4 倍再收回」不是 GPT-2 独有的怪癖，而是几乎所有 Transformer 的标准配方（现代模型有的换成别的倍数或更复杂的门控版本，思路一样）。我们用 JS 现场算一算 FFN 到底占了多少参数（参数 Parameter，模型里可以学习的数字，也就是那些权重旋钮）：</p>
+
+    <div class="widget demo" id="paramDemo">
+      <div class="widget-title">参数计算器 · FFN 是参数大头（按 GPT-2 尺寸实算）</div>
+      <table class="param-tbl">
+        <tr><th>零件</th><th>尺寸</th><th>参数量（JS 实算）</th></tr>
+        <tr><td>FFN 第一层</td><td>768 × 3072</td><td><span id="pf1"></span></td></tr>
+        <tr><td>FFN 第二层</td><td>3072 × 768</td><td><span id="pf2"></span></td></tr>
+        <tr><td>FFN 合计</td><td>—</td><td><b><span id="pft"></span></b></td></tr>
+        <tr><td>注意力（Q/K/V/O 四件套）</td><td>768 × 768 × 4</td><td><span id="pfa"></span></td></tr>
+        <tr><td><b>FFN 占每层 Block 的比例</b></td><td>—</td><td><b style="color:var(--bad)"><span id="pfr"></span></b> ≈ 2/3</td></tr>
+      </table>
+      <p class="readout">结论：一个 Block（Transformer 的标准层，下一讲我们就把它拼出来）里，每 3 个参数约有 2 个长在 FFN 里。模型「肚子里装的知识」，大头在这些独自消化的工位上。</p>
+    </div>
+
+    <div class="key">再念一遍总纲：<b>注意力管「词与词交流」，FFN 管「每个词自己消化」</b>。开会交流的信息量有限，真正的知识储量和加工能力，藏在先放大 4 倍再缩回去的草稿纸里。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：4 道题查一查">
+    <h2>小测验：4 道题查一查</h2>
+    <p class="tldr">四道题覆盖本讲四大要点：激活函数的作用、非线性的必要性、注意力与 FFN 的分工、FFN 的形状。全对说明「独自消化」这道工序你已经装进脑子了。</p>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 1 题 · 激活函数在网络里最主要的贡献是什么？</p>
+      <button class="opt" data-fb="压数值范围是某些激活函数（如 Sigmoid）的副产品，不是它的主要使命；压范围也防不了「十层等于一层」的问题。">把数值压住，防止电脑算爆</button>
+      <button class="opt" data-fb="对：激活函数提供非线性。没有它，(x·A)·B = x·(A·B)，叠多少层都折叠成一层。">给网络加上非线性，让它能拐弯</button>
+      <button class="opt" data-fb="那是注意力里 softmax 的活。激活函数在 FFN 里，管的是每个词自己的加工，不管词与词之间的权重分配。">帮注意力给词与词分配权重</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 2 题 · 把一个 10 层网络里的激活函数全部去掉，这个网络等价于？</p>
+      <button class="opt" data-fb="层数带来的「逐层加工」全被结合律抵消了，10 层不会比 1 层更能干。">一个比 1 层强 10 倍的网络</button>
+      <button class="opt" data-fb="它们不能各自独立——层与层是连着乘的，(x·A)·B = x·(A·B) 说明全部可以合并。">10 个互不相干的小网络</button>
+      <button class="opt" data-fb="对：纯线性层连乘等于一个矩阵 M = A₁·A₂·…·A₁₀，数学上完全折叠成一层线性变换。">一层普通的线性变换</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">第 3 题 · 「注意力管交流，FFN 管消化」这句话，正确的理解是？</p>
+      <button class="opt" data-fb="对：注意力负责在词与词之间搬运、汇总信息；FFN 对每个位置独立做加工，把交流来的信息消化成新的表示。">注意力在词与词之间搬运信息，FFN 对每个词位置独立加工</button>
+      <button class="opt" data-fb="恰恰相反——FFN 是每个位置独立计算、词与词之间零交流；交流是注意力的职责。">FFN 负责词与词交流，注意力负责加工</button>
+      <button class="opt" data-fb="两者的分工是明确的先后两步：先开会（注意力）再消化（FFN），谁也不替代谁。">两者干的活基本重复，留一个就够了</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 4 题 · GPT-2 的 FFN 是 768 → 3072 → 768，中间层是输入的多少倍？它像什么？</p>
+      <button class="opt" data-fb="算一下：3072 ÷ 768 = 4，不是 2 倍。">2 倍 · 像一张小草稿纸</button>
+      <button class="opt" data-fb="8 倍是别的模型配置；GPT-2 的标准配方是 4 倍。">8 倍 · 像一面墙的黑板</button>
+      <button class="opt" data-fb="对：3072 = 768 × 4，中间层是 4 倍宽的思考草稿纸——先展开想，再收回原尺寸。">4 倍 · 像一张摊开的草稿纸</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="tip">全对了吗？错题回到对应章节再玩一次交互实验。下一讲我们给这台「开会 + 消化」的机器装上安全装置——残差连接与归一化，让百层高楼也立得稳。</div>
+  </section>
+
+  <!-- ========== 第 6 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>现在可以回答开头的问题了：<mark>注意力开完会，词并没有自动变聪明</mark>——开会只是把情报搬到了它面前，真正把它变聪明的是 FFN 那道「独自消化」工序：加权求和、过弯折器、先放大 4 倍打草稿再收回。下一讲我们要解决一个新麻烦：这样的层要是直接摞上 96 层，信号会一路衰减到几乎没有。救场的两件法宝叫<b>残差连接</b>（给信息修一条高速公路）和<b>归一化</b>（自动调音量），它们让「深」这件事真正可行——第 12 讲《残差连接与归一化》，让 100 层也训得动。</p>
+
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>从孩子熟悉的场景切入——小组讨论完为什么还要自己写作业？因为「听懂了」不等于「学会了」，独自消化才会把别人的话变成自己的本事。把这个直觉对到注意力（开会）与 FFN（消化）的分工上，本讲的骨架就立住了。开场直接抛出问题「注意力开完会，每个词就自动变聪明了吗」，让孩子带着悬念进入。</p>
+      <p><b>孩子最常问的问题：</b>①「为什么叫前馈？」——数据只往一个方向流、不回头；②「激活函数到底是什么？」——就是一个固定的数学弯折器，ReLU 最简单：负数归零，正数照过；③「为什么先放大再缩小？」——草稿纸要大才好打草稿，誊写回便条才好传递；④「参数是什么？」——模型里可学习的数字，相当于几十亿个可微调的旋钮。</p>
+      <p><b>容易卡住的地方：</b>第 3 章的 (x·A)·B = x·(A·B) 是本讲最陡的坡。孩子若对矩阵乘法陌生（第 6 讲讲过基础），先只要求接受「两层线性连乘可以合并成一层」这个结论，再用页面里的 2×2 实算表验证一次即可，不必现场推导。神经元实验室里先让孩子玩滑块看亮度变化，再讲公式，不要反过来。</p>
+      <p><b>本讲验收标准：</b>①能用「开会 / 消化」说清注意力和 FFN 的分工；②能说出神经元三步：加权求和 → 激活函数 → 输出；③能解释「没有激活函数，叠层没有意义」；④能背出 768 → 3072 → 768 并说出中间层是 4 倍；⑤知道 FFN 约占每层参数的 2/3。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-10-multi-head.html">← 第 10 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-12-residual-norm.html">第 12 讲 · 残差与归一化 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 神经元实验室 ================= */
+(() => {
+  const svg = document.getElementById('neuroSvg');
+  if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';   // SVG 命名空间常量，非网络资源
+  const mk = (t, at) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); return e; };
+
+  // 结构：2 输入 → 4 隐层 → 2 输出（权重为示意数据）
+  const COLX = [55, 235, 415];
+  const YS = [[75, 195], [35, 100, 165, 230], [75, 195]];
+  const W1 = [[0.8, -0.6, 0.5, 0.9], [-0.7, 0.6, -0.4, 0.3]];   // 示意权重（2×4）
+  const W2 = [[0.9, -0.5], [0.4, 0.8], [-0.6, 0.7], [0.5, -0.8]]; // 示意权重（4×2）
+  const NAMES = [['x₁', 'x₂'], ['h₁', 'h₂', 'h₃', 'h₄'], ['y₁', 'y₂']];
+
+  const gEdges = mk('g', {}); svg.append(gEdges);
+  const gNodes = mk('g', {}); svg.append(gNodes);
+  const nodes = [], edges = [], elabels = [];
+  for (let a = 0; a < 3; a++) {
+    nodes.push(YS[a].map((y, j) => {
+      const c = mk('circle', { cx: COLX[a], cy: y, r: 17, fill: 'var(--primary)', 'fill-opacity': .1, stroke: 'var(--border)', 'stroke-width': 1.5 });
+      gNodes.append(c);
+      const t = mk('text', { x: COLX[a], y: y - 26, 'text-anchor': 'middle', class: 'vlab' });
+      t.textContent = NAMES[a][j]; gNodes.append(t);
+      const v = mk('text', { x: COLX[a], y: y + 4, 'text-anchor': 'middle', class: 'vlab' });
+      gNodes.append(v);
+      return { c, v, x: COLX[a], y };
+    }));
+  }
+  for (let a = 0; a < 2; a++) {
+    edges.push([]); elabels.push([]);
+    for (let i = 0; i < nodes[a].length; i++) for (let j = 0; j < nodes[a + 1].length; j++) {
+      const n1 = nodes[a][i], n2 = nodes[a + 1][j];
+      const mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2 - 3;
+      const ln = mk('line', { x1: n1.x + 18, y1: n1.y, x2: n2.x - 18, y2: n2.y, stroke: 'var(--muted)', 'stroke-width': 1, 'stroke-opacity': .4 });
+      gEdges.append(ln);
+      const lb = mk('text', { x: mx, y: my, 'text-anchor': 'middle', class: 'wlab' });
+      gEdges.append(lb);
+      edges[a].push(ln); elabels[a].push(lb);
+    }
+  }
+
+  const acts = {
+    relu: x => Math.max(0, x),
+    sigmoid: x => 1 / (1 + Math.exp(-x)),
+    tanh: x => (Math.exp(x) - Math.exp(-x)) / (Math.exp(x) + Math.exp(-x)),
+  };
+  const actSel = document.getElementById('nAct');
+  const slider1 = document.getElementById('nx1'), slider2 = document.getElementById('nx2');
+  const lab1 = document.getElementById('nx1v'), lab2 = document.getElementById('nx2v');
+  const note = document.getElementById('neuroNote');
+  let actOn = true;
+
+  function paint(node, val) {
+    const mag = Math.min(1, Math.abs(val) / 2.2);
+    node.c.setAttribute('fill', val >= 0 ? 'var(--primary)' : 'var(--bad)');
+    node.c.setAttribute('fill-opacity', (0.10 + 0.75 * mag).toFixed(2));
+    node.v.textContent = val.toFixed(2);
+  }
+
+  function update() {
+    const x1 = +slider1.value, x2 = +slider2.value;
+    lab1.textContent = x1.toFixed(1); lab2.textContent = x2.toFixed(1);
+    const act = actOn ? acts[actSel.value] : (x => x);
+    const xs = [x1, x2];
+    const hpre = W1.map((row, j) => row.reduce((s, w, i) => s + w * xs[i], 0));
+    const h = hpre.map(v => act(v));
+    const ypre = [0, 1].map(j => W2.reduce((s, wr, i) => s + wr[j] * h[i], 0));
+    const y = ypre.map(v => act(v));
+    // 边标注：w·x
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) {
+      const val = W1[j][i] * xs[i];
+      elabels[0][i * 4 + j].textContent = val.toFixed(2);
+      const L = edges[0][i * 4 + j];
+      L.setAttribute('stroke-opacity', Math.min(0.95, 0.15 + Math.abs(val) * 0.45).toFixed(2));
+      L.setAttribute('stroke-width', Math.max(1, Math.min(4, Math.abs(val) * 2)).toFixed(1));
+      L.setAttribute('stroke', val >= 0 ? 'var(--primary)' : 'var(--bad)');
+    }
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
+      const val = W2[i][j] * h[i];
+      elabels[1][i * 2 + j].textContent = val.toFixed(2);
+      const L = edges[1][i * 2 + j];
+      L.setAttribute('stroke-opacity', Math.min(0.95, 0.15 + Math.abs(val) * 0.45).toFixed(2));
+      L.setAttribute('stroke-width', Math.max(1, Math.min(4, Math.abs(val) * 2)).toFixed(1));
+      L.setAttribute('stroke', val >= 0 ? 'var(--primary)' : 'var(--bad)');
+    }
+    nodes[0].forEach((n, i) => paint(n, xs[i]));
+    nodes[1].forEach((n, i) => paint(n, h[i]));
+    nodes[2].forEach((n, i) => paint(n, y[i]));
+    // 输出条
+    [['ny1v', 'ny1f', 'obar1', y[0]], ['ny2v', 'ny2f', 'obar2', y[1]]].forEach(([vid, fid, bid, val]) => {
+      document.getElementById(vid).textContent = val.toFixed(3);
+      const f = document.getElementById(fid);
+      f.style.width = Math.min(100, Math.abs(val) / 2 * 100).toFixed(1) + '%';
+      document.getElementById(bid).classList.toggle('neg', val < 0);
+    });
+    // 对比说明
+    if (actOn) {
+      note.innerHTML = '<b>激活函数开着</b>（' + actSel.options[actSel.selectedIndex].text + '）：隐层和输出的值都过了弯折器，网络能表达拐弯的关系。试着把 x₁ 从 −2 拧到 2，注意输出不是均匀变化的——有弯、有平台（比如 ReLU 的「关灯区」）。';
+    } else {
+      const M = [0, 1].map(i => [0, 1].map(j => W1[i].reduce((s, w, k) => s + w * W2[k][j], 0)));
+      note.innerHTML = '<b style="color:var(--bad)">激活函数已关闭</b>：整个网络现在只是 y = x·(W₁·W₂)。JS 当场算出 W₁·W₂ = [[' + M[0].map(v => v.toFixed(2)).join(', ') + '], [' + M[1].map(v => v.toFixed(2)).join(', ') + ']]——两层塌成一层 M，输出永远只是输入的「放大 + 平移」，拧遍所有滑块也弯不出曲线。这就是没有非线性的下场。';
+    }
+  }
+  slider1.addEventListener('input', update);
+  slider2.addEventListener('input', update);
+  actSel.addEventListener('change', update);
+  document.getElementById('nKill').onclick = () => { actOn = false; update(); };
+  document.getElementById('nRestore').onclick = () => { actOn = true; update(); };
+  update();
+})();
+
+/* ================= 袖珍实算：两层线性折叠成一层 ================= */
+(() => {
+  const get = id => document.getElementById(id);
+  if (!get('linDemo')) return;
+  const A = [[1, 1], [0, 1]], B = [[1, 0], [1, 1]], x = [2, 3];
+  const mul = (M, N) => M.map((row, i) => N[0].map((_, j) => row.reduce((s, v, k) => s + v * N[k][j], 0)));
+  const vecM = (v, M) => M[0].map((_, j) => v.reduce((s, vi, i) => s + vi * M[i][j], 0));
+  const xA = vecM(x, A);            // x·A
+  const xAB = vecM(xA, B);          // (x·A)·B
+  const M = mul(A, B);              // A·B
+  const xM = vecM(x, M);            // x·(A·B)
+  get('linX').textContent = x.join(', ');
+  get('linXA').textContent = xA.map(v => v.toFixed(0)).join(', ');
+  get('linXAB').textContent = xAB.map(v => v.toFixed(0)).join(', ');
+  get('linR1').textContent = '[' + xAB.map(v => v.toFixed(0)).join(', ') + ']';
+  get('linM').textContent = '[[' + M[0].join(', ') + '], [' + M[1].join(', ') + ']]';
+  get('linXM').textContent = xM.map(v => v.toFixed(0)).join(', ');
+  get('linR2').textContent = '[' + xM.map(v => v.toFixed(0)).join(', ') + ']';
+})();
+
+/* ================= 参数计算器 ================= */
+(() => {
+  const get = id => document.getElementById(id);
+  if (!get('paramDemo')) return;
+  const f1 = 768 * 3072, f2 = 3072 * 768, attn = 768 * 768 * 4;
+  const ffn = f1 + f2, ratio = ffn / (ffn + attn);
+  const fmt = n => n.toLocaleString('en-US');
+  get('pf1').textContent = fmt(f1);
+  get('pf2').textContent = fmt(f2);
+  get('pft').textContent = fmt(ffn);
+  get('pfa').textContent = fmt(attn);
+  get('pfr').textContent = (ratio * 100).toFixed(1) + '%';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 12 · 残差连接与归一化</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px;white-space:nowrap}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+/* demo */
+.demo canvas,.demo svg{width:100%;background:var(--card);border-radius:10px;border:1px solid var(--border)}
+.demo .controls{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+.demo label{display:flex;flex-direction:column;font-size:14px;min-width:180px;flex:1}
+.demo input[type=range]{width:100%;accent-color:var(--primary)}
+.readout{font-size:14.5px;margin-top:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series nav */
+.series-link{max-width:860px;margin:0 auto 30px;padding:12px 18px;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:center;font-size:14.5px}
+.series-link a{color:var(--primary);text-decoration:none;font-weight:600}
+.series-link a:hover{text-decoration:underline}
+/* ===== 本讲定制：信号高速公路 ===== */
+.hw-canvas-box{max-width:820px;margin:0 auto}
+.hw-legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13.5px;color:var(--muted);margin-top:8px}
+.hw-legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.hw-btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.norm-steps .step{display:flex;gap:10px;align-items:baseline;margin:8px 0;padding:8px 12px;background:var(--card);border-left:3px solid var(--l3);border-radius:0 8px 8px 0}
+.norm-steps .step b{white-space:nowrap}
+.obs{margin:14px 0 0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.obs li{margin:4px 0}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 12 讲：残差连接与归一化</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="直接摞 96 层，会出什么事？">
+    <h2>直接摞 96 层，会出什么事？</h2>
+    <p class="tldr">先想一个问题：<mark>把好零件直接往上摞，楼就一定越高越好吗？</mark>事实是——没有保护装置的深层网络，信号一层层衰减，训练根本稳不住。两根救命稻草：<b>残差连接</b>给信息修高速公路，<b>LayerNorm</b> 把每层输出拉回标准幅度。</p>
+
+    <p>到现在为止，我们手上已经有两个能干的零件：注意力（开会交流，第 7～10 讲）和 FFN（独自消化，第 11 讲）。很自然的想法是：把这两个零件打包成一「层」，然后像摞积木一样摞上几十层——GPT-2 摞了 12 层，更大的模型要摞 96 层甚至更多。层越多，模型能学会的本事越复杂，这条路叫<b>加深网络</b>。</p>
+
+    <p>可是 2015 年之前，工程师们发现一个尴尬的事实：<mark>网络一深，训练就崩</mark>。同样是 20 层和 56 层，56 层反而错误率更高——不是学不会，是根本学不动。为什么？把信号想象成传话游戏：每一层都要对信号做一次加工，加工难免「失真」。一层失真 20%，十层下来只剩 0.8¹⁰ ≈ 0.11，一百层只剩约 0.8¹⁰⁰ ≈ 0.0000000002——<b>信号在半路就衰减没了</b>。反过来，如果每层都放大一点，信号又会一层层滚雪球，大到电脑存不下（这叫爆炸）。衰减和爆炸，两头都堵死了「深」这条路。</p>
+
+    <div class="analogy">像接力传话：没有录音笔，每传一棒丢一点细节，传到第 50 人，原话早就面目全非。想要传 100 棒还不失真，有两个办法：①<mark>给每棒发一份原话复印件，传话的人只做批注</mark>——原话永远在；②每过一棒就用一台「自动音量话筒」把声音调回标准大小——谁喊破音、谁小声到听不见，都不许。</div>
+
+    <div class="key">本讲的两件法宝正好对应这两个办法：<b>残差连接（Residual Connection）</b>：把这一层的输入原封不动加到输出上，公式 x + f(x)，原话永远直通；<b>LayerNorm（层归一化）</b>：把每个向量的幅度拉回标准范围。它们共同回答了开场的问题——楼不是不能高，是直接摞会塌；加了这两样，96 层也稳稳当当。</div>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="残差连接：每层只写批注，不改原文">
+    <h2>残差连接：每层只写批注，不改原文</h2>
+    <p class="tldr">残差连接的公式简单到离谱：<mark>x + f(x)</mark>——把这一层要做的加工 f(x) 直接加上输入 x。相当于每层拿到一份原文复印件，只往上面写批注，原文从不涂改。信息从此有了一条不打折的高速公路。</p>
+
+    <p>没有残差的层：输入 x 进来，经过加工 f（注意力或 FFN），输出就是 f(x)——<mark>原文被完全改写</mark>。要想最后还记得 50 层之前的原始信息，这 50 层每一步都得完美无失真，这在学习过程中根本做不到。</p>
+    <p>有残差的层：输出变成 <code>x + f(x)</code>。这个「+」像一条旁路（也叫 skip connection，跳跃连接）：原始信号 x <mark>原样、不打折</mark>地流到输出，层的加工结果只是「加在原文上的一段批注」。想删掉一段批注？把这一层的输出调成 0 就行，原文毫发无损——也就是说，<b>每一层最差也就是「什么都不做」，绝不可能把信息弄丢</b>。</p>
+
+    <div class="analogy">老师批改作文：<mark>从不在原稿上涂改，只在旁边写批注</mark>。哪怕批注写得再乱、再潦草，原文始终清清楚楚。100 位老师接力批注后，把所有批注誊写一遍太乱没关系——原文还在，任何人都随时能从头读起。</div>
+
+    <p>残差连接最深远的好处要等到第 17 讲才细讲，这里先给一句话预告：训练靠的是<b>梯度</b>（Gradient，「每个参数该往哪边调、调多少」的指引信号，从最后一层往回传）。没有残差时，这个指引信号要一层层穿过所有加工，传到底层早就衰减成噪声；有了高速公路，<mark>梯度可以几乎无损地直通底层</mark>——所以一百层的网络，每一层都能收到清晰的「该怎么改」的指令，都学得动。</p>
+
+    <p>口说无凭，我们在下面的实验里把「传话游戏」画出来：横轴是层数（0 到 50 层），纵轴是原始信号的强度。一条线是没有残差的世界（每层乘一个保留率 r），另一条是有残差的世界。</p>
+
+    <div class="widget demo" id="hwLab">
+      <div class="widget-title">信号高速公路 · 100 层后信号还在吗</div>
+      <div class="hw-canvas-box">
+        <canvas id="hwCv" width="800" height="340"></canvas>
+      </div>
+      <div class="controls">
+        <label>每层保留率 r（无残差情形）：<span id="hwRVal">0.80</span><input type="range" id="hwR" min="0.5" max="1.05" step="0.01" value="0.8"></label>
+      </div>
+      <div class="hw-btnrow">
+        <button class="btn hw-preset" data-r="0.8">预设：衰减严重（r = 0.8）</button>
+        <button class="btn hw-preset" data-r="0.98">预设：轻微（r = 0.98）</button>
+        <button class="btn hw-preset" data-r="1.05">预设：放大爆炸（r = 1.05）</button>
+      </div>
+      <p class="readout" id="hwRead"></p>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">示意模型：无残差 = 每层信号乘 r；有残差 = 原始信号直通 + LayerNorm 每层把总量拉回标准幅度（我们把这两步合并成一个简化公式来画图）。</p>
+      <ul class="obs">
+        <li><b>观察点 ①</b>：r = 0.8 时，50 层后信号只剩多少？读数会告诉你：不到 0.00002——原始信息基本蒸发。</li>
+        <li><b>观察点 ②</b>：不管 r 拧到多少，有残差的那条曲线<b>几乎水平</b>，一直贴着 1 附近——这就是高速公路的意义。</li>
+        <li><b>观察点 ③</b>：切到「放大爆炸」预设（r = 1.05），无残差曲线直接冲破天花板；有残差曲线依然淡定。</li>
+        <li><b>观察点 ④</b>：r = 0.98 看似「只丢一点点」，50 层后也只剩约 0.36——衰减是复利的，一点点乘很多次就是灾难。</li>
+      </ul>
+    </div>
+
+    <div class="tip">残差连接一句话：<b>每层只写批注，不改原文；原文的高速公路，让信息和梯度都能活着跑完全程</b>。但光有高速公路还不够——批注写多了，信号总量也会越滚越大，下一章的 LayerNorm 负责踩住这个刹车。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="LayerNorm：自动调音量的话筒">
+    <h2>LayerNorm：自动调音量的话筒</h2>
+    <p class="tldr">LayerNorm（Layer Normalization，层归一化）对<b>一个向量整体</b>做两件事：把均值拉到 0、把幅度拉到 1，而<b>方向基本不动</b>。就像歌手的话筒自动音量——轻声细语自动放大，撕心裂肺自动压低，音色（方向）不变。</p>
+
+    <p>问题从哪来？每一层的加工（注意力、FFN）都会改变数值的幅度：有的层输出普遍偏大，有的层普遍偏小，还有残差不断往上「+」新内容。如果不加管理，幅度会像心电图一样乱漂：<mark>漂十层八层没事，漂几十层就是灾难</mark>——后面的层要在忽大忽小的数值上继续计算，训练根本对不了焦。</p>
+
+    <p><b>LayerNorm 的做法</b>，拿一个 768 维的向量来说：</p>
+    <div class="norm-steps">
+      <div class="step"><b>① 算均值</b><span>把 768 个数加起来除以 768，得到平均水位。</span></div>
+      <div class="step"><b>② 均值拉到 0</b><span>每个数减去均值——水位统一降到零线，只保留「谁比谁大」的相对关系。</span></div>
+      <div class="step"><b>③ 幅度拉到 1</b><span>再除以这组数的标准差（衡量整体波动大小），把波动幅度统一成 1——不管原来是大声还是小声，都调到标准音量。</span></div>
+      <div class="step"><b>④ 方向不动</b><span>「哪些分量偏大、哪些偏小」的相对模式（可以理解为向量的方向）基本保留——调的是音量，不是音色。</span></div>
+    </div>
+
+    <div class="analogy">KTV 里专业的「自动增益话筒」：你气声唱，它自动推高音量；你飙高音，它自动压下来。<mark>传出去的声音永远在舒适的响度区间</mark>，但你唱的旋律、咬的字（信息本身）一点没变。LayerNorm 就是每个向量专属的这台话筒——另外它还带两个可学习的旋钮（缩放 γ 和平移 β，每个向量两个参数，少到可以忽略），让模型自己决定「最舒服的音量区间」在哪。</div>
+
+    <div class="warn">常见误区：把 LayerNorm 和注意力里的 softmax 混为一谈。softmax 是在<b>多个词之间</b>分配权重（加起来等于 1）；LayerNorm 是在<b>一个词自己的 768 个维度里</b>调均值和幅度，跟别的词毫无关系。一个管「分蛋糕」，一个管「调音量」。</div>
+
+    <div class="key">现在两件法宝配齐了：<b>残差连接保住信息（高速公路直通），LayerNorm 稳住幅度（每层调回标准音量）</b>。第 2 章实验里有残差那条曲线之所以敢「几乎水平」，靠的正是这两件事的组合。</div>
+  </section>
+
+  <!-- ========== 第 4 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="Pre-Norm 还是 Post-Norm：摆放顺序的工程细节">
+    <h2>Pre-Norm 还是 Post-Norm：摆放顺序的工程细节</h2>
+    <p class="tldr">残差和 LayerNorm 怎么摆进一层里？业内有两种摆法：先归一化再计算（Pre-Norm，现代主流）或先计算再归一化（Post-Norm，GPT-2 原版）。这一章不深入，你只需要知道：<mark>摆放顺序是工程细节，思想完全一样</mark>。</p>
+
+    <p>每一层里有两个零件要安放：子层加工（注意力或 FFN，记作 f）、LayerNorm，外面还套着残差的「+」。摆法有两种：</p>
+    <table>
+      <tr><th>摆法</th><th>一层的流程</th><th>一句话点评</th></tr>
+      <tr><td><b>Post-Norm</b><br>（先加工，后归一化）</td><td>x → f(x) → ⊕加回 x → LayerNorm</td><td>GPT-2 原版用的就是它（配了特殊初始化才训得稳）；残差通道会被归一化「动过」，高速公路略有点颠。</td></tr>
+      <tr><td><b>Pre-Norm</b><br>（先归一化，后加工）</td><td>x → LayerNorm → f(·) → ⊕加回 x</td><td>现代大多数模型的选择：LayerNorm 只加工「批注」的原料，<mark>残差通道完全直通、毫发不动</mark>，深楼更稳。</td></tr>
+    </table>
+
+    <p>为什么 Post-Norm 的 GPT-2 也能训成？因为训练大模型有大量配套手艺（其中一项叫<b>特殊初始化</b>——一开始把某些权重缩小，让残差通道接近直通）。这些属于工程内幕，你只需要带走一句话：<mark>无论 Pre 还是 Post，「残差保信息 + 归一化稳幅度」的配合思想一模一样</mark>；就像楼里电梯装在东侧还是西侧，楼房的结构原理不变。</p>
+
+    <div class="tip">三种摆法在不同论文里名字还会换来换去，别被术语吓住。看到任何一篇 Transformer 论文的结构图，先找两样东西：<b>从输入绕到输出的那条弧线（残差），和每个子层旁边的 LayerNorm 小方块</b>。找到它们，这张图你就读懂一半了。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：4 道题查一查">
+    <h2>小测验：4 道题查一查</h2>
+    <p class="tldr">四道题对应本讲四件大事：残差公式、残差解决什么、LayerNorm 做什么、没有这两件东西的下场。</p>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 1 题 · 残差连接的输出公式是？</p>
+      <button class="opt" data-fb="那是 LayerNorm 的活：归一化调幅度，不做加法。">LayerNorm(x)</button>
+      <button class="opt" data-fb="对：x + f(x)——输入原样直通，层的加工结果作为「批注」加在原文上。">x + f(x)</button>
+      <button class="opt" data-fb="相乘会不断放大或缩小信号，起不到「原文直通」的作用；残差的本质是不打折的加法旁路。">x × f(x)</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 2 题 · 残差连接最主要解决的问题是？</p>
+      <button class="opt" data-fb="参数量由层数和宽度决定，残差不省参数——它保的是信号和梯度，不是钱。">让模型的参数变少、省钱</button>
+      <button class="opt" data-fb="计算速度主要由硬件和算子决定；残差只是多一次加法，几乎不耗时。">让模型推理更快</button>
+      <button class="opt" data-fb="对：没有残差，信号逐层衰减、梯度逐层断裂，深层的「学习指令」传不到底层；有了高速公路，百层也能训。">深层网络信号衰减、梯度断裂，加了残差百层也训得动</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">第 3 题 · LayerNorm 对一个 768 维的向量做了什么？</p>
+      <button class="opt" data-fb="对：均值拉到 0、幅度拉到 1，方向（相对模式）基本不动——调音量不调音色。">整体调音量：均值拉到 0、幅度拉到 1，方向基本不变</button>
+      <button class="opt" data-fb="那是 softmax 的职责——在多个词之间分配权重；LayerNorm 只管一个词自己的维度，而且和概率无关。">让这个词和其他词的注意力权重归一化</button>
+      <button class="opt" data-fb="归一化恰恰要保留 768 个维度的差异信息；全压成一样的数，信息就全没了。">把 768 个数全变成一样的</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 4 题 · 一个 100 层的网络如果既没有残差连接、也没有 LayerNorm，最可能的下场是？</p>
+      <button class="opt" data-fb="只是慢一点的话，多等会儿也就罢了；真实情况是训练本身稳不住，学不出东西。">训练慢一点，但最终效果一样</button>
+      <button class="opt" data-fb="对：每层的小衰减或小放大复利叠加，几十层后信号要么蒸发光要么爆炸，训练根本稳不住。">信号逐层衰减或爆炸，训练根本稳不住</button>
+      <button class="opt" data-fb="层数多恰恰需要这两件装备；没有它们，深反而是致命伤。">层数多反而更稳，完全没问题</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="tip">两根救命稻草一句话记住：<b>残差 = 只写批注不改原文；LayerNorm = 自动调音量不改音色</b>。下一讲把零件全部上桌：注意力 + FFN + 这两件安全装置，拼出一台完整的 Block。</div>
+  </section>
+
+  <!-- ========== 第 6 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>回到开场的问题：<mark>楼不是越高越好，直接摞会塌</mark>——但塌的原因不是零件不好，而是信号在「传话游戏」里逐层失真。残差连接让每层只写批注、原文直通，LayerNorm 每层自动调音量，两件法宝合体，96 层也稳稳当当。零件清单到这里全部齐了：注意力（第 7～10 讲）、FFN（第 11 讲）、残差与归一化（本讲）。下一讲《组装一个 Block》，我们把它们按标准顺序拼成一整台机器——再复制 12 份，就是 GPT-2 的主体。</p>
+
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>用传话游戏引入最有效——让孩子回忆「十个人传一句话，传到最后变成什么样」，再抛出问题「电脑每传一层也会失真，那 GPT 那 96 层是怎么活下来的？」带着这个悬念讲残差和 LayerNorm，两条线索（保信息、稳幅度）会非常清晰。</p>
+      <p><b>孩子最常问的问题：</b>①「残差为什么用加法？」——加法是「不打折」的合并：原文一分不减，批注另外加；乘法会缩放原文。②「批注会越加越多吗？」——会，所以需要 LayerNorm 每层把总量拉回标准。③「高速公路里的车是什么？」——两层含义：前向时是「信息」，反向训练时是「学习指令」（梯度，第 17 讲细讲）。④「Pre-Norm 要考吗？」——不用背，知道是摆放顺序的工程细节即可。</p>
+      <p><b>容易卡住的地方：</b>①「梯度」在本讲只是预告，孩子若追问，回答「现在只需知道：它是从后往前传的『怎么改』指令，第 17 讲专门讲」即可，不要展开；②实验里的 r 是「保留率」，注意提醒 r &gt; 1 是放大不是保留；③LayerNorm 与 softmax 的区分容易混，用「分蛋糕 vs 调音量」对比记忆。</p>
+      <p><b>本讲验收标准：</b>①能写出残差公式 x + f(x) 并用「批注」解释；②能说出残差解决的两大症状（衰减 / 爆炸）；③能用「自动音量话筒」解释 LayerNorm 的两个动作（均值 0、幅度 1）和「方向不动」；④知道 Pre-Norm / Post-Norm 是摆放顺序差异、思想一致；⑤能预判「没有这两件东西的百层网络训不动」。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-11-ffn.html">← 第 11 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-13-block.html">第 13 讲 · 组装一个 Block →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 信号高速公路 ================= */
+(() => {
+  const cv = document.getElementById('hwCv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const slider = document.getElementById('hwR');
+  const rVal = document.getElementById('hwRVal');
+  const read = document.getElementById('hwRead');
+  const N = 50;
+
+  function series(r) {
+    const decay = [1], res = [1];
+    let v = 1, u = 1;
+    for (let n = 1; n <= N; n++) {
+      v *= r;                                       // 无残差：每层乘保留率 r
+      u = u * 0.05 + 0.95 + 0.05 * Math.sin(n * 1.9); // 有残差：直通 + LayerNorm 拉回标准幅度（示意公式）
+      decay.push(v); res.push(u);
+    }
+    return { decay, res };
+  }
+
+  function draw() {
+    const r = +slider.value;
+    rVal.textContent = r.toFixed(2);
+    const { decay, res } = series(r);
+    const W = cv.width, H = cv.height, PL = 60, PR = 20, PT = 24, PB = 40;
+    const maxY = Math.max(2, ...decay, ...res) * 1.08;
+    const X = n => PL + (W - PL - PR) * n / N;
+    const Y = s => H - PB - (H - PT - PB) * Math.min(1, s / maxY);
+    ctx.clearRect(0, 0, W, H);
+    // 网格与坐标
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border') || '#e5e7eb';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 1;
+    ctx.font = '12px sans-serif';
+    for (let n = 0; n <= N; n += 10) {
+      ctx.beginPath(); ctx.moveTo(X(n), PT); ctx.lineTo(X(n), H - PB); ctx.stroke();
+      ctx.fillText(String(n), X(n) - 8, H - PB + 16);
+    }
+    for (let k = 0; k <= 4; k++) {
+      const s = maxY * k / 4;
+      ctx.beginPath(); ctx.moveTo(PL, Y(s)); ctx.lineTo(W - PR, Y(s)); ctx.stroke();
+      ctx.fillText(s >= 1 ? s.toFixed(1) : s.toExponential(1), 8, Y(s) + 4);
+    }
+    ctx.fillText('层数 →', W - PR - 52, H - 8);
+    ctx.fillText('信号强度', 8, PT - 6);
+    // 两条曲线
+    const line = (arr, color, width) => {
+      ctx.beginPath();
+      arr.forEach((s, n) => { const x = X(n), y = Y(s); n === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    };
+    line(decay, '#dc2626', 2.5);
+    line(res, '#16a34a', 2.5);
+    // 第 50 层读数
+    const fmt = s => s < 0.001 ? s.toExponential(2) : s.toFixed(3);
+    ctx.beginPath(); ctx.arc(X(N), Y(decay[N]), 5, 0, Math.PI * 2); ctx.fillStyle = '#dc2626'; ctx.fill();
+    ctx.beginPath(); ctx.arc(X(N), Y(res[N]), 5, 0, Math.PI * 2); ctx.fillStyle = '#16a34a'; ctx.fill();
+    read.innerHTML = '第 ' + N + ' 层读数（JS 实算）：无残差 ≈ <b style="color:#dc2626">' + fmt(decay[N]) + '</b>' +
+      '（衰减线 = r 的 ' + N + ' 次方）；有残差 ≈ <b style="color:#16a34a">' + fmt(res[N]) + '</b>（稳在 1 附近）';
+  }
+  slider.addEventListener('input', draw);
+  document.querySelectorAll('.hw-preset').forEach(b => b.onclick = () => { slider.value = b.dataset.r; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

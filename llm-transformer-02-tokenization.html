@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 02 · Token 与词表</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本课定制：BPE 分词器 ---- */
+.bp-sec{font-size:13px;color:var(--muted);margin:16px 0 6px;font-weight:600}
+.bp-freqs{display:flex;flex-wrap:wrap;gap:8px}
+.bp-freq{background:var(--card);border:1px solid var(--border);border-radius:99px;padding:3px 12px;font-size:13.5px}
+.bp-freq b{color:var(--primary);margin-left:4px}
+.bp-ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bp-ctrl button{border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:9px;padding:8px 14px;font-size:14.5px;cursor:pointer;font-family:inherit}
+.bp-ctrl button.ghost{background:var(--card);color:var(--primary)}
+.bp-ctrl button:disabled{opacity:.4;cursor:default}
+.bp-ctrl input[type=range]{flex:1;min-width:160px;accent-color:var(--primary)}
+.bp-step{font-size:14px;font-weight:600;min-width:72px}
+.bp-log{padding:10px 14px;border-radius:8px;background:var(--primary-soft);font-size:14.5px;line-height:1.6}
+.bp-vocab{display:flex;flex-wrap:wrap;gap:6px}
+.bp-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:2px 9px;font-size:14px}
+.bp-chip i{font-style:normal;font-size:11px;color:var(--muted);margin-left:4px}
+@keyframes bpFlash{0%{background:var(--ok-soft);transform:scale(1.18)}100%{background:var(--card);transform:none}}
+.bp-chip.new{border-color:var(--ok);animation:bpFlash 1.2s}
+.bp-words{display:flex;flex-direction:column;gap:6px}
+.bp-wrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14.5px}
+.bp-wname{min-width:148px;color:var(--muted);font-size:13.5px}
+.bp-tok{background:var(--primary-soft);border-radius:7px;padding:1px 8px}
+.bp-tok i{font-style:normal;font-size:11px;color:var(--muted);margin-left:3px}
+.bp-tok.bp-unk{background:var(--bad-soft);color:var(--bad)}
+.bp-sep{color:var(--muted);font-size:12px;margin:0 2px}
+.bp-in{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.bp-in input{flex:1;min-width:200px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:15px;font-family:inherit}
+.bp-ex{font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.bp-chipbtn{border:1px solid var(--primary);background:var(--card);color:var(--primary);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.bp-chipbtn:hover{background:var(--primary-soft)}
+.bp-out{padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:15px;line-height:2.1}
+.bp-n{margin-left:10px;font-size:12.5px;color:var(--muted)}
+.bp-stat{margin-top:14px;font-size:13px;color:var(--muted);border-top:1px dashed var(--border);padding-top:10px}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 2 讲：电脑怎么读字：Token 与词表</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：模型看到的不是字">
+      <h2>开场：模型看到的不是字</h2>
+      <p class="tldr">Token = 文字的零件；词表 = 全部零件的清单；分词器负责把句子拆成零件、再查表变成数字。</p>
+
+      <p>上一讲的接龙机已经会猜词了。但有个被悄悄跳过的问题：模型拿到的，真是「字」吗？</p>
+      <p>把镜头凑近看：你在屏幕上输入「小猫追蝴蝶」，电脑收到的并不是五个方方正正的汉字——在它眼里只有数字。电脑世界的铁律：<mark>一切信息最终都是数字</mark>，文字也不例外。所以这句话进模型的第一站不是「理解」，而是两步加工：先把句子<mark>拆成零件</mark>，再给每个零件<mark>查编号</mark>，变成一串数字。</p>
+      <table>
+        <tr><th>环节</th><th>你看到的</th><th>模型看到的</th></tr>
+        <tr><td>原始输入</td><td>小猫追蝴蝶</td><td>一串字符</td></tr>
+        <tr><td>拆零件之后</td><td>——</td><td>小猫｜追｜蝴蝶</td></tr>
+        <tr><td>查完编号之后</td><td>——</td><td>1024｜5377｜88（示意值）</td></tr>
+      </table>
+      <p>从这一讲起，请习惯用「零件」的眼光看文字。</p>
+
+      <div class="key">把句子拆成零件的工序叫<b>分词</b>（Tokenization），拆出来的零件叫 <b>Token</b>，全部零件的清单叫<b>词表</b>（Vocabulary）。类比乐高：句子是拼好的成品，token 是积木块，词表是零件目录——每块零件在目录里都有一个编号。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="Token 与词表：零件与目录">
+      <h2>Token 与词表：零件与目录</h2>
+      <p>先认识两位主角。</p>
+      <p><b>Token（文字零件）</b>：模型处理文本的最小单位。它可以是一个字、半个词，也可以是一整个词——到底多大，由切分方案决定（下一章细讲）。关键是：模型从头到尾只跟 token 打交道，它没见过「汉字」，只见过编号。</p>
+      <p><b>词表（零件目录）</b>：一份完整清单，列出模型认识的每一个 token，并给每个分配固定编号。句子进来，先拆成 token 序列，再逐个换成编号——文字从此变成纯粹的数字序列，上一讲的「打概率」才有得算。</p>
+      <table>
+        <tr><th>步骤</th><th>输入</th><th>输出</th></tr>
+        <tr><td>① 分词</td><td>小猫追蝴蝶</td><td>小猫｜追｜蝴蝶（token 序列）</td></tr>
+        <tr><td>② 查表</td><td>小猫｜追｜蝴蝶</td><td>1024｜5377｜88（编号序列）</td></tr>
+      </table>
+      <p>（编号是示意值。）真实模型的词表大约有 <b>5 万 ~ 15 万</b>个 token。听起来不少，但对比一下：中文常用字几千个，英文单词几十万个——5 万的词表怎么够用？这正是下一章要解决的取舍问题。</p>
+
+      <div class="warn">不同模型有各自的词表，同一个词在不同模型里的编号完全不同——编号本身没有任何含义，只是目录页码。把 A 模型的编号抄给 B 模型用，等于拿着甲店的取货单去乙店取货。</div>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="切分粒度：字、词、子词">
+      <h2>切分粒度：字、词、子词</h2>
+      <p>「把句子拆成零件」说起来一句话，拆法却大有讲究：拆得越碎，词表越小；拆得越整，序列越短。三种典型方案放在一起看：</p>
+      <table>
+        <tr><th>方案</th><th>「小猫追蝴蝶」切成</th><th>词表</th><th>致命伤</th></tr>
+        <tr><td>按字</td><td>小｜猫｜追｜蝴｜蝶</td><td>很小：几千个汉字基本够用</td><td>序列很长，模型要从一堆碎块里自己拼出词义</td></tr>
+        <tr><td>按词</td><td>小猫｜追｜蝴蝶</td><td>爆炸：新词每天冒出来（网络热词、人名、产品名），永远收不完</td><td>词表外的词只能用 <code>&lt;unk&gt;</code>（unknown，专收「不认识的零件」的备用编号）顶上，遇到就懵</td></tr>
+        <tr><td>按子词</td><td>常见词整存：小猫｜追｜蝴蝶；生僻词拆件：月球车 → 月球｜车</td><td>适中：5 万 ~ 15 万</td><td>基本没有——所以现代模型几乎都用它</td></tr>
+      </table>
+      <p><b>子词（Subword）</b>= 比字大、比词小的零件：把高频常见词整个存进词表，低频生僻词拆成几件熟零件拼起来。既不会词表爆炸，也不会序列过长，两全其美的折中。</p>
+      <p>还有个中英文差异值得一提：英文有空格，天生切好了词，但按词切照样词表爆炸（unhappiness、各种变形词……数不清）；中文连空格都没有，连「哪里是词的边界」都得先教给电脑。于是全世界的现代模型殊途同归，都选了子词方案，而最经典的子词算法，就是下一章的主角 BPE。</p>
+
+      <div class="analogy">按字像把乐高全拆成 1×1 小颗粒：什么造型都能拼，但拼个城堡要用上千块；按词像囤了一柜子拼好的成品部件：拼得飞快，可遇到新造型就没有块可用；子词 = 备好一批常用大块 + 一整盒小颗粒，又快又灵活。</div>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="核心实验：亲手训练一个 BPE 分词器">
+      <h2>核心实验：亲手训练一个 BPE 分词器</h2>
+      <p>BPE（Byte Pair Encoding，字节对编码）是绝大多数现代模型在用的分词算法，规则简单到只有一句话：<mark>每一步，找出语料里出现次数最多的一对相邻零件，把它俩「焊」成一个新零件</mark>。焊完重新数，再焊下一对……词表就这样从一堆单字，一点点长出子词。</p>
+      <p>下面是一台真的 BPE 训练机。语料是 17 个带出现次数的词（「小猫」出现过 50 次，「飞船」只出现过 1 次）。点「合并一步」看它焊零件，拖滑块跳到任意步数——训到第几步，词表和切分结果就停在第几步。最后在输入框里打任意句子，看这套零件系统怎么切它。</p>
+
+      <div class="widget" id="bpDemo">
+        <div class="widget-title">BPE 分词器 · 亲手训练一个</div>
+        <div class="bp-sec">① 训练语料（词 → 出现次数）</div>
+        <div class="bp-freqs" id="bpFreqs"></div>
+        <div class="bp-sec">② 开始训练</div>
+        <div class="bp-ctrl">
+          <button id="bpMerge">合并一步</button>
+          <button id="bpReset" class="ghost">回到第 0 步</button>
+          <input type="range" id="bpSlider" min="0" max="13" step="1" value="0">
+          <span class="bp-step" id="bpStepLbl">第 0 步</span>
+        </div>
+        <div class="bp-log" id="bpLog"></div>
+        <div class="bp-sec">③ 词表（编号从 0 开始，目录越用越厚）</div>
+        <div class="bp-vocab" id="bpVocab"></div>
+        <div class="bp-sec">④ 每个词的当前切分</div>
+        <div class="bp-words" id="bpWords"></div>
+        <div class="bp-sec">⑤ 试一试：按当前所学切分任意句子（词表外的字会显示为备用零件 <code>&lt;unk&gt;</code>）</div>
+        <div class="bp-in">
+          <input id="bpInput" placeholder="输入一句话，如：小猫追逗猫棒">
+        </div>
+        <div class="bp-ex">快捷输入：
+          <button class="bp-chipbtn" data-sent="小猫追逗猫棒">小猫追逗猫棒</button>
+          <button class="bp-chipbtn" data-sent="飞船去月球">飞船去月球</button>
+          <button class="bp-chipbtn" data-sent="小猫喝牛奶">小猫喝牛奶</button>
+        </div>
+        <div class="bp-out" id="bpOut"></div>
+        <div class="bp-stat" id="bpStat"></div>
+      </div>
+
+      <h3>观察点（建议每条都亲手试一次）</h3>
+      <p><b>1.</b> 高频词先变整块：「小猫」出现 50 次，第 1 步就被焊成整块；「小狗」30 次，第 2 步。出现次数就是优先级。</p>
+      <p><b>2.</b> 低频词保持碎件：把滑块停在 4~8 步之间看「飞船」「月球」——只出现过 1 次的它们排到最后，前期一直是「飞｜船」「月｜球」的碎件状态。语料见得少，就不值得为它专门造零件。</p>
+      <p><b>3.</b> 同一个字串可以复用：焊出「小猫」之后，「逗猫棒」里的「猫」并没有跟着沾光——它先和「逗」组成「逗猫」，再升级成「逗猫棒」。同一个字在不同词里走不同的焊接路线，零件系统因此极其省料。</p>
+      <p><b>4.</b> 词表变大，换来序列变短：每合并一步，词表 +1，而每个词切出的块数就变少。真实模型用 5 万~15 万的词表，换来的正是足够短的序列——这是一笔用「目录厚度」换「句子长度」的交易。</p>
+
+      <div class="tip">小结：BPE = 反复「数最多的相邻对 → 焊接」。语料里常见的组合长成整块零件，罕见的保持碎件，没见过的字落进 &lt;unk&gt; 备用槽——一套词表就这样自己长了出来。</div>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">1. token 到底是什么？</p>
+        <button class="opt" data-fb="按字切时 token 恰好等于汉字，但它也可以是更长的块——实验里「小猫」合并之后就是一个 token。粒度是可以设计的。">就是一个汉字</button>
+        <button class="opt" data-fb="一句话会被切成很多个 token。句子是零件拼成的成品，不是零件本身。">一整句话</button>
+        <button class="opt" data-fb="正确！词表里每个零件有唯一编号，模型眼里的句子就是一串编号。至于零件切多大，由分词方案决定。">文字被切出来的「零件」，是模型处理文本的最小单位</button>
+        <button class="opt" data-fb="那只是按词切分的情形。现代模型按子词切：常见词整存、生僻词拆件，token 不一定等于单词。">一个英文单词</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">2. 关于按字、按词、按子词三种切法，哪句话是对的？</p>
+        <button class="opt" data-fb="按词有两个致命伤：词表爆炸（几十万上百万词条还收不完）、新词崩溃（词表外的新词只能变 &lt;unk&gt;）。所以现代模型不按词切。">按词切最自然，现代模型全都按词切</button>
+        <button class="opt" data-fb="正确！字表几千个就够，但同样一句话要切成更多块；子词让常见词整存、生僻词拆件，在词表大小和序列长度之间取得折中。">按字切词表小但序列长；按子词切是在两者之间找折中</button>
+        <button class="opt" data-fb="序列短确实省计算，但整句当 token 意味着词表要装下人类所有可能说的句子——存不下，也学不到组合规律。">序列越短越好，所以应该把整句话当成一个 token</button>
+        <button class="opt" data-fb="粒度直接决定词表大小和序列长度，进而影响模型能学到什么、算得多快——拖一下实验里的滑块就能看到差别。">三种切法效果完全一样，选哪种只是口味问题</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="0">
+        <p class="q">3. BPE 训练的每一步，合并的是谁？</p>
+        <button class="opt" data-fb="正确！每次只焊一对，焊完重新数、再找最多的——高频组合（小猫×50）总是最先被焊上。实验里每一步的日志都写明了它当时的出现次数。">当前语料里出现次数最多的一对相邻零件</button>
+        <button class="opt" data-fb="词本身不用合并——它们已经在语料里了。BPE 合并的是相邻的两个零件，逐步「焊」出更长的新零件。">词频表里出现次数最多的那个词</button>
+        <button class="opt" data-fb="编号只是目录页码，跟合并顺序无关。决定顺序的是出现次数。">编号最小的两个零件</button>
+        <button class="opt" data-fb="BPE 是确定性算法：同样的语料，训练出的合并顺序完全一样。你重复做实验，每一步结果都相同。">随机挑一对，靠运气</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">4. 输入里出现词表（和拆件规则）都没见过的字，怎么办？</p>
+        <button class="opt" data-fb="分词器只是一个查表程序，没有联网能力。它只会给这个字一个统一的备用编号。">模型自动上网查这个字的意思</button>
+        <button class="opt" data-fb="正确！&lt;unk&gt;（unknown）是词表里的备用零件槽。实验里输入「飞船去月球」，「去」就变成了 &lt;unk&gt;——模型仍会继续处理，只是对这个字「看不清」。">用 &lt;unk&gt; 这个特殊编号顶上——模型知道「这里有个不认识的零件」</button>
+        <button class="opt" data-fb="不会报错。分词器照常输出序列，只是那个位置换成 &lt;unk&gt;——其他零件照常处理。">整个句子直接报错，拒绝处理</button>
+        <button class="opt" data-fb="产品层面可以提示用户，但分词器本身对任何字符都能产出序列，不会拒绝。">逼着用户换一种说法重新输入</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <h3>下一讲</h3>
+      <p>零件切好了、编号查好了，模型拿到一串数字之后，怎么用它猜出下一个词？<b>第 3 讲《上下文与 N-gram》</b>——分好的词如何被用来预测。你会亲手操作一台 N-gram 查表机：体验「看的上文越多猜得越准」，也会亲眼看到查表法的两大死穴，理解为什么必须走向真正的「学习」。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>先考孩子一个问题：「电脑看到『小猫追蝴蝶』，它看到的是五个汉字吗？」不管他答什么，再补一刀：「电脑世界里根本没有汉字，只有数字——那字怎么变成数字？」带着这个悬念进第 1 章。如果孩子接触过一点编程，可以让他先自己设计一套编码方案，再跟 BPE 对比。</p>
+        <p><b>孩子最常问的问题：</b>「为什么不直接把每个字编个号就完了？」——可以，这正是按字切分，实验里能亲手对比它和子词的差别，主要问题是序列太长、碎块太多。「编号是谁定的？有含义吗？」——没有含义，只是目录页码，每个模型定自己的一套。「&lt;unk&gt; 会让整个句子都废掉吗？」——不会，只是一个零件看不清，其他零件照常处理。</p>
+        <p><b>容易卡住的地方：</b>「子词」最抽象——务必配合实验：让孩子拖着滑块对比第 0 步（全是单字）和最后一步（全是整块），再输入「飞船去月球」亲眼看 &lt;unk&gt;。另外别把 BPE 讲到字节层的细节，本讲只需要「数最多的相邻对 → 焊接」这一句直觉。</p>
+        <p><b>本讲验收标准：</b>孩子能说出三件事：token 是文字零件、词表是带编号的零件目录、BPE 每步合并出现次数最多的相邻零件对；并能解释「为什么现代模型不按词切」（词表爆炸、新词崩溃）。做到就可以进第 3 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-01-next-word.html">← 第 1 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-03-context.html">第 3 讲 · 上下文与 N-gram →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= BPE 分词器 ================= */
+(() => {
+  const WORDS = [
+    ['小猫', 50],['小狗', 30],['的', 40],['了', 30],['追', 20],['喝', 15],
+    ['睡', 12],['牛奶', 10],['玩', 10],['蝴蝶', 8],['毛线球', 6],['窗台', 5],
+    ['沙发', 4],['逗猫棒', 3],['哈欠', 2],['飞船', 1],['月球', 1]
+  ];
+
+  // 编号表：单字按首次出现顺序；合并出的新 token 排在后面
+  const ids = new Map();
+  WORDS.forEach(([w]) => [...w].forEach(ch => { if (!ids.has(ch)) ids.set(ch, ids.size); }));
+  const NBASE = ids.size;
+
+  // 训练：每步找出现次数最多的相邻零件对，合并成新 token（按词频加权，确定性）
+  const seqs = [];
+  WORDS.forEach(([w, f]) => { for (let t = 0; t < f; t++) seqs.push([...w]); });
+  const rules = [];
+  for (;;) {
+    const pairs = new Map();
+    for (const s of seqs) {
+      for (let i = 0; i < s.length - 1; i++) {
+        const k = s[i] + '\u0000' + s[i + 1];
+        pairs.set(k, (pairs.get(k) || 0) + 1);
+      }
+    }
+    if (!pairs.size) break;
+    let bk = null, bc = 0;
+    for (const [k, c] of pairs) if (c > bc) { bc = c; bk = k; }
+    const [x, y] = bk.split('\u0000');
+    const z = x + y;
+    rules.push({ x, y, z, n: bc });
+    ids.set(z, ids.size);
+    for (const s of seqs) {
+      for (let i = 0; i < s.length - 1;) {
+        if (s[i] === x && s[i + 1] === y) s.splice(i, 2, z); else i++;
+      }
+    }
+  }
+  const MAX = rules.length;
+
+  const root = document.getElementById('bpDemo');
+  if (!root) return;
+  const freqsEl = document.getElementById('bpFreqs');
+  const slider = document.getElementById('bpSlider');
+  const lbl = document.getElementById('bpStepLbl');
+  const logEl = document.getElementById('bpLog');
+  const vocabEl = document.getElementById('bpVocab');
+  const wordsEl = document.getElementById('bpWords');
+  const inputEl = document.getElementById('bpInput');
+  const outEl = document.getElementById('bpOut');
+  const statEl = document.getElementById('bpStat');
+  const bMerge = document.getElementById('bpMerge');
+  const bReset = document.getElementById('bpReset');
+  if (!freqsEl || !slider || !lbl || !logEl || !vocabEl || !wordsEl || !inputEl || !outEl || !statEl || !bMerge || !bReset) return;
+
+  let k = 0;
+
+  const applyRule = (s, r) => {
+    for (let i = 0; i < s.length - 1;) {
+      if (s[i] === r.x && s[i + 1] === r.y) s.splice(i, 2, r.z); else i++;
+    }
+  };
+  const segAt = (word, kk) => {
+    const s = [...word];
+    for (let j = 0; j < kk; j++) applyRule(s, rules[j]);
+    return s;
+  };
+  const chip = t => {
+    if (t === '<unk>') return '<span class="bp-tok bp-unk">&lt;unk&gt;</span>';
+    return `<span class="bp-tok">${t}<i>${ids.get(t)}</i></span>`;
+  };
+
+  function render() {
+    // ① 词频表
+    freqsEl.innerHTML = WORDS.map(([w, f]) => `<span class="bp-freq">${w}<b>×${f}</b></span>`).join('');
+    // ③ 词表
+    const n = NBASE + k;
+    const vocabTokens = [...ids.keys()].slice(0, n);
+    vocabEl.innerHTML = vocabTokens.map((t, i) =>
+      `<span class="bp-chip${k > 0 && i === n - 1 ? ' new' : ''}">${t}<i>${i}</i></span>`
+    ).join('');
+    // 日志
+    if (k === 0) {
+      logEl.innerHTML = `第 0 步：还没有合并——词表里只有 ${NBASE} 个单字，每个词都拆成了单字。点「合并一步」开始训练。`;
+    } else {
+      const r = rules[k - 1];
+      logEl.innerHTML = `第 ${k} 步：把 ${r.x}+${r.y} 合并成 ${r.z}（当时出现 ${r.n} 次）`;
+    }
+    // ④ 每个词的切分
+    wordsEl.innerHTML = WORDS.map(([w, f]) =>
+      `<div class="bp-wrow"><span class="bp-wname">${w} ×${f}</span>${segAt(w, k).map(chip).join('<span class="bp-sep">｜</span>')}</div>`
+    ).join('');
+    // ⑤ 输入句子的切分
+    const raw = inputEl.value.replace(/\s+/g, '');
+    const seq = [...raw].map(ch => (ids.has(ch) ? ch : '<unk>'));
+    for (let j = 0; j < k; j++) applyRule(seq, rules[j]);
+    outEl.innerHTML = seq.length
+      ? seq.map(chip).join('<span class="bp-sep">｜</span>') + `<span class="bp-n">共 ${seq.length} 个 token</span>`
+      : '<span class="bp-n">（输入一句话试试，或点下面的快捷按钮）</span>';
+    // 状态行
+    statEl.innerHTML = `词表 <b>${n}</b> 个 token（单字 ${NBASE} + 合并出 ${k} 个） ｜ 训练语料 ${WORDS.length} 个词，共出现 ${WORDS.reduce((a, x) => a + x[1], 0)} 次 ｜ 共 ${MAX} 步可合并`;
+    lbl.textContent = `第 ${k} 步`;
+    slider.max = MAX;
+    if (+slider.value !== k) slider.value = k;
+    bMerge.disabled = k >= MAX;
+  }
+
+  bMerge.onclick = () => {
+    if (k >= MAX) return;
+    k++;
+    render();
+    if (k >= MAX) logEl.innerHTML += ' —— 所有词都焊成了整块，没有可合并的相邻对了。';
+  };
+  bReset.onclick = () => { k = 0; render(); };
+  slider.addEventListener('input', () => { k = Math.min(+slider.value, MAX); render(); });
+  inputEl.addEventListener('input', render);
+  root.querySelectorAll('.bp-chipbtn').forEach(b => b.onclick = () => { inputEl.value = b.dataset.sent; render(); });
+
+  inputEl.value = '小猫追逗猫棒';
+  render();
+})();
+</script>
+</body>
+</html>

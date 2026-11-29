@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 19 · 预训练</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar a.back{font-size:14px;color:var(--primary);text-decoration:none;white-space:nowrap;font-weight:600}
+.topbar a.back:hover{text-decoration:underline}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series */
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted)}
+.series-link a{color:var(--primary);font-weight:600}
+/* ===== 本讲 demo 样式 ===== */
+.widget canvas{width:100%;height:auto;display:block;background:var(--card);border-radius:10px;border:1px solid var(--border)}
+.g19-pick{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:14.5px;align-items:center}
+.g19-pick label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.g19-pick input{accent-color:var(--primary)}
+.g19-prog{font-size:14.5px;margin-top:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.g19-log{margin-top:10px;font-size:13px;line-height:1.8;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;max-height:190px;overflow:auto;color:var(--muted)}
+.g19-log b{color:var(--text)}
+.g19-note{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);font-size:14.5px}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 19 讲：预训练</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="把下山循环放大一万亿倍">
+    <h2>把下山循环放大一万亿倍</h2>
+    <p class="tldr"><b>预训练</b>（Pre-training）= 让模型在海量文本上把「猜下一个词」这个训练循环重复几百万步：损失一点点降下来；<b>规模越大损失越低</b>（平滑下降），而某些能力还会过了某个规模后「突然出现」（<b>涌现</b>）。</p>
+
+    <p>问一个规模感的问题：<mark>把第 17 讲那个「预测 → 算损失 → 求梯度 → 更新」的下山循环，放大一万亿倍，会看到什么？</mark>放大后的正式名字叫<b>预训练</b>——在正式听懂人话之前，模型先经历的这场超大规模自学。它依然是那个朴素循环，只是每一项都被夸张放大：</p>
+    <p>教材不是习题册，而是<mark>几万亿个词的互联网文本</mark>；学生不是一个人，而是<mark>几千张 GPU 显卡组成的军团</mark>（GPU 是一种擅长同时做海量乘加运算的显卡芯片，第 18 讲的矩阵乘法正是它的主场）；学习时间不是 30 分钟，而是<mark>连续跑几个月</mark>；学费不是补习班，而是<mark>以千万美元计的电费加硬件</mark>。循环的每一步，和调参器里那颗小球一模一样——只是山是 1 亿维的，路要走几百万步。</p>
+
+    <div class="analogy">预训练像让一个孩子把一座城市里<b>所有图书馆、所有网页、所有课本</b>按顺序读一遍，每读一句话就玩一次「猜下一个词」：猜错就微微调整脑神经（下山一步），猜对就少调一点。几个月读完整座城，他对语言的「手感」就练出来了——但注意，他只练了手感，还没学过怎么跟人对话。那是第 20 讲的事。</div>
+
+    <div class="key">预训练 = 放大版训练循环：<mark>海量文本 + 海量算力 + 超长重复</mark>。衡量它成效的尺子，就是我们熟悉的那条损失曲线。接下来三站：先看教材（数据），再看军团（算力），最后学会读成绩单（损失曲线、规模定律与涌现）。</div>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="数据：把互联网做成教材">
+    <h2>数据：把互联网做成教材</h2>
+
+    <p>预训练的教材叫<b>训练语料</b>（Corpus，喂给模型的超大文本集合）。它的来源说白了就是<mark>清洗之后的互联网</mark>：大量网页、百科、书籍、论文，还有——你可能想不到——海量的程序代码。代码也要学，因为代码是最讲究「逻辑接龙」的文本，能明显提升模型的推理与条理。</p>
+    <p>规模有多夸张？公开资料显示，训练 GPT-3 用了约 3000 亿个 token（第 2 讲的老朋友：token 是把文本切碎后的词片）；今天开源的 Llama 一类模型，普遍用到了<mark>数万亿 token</mark>。直观感受一下：一个中学生一年的阅读量大约是几百万字，而 1 万亿 token 约等于上千万本书——一个人不吃不睡读几千辈子。</p>
+    <p>但互联网不是干净的。抓下来的文本里混着乱码、广告、抄袭的复读机文章、低质量的灌水内容。<b>数据清洗</b>就是指 Before 喂给模型先做的大扫除：<mark>去重</mark>（把重复和近重复的内容删掉，防止模型学会复读）、<b>去垃圾</b>（过滤乱码、色情、灌水页）、按质量筛选。教材的质量直接决定学生的上限——垃圾进，垃圾出。</p>
+
+    <div class="key">训练语料 = 清洗后的互联网（网页 + 书 + 代码……），规模从几千亿到数万亿 token。<mark>去重和去垃圾是必修工序</mark>：重复的教材会教出复读机。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="算力：为什么是 GPU 军团">
+    <h2>算力：为什么是 GPU 军团</h2>
+
+    <p>数据备齐了，谁来算？答案是几千张 GPU 排成的军团。为什么偏偏是显卡？回忆第 6 讲：<mark>模型里的全部计算，本质都是矩阵乘法</mark>——一大片数字乘加另一大片数字，而且彼此独立、可以同时进行。CPU 像几位教授，一次解一两道难题；GPU 像上万名小学生，一人一道口算题同时开工。矩阵乘法恰好是「亿万个简单口算题」，所以 GPU 完美对口。</p>
+    <p>规模感继续：训练一次大模型，通常要动用<mark>几千张 GPU，连续跑一到几个月</mark>。这期间电闸不能跳、显卡不能坏、软件不能崩——任何一张卡宕机都可能让整场训练重来。成本直觉：加上电费和硬件折旧，一次大模型预训练的投入普遍在<mark>几百万到上千万美元</mark>量级。这就是为什么全世界能从零预训练大模型的机构，一只手数得过来。</p>
+
+    <div class="analogy">把预训练想成盖一座水电站：图纸（模型结构）是公开的，真正难的是「工程量」——几千台机器同时开工、连续几个月不断电、误差控制在毫厘之间。理解了大模型的「工程属性」，你就能理解它为什么贵、为什么稀缺、也为什么大家拼命优化效率。</div>
+
+    <div class="key">GPU 擅长把矩阵乘法拆成海量并行小任务（回收第 6 讲）。预训练 = <mark>几千张 GPU × 几个月 × 几百万美元级成本</mark>的一次性巨大工程。</div>
+  </section>
+
+  <!-- ========== 第 4 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="损失曲线怎么读：成绩单的三段式">
+    <h2>损失曲线怎么读：成绩单的三段式</h2>
+
+    <p>几千张卡跑几个月，人类怎么知道模型学得怎么样？盯成绩单——<b>损失曲线</b>：横轴是训练步数（第 17 讲的四步循环走了多少轮），纵轴是损失（惊讶程度）。模型每走一步就在曲线上添一个点，几百万个点连成一条线，训练的全程健康状态一览无余。</p>
+    <p>真实的损失曲线几乎总是「三段式」：<mark>① 快速下降</mark>——一开始模型啥也不会，随便学一点就大幅变好，曲线几乎垂直往下掉；<mark>② 放缓</mark>——容易学的都学会了，剩下的都是硬骨头，每步只能啃一点点；<mark>③ 长尾</mark>——曲线变得几乎水平，但仍在缓慢下降，每降一点都要付出巨大算力。</p>
+    <p>还有一个新手必知：<mark>曲线上带毛刺（噪声）是正常的</mark>。因为每个训练步只看一小批文本（第 17 讲的批次），有的批次文本简单、有的难，损失自然小抖小摆。只要整体趋势向下、不剧烈发散（第 17 讲见过飞出山谷的样子），训练就是健康的。</p>
+
+    <div class="tip">读曲线口诀：<mark>先陡后缓再长尾，毛刺正常，飙升报警</mark>。等会儿在模拟器里，你会亲手把这条曲线练出来。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="规模定律与涌现">
+    <h2>规模定律与涌现</h2>
+
+    <p>研究者把「不同规模的模型」的成绩单摞在一起比较，发现了一条惊人的规律，叫<b>规模定律</b>（Scaling Laws）：<mark>损失随着「模型大小 × 数据量 × 算力」三个因素的增大而平滑地、可预测地下降</mark>——像一条平滑的滑梯，数学上近似「幂律」（损失大致与规模的一个负次方成正比）。这里只记趋势，不背公式：<mark>堆规模，真的能稳定换到更低的损失</mark>，而且换算关系出奇地规律。</p>
+    <p>更有戏剧性的现象叫<b>涌现</b>（Emergence）：某些能力——比如多步推理（「小明比小红高，小红比小刚高，谁最高？」）、<b>少样本学习</b>（看两三个例子就会模仿格式办事）——在小模型上几乎为零，可当模型规模跨过某个门槛，这些能力<mark>像是突然集体出现</mark>，成绩从贴地一跃而起。这就像水量一点点增加时水位线平滑上升，但漫过堤坝的瞬间，「水开始往外流」这个新能力是突然发生的。</p>
+    <p>不过要保持诚实：<mark>「真涌现还是度量问题」在学界仍有争论</mark>。有研究者指出，如果换一种更平滑的打分方式（比如不按「做对/做错」二元计分，而看连续的准确率），很多「突然出现」的能力其实是平滑进步的——门槛可能出在我们量它的尺子上，而不是模型身上。所以正确的态度是：涌现现象值得惊叹，但别把它神化成魔法。</p>
+
+    <div class="widget">
+      <div class="widget-title">预训练模拟器 · 亲手把损失练下来</div>
+      <canvas id="g19cv" width="760" height="340"></canvas>
+      <div class="g19-pick">
+        <b>选模型规模：</b>
+        <label><input type="radio" name="g19size" value="s" checked> 小模型 · 0.1 亿参数（示意）</label>
+        <label><input type="radio" name="g19size" value="m"> 中模型 · 1 亿参数（示意）</label>
+        <label><input type="radio" name="g19size" value="l"> 大模型 · 10 亿参数（示意）</label>
+        <button class="btn primary" id="g19train">▶ 开始训练</button>
+        <button class="btn" id="g19reset">重置</button>
+      </div>
+      <div class="g19-prog" id="g19prog">选一个规模，点「开始训练」——曲线和样例文本会实时长出来（教学示意）。</div>
+      <div class="g19-log" id="g19log"><b>训练日志</b>（训练中每隔一段会生成一行「当前模型写的样例」，观察它从乱码到通顺的变化）</div>
+      <ul>
+        <li><b>大模型降得更快、更低</b>：把三个规模各练一遍（三条线会留在同一张图上对比），大模型的曲线下降最陡、落点最低。</li>
+        <li><b>早期样例全是乱码</b>：步数 0~400 时看日志，模型「只会拼高频字」——损失再高的时候，它连词都组不对。</li>
+        <li><b>样例质量和损失阶段一一对应</b>：损失降到不同区间，日志里的样例从乱码 → 高频词堆叠 → 通顺短句 → 流畅小段落，一段不差。</li>
+        <li><b>冷静一句</b>：哪怕损失降到最低，这个模型也还只是个「接龙机」——预训练练的是语言手感，不是听懂指令，后者是第 20 讲的事。</li>
+      </ul>
+    </div>
+
+    <div class="key">规模定律：损失随规模平滑下降（换规模 = 稳定换成绩）；涌现：某些能力过门槛后显著出现（是否「真突然」学界仍在争论）。<mark>两者都指向同一件事——规模本身是一种能力来源。</mark></div>
+  </section>
+
+  <!-- ========== 第 6 章（L2）测验 ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：四道题验收">
+    <h2>小测验：四道题验收</h2>
+    <p>这四题都不难，但都容易想当然——凭刚练出的手感来。</p>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">预训练阶段，模型反复练习的核心任务是什么？</p>
+      <button class="opt" data-fb="回答人类提问是 SFT/RLHF 之后的事（第 20 讲）；预训练阶段模型只见过一堆文本，没人向它提问。">回答人类提出的各种问题</button>
+      <button class="opt" data-fb="分类任务是小模型时代的常见练法，大模型的预训练任务更简单也更通用——就是接龙。">把文本分成「好评 / 差评」等类别</button>
+      <button class="opt" data-fb="对！猜下一个词（接龙）：看到前文预测下一个词片，猜错就按梯度下山一步。几万亿 token 的接龙，练出全部语言手感。">猜下一个词（根据上文预测下一个 token）</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">一条健康的大模型预训练损失曲线，长什么样？</p>
+      <button class="opt" data-fb="平稳上升的是损失还是别的？记住损失越小越好——上升说明模型越学越差，那是事故现场不是成绩单。">一条平稳上升的直线</button>
+      <button class="opt" data-fb="对！快速下降 → 放缓 → 长尾，中间带点小噪声（不同批次难度不同）。只要不剧烈飙升，就是健康训练。">快速下降 → 放缓 → 长尾，带点小噪声</button>
+      <button class="opt" data-fb="剧烈震荡乃至飙升是第 17 讲『学习率太大』的发散症状，属于事故，不属于正常成绩单。">剧烈震荡、随机上蹿下跳</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">「规模定律」说的是什么趋势？</p>
+      <button class="opt" data-fb="对！模型大小×数据量×算力越大，损失越平滑、可预测地下降（近似幂律）。堆规模能稳定换到成绩——这正是大厂疯狂堆卡的底气。">规模越大（模型×数据×算力），损失平滑下降</button>
+      <button class="opt" data-fb="顺序反了——规模越大损失越低；而且梯度是平滑的滑梯，不是断崖式的随机跳变。">规模越大损失越高，但随机波动更大</button>
+      <button class="opt" data-fb="参数数量只是一张成绩单的横轴标签；规模定律关心的是损失这个纵轴怎么随规模变化。">参数数量决定模型文件占多少硬盘</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="3">
+      <p class="q">关于「涌现」，哪种态度最靠谱？</p>
+      <button class="opt" data-fb="神化不可取——涌现现象本身仍在被审视，把门槛当魔法容易低估工程、高估玄学。">涌现证明大模型已经有了人类意识</button>
+      <button class="opt" data-fb="全盘否认也太满——多步推理、少样本学习在小模型上确实接近零，过某个规模后显著变强，现象是真实存在的。">涌现完全是炒作，没有任何真实现象</button>
+      <button class="opt" data-fb="小模型的『不会』恰恰是涌现现象的另一半证据：先贴地、后跃起，对比才有『涌现』这个词。">涌现说明小模型其实也会这些能力，只是没发挥</button>
+      <button class="opt" data-fb="对！现象真实（小模型≈0，过门槛显著出现），但『真突然还是度量尺子的问题』学界仍有争论——惊叹之余保持诚实。">承认现象存在，同时保留「真涌现还是度量问题」的疑问</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ========== 第 7 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>预训练毕业的模型，是个博览全网的「接龙高手」——可你让它写一首秋天的诗，它可能一本正经地给你接一句「这是一个常见的语文作业题目，下面提供三篇范文……」。<mark>会接龙 ≠ 会办事。</mark>下一讲《从接龙到助手：SFT 与人类反馈》讲最后一公里：怎么用示范对话教模型「听懂任务」（SFT），怎么让人类的偏好变成训练信号（RLHF），把「像人说话」升级成「对人有用」。孩子还能亲自当一回 RLHF 标注员——这也是整个必修部分的最后一讲，值得仪式感地听完。</p>
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>先给规模感——问孩子「读完全市所有图书馆要多久？」再告诉他：模型几十天读完的「图书馆」是几千辈子人都读不完的量。然后用孩子熟悉的成长比喻：预训练像把一个孩子关进藏书楼读十年书——出来学问很大，但没跟人打过交道，开口就文绉绉地「背书」。这个比喻直接为第 20 讲的「岗前培训」埋好伏笔。</p>
+      <p><b>孩子最常问的问题：</b>「几千万美元就这么烧掉，值吗？」——可以聊：一次性投入换来的模型，之后被几亿人重复使用，摊到每次使用接近零；这是「先修路后跑车」的成本结构。「模型会把这些文本背下来吗？」——会背一部分高频内容，这正是要去重、也是后面讲幻觉与版权话题的原因（第 21 讲）。「为什么不用人脑学得方式？」——模型没有身体和课程表，接龙是目前已知最有效的自学目标。</p>
+      <p><b>容易卡住的地方：</b>一是规模数字太抽象——别要求记住具体数字，抓住「三千亿 → 数万亿 token」「几千张卡 → 几个月」的数量级即可。二是「损失曲线带噪声」——回到第 17 讲的批次概念一句话回收：每次只看一小撮题，难易不同自然抖动。三是「涌现的争论」——鼓励孩子两句话都听，这本身就是科学态度的示范。</p>
+      <p><b>本讲验收标准：</b>孩子能不看讲义说出：① 预训练 = 海量文本上重复猜下一个词；② 数据来自清洗后的互联网、规模数万亿 token；③ GPU 适合矩阵乘法的并行计算；④ 损失曲线三段式（快降 → 放缓 → 长尾）+ 规模定律趋势 + 对涌现的诚实态度。全中即可进入第 20 讲毕业课。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link" style="padding:0 16px 40px"><a href="llm-transformer-18-backprop.html">← 第 18 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-20-sft-rlhf.html">第 20 讲 · SFT 与人类反馈 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 本讲 demo：预训练模拟器 ================= */
+(() => {
+  const cv = document.getElementById('g19cv');
+  const progEl = document.getElementById('g19prog');
+  const logEl = document.getElementById('g19log');
+  const trainBtn = document.getElementById('g19train');
+  const resetBtn = document.getElementById('g19reset');
+  if (!cv || !progEl || !logEl || !trainBtn) return;
+  const ctx = cv.getContext('2d');
+  const css = getComputedStyle(document.documentElement);
+  const v = n => css.getPropertyValue(n).trim() || '#888';
+  // 三条预置曲线形状（示意数据）：小→3.2、中→2.4、大→1.8
+  const CFG = {
+    s: { name: '小模型', Lf: 3.2, tau: 420, color: '--l1', seed: 11 },
+    m: { name: '中模型', Lf: 2.4, tau: 520, color: '--l2', seed: 23 },
+    l: { name: '大模型', Lf: 1.8, tau: 620, color: '--l3', seed: 37 }
+  };
+  const L0 = 4.6, MAXSTEP = 2000;
+  const frac = n => n - Math.floor(n);
+  const hash = n => frac(Math.sin(n) * 43758.5453);
+  function lossAt(step, key) {
+    const c = CFG[key];
+    const base = c.Lf + (L0 - c.Lf) * Math.exp(-step / c.tau);
+    const fade = 0.35 + 0.65 * (base - c.Lf) / (L0 - c.Lf);
+    const noise = (hash(step * 7.13 + c.seed) - 0.5) * 0.18 * fade;
+    return base + noise;
+  }
+  // 四档示意样例（按损失阶段映射）
+  const SAMPLES = {
+    gib: ['的 了 是 在 了 的 了 在 是……了 是 的 了 在', '在 是 了 的 的 了 是 在……是 了 在 的 了'],
+    stack: ['我们 可以 发现 这些 问题 很 重要 我们 可以 发现 这些', '这个 问题 很 重要 因为 我们 可以 看到 这个 很 重要'],
+    sent: ['今天天气很好，我们一起去公园散步，看到了很多花。', '小明喜欢吃苹果，因为他觉得苹果又甜又脆。'],
+    para: ['秋天来了，树叶慢慢变黄，风一吹就飘下来。孩子们在落叶堆里跳来跳去，笑声传得很远，我们也捡了几片最好看的叶子夹进书里。', '小城的清晨总是从一碗热粥开始。街角的店铺陆续开门，卖豆浆的阿姨照旧多送一勺糖，来往的人都带着刚睡醒的笑意。']
+  };
+  const stageOf = l => l > 3.9 ? ['gib', '乱码期'] : l > 3.0 ? ['stack', '高频词堆叠期'] : l > 2.2 ? ['sent', '通顺短句期'] : ['para', '流畅小段落期'];
+
+  const px = s => 50 + s / MAXSTEP * 680;
+  const py = l2 => 20 + (5.0 - l2) / 3.8 * 290;
+  let running = false, timer = null, curKey = null, step = 0, nextSample = 0;
+  let finished = {}, sampleCount = {};
+
+  function draw() {
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '12px sans-serif';
+    // 网格
+    ctx.strokeStyle = v('--border'); ctx.lineWidth = 1;
+    [2, 3, 4].forEach(g => { ctx.beginPath(); ctx.moveTo(px(0), py(g)); ctx.lineTo(px(MAXSTEP), py(g)); ctx.stroke(); });
+    [0, 500, 1000, 1500, 2000].forEach(g => { ctx.beginPath(); ctx.moveTo(px(g), py(1.2)); ctx.lineTo(px(g), py(5.0)); ctx.stroke(); });
+    ctx.fillStyle = v('--muted');
+    ctx.fillText('损失', 14, py(4) + 4);
+    ctx.fillText('4', px(0) - 18, py(4) + 4); ctx.fillText('3', px(0) - 18, py(3) + 4); ctx.fillText('2', px(0) - 18, py(2) + 4);
+    [0, 500, 1000, 1500, 2000].forEach(g => ctx.fillText(g, px(g) - 10, py(1.2) + 16));
+    ctx.fillText('训练步数 →', W - 90, py(1.2) + 16);
+    // 已完成的曲线 + 正在训练的曲线
+    const stroke = (key, alpha, width) => {
+      ctx.strokeStyle = v(CFG[key].color); ctx.globalAlpha = alpha; ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let s2 = 0; s2 <= (key === curKey ? step : MAXSTEP); s2 += 10) {
+        const X = px(s2), Y = py(Math.max(1.2, Math.min(5.0, lossAt(s2, key))));
+        s2 === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
+      }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    };
+    Object.keys(finished).forEach(k => { if (finished[k]) stroke(k, 0.85, 2.5); });
+    if (running || (curKey && step > 0 && !finished[curKey])) stroke(curKey, 1, 3);
+    // 图例
+    let lx = W - 150;
+    Object.keys(CFG).forEach(k => {
+      ctx.fillStyle = v(CFG[k].color);
+      ctx.fillRect(lx, 18 + Object.keys(CFG).indexOf(k) * 20, 12, 4);
+      ctx.fillStyle = v('--text');
+      ctx.fillText(CFG[k].name + (finished[k] ? '（完成）' : ''), lx + 18, 24 + Object.keys(CFG).indexOf(k) * 20);
+    });
+  }
+
+  function logLine(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    logEl.appendChild(d);
+    while (logEl.children.length > 14) logEl.removeChild(logEl.firstChild);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function emitSample(s2, key) {
+    const l2 = lossAt(s2, key), st = stageOf(l2);
+    const arr = SAMPLES[st[0]];
+    const pick = arr[sampleCount[key] % arr.length]; sampleCount[key]++;
+    logLine('步 ' + s2 + ' · 损失 ' + l2.toFixed(2) + ' ·【' + CFG[key].name + ' · ' + st[1] + '】样例（示意）：' + pick);
+  }
+  function tick() {
+    step = Math.min(MAXSTEP, step + 25);
+    while (step >= nextSample) { emitSample(nextSample, curKey); nextSample += 400; }
+    progEl.textContent = '正在训练：' + CFG[curKey].name + ' · 步数 ' + step + ' / ' + MAXSTEP + ' · 当前损失 ' + lossAt(step, curKey).toFixed(3) + '（示意）';
+    draw();
+    if (step >= MAXSTEP) {
+      clearInterval(timer); timer = null; running = false;
+      finished[curKey] = true; step = 0; nextSample = 0;
+      trainBtn.disabled = false;
+      const doneCount = Object.keys(finished).filter(k => finished[k]).length;
+      if (doneCount === 3) {
+        progEl.textContent = '三个规模都练完了！看图上三条线：模型越大，损失降得越快、落点越低——这就是规模定律的样子。';
+        logLine('✅ 对比完成：小→3.2 上下、中→2.4 上下、大→1.8 上下（示意终值）。但注意：再流畅，它们也都还是接龙机。');
+      } else {
+        progEl.textContent = CFG[curKey].name + '训练完成，曲线已留在图上。选另一个规模继续，集齐三条线做对比。';
+      }
+      curKey = null;
+      draw();
+    }
+  }
+  trainBtn.onclick = () => {
+    if (running) return;
+    curKey = document.querySelector('input[name=g19size]:checked').value;
+    running = true; step = 0; nextSample = 0;
+    sampleCount[curKey] = 0;
+    logLine('—— 开始训练：' + CFG[curKey].name + ' ——');
+    trainBtn.disabled = true;
+    timer = setInterval(tick, 40);
+  };
+  resetBtn.onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    running = false; curKey = null; step = 0; nextSample = 0;
+    finished = {}; sampleCount = {};
+    trainBtn.disabled = false;
+    logEl.innerHTML = '<b>训练日志</b>（训练中每隔一段会生成一行「当前模型写的样例」，观察它从乱码到通顺的变化）';
+    progEl.textContent = '选一个规模，点「开始训练」——曲线和样例文本会实时长出来（教学示意）。';
+    draw();
+  };
+  document.getElementById('themeBtn').addEventListener('click', () => setTimeout(draw, 0));
+  draw();
+})();
+</script>
+</body>
+</html>

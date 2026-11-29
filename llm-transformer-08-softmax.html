@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 08 · 数学补给：Softmax</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本讲定制：Softmax 调音台 ---- */
+.sm-wrap{display:flex;gap:20px;flex-wrap:wrap}
+.sm-left{flex:1;min-width:250px;display:flex;flex-direction:column;gap:10px}
+.sm-left label{display:flex;flex-direction:column;font-size:14px}
+.sm-left input[type=range]{width:100%;accent-color:var(--primary)}
+.sm-right{flex:1.5;min-width:300px}
+.sm-legend{font-size:13px;color:var(--muted);margin-bottom:8px}
+.sm-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.sm-row .nm{min-width:92px;font-weight:600}
+.sm-row .track{flex:1;height:16px;background:var(--primary-soft);border-radius:99px;overflow:hidden}
+.sm-row .fill{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .15s}
+.sm-row .pv{min-width:170px;text-align:right;color:var(--muted);font-size:12.5px}
+.sm-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--primary);background:var(--card);color:var(--primary);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.chip:hover{background:var(--primary-soft)}
+.sm-sum{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--border);font-size:14px}
+.hint{font-size:13.5px;color:var(--muted);margin:8px 0}
+.obs{margin:14px 0 0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.obs li{margin:4px 0}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 8 讲：数学补给③：Softmax</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="开场：把分数变成「关注比例」">
+    <h2>开场：把分数变成「关注比例」</h2>
+    <p class="tldr">先想一个问题：注意力打分器吐出的是 <mark>3.2、1.1、−0.4 这种又任意、又可能为负的分数</mark>，怎么把它们变成「非负、加起来等于 1」的关注比例？答案叫 Softmax（「软最大」，把一组任意分数变成合法比例的函数）：先把差距放大，再把比例切好。</p>
+
+    <p>上一讲连线剧场里，「它」给「小猫」的关注度是 0.52、给「蝴蝶」是 0.18（示意数据）——干净利落，加起来正好是 1。但第 7 讲也交代过：注意力的「对暗号打分器」（Q 和 K 做点积）吐出来的<b>不是</b>这么漂亮的数，而是 3.2、1.1、−0.4 这种原始分数——大小任意，还可能是负数。负数当不了「拿取比例」，一组不加处理的数也加不出 1。<mark>中间缺了一道工序</mark>：把任意一组分数，变成非负、总和为 1 的比例。</p>
+
+    <p>这道工序就是本讲的主角 <b>Softmax</b>。名字可以这么理解：普通的 max 是「只选最大那个」——太硬；Softmax 是「软下来」：最大的多拿，其他小的也各分一点，大家的份额<b>加起来正好是 1</b>。它只干两件事，却在大模型里无处不在：①把任意分数变成非负的比例；②顺手把分数之间的<b>差距放大</b>——让「该多看的词」真的多看。</p>
+
+    <div class="key">Softmax：任意一组分数 进去 → 非负、总和为 1 的比例 出来，差距还被指数放大。它是注意力从「分数」通往「关注度」的最后一座桥。</div>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="什么是概率分布：非负、加起来是 1">
+    <h2>什么是概率分布：非负、加起来是 1</h2>
+    <p class="tldr">Softmax 的产物叫概率分布（Probability Distribution）：一组描述「可能性怎么分配」的数，必须满足两条性质——<mark>每个数非负；全部加起来正好等于 1</mark>。</p>
+
+    <p>先把「分布」这个词说透。判断「合不合法」只看两条：</p>
+    <table>
+      <tr><th>性质</th><th>意思</th><th>反例</th></tr>
+      <tr><td>① 非负</td><td>每个数都要 ≥ 0，不能出现负的「可能性」</td><td>「小猫 −0.3、小狗 1.3」——负份额没有意义</td></tr>
+      <tr><td>② 总和为 1</td><td>全部加起来正好等于 1（100%）</td><td>「0.5 + 0.5 + 0.5 = 1.5」——蛋糕被多切了一份</td></tr>
+    </table>
+
+    <div class="analogy">把 1 想成一整块蛋糕：分蛋糕的规则只有两条——<b>谁都不能欠蛋糕拿负数份</b>（非负），<b>所有份额加起来必须正好把蛋糕分完</b>（总和 1）。注意力权重就是切蛋糕：「它」把一整份注意力切给全句的每个词，每份多少，就是它的概率分布。</div>
+
+    <p>别小看这两条性质——<mark>整个大模型就活在分布里</mark>。回忆第 1 讲：接龙机猜下一个词，本质上就是从一张分布表里挑——「手机 0.4、很甜 0.3、派 0.2……」；上一讲的注意力权重是分布；后面第 15 讲模型选词、把几万个候选排成概率，也是分布。模型的每一「步」，几乎都是在切一次蛋糕。所以「把任意分数变成合法分布」这个动作，注定会被反复用到——Softmax 就是那个最常用的切蛋糕刀。</p>
+
+    <div class="key">两条铁律：非负、总和为 1。满足它们的一组数才叫概率分布；Softmax 是把任意一组数变成合法分布最常用的工具。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="指数：把差距放大再放大">
+    <h2>指数：把差距放大再放大</h2>
+    <p class="tldr">Softmax 第一步，让每个分数过一遍<b>指数函数</b>（以 e ≈ 2.718 为底的 y = e<sup>x</sup>）。指数的脾气正合适：<mark>正分被拉得很高，零分原地不动，负分被压向 0（但永远不是 0）</mark>——差距被放大，排名不变。</p>
+
+    <p>e（读作「欧拉数」）是一个约等于 2.718 的数学常数，和 π 一样是「自然界自带」的数。我们不需要懂它的来历，只需要记住 e<sup>x</sup> 的三条脾气（下面的数值全部由 JS 实时计算）：</p>
+    <table>
+      <tr><th>输入 x</th><th>指数值 e<sup>x</sup>（JS 实算）</th><th>脾气</th></tr>
+      <tr><td>2</td><td><span id="exA1"></span></td><td>正分被<b>拉高</b>：比 2 大好几倍</td></tr>
+      <tr><td>0</td><td><span id="exA2"></span></td><td>零分原地踏步：正好 1</td></tr>
+      <tr><td>−1</td><td><span id="exA3"></span></td><td>负分<b>缩水</b>：小于 1，被压向 0（但不是 0）</td></tr>
+    </table>
+
+    <p>为什么放大差距正合注意力的心意？看第 7 讲留下的那组原始分数 <b>[3.2, 1.1, −0.4]</b>。光看分数，「3.2 比 1.1 大不到三倍」，感觉差距一般；可是指数一过（JS 实算如下），大头和零头的占比拉开了巨大的差距：</p>
+    <table>
+      <tr><th>候选</th><th>原始分数</th><th>指数 e<sup>x</sup>（JS 实算）</th><th>Softmax 占比（JS 实算）</th></tr>
+      <tr><td>甲</td><td>3.2</td><td><span id="exB1"></span></td><td><b><span id="pcB1"></span></b></td></tr>
+      <tr><td>乙</td><td>1.1</td><td><span id="exB2"></span></td><td><b><span id="pcB2"></span></b></td></tr>
+      <tr><td>丙</td><td>−0.4</td><td><span id="exB3"></span></td><td><b><span id="pcB3"></span></b></td></tr>
+    </table>
+    <p>看占比那一列：第一名拿走了绝大头，负分的丙只剩零头但<b>没有消失</b>。这正是注意力要的性格——相关的词多拿、不相关的少拿、都不清零（万一打分错了，还留一点翻身的余地）。</p>
+
+    <div class="widget" id="smDemo">
+      <div class="widget-title">Softmax 调音台 · 拖分数看比例（数值全部 JS 实算）</div>
+      <div class="sm-wrap">
+        <div class="sm-left">
+          <label>分数 A（<span id="smAv">1.0</span>）<input type="range" id="smA" min="-4" max="4" step="0.1" value="1"></label>
+          <label>分数 B（<span id="smBv">1.0</span>）<input type="range" id="smB" min="-4" max="4" step="0.1" value="1"></label>
+          <label>分数 C（<span id="smCv">1.0</span>）<input type="range" id="smC" min="-4" max="4" step="0.1" value="1"></label>
+          <label>分数 D（<span id="smDv">1.0</span>）<input type="range" id="smD" min="-4" max="4" step="0.1" value="1"></label>
+          <label>锐化力度 T（<span id="smTv">1.0</span>，越小越尖）<input type="range" id="smT" min="0.5" max="5" step="0.1" value="1"></label>
+        </div>
+        <div class="sm-right">
+          <div class="sm-legend">每行右侧格式：指数 e<sup>(分数 ÷ T)</sup>（2 位小数）→ Softmax 占比</div>
+          <div id="smRows"></div>
+        </div>
+      </div>
+      <div class="sm-btns">
+        预设：
+        <button class="chip" data-x="1,1,1,1">平均分</button>
+        <button class="chip" data-x="4,1.5,0,-2">悬殊分</button>
+        <button class="chip" data-x="2.5,1,-1.5,0.5">一个负分</button>
+      </div>
+      <div class="sm-sum" id="smSum"></div>
+      <ul class="obs">
+        <li><b>观察点 ①</b>：点「悬殊分」——指数一栏差距悬殊，概率条一家独大：这就是指数「放大差距」的威力。</li>
+        <li><b>观察点 ②</b>：点「平均分」——四个分数一样，指数一样，概率条平分秋色，每根 25%。</li>
+        <li><b>观察点 ③</b>：手动把某一个分数拖成负数——它的指数缩到 1 以下、概率条被压扁，但<b>条不会完全消失</b>：负分只是「少拿」，不是「出局」。</li>
+        <li><b>观察点 ④</b>：把 T 从 5 拖到 0.5——分布从平均用力越拖越尖，最后一家独大。记住这个旋钮：第 15 讲它换了个名字，叫<b>温度</b>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="口诀三步：先指数、再求和、除以总和">
+    <h2>口诀三步：先指数、再求和、除以总和</h2>
+    <p class="tldr">Softmax 的完整动作就三步：<mark>先指数 → 再求和 → 各除以总和</mark>。我们拿 [2, 1, 0] 三个分数手算一遍，表里的每个数都由 JS 实时算出。</p>
+
+    <p>三步口诀对着蛋糕也好记：①先把每块「面团」发酵成大小悬殊的指数值；②把所有面团摞起来称出总重；③问每块占整摞的几成——占比就出炉了，天然非负、天然加起来是 1。拿 <b>[2, 1, 0]</b> 实算：</p>
+    <table>
+      <tr><th>候选</th><th>分数 x</th><th>第①步 指数 e<sup>x</sup></th><th>第③步 占比 = 指数 ÷ 总和</th></tr>
+      <tr><td>甲</td><td>2</td><td><span id="hcE2"></span></td><td><b><span id="hcP2"></span></b></td></tr>
+      <tr><td>乙</td><td>1</td><td><span id="hcE1"></span></td><td><b><span id="hcP1"></span></b></td></tr>
+      <tr><td>丙</td><td>0</td><td><span id="hcE0"></span></td><td><b><span id="hcP0"></span></b></td></tr>
+      <tr><td><b>第②步 合计</b></td><td>—</td><td><b><span id="hcSum"></span></b></td><td><b><span id="hcPT"></span>（合计应正好 100%）</b></td></tr>
+    </table>
+    <p>验算两条铁律：三个占比没有一个负数（非负 ✓）；三个占比加起来正好 100%（总和为 1 ✓）——一份合法的分布出炉，可以直接当注意力权重用了。分数最大的甲拿到了约三分之二，这就是指数「放大差距」后自然形成的「一家独大但不清零」。</p>
+
+    <div class="tip">口诀就三步：<b>先指数、再求和、除以总和</b>。以后在任何地方看到 softmax——注意力里、选词里——脑子里都过这三步，再配一台调音台随便拖两下，它就是你的了。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="回收与铺垫：注意力与选词都用它">
+    <h2>回收与铺垫：注意力与选词都用它</h2>
+    <p class="tldr">拼上最后一块：注意力权重 = <mark>Softmax（匹配分数）</mark>。它还会在第 9、15 讲反复登场；但记住一条——Softmax 只把差距变成比例，<b>从不改变谁比谁大</b>。</p>
+
+    <p>现在把注意力机器的最后一块零件装上。第 7 讲说的「按相关度拿信息」，今天有了精确的流水线：<b>Q 和每个 K 点积打分 → Softmax 把每行分数变成总和为 1 的比例 → 按比例去拿各词的 V</b>。连线剧场里那些漂亮的百分比，全部出自这三步。第 9 讲我们就按这条流水线，把一句话的注意力从头到尾手算一遍。</p>
+
+    <p>Softmax 的出场远不止注意力一次。第 15 讲模型<b>选词</b>：对全词表几万个候选打完分，同样用 Softmax 变成概率分布再抽签——你在调音台里拖的那个「锐化力度 T」，到那时叫<b>温度</b>：温度低分布尖（模型保守），温度高分布平（模型爱冒险）。学一次，用三回，这门数学的性价比极高。</p>
+
+    <div class="warn">Softmax 不改变大小关系：分数大的占比一定大、分数小的占比一定小，它只把差距放大或缩小成比例，<b>绝不颠倒排名</b>。所以如果模型注意力「看错了词」，病根在打分那一步（Q、K 没学好），不在 Softmax——它只是个诚实的换算器。</div>
+  </section>
+
+  <!-- ========== 第 6 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="测验：概念把关">
+    <h2>测验：概念把关</h2>
+    <p class="tldr">四道题对应本讲四大要点：分布的两条性质、手算结果、指数的作用、锐化力度 T 的影响。</p>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 1 题 · 一组数要成为合法的概率分布，必须满足哪两条？</p>
+      <button class="opt" data-fb="太严了——等于 0 完全合法（「根本不考虑它」也是一种可能性）；要求大于 0 反而不对。">每个数都严格大于 0，且最大值等于 1</button>
+      <button class="opt" data-fb="「接近 1」可不行——蛋糕必须正好分完，差一点都不合法（差的那份叫「剩余」，计算里不允许）。">所有数加起来接近 1 就行，可以有负数</button>
+      <button class="opt" data-fb="正确！非负 + 总和恰好为 1，两条缺一不可——这正是 Softmax 出厂质检的标准。">每个数非负，且全部加起来正好等于 1</button>
+      <button class="opt" data-fb="平均分只是一种特例。分布完全可以「一家独大」——只要非负且总和为 1 就合法。">必须平均分配，人人一样大</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">第 2 题 · 用三步口诀算 [2, 1, 0] 的 Softmax，占比最大的那份大约是多少？</p>
+      <button class="opt" data-fb="正确！指数把 2 和 1 的差距拉大后，甲（分数 2）拿到约三分之二——本章手算表里有 JS 实算的精确值。">约 66%（三分之二上下）</button>
+      <button class="opt" data-fb="约四分之一是第二名「1」的占比——别忘了指数会放大差距，第一名远不止四分之一。">约 24%（四分之一）</button>
+      <button class="opt" data-fb="9% 是垫底的「0」的占比。它分数为零，指数后变成 1，仍然保住了最小的一份。">约 9%（不到十分之一）</button>
+      <button class="opt" data-fb="没有平分——三个分数不同，指数放大差距后第一名拿大头，平分是「分数全相等」时才会发生的事。">约 50%（一半）</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">第 3 题 · 指数函数在 Softmax 里的作用是什么？</p>
+      <button class="opt" data-fb="指数不会取整——e² ≈ 7.39 是个小数；它管的是放大差距，不是变整数。">把所有分数变成整数，方便计算</button>
+      <button class="opt" data-fb="负分不会消失——e⁻¹ ≈ 0.37，还活着。负分只是占比被压小，永远保留一点份额。">把负数直接删掉，免得捣乱</button>
+      <button class="opt" data-fb="正确！正分被拉高、零分是 1、负分压向 0 但不清零——差距放大，排名不动。">放大分数之间的差距：正分拉高、负分压向 0 但不清零</button>
+      <button class="opt" data-fb="指数之后总和反而变大了（比如 [2,1,0] 的指数加起来是 11.11），正是靠第三步「除以总和」才归一。">让总分保持不变，省得再算</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">第 4 题 · 在调音台里把锐化力度 T 从 5 拧到 0.5，分布会发生什么？</p>
+      <button class="opt" data-fb="反了——T 越小 = 分数被放大得越狠 = 分布越尖；T 越大才是越平。拧大 T 才会「摊平」。">越来越平，大家越来越均等</button>
+      <button class="opt" data-fb="正确！T 小 → 指数被放大 → 分布尖，最高分接近一家独大；这个旋钮第 15 讲叫「温度」。">越来越尖，最高分接近一家独大</button>
+      <button class="opt" data-fb="一定会变——T 改的是每个指数的大小（e^(x/T)），分布形状必然跟着变，只是排名不变。">完全不变，T 只是摆设</button>
+      <button class="opt" data-fb="排名永远不会被颠倒（无论 T 是多少，大分数的占比总是更大）——变的只是差距的陡峭程度。">排名颠倒，小分数反超</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ========== 第 7 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>现在可以回答开场的问题了：任意分数变成「非负、总和为 1 的比例」，靠 Softmax 三步——<b>先指数、再求和、除以总和</b>；指数负责放大差距，除法负责切好蛋糕。至此第 7 讲的直觉配上了数学。但整台注意力机器还差一口气：Q、K、V 这三样东西到底怎么从词向量里变出来？打分、变比例、拿信息到底怎么咬合成一条流水线？下一讲<mark>《QKV：一步步算出注意力》</mark>把零件全部拼成整台机器，并带你逐格手算一遍——本课程第一次完整算出注意力。</p>
+
+    <details class="reveal">
+      <summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>先复习第 7 讲剧场里的百分比条（都加到 100%），再抛问题：「打分器吐出的分数可没那么整齐，怎么变整齐？」。最有效的路子是先让孩子自己切蛋糕：给他 3.2、1.1、−0.4 三个分数当份额，他会立刻卡在「负数怎么当份额」——卡住的那一刻，就是引出 Softmax 的最佳时机。</p>
+      <p><b>孩子最常问的问题：</b>①「e 是什么？」——约 2.718 的数学常数，跟 π 一个地位；这里只需记住它「正数膨胀、负数缩水」。②「为什么要放大差距？」——注意力要果断：相关词多拿、不相关词少拿，处处平分等于没集中。③「T 是什么？」——锐化旋钮：T 小尖（保守）、T 大平（爱冒险），第 15 讲它就叫温度，ChatGPT 设置页里那个滑杆就是它。</p>
+      <p><b>容易卡住的地方：</b>最容易懵的是「为什么除以总和」——回到蛋糕：指数把面团发成大小不一的几块，除以总和就是在问「这块占整摞的几成」。另外务必敲黑板：占比大的永远对应分大的，Softmax 不改排名；孩子若问「能不能把最后一名排第一」，答：能改排名的是打分那一步，不是 Softmax。</p>
+      <p><b>本讲验收标准：</b>①能背出三步口诀（先指数、再求和、除以总和）；②能报出分布两条铁律（非负、总和 1）；③能手算 [2,1,0] 的 Softmax（指数值允许查调音台）；④能说出 T 变小分布变尖、且 T 不改排名。做到即可进第 9 讲。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-07-attention.html">← 第 7 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-09-qkv.html">第 9 讲 · QKV 计算 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 指数小抄 + [2,1,0] 手算表（JS 实算） ================= */
+(() => {
+  const get = id => document.getElementById(id);
+  if (!get('exA1')) return;
+  const fmt = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+  // 表 A：指数的脾气
+  get('exA1').textContent = fmt(Math.exp(2));
+  get('exA2').textContent = fmt(Math.exp(0));
+  get('exA3').textContent = fmt(Math.exp(-1));
+  // 表 B：[3.2, 1.1, −0.4] 的指数与占比
+  const xs = [3.2, 1.1, -0.4];
+  const es = xs.map(x => Math.exp(x));
+  const sum = es.reduce((a, b) => a + b, 0);
+  xs.forEach((x, i) => {
+    get('exB' + (i + 1)).textContent = fmt(es[i]);
+    get('pcB' + (i + 1)).textContent = (es[i] / sum * 100).toFixed(1) + '%';
+  });
+  // 手算表：[2, 1, 0]
+  const e2 = [Math.exp(2), Math.exp(1), Math.exp(0)];
+  const s2 = e2.reduce((a, b) => a + b, 0);
+  get('hcE2').textContent = fmt(e2[0]);
+  get('hcE1').textContent = fmt(e2[1]);
+  get('hcE0').textContent = fmt(e2[2]);
+  get('hcSum').textContent = fmt(s2);
+  get('hcP2').textContent = (e2[0] / s2 * 100).toFixed(1) + '%';
+  get('hcP1').textContent = (e2[1] / s2 * 100).toFixed(1) + '%';
+  get('hcP0').textContent = (e2[2] / s2 * 100).toFixed(1) + '%';
+  get('hcPT').textContent = (e2.reduce((a, b, i) => a + e2[i] / s2, 0) * 100).toFixed(1) + '%';
+})();
+
+/* ================= Softmax 调音台 ================= */
+(() => {
+  const root = document.getElementById('smDemo');
+  if (!root) return;
+  const ids = ['smA', 'smB', 'smC', 'smD'], lids = ['smAv', 'smBv', 'smCv', 'smDv'];
+  const NAMES = ['A', 'B', 'C', 'D'];
+  const sliders = ids.map(id => document.getElementById(id));
+  const labels = lids.map(id => document.getElementById(id));
+  const tSl = document.getElementById('smT'), tLb = document.getElementById('smTv');
+  const rowsBox = document.getElementById('smRows');
+  const sumBox = document.getElementById('smSum');
+  const fmt = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+
+  function render() {
+    const T = +tSl.value;
+    tLb.textContent = T.toFixed(1);
+    const xs = sliders.map((s, i) => { const v = +s.value; labels[i].textContent = v.toFixed(1); return v; });
+    const ts = xs.map(x => x / T);
+    const es = ts.map(t => Math.exp(t));
+    const sum = es.reduce((a, b) => a + b, 0);
+    rowsBox.innerHTML = xs.map((x, i) => `
+      <div class="sm-row">
+        <span class="nm">候选 ${NAMES[i]}</span>
+        <span class="track"><span class="fill" style="width:${(es[i] / sum * 100).toFixed(1)}%"></span></span>
+        <span class="pv">e<sup>${fmt(ts[i])}</sup> = ${fmt(es[i])} → <b>${(es[i] / sum * 100).toFixed(1)}%</b></span>
+      </div>`).join('');
+    sumBox.innerHTML = `当前：分数 [${xs.map(fmt).join(', ')}]，T = ${T.toFixed(1)} → 除以 T 得 [${ts.map(fmt).join(', ')}]；<b>指数总和 = ${fmt(sum)}</b> —— 第三步每个指数除以这个总和，占比合计正好 100%。`;
+  }
+  sliders.forEach(s => s.addEventListener('input', render));
+  tSl.addEventListener('input', render);
+  root.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const v = c.dataset.x.split(',').map(Number);
+    sliders.forEach((s, i) => s.value = v[i]);
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

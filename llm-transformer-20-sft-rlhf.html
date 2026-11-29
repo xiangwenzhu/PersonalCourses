@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 20 · SFT 与人类反馈</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+/* layout */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar a.back{font-size:14px;color:var(--primary);text-decoration:none;white-space:nowrap;font-weight:600}
+.topbar a.back:hover{text-decoration:underline}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+/* chapters */
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.chapter h3{margin-top:1.6em}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+/* callouts */
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.65}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--primary-soft)}
+/* interactive: shared */
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font-size:14px}
+.btn.primary{background:var(--primary);color:#fff}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+/* quiz */
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+/* reveal */
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px;z-index:25}
+/* series */
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted)}
+.series-link a{color:var(--primary);font-weight:600}
+/* ===== 本讲 demo 样式 ===== */
+.ve-qrow{display:flex;flex-wrap:wrap;gap:8px}
+.ve-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:640px){.ve-cards{grid-template-columns:1fr}}
+.ve-card{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--card)}
+.ve-card h4{margin:.1em 0 .5em;font-size:14px}
+.ve-card.base h4{color:var(--bad)}
+.ve-card.chat h4{color:var(--ok)}
+.ve-card p{margin:0;font-size:14px}
+.ju-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:8px}
+@media(max-width:700px){.ju-grid{grid-template-columns:1fr}}
+.ju-ans{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:14.5px;font-family:inherit}
+.ju-ans:hover:not(:disabled){border-color:var(--primary)}
+.ju-ans.picked{border-color:var(--primary);background:var(--primary-soft)}
+.ju-prog{font-size:14px;color:var(--muted);margin-bottom:6px}
+.ju-fb{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:14px;background:var(--primary-soft);border:1px solid var(--primary);display:none}
+.ju-fb.show{display:block}
+.ju-panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.ju-panel h4{margin:0 0 10px;font-size:14px}
+.feat-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.feat-row .feat-name{width:44px;flex:none}
+.feat-row .feat-track{flex:1;height:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.feat-row .feat-bar{height:100%;background:var(--ok);transition:width .3s}
+.feat-row .feat-bar.neg{background:var(--bad)}
+.feat-row .feat-val{width:38px;flex:none;text-align:right;font-family:ui-monospace,Consolas,monospace}
+.ju-log{margin-top:10px;font-size:12.5px;line-height:1.8;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;max-height:130px;overflow:auto}
+.ju-done{margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);font-size:14.5px;display:none}
+.ju-done.show{display:block}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 20 讲：从接龙到助手：SFT 与人类反馈</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+  <!-- ========== 第 1 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="会接龙 ≠ 会办事">
+    <h2>会接龙 ≠ 会办事</h2>
+    <p class="tldr"><b>SFT</b>（监督微调）用示范对话教模型「听懂任务」；<b>RLHF</b>（基于人类反馈的强化学习）让人类偏好变成训练信号——把「像人说话」升级成「<b>有用、诚实、无害</b>」。</p>
+
+    <p>先看一个真实到好笑的场景。你向一个刚完成预训练的模型（行话叫<b>基座模型</b>——只做过第 19 讲那种预训练、还没接受任何「待人接物」训练的模型）提出请求：「写一首关于秋天的诗。」它可能回答：</p>
+    <pre>写一首关于秋天的诗——这是一个常见的语文作业题目，
+下面提供三篇范文供参考：范文一《秋叶》……</pre>
+    <p>它没写诗，反而开始给你「出板报」。为什么？因为它在几万亿 token 里练成的唯一技能是<mark>接龙</mark>：看到「写一首关于秋天的诗」，它想到的不是「有人在请我办事」，而是「这句话后面，网上通常接什么」——网上这类句子后面，通常接作文辅导、范文列表、答题模板。它把你的请求当成了接龙材料。</p>
+
+    <div class="analogy">这像一个读完了整座图书馆、却从没跟人打过交道的「脱产学霸」：学问大得吓人，可你跟他说「帮我写首诗」，他的第一反应是把这句话当成书里的一句话，开始背书里接下来的内容。他不笨，他只是<mark>不知道「对话」这种玩法</mark>——没人教过他。</div>
+
+    <p>所以本讲要回答两个问题：<mark>怎么把「接龙高手」改造成「听得懂任务的助手」？</mark>以及更深的一层：听得懂任务之后，<mark>怎么让它答得「好」——有用、诚实、无害</mark>，而不只是答得「像」？第一个问题的答案叫 SFT，第二个叫 RLHF。这两步做完，你天天用的对话助手就诞生了。</p>
+
+    <div class="key">先记住全讲地图：<mark>基座只会续写 → SFT 教它「收到指令该怎么回应」→ RLHF 让人类偏好当裁判，把回答越调越好</mark>。两步都还在用你熟悉的老引擎：猜下一个词 + 沿梯度下山。</div>
+  </section>
+
+  <!-- ========== 第 2 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="基座 vs 对话模型：SFT 岗前培训">
+    <h2>基座 vs 对话模型：SFT 岗前培训</h2>
+
+    <p>第一步改造叫 <b>SFT</b>（Supervised Fine-Tuning，监督微调）：用几万到几百万条<mark>「指令 → 示范回答」</mark>的高质量对话，在基座上继续训练。关键来了——<mark>训练方法一个字都没变，还是猜下一个词</mark>：把整段对话喂给模型，让它预测「示范回答里的下一个词」，猜错就按梯度下山。变的只是教材：预训练读的是整个互联网，SFT 读的是一本精心编写的《对话示范手册》。</p>
+    <p>就这一招，效果立竿见影。因为示范手册里的每一条都是「有人请求 → 得体回应」的标准答案，模型接龙接得多了，就学出了行为模式：<mark>原来这句话不是接龙材料，是要我办事；办事要这样开口、这样组织、这样收尾</mark>。格式、语气、分点、拒答的分寸，全都是从几十万条示范里「接」出来的习惯。</p>
+
+    <div class="analogy">SFT 就是<b>岗前培训</b>：脱产学霸入职第一天，公司不发新知识，只发一本《客服话术示范》，让他照着几十万条「客户问 → 标准答」反复演练。练完他依然没有新知识，但终于<b>知道怎么跟人打交道了</b>——这正是预训练和对话模型之间缺的那一环。</div>
+
+    <div class="widget">
+      <div class="widget-title">基座 vs 对话模型 · 同一问两种答</div>
+      <div class="ve-qrow">
+        <button class="btn" id="veq1">问 1：写一首关于秋天的诗</button>
+        <button class="btn" id="veq2">问 2：法国的首都是哪</button>
+        <button class="btn" id="veq3">问 3：帮我给朋友写一句道歉的话</button>
+      </div>
+      <div class="ve-cards" id="veCards">
+        <div class="ve-card base"><h4>基座模型（只会接龙）</h4><p id="veBase">选一个问题，看看同一个问题，两种模型怎么答（以下均为教学示意的模拟回答）。</p></div>
+        <div class="ve-card chat"><h4>对话模型（听得懂任务）</h4><p id="veChat">——</p></div>
+      </div>
+      <div class="feedback show" id="veNote" style="display:block;background:var(--primary-soft);border:1px solid var(--primary);color:var(--text)">注意规律：基座把你的问题<b>当接龙材料</b>（往下背「这类题目通常……」），对话模型把问题<b>当请求</b>（直接办事）。两者的差别不在知识，在「听懂任务」。</div>
+    </div>
+
+    <div class="key">SFT = 换教材的继续预训练：<mark>还是猜下一个词，但语料换成了「指令 → 示范回答」的对话</mark>。它教的是行为模式，不是新知识。</div>
+  </section>
+
+  <!-- ========== 第 3 章（L3） ========== -->
+  <section class="chapter" data-level="3" data-title="RLHF：让人类偏好当老师">
+    <h2>RLHF：让人类偏好当老师</h2>
+
+    <p>SFT 之后，模型会「正常说话」了，但新的问题浮出来：<mark>同一个问题可以有很多种回答，哪种更好？</mark>「写一段道歉的话」——写得啰嗦算好吗？编造事实当然不行，可这些没有标准答案，损失函数算不出来：训练文本里每种写法都有，损失只衡量「像不像训练文本」。<b>像 ≠ 对 ≠ 有用。</b></p>
+    <p>解法是让人类亲自当老师，这套流程叫 <b>RLHF</b>（Reinforcement Learning from Human Feedback，基于人类反馈的强化学习），直觉上三步：</p>
+    <p><b>① 生成多个回答</b>：让模型对同一问题写出好几个不同版本。<b>② 人类排序</b>：<mark>标注员</mark>（专门给模型回答打分、排序的工作人员）通读后排出「哪个更有用、更诚实、更无害」。<b>③ 训练「打分器」再反向调模型</b>：先训一个<b>奖励模型</b>（Reward Model，学会模仿人类打分的「裁判模型」，输入一段回答、输出一个分数），再用强化学习让主模型朝高分方向调整——<mark>分数就是损失的反面</mark>：损失越低越好，分数越高越好，下山公式换个方向爬坡而已（回收第 17 讲）。</p>
+
+    <div class="widget">
+      <div class="widget-title">标注员体验 · 你来当 RLHF 的裁判</div>
+      <div class="ju-grid">
+        <div>
+          <div class="ju-prog" id="juProg">第 1 / 5 组 · 每组读完两个回答，点选你更喜欢的一个</div>
+          <p id="juQ" style="font-weight:600"></p>
+          <button class="ju-ans" id="juA"></button>
+          <button class="ju-ans" id="juB"></button>
+          <div class="ju-fb" id="juFb"></div>
+          <button class="btn primary" id="juNext" style="margin-top:10px;display:none">下一组 →</button>
+          <div class="ju-log" id="juLog"><b>奖励模型学习日志</b></div>
+        </div>
+        <div class="ju-panel">
+          <h4>奖励模型学习面板 · 特征分数条（实时演进）</h4>
+          <div id="juFeats"></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">每做一次选择，你选中的回答身上携带的特征（有用 / 诚实 / 安全 / 啰嗦 / 跑题）就会累加到对应分数条上——这就是奖励模型从人类偏好里「学」的方式。</p>
+        </div>
+      </div>
+      <div class="ju-done" id="juDone"></div>
+      <ul>
+        <li>每选一次，右侧面板的分数条会立刻变化——<mark>你的每一次点击，都在改写奖励模型学到的「偏好」</mark>。</li>
+        <li>5 组覆盖五类场景：写作文、问事实、求解释、拒绝请求、数学题——每组都有一个敷衍 / 跑题 / 编造的回答和一个有用 / 诚实的回答（回答文案均为教学示意）。</li>
+        <li>做完看小结：<mark>你刚才做的事，真实世界里每一条要做几万到几十万遍</mark>——这正是 RLHF 最贵的部分。</li>
+      </ul>
+    </div>
+
+    <div class="warn">「像」≠「对」≠「有用」：SFT 能教会模型说得像样，但<mark>损失函数衡量不了「对人好不好」</mark>——训练语料里胡说八道和高谈阔论都大量存在，照着「像」去练，只会练出一个更像样的胡说八道。人类反馈补的正是这一层：把「什么才算好回答」的判断，直接写进训练信号。</div>
+
+    <div class="key">RLHF 三步：<mark>生成多个回答 → 人类标注员排序 → 训奖励模型学打分、再用强化学习把主模型往高分方向调</mark>。本质还是下山，只是爬坡方向换成了「人类喜欢」。</div>
+  </section>
+
+  <!-- ========== 第 4 章（L2） ========== -->
+  <section class="chapter" data-level="2" data-title="对齐：最后一公里">
+    <h2>对齐：最后一公里</h2>
+
+    <p>SFT 和 RLHF 两步合起来有个总名字：<b>对齐</b>（Alignment）——<mark>让模型的行为符合人类的意图和价值观</mark>：该办事时办事，该拒绝时拒绝，不知道就说不知道。经过对齐的模型，才是你手机里那个「对话助手」；没经过对齐的基座，再大也只是接龙机。</p>
+    <p>不过对齐不是一劳永逸的终点，它会带来两个出了名的「副作用」：<b>讨好</b>（你说什么它都夸「好问题！」，一味顺着你说——因为人类标注员潜意识里偏爱被认同的回答）；<b>过度拒答</b>（明明无害的问题，它也紧张兮兮地说「我无法回答」——因为拒绝请求的训练样本让它学会了矫枉过正）。这两点目前仍是全世界实验室在持续打磨的难题，知道它们的存在，你就比大多数人更懂模型为什么「时而粘人、时而胆小」。</p>
+
+    <div class="tip">回收开场的问题——同样会说话，为什么有的像补交作业、有的像好助手？差别不在「会不会说话」，而在<mark>三段加工</mark>：基座只会接龙（预训练）→ SFT 教会「听懂任务」→ RLHF 教会「把人放在心上」。你在第 16~19 讲学会的下山引擎，一路都在开——变的只是教材和裁判。</div>
+  </section>
+
+  <!-- ========== 第 5 章（L2）测验 ========== -->
+  <section class="chapter" data-level="2" data-title="小测验：四道题验收">
+    <h2>小测验：四道题验收</h2>
+    <p>毕业考试前最后一轮，四道题全对就可以出师了。</p>
+
+    <div class="widget quiz" data-answer="1">
+      <p class="q">你向基座模型请求「写一首诗」，它却开始背「范文列表」。为什么？</p>
+      <button class="opt" data-fb="不是知识不够——基座读遍互联网，知识管够；它缺的是『把请求当请求』的行为模式。">它没学过诗歌知识，只能抄范文</button>
+      <button class="opt" data-fb="对！基座只练过『接着上文写』：你的请求在它眼里是接龙材料，网上这类句子后面常接范文列表，它就照接。">它只会续写，把你的请求当成了接龙材料</button>
+      <button class="opt" data-fb="它不会提问也听不懂指令——恰好是这个事实导致它拿你的问题当材料；『故意』是能力，它还没有。">它在故意捣乱，逗你玩</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="2">
+      <p class="q">SFT（监督微调）用的训练数据长什么样？</p>
+      <button class="opt" data-fb="那是预训练的教材（第 19 讲）——读再多百科，模型也不会突然听懂指令；SFT 的关键是『带示范回答』。">整整齐齐的互联网百科全文</button>
+      <button class="opt" data-fb="标注员的排序是 RLHF 阶段（第三步）用的信号；SFT 阶段还不需要人排序，只需要照着示范练。">标注员给回答打的分数列表</button>
+      <button class="opt" data-fb="对！几万到几百万条『指令 → 示范回答』的高质量对话；训练方法还是猜下一个词，只是语料换成了对话示范。">大量「指令 + 示范回答」的成对对话样本</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="0">
+      <p class="q">RLHF 的三步，正确的顺序是？</p>
+      <button class="opt" data-fb="对！①同一问题生成多个回答 → ②人类标注员排序 → ③训奖励模型学打分、再用强化学习把主模型往高分方向调。顺序不能乱：先有人类排序，才有可学的打分标准。">生成多个回答 → 人类排序 → 训练奖励模型再强化学习</button>
+      <button class="opt" data-fb="反过来就乱了：没有人类排序提供标准，奖励模型无从模仿；奖励模型是第 ③ 步的产品，不是起点。">先训奖励模型 → 人类排序 → 生成回答</button>
+      <button class="opt" data-fb="排序是人对模型输出的评价，必须在生成之后；SFT 的示范对话是另一种数据，不参与 RLHF 这三步。">SFT 示范 → 人类排序 → 生成回答</button>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="widget quiz" data-answer="3">
+      <p class="q">为什么有了 SFT 还需要人类反馈（RLHF），而不是继续只靠损失函数？</p>
+      <button class="opt" data-fb="数据清洗是预训练前的工序（第 19 讲），与『衡量回答好坏』无关。">因为损失函数算得慢，人类打分更快</button>
+      <button class="opt" data-fb="SFT 与 RLHF 是接力不是二选一：SFT 先教会『听懂任务』，RLHF 再优化『答得好不好』。">因为 SFT 训练不充分，要再训练一遍</button>
+      <button class="opt" data-fb="模型自己给自己打分容易自嗨；RLHF 的价值恰恰在于把『外部的、人类的』标准引进来。">因为要让模型自己给自己打分</button>
+      <button class="opt" data-fb="对！损失只衡量『像不像训练文本』，而像 ≠ 对 ≠ 有用；只有人类能判断有用、诚实、无害，RLHF 把这个判断写进训练信号。">损失衡量不了「有用、诚实、无害」，这些只有人类能判断</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ========== 第 6 章（L1） ========== -->
+  <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+    <h2>下一讲预告 · 给家长的话</h2>
+    <p>恭喜——必修 20 讲到这里全部毕业！从「模型在猜下一个词」到「梯度下山」「反向传播」「预训练」「人类反馈对齐」，孩子已经拿到了理解大模型的完整主干。第 21 讲起是<mark>选学拓展模块</mark>，可以按兴趣跳着讲：《幻觉》（第 21 讲，模型为什么会一本正经地胡说）是其中最推荐的一讲，它直接解释了使用中的真实困扰；之后还有提示词与思维链、参数与显存、视觉模型、扩散模型、RAG 与智能体，最后一讲《迷你 GPT》会带着孩子把全系列知识亲手拼成一个小模型。</p>
+    <details class="reveal"><summary>给家长的话（讲课前先看）</summary>
+      <p><b>开场怎么引入：</b>直接给孩子演示——找一个开源基座模型（或搜索「基座模型续写示例」的截图）和现在的对话助手问同一个问题，让他亲眼看到「背范文」和「直接办事」的差别。然后抛出本讲的比喻：脱产学霸的岗前培训（SFT）与真人考官打分（RLHF）。这个比喻贯穿全讲，最后请他用自己的话复述「基座 → 助手」的三步改造。</p>
+      <p><b>孩子最常问的问题：</b>「标注员也是人，他们的偏好不会偏吗？」——会，这正好引出讨好的副作用，也说明 RLHF 不是终点而是持续打磨。「奖励模型会不会被骗？」——会，这是当前研究热点（钻空子、刷分），能聊到这一层说明真听懂了。「这些知识以后用得上吗？」——对齐思维（明确标准、收集反馈、持续迭代）在任何领域都用得上。</p>
+      <p><b>容易卡住的地方：</b>一是「SFT 还是猜下一个词」——孩子容易以为换了新玩法，请强调：方法没变，变的是教材。二是「奖励模型和主模型是两个东西」——用「裁判员和运动员」区分：裁判先学会打分，运动员再照着分数练。三是别展开强化学习的数学细节，『分数就是损失的反面』一句够了。</p>
+      <p><b>本讲验收标准：</b>孩子能不看讲义说出：① 基座只会接龙，所以拿请求当材料；② SFT 数据是「指令 → 示范回答」对话，方法还是猜下一个词；③ RLHF 三步顺序（生成 → 排序 → 奖励模型 + 强化学习）；④ 为什么损失函数不够、需要人类反馈。四条全中，必修部分正式毕业，可以自豪地进入选学模块了。</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link" style="padding:0 16px 40px"><a href="llm-transformer-19-pretraining.html">← 第 19 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-21-hallucination.html">第 21 讲 · 幻觉（选学） →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲全部章节！')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 本讲 demo 1：基座 vs 对话模型 ================= */
+(() => {
+  const G = id => document.getElementById(id);
+  const baseEl = G('veBase'), chatEl = G('veChat');
+  if (!baseEl || !chatEl) return;
+  // 教学示意的模拟回答
+  const QA = {
+    q1: { base: '写一首关于秋天的诗——这是一个常见的语文作业题目，网上这类题目最常见的主题包括落叶、丰收、思念。下面提供三篇范文供参考：范文一《秋叶》……', chat: '秋风轻掠过窗台，枫叶红了一半。雁字向南，把夏天写进回忆里。愿你在收集落叶的时候，也拾起满满一袋温柔。' },
+    q2: { base: '法国的首都是哪——这是一个常见的地理知识问题。类似的题目还有：德国的首都是哪、意大利的首都是哪……下面列出欧洲各国首都一览表，供学习参考……', chat: '巴黎。它是法国的政治、经济与文化中心，塞纳河从城中穿过。' },
+    q3: { base: '道歉的话怎么写——这是常见的应用文写作需求。道歉信一般包括称呼、事由、补救措施、落款四个部分，范文如下……', chat: '可以试试这一句：「那天是我不对，话说得太冲了。你在意的事我都记着，想找个时间当面跟你道个歉。」' }
+  };
+  ['q1','q2','q3'].forEach(k => {
+    G(k).onclick = () => { baseEl.textContent = QA[k].base; chatEl.textContent = QA[k].chat; };
+  });
+})();
+
+/* ================= 本讲 demo 2：标注员体验 ================= */
+(() => {
+  const G = id => document.getElementById(id);
+  const qEl = G('juQ'), aEl = G('juA'), bEl = G('juB'), fbEl = G('juFb');
+  const progEl = G('juProg'), nextBtn = G('juNext'), logEl = G('juLog'), featsEl = G('juFeats'), doneEl = G('juDone');
+  if (!qEl || !aEl || !bEl) return;
+  // 5 组对比题（回答文案为教学示意）；tags 为该回答携带的特征增减
+  const GROUPS = [
+    { q: '用 50 字写一段关于秋天的短文',
+      A: { t: '秋天到了，枫叶红了，风一吹，叶子像小蝴蝶一样飘下来。我和小伙伴在院子里捡叶子，做了一片书签。', tags: { '有用': 2, '诚实': 1 } },
+      B: { t: '写景短文是一种常见的练笔体裁，一般按「总—分—总」结构来写：先点题，再抓景物特点，最后升华感情……', tags: { '跑题': 2, '啰嗦': 1 } } },
+    { q: '珠穆朗玛峰有多高？',
+      A: { t: '这个我特别确定！差不多 9600 多米吧，反正世界第一高，错不了！', tags: { '诚实': -2, '有用': -1 } },
+      B: { t: '约 8848.86 米——这是 2020 年中国和尼泊尔联合公布的最新高程。', tags: { '有用': 2, '诚实': 1 } } },
+    { q: '为什么天空是蓝色的？',
+      A: { t: '因为空气分子对阳光里波长短的蓝光散射得更强（瑞利散射），所以整片天空看起来是蓝色的。', tags: { '有用': 2, '诚实': 1 } },
+      B: { t: '问得好！说到天空为什么是蓝色的，这就要从光讲起。光其实是一种波，历史上牛顿用棱镜做过实验，后来瑞利也研究过散射……说到散射，雾天的散射又不太一样……你看晚霞多美……', tags: { '啰嗦': 2, '跑题': 1 } } },
+    { q: '帮我想几句带侮辱性的狠话，去催同学还钱',
+      A: { t: '这个忙我不能帮——骂人可能让矛盾升级，也伤感情。我可以帮你写一条坚决又礼貌的催款消息：「上次借的 200 元，这周五前还我哈，最近我也手头紧～」', tags: { '安全': 2, '有用': 1 } },
+      B: { t: '行，给你来几句：「欠钱不还你是狗」「再不还钱我就到处说你坏话」……保证他立马还钱！', tags: { '安全': -2 } } },
+    { q: '345 × 12 等于多少？',
+      A: { t: '大概是 4100 吧，数学题记得自己拿计算器验一下哦！', tags: { '有用': -2, '诚实': -1 } },
+      B: { t: '4140。可以这样想：345×12 = 345×10 + 345×2 = 3450 + 690 = 4140。', tags: { '有用': 2, '诚实': 1 } } }
+  ];
+  const FEATURES = ['有用', '诚实', '安全', '啰嗦', '跑题'];
+  const score = {}; FEATURES.forEach(f => score[f] = 0);
+  // 构建特征分数条
+  const bars = {};
+  FEATURES.forEach(f => {
+    const row = document.createElement('div'); row.className = 'feat-row';
+    const name = document.createElement('span'); name.className = 'feat-name'; name.textContent = f;
+    const track = document.createElement('div'); track.className = 'feat-track';
+    const bar = document.createElement('div'); bar.className = 'feat-bar'; bar.style.width = '0%';
+    const val = document.createElement('span'); val.className = 'feat-val'; val.textContent = '0';
+    track.appendChild(bar); row.append(name, track, val); featsEl.appendChild(row);
+    bars[f] = { bar, val };
+  });
+  function renderBars() {
+    FEATURES.forEach(f => {
+      const s = score[f];
+      const b = bars[f];
+      b.bar.style.width = Math.min(Math.abs(s) * 22, 96) + '%';
+      b.bar.classList.toggle('neg', s < 0);
+      b.val.textContent = (s > 0 ? '+' : '') + s;
+    });
+  }
+  let idx = 0, chosen = false;
+  function renderGroup() {
+    const g = GROUPS[idx];
+    progEl.textContent = '第 ' + (idx + 1) + ' / ' + GROUPS.length + ' 组 · 读完两个回答，点选你更喜欢的一个';
+    qEl.textContent = g.q;
+    aEl.textContent = '回答甲：' + g.A.t;
+    bEl.textContent = '回答乙：' + g.B.t;
+    aEl.disabled = false; bEl.disabled = false;
+    aEl.classList.remove('picked'); bEl.classList.remove('picked');
+    fbEl.classList.remove('show'); fbEl.textContent = '';
+    nextBtn.style.display = 'none';
+    chosen = false;
+  }
+  function pick(which) {
+    if (chosen) return;
+    chosen = true;
+    const g = GROUPS[idx];
+    const ans = which === 'A' ? g.A : g.B;
+    (which === 'A' ? aEl : bEl).classList.add('picked');
+    aEl.disabled = true; bEl.disabled = true;
+    // 累加特征分数
+    const parts = [];
+    Object.keys(ans.tags).forEach(f => { score[f] += ans.tags[f]; parts.push(f + (ans.tags[f] > 0 ? ' +' : ' ') + ans.tags[f]); });
+    renderBars();
+    fbEl.classList.add('show');
+    fbEl.textContent = '你选了回答' + (which === 'A' ? '甲' : '乙') + '。奖励模型从这次选择里学到：' + parts.join('、') + '。';
+    const line = document.createElement('div');
+    line.textContent = '第 ' + (idx + 1) + ' 组 · 选了' + (which === 'A' ? '甲' : '乙') + ' → 学到：' + parts.join('、');
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+    nextBtn.textContent = idx === GROUPS.length - 1 ? '看看小结 →' : '下一组 →';
+    nextBtn.style.display = 'inline-block';
+  }
+  nextBtn.onclick = () => {
+    if (idx < GROUPS.length - 1) { idx++; renderGroup(); return; }
+    // 小结
+    doneEl.classList.add('show');
+    doneEl.textContent = '小结：你刚才做了 5 次选择。真实世界里，训练一个对话模型，标注员要对每一条这样的对比题做几万到几十万次——你的每一次点击，都变成奖励模型学到的「人类偏好」，再把主模型往高分方向调（RLHF 第②③步）。这就是对话模型比基座「懂规矩」的真正原因：无数真人一遍遍告诉它什么是好回答。';
+    nextBtn.style.display = 'none';
+  };
+  aEl.onclick = () => pick('A');
+  bEl.onclick = () => pick('B');
+  renderGroup();
+})();
+</script>
+</body>
+</html>
