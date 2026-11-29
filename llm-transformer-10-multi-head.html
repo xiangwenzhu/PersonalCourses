@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 10 · 多头注意力与位置编码</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本课定制：多头观察镜 ---- */
+.mh-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.mh-tab{padding:7px 14px;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--text);cursor:pointer;font-size:14px;font-family:inherit}
+.mh-tab:hover{border-color:var(--primary);color:var(--primary)}
+.mh-tab.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
+.mh-desc{font-size:14.5px;color:var(--muted);margin:0 0 12px}
+.mh-two{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+@media(max-width:820px){.mh-two{grid-template-columns:1fr}}
+.mh-stage{position:relative;padding:96px 6px 6px;overflow:hidden}
+.mh-svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.mh-svg path{stroke:var(--primary);fill:none}
+.mh-toks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.mh-tok{padding:5px 11px;border:1px solid var(--border);border-radius:9px;background:var(--card);cursor:pointer;user-select:none;font-size:14px;position:relative;z-index:1}
+.mh-tok:hover{border-color:var(--primary)}
+.mh-src{border-color:var(--primary);background:var(--primary-soft);font-weight:700;box-shadow:0 0 0 2px var(--primary-soft)}
+.mh-hot{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.mh-hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.mh-grid{display:grid;grid-template-columns:44px repeat(8,38px);gap:3px;font-size:10px}
+.mh-h{color:var(--muted);text-align:center;padding:3px 0;font-weight:600}
+.mh-cell{height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px;border:1px solid var(--border);font-size:10px}
+.mh-qs{box-shadow:0 0 0 2px var(--ok) inset}
+.mh-note{font-size:13.5px;color:var(--muted);margin:14px 0 0}
+/* ---- 本课定制：位置指纹热力图 ---- */
+.pe-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:12px}
+.pe-lab{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.pe-lab input[type=range]{width:220px;accent-color:var(--primary)}
+.pe-lab b{color:var(--text);font-size:15px}
+.pe-legend{font-size:13px;color:var(--muted)}
+.pe-sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:2px}
+.pe-grid{display:grid;grid-template-columns:32px repeat(16,26px);gap:2px;font-size:10px;margin:6px 0}
+.pe-h,.pe-labc{color:var(--muted);text-align:center;display:flex;align-items:center;justify-content:center}
+.pe-cell{height:15px;border-radius:2px}
+.pe-cell.pe-on{box-shadow:0 0 0 2px var(--ok)}
+.pe-labc.pe-on{color:var(--ok);font-weight:700}
+.pe-sum{font-size:13px;color:var(--muted);margin:6px 0;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.7}
+.pe-note{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 10 讲：多头注意力与位置编码</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：一个头只会一种看法">
+      <h2>开场：一个头只会一种看法</h2>
+      <p class="tldr">多头 ＝ 多个小注意力并行、各管一类关系，结果<b>拼接</b>；位置编码 ＝ 给每个词盖「第几号」的章，因为注意力本身<b>不认先后顺序</b>。</p>
+
+      <p>先问一个扎心的问题：第 7 讲的连线剧场里，点一个词只能看到<b>一种</b>目光分布——可一句话里明明同时住着好几种关系：谁指谁（指代）、什么修饰什么（修饰）、谁对谁做了什么（动宾）。读「小猫追着蝴蝶跑」时，模型既要知道「它」指谁，又要知道「追」的对象是谁——一台只输出一种目光的机器，忙得过来吗？</p>
+      <p>忙不过来。上一讲我们拼出的那台机器，行话叫一个「<mark>注意力头</mark>（Head）」——一套完整的 Q／K／V 三个矩阵，加上四步计算。一个头一次只能盯一种关系，就像一个读者只能一心一用。今天讲两件事，把这两个短板都补上：第一，招聘多个「专职读者」，每人盯一类关系——<b>多头注意力</b>；第二，注意力还有个更隐蔽的盲区——它压根不认先后顺序，得给每个词盖一个「第几号」的章——<b>位置编码</b>。补完这两招，注意力部分就整装完毕。</p>
+      <div class="key">今天的两件新装备：多头，解决「关系不止一种」；位置编码，解决「注意力不认顺序」。它们都是真实 GPT 里真实存在的结构。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="一个头一种关系：招聘专职读者">
+      <h2>一个头一种关系：招聘专职读者</h2>
+      <p>回忆第 7 讲剧场里的三类连线：点「它」看指代、点「弯弯」看修饰、点「拍飞」看动宾。三种目光，一个头给不了——那就招聘三个头，各发一套自己的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>（上一讲的三个矩阵，每个头都有自己的三件套），让它们<mark>并行开工、各管一摊</mark>：指代头专盯「谁指谁」，修饰头专盯「什么形容什么」，动宾头专盯「谁对谁做什么」。</p>
+      <p>同一句话喂给所有头，每个头各自输出一组掺好信息的新向量。有的头负责的「关系」你可能说不出语法名字——真实模型里的头分工是训练自己长出来的，有的盯句首、有的盯相邻词、有的盯长距离搭配。来亲眼看看「同一句话、四个头各看各的」：</p>
+
+      <div class="widget" id="mhDemo">
+        <div class="widget-title">多头观察镜 · 同一句话四个头各看各的</div>
+        <div class="mh-tabs" id="mhTabs"></div>
+        <p class="mh-desc" id="mhDesc"></p>
+        <div class="mh-two">
+          <div>
+            <div class="mh-stage">
+              <svg class="mh-svg" id="mhSvg"></svg>
+              <div class="mh-toks" id="mhToks"></div>
+            </div>
+            <p class="mh-hint">点一个词，看它在当前这个头里的目光分布（线越粗，占比越大）。</p>
+          </div>
+          <div>
+            <div class="mh-grid" id="mhGrid"></div>
+            <p class="mh-hint">热力网格：第 i 行 ＝ 第 i 个词看全句的目光；颜色越深占比越大，格中数字为百分比，绿框行为当前选中的词。</p>
+          </div>
+        </div>
+        <p class="mh-note">四个头的权重为预置示意数据（每行合计 100%），模式按四类典型关系编排；真实模型里权重由训练学出。</p>
+      </div>
+
+      <h3>观察点（建议每个头都点几个词）</h3>
+      <p><b>1.</b> 同一句话，四个头的连线模式<b>完全不同</b>——多头不是同一件事做四遍，而是四件事各做一遍。</p>
+      <p><b>2.</b> 头 1（指代头）点「自己」：最粗的线通向「小猫」——第 7 讲那个「它指谁」的判断，在这个头里有专职岗。</p>
+      <p><b>3.</b> 头 2（相邻头）：每个词的目光都锁在左右邻居上——抓「追着」「满头」这类紧凑搭配，像逐词校对。</p>
+      <p><b>4.</b> 头 3（句首头）随便点哪个词：全都齐刷刷回头瞟句首的「小猫」——盯住句子的主心骨；头 4（动宾头）点「追」：目光直奔「尾巴」——动词找它的宾语。</p>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="3" data-title="多头怎么做：切开、分工、拼回">
+      <h2>多头怎么做：切开、分工、拼回</h2>
+      <p>多头的流水线，口诀是六个字：<mark>切开、分工、拼回</mark>。以真实的 GPT-2 为例：词向量是 768 维，把它<b>切成 12 份</b>，每头分到 64 维；每个头在自己的 64 维小空间里，独立跑一遍上一讲的四步注意力；最后把 12 个 64 维结果<b>拼接</b>（Concatenate——把 12 段小向量首尾相连成一条长向量）回 768 维，再用一个线性变换把 12 头的发现搅和均匀。</p>
+      <div class="analogy">像批改一篇作文：与其让一位老师同时盯指代、修饰、逻辑、错别字（顾此失彼），不如让 12 位老师各盯一项，最后开个会（拼接＋混合）汇总意见。人多，但每人只看自己那一项，反而看得准。</div>
+      <p>会不会太费计算？不会，这里有个巧妙的账：每头虽然小了 12 倍（768→64），但头有 12 个——<mark>12 × 64 ＝ 768，总计算量与单头 768 维大致相当</mark>。多头不是「加大火力」，而是「重新分工」：同样的算力，换来 12 种同时进行的眼光。GPT-2 的真实配置值得记一下：<b>12 层 × 每层 12 头 × 768 维</b>——这句话第 13 讲装整机时还会用到。</p>
+      <div class="key">多头 ＝ 切开（768→12×64）→ 分工（每头独立四步注意力）→ 拼接（12 份结果接回 768）。总计算量不变，能力种类翻倍。</div>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="位置编码：给每个词盖「第几号」的章">
+      <h2>位置编码：给每个词盖「第几号」的章</h2>
+      <div class="warn">注意力对词序<b>天生失明</b>。它的打分只看点积——量的是「谁和谁像」，完全不问「谁在前谁在后」。把「小猫 在 阳光 下 追 自己 的 尾巴」的词序打乱再喂进去，算出的只是一套同样被打乱的结果——「猫追狗」和「狗追猫」在它眼里是同一堆词！这不修不行。</div>
+      <p>修法出奇地朴素：<mark>给每个位置配一份「位置指纹」向量，直接加到词向量上</mark>——在进入注意力<b>之前</b>。这样每个词的向量里就自带「我是第几号」的信息，注意力再算点积时，位置信息随向量一起参与，顺序盲区就此补上。</p>
+      <p>指纹怎么造？经典的正弦版方案是这样想的：让每个维度变成一条<b>频率不同的波</b>——<code>PE(pos, 2i) ＝ sin(pos / 10000<sup>2i/d</sup>)</code>，偶数维用 sin、奇数维用 cos，同一个角度。sin、cos（正弦／余弦）就是画波浪线的函数，这里只需要知道它们会「周期性摆动」：低维是快指针（摆得快），高维是慢指针（几乎不动）。20 个位置、16 个维度摆出的组合，每一个都<b>独一无二</b>——像钟表上时针分针秒针的角度组合，能唯一报出时刻。GPT-2 实际用的是更省事的<mark>可学习位置表</mark>：一张 1024 行 × 768 列的表，第 n 行就是位置 n 的指纹，跟其他参数一起训练学出来；代价是超过 1024 个词就放不下——这正是各家模型「上下文长度」限制的由来之一。</p>
+
+      <div class="widget" id="peDemo">
+        <div class="widget-title">位置指纹热力图 · 每个位置的独一指纹</div>
+        <div class="pe-ctrl">
+          <label class="pe-lab">位置 pos：<input type="range" id="pePos" min="0" max="19" step="1" value="0"><b id="pePosV">–</b></label>
+          <span class="pe-legend"><i class="pe-sw" style="background:rgba(37,99,235,.8)"></i>正数　<i class="pe-sw" style="background:rgba(234,88,12,.8)"></i>负数　颜色越深，绝对值越大</span>
+        </div>
+        <div class="pe-grid" id="peGrid"></div>
+        <p class="pe-sum" id="peSum"></p>
+        <p class="pe-sum" id="peRange"></p>
+        <p class="pe-note">公式：PE(pos, 2i) ＝ sin(pos / 10000<sup>2i/d</sup>)，PE(pos, 2i＋1) ＝ cos(同一个角度)。本图 d＝16、pos 取 0～19：行＝位置，列＝维度，全部数值由 JS 按公式实时生成。</p>
+      </div>
+
+      <h3>观察点</h3>
+      <p><b>1.</b> 拖动滑块逐行看：任意两行的指纹都不相同——「独一指纹」名副其实；相邻两行相似但绝不重样。</p>
+      <p><b>2.</b> 最左几列（低维）颜色沿行快速交替——快指针；最右几列几乎一整行同色——慢指针。下方的摆动幅度是实时算出来的证据。</p>
+      <p><b>3.</b> 蓝橙相间：sin 与 cos 交替出现，正负值来回摆——波的「指纹感」正来自这种规律摆动。</p>
+      <p><b>4.</b> 想象把这张表加到词向量上：「小猫」在第 0 位和第 5 位，向量就不同了——注意力从此能分清谁先谁后。</p>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="回收：注意力的零件到齐了">
+      <h2>回收：注意力的零件到齐了</h2>
+      <p>把零件箱摊开数一数：点积（第 5 讲）、矩阵乘向量（第 6 讲）、Q／K／V 三个角色（第 7 讲）、softmax（第 8 讲）、四步流程与 √d（第 9 讲）、多头与位置编码（本讲）——<mark>注意力的全部零件，一件不缺了</mark>。回收开场的两个问题：一个头盯不了多种关系？多头让模型同时跟踪指代、修饰、动宾。分不清「猫追狗」和「狗追猫」？位置编码给每个词盖上「第几号」的章。</p>
+      <p>不过你也许发现了：注意力只负责「到处看、按比例取」，看完之后每个词的新表示还需要有人<b>消化加工</b>——把看到的原料变成真正有用的判断。谁来做这道工序？下一讲的<mark>前馈网络（FFN）</mark>——Transformer 的另一半。看完了「看」，接下来学「想」，然后第 13 讲把它们装配成完整的一层，第 14 讲装成整台机器。</p>
+      <div class="tip">小结：多头＝切开、分工、拼回，一个头一种关系；位置编码＝位置指纹加到词向量上，治好注意力的「顺序失明」。注意力板块到此完工。</div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">1. 为什么需要「多头」注意力？</p>
+        <button class="opt" data-fb="多头并不省时间——12 个头各算一遍完整注意力；换来的是『同时盯多种关系』的能力，不是速度。">为了让计算更快</button>
+        <button class="opt" data-fb="正确！一个头一次只能输出一种目光分布；多个头各配一套 Q/K/V，各管一类关系（指代、修饰、动宾、盯句首……），结果再拼接。">一个头只能盯一种关系，多头各管一类</button>
+        <button class="opt" data-fb="『只看邻居』是某个头的专长，不是多头的目的——多头恰恰是为了同时照顾多种、包括长距离的关系。">为了让每个词只看邻居</button>
+        <button class="opt" data-fb="参数量大致守恒——每头的矩阵变小 12 倍，头数多 12 倍，加起来和单头差不多。">为了少用参数</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">2. 768 维切成 12 头、每头 64 维，总计算量会怎样？</p>
+        <button class="opt" data-fb="每头只算 64 维的活，不是算 768 维的活——12 × 64 ＝ 768，总量不变，不是 12 倍。">变成 12 倍</button>
+        <button class="opt" data-fb="活儿一点没少，只是从『一人干全部』变成『十二人分着干』——计算总量没变。">几乎归零</button>
+        <button class="opt" data-fb="正确！每头变小、头数变多，12 × 64 ＝ 768，总计算量与单头 768 维大致相当——多头是重新分工，不是加大火力。">与单头 768 维大致相当</button>
+        <button class="opt" data-fb="能估——把 12 个头各自的活加起来就行：12 × 64 ＝ 768，和单头 768 维一个量级。">无法估计</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="0">
+        <p class="q">3. 为什么必须给词加位置编码？</p>
+        <button class="opt" data-fb="正确！注意力打分只看点积——量『谁和谁像』，不问『谁在前谁在后』；打乱词序输出只是同样打乱，不加位置信息就分不清『猫追狗』和『狗追猫』。">注意力只看点积、不认顺序，分不清词序</button>
+        <button class="opt" data-fb="位置编码不改变句子长度——它只是给每个已有位置添一份指纹向量。">为了让句子更长</button>
+        <button class="opt" data-fb="softmax 管的是『分数变比例』，和词序无关；位置编码走的是另一条路——加进词向量。">为了替代 softmax</button>
+        <button class="opt" data-fb="问题不在向量大小，而在内容：纯词向量里没有『第几位』这个信息，加多大它也不认顺序。">因为词向量维度太小</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">4. 位置编码加在哪里？</p>
+        <button class="opt" data-fb="太晚了——注意力已经算完，顺序信息在打分时就没参与；必须在进注意力之前就带上指纹。">加在注意力输出之后</button>
+        <button class="opt" data-fb="正确！位置指纹向量直接加到词向量上，在进入注意力之前——词向量从此自带『第几号』，点积打分时位置随行。">加在词向量上，进入注意力之前</button>
+        <button class="opt" data-fb="softmax 的分数是『谁和谁像』的打分，位置编码不往那里加——它是加在输入的词向量上。">加在 softmax 的分数上</button>
+        <button class="opt" data-fb="两张表分开：词表管『是哪个词』（第 2 讲），位置表管『在第几位』——GPT-2 的位置表是 1024 行 × 768 列，跟词表是两回事。">加进词表里</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 7 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <h3>下一讲</h3>
+      <p>注意力负责「到处看」，但「看了」不等于「想了」。<b>第 11 讲《前馈网络 FFN》</b>登场 Transformer 的另一半：一个对每个词独立加工的两层小网络——先放大到 4 倍再压回来，负责把注意力取来的原料消化成真正的判断。看完它，Transformer 的两大部门就凑齐了，第 13 讲即可装配完整的一层。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>先玩第 7 讲连线剧场复习三种关系，问孩子『一个头一次只能画一种线，三种关系怎么办？』让他自己想出「多招几个人」，再顺势给出「多头」这个名字。位置编码可以用扑克牌演示：把一句话写在卡片上打乱，问还能不能读懂——先让孩子体会「顺序丢了」的恐慌，再讲补丁。</p>
+        <p><b>孩子最常问的问题：</b>「多头会不会让计算量翻倍？」——不会，每头变小、头数变多，12 × 64 ＝ 768，总量大致守恒。「位置编码为什么要用 sin/cos 这种怪函数？」——它是早期经典方案，好处是任何位置都能现算出来、不占参数；GPT-2 实际用可学习的位置表（1024 行的表）。两种都见过，以后读到哪个都不会懵。</p>
+        <p><b>容易卡住的地方：</b>8×8 热力网格的行列含义——固定念口诀「第 i 行 ＝ 第 i 个词看全句的目光」，先看行标签再看颜色。正弦公式不用推导，抓两句话就够：低维快指针、高维慢指针，组合起来每个位置独一无二——观察点 2 的摆动幅度数字就是证据。</p>
+        <p><b>本讲验收标准：</b>能说出多头的意义并用「切开—分工—拼接」复述流程；能解释注意力为什么天生不认词序、位置编码加在哪里。两条过关即可进第 11 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-09-qkv.html">← 第 9 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-11-ffn.html">第 11 讲 · 前馈网络 FFN →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 多头观察镜 ================= */
+(() => {
+  const root = document.getElementById('mhDemo');
+  if (!root) return;
+  const TOK = ['小猫', '在', '阳光', '下', '追', '自己', '的', '尾巴'];
+  // 示意权重：按四类典型关系人工编排，每行合计 1.00；真实模型里每个头有自己的 W_Q/W_K/W_V，权重由训练学出
+  const HEADS = [
+    { name: '头 1 · 指代头', desc: '专职盯「谁指谁」：读「自己」「尾巴」时，目光牢牢锁定「小猫」。', w: [
+      [0.40, 0.05, 0.05, 0.03, 0.25, 0.05, 0.02, 0.15],
+      [0.30, 0.10, 0.25, 0.10, 0.15, 0.03, 0.02, 0.05],
+      [0.25, 0.20, 0.15, 0.10, 0.10, 0.03, 0.02, 0.15],
+      [0.20, 0.25, 0.30, 0.05, 0.10, 0.02, 0.03, 0.05],
+      [0.35, 0.05, 0.10, 0.05, 0.10, 0.25, 0.02, 0.08],
+      [0.55, 0.05, 0.05, 0.05, 0.15, 0.05, 0.05, 0.05],
+      [0.10, 0.03, 0.05, 0.03, 0.10, 0.40, 0.04, 0.25],
+      [0.35, 0.03, 0.05, 0.03, 0.12, 0.30, 0.07, 0.05]
+    ] },
+    { name: '头 2 · 相邻头', desc: '只看左右邻居：抓词组和搭配，像逐词校对。', w: [
+      [0.40, 0.60, 0, 0, 0, 0, 0, 0],
+      [0.45, 0.10, 0.45, 0, 0, 0, 0, 0],
+      [0, 0.45, 0.10, 0.45, 0, 0, 0, 0],
+      [0, 0, 0.45, 0.10, 0.45, 0, 0, 0],
+      [0, 0, 0, 0.45, 0.10, 0.45, 0, 0],
+      [0, 0, 0, 0, 0.45, 0.10, 0.45, 0],
+      [0, 0, 0, 0, 0, 0.45, 0.10, 0.45],
+      [0, 0, 0, 0, 0, 0, 0.60, 0.40]
+    ] },
+    { name: '头 3 · 句首头', desc: '不管读到哪里都回头瞟一眼句首的「小猫」——盯住句子的主心骨。', w: [
+      [0.70, 0.05, 0.05, 0.03, 0.07, 0.03, 0.02, 0.05],
+      [0.60, 0.08, 0.06, 0.04, 0.08, 0.04, 0.03, 0.07],
+      [0.60, 0.06, 0.08, 0.04, 0.06, 0.03, 0.03, 0.10],
+      [0.60, 0.06, 0.08, 0.05, 0.06, 0.03, 0.02, 0.10],
+      [0.62, 0.05, 0.05, 0.04, 0.08, 0.04, 0.02, 0.10],
+      [0.60, 0.05, 0.05, 0.04, 0.08, 0.06, 0.02, 0.10],
+      [0.58, 0.04, 0.05, 0.04, 0.08, 0.06, 0.05, 0.10],
+      [0.60, 0.04, 0.06, 0.03, 0.07, 0.05, 0.03, 0.12]
+    ] },
+    { name: '头 4 · 动宾头', desc: '动词「追」的目光直奔宾语「尾巴」——盯「谁对谁做了什么」。', w: [
+      [0.30, 0.05, 0.05, 0.03, 0.25, 0.05, 0.02, 0.25],
+      [0.20, 0.10, 0.15, 0.08, 0.25, 0.04, 0.03, 0.15],
+      [0.15, 0.15, 0.12, 0.08, 0.20, 0.03, 0.02, 0.25],
+      [0.12, 0.18, 0.15, 0.07, 0.20, 0.03, 0.03, 0.22],
+      [0.15, 0.03, 0.05, 0.02, 0.10, 0.05, 0.02, 0.58],
+      [0.20, 0.05, 0.05, 0.03, 0.30, 0.07, 0.05, 0.25],
+      [0.08, 0.03, 0.04, 0.03, 0.20, 0.12, 0.05, 0.45],
+      [0.10, 0.03, 0.05, 0.03, 0.55, 0.05, 0.04, 0.15]
+    ] }
+  ];
+  let hi = 0, qi = 5;
+  const tabs = document.getElementById('mhTabs');
+  const desc = document.getElementById('mhDesc');
+  const stage = root.querySelector('.mh-stage');
+  const svg = document.getElementById('mhSvg');
+  const tokBox = document.getElementById('mhToks');
+  const grid = document.getElementById('mhGrid');
+  if (!tabs || !desc || !stage || !svg || !tokBox || !grid) return;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  HEADS.forEach((h, i) => {
+    const b = document.createElement('button');
+    b.className = 'mh-tab';
+    b.textContent = h.name;
+    b.onclick = () => { hi = i; render(); };
+    tabs.appendChild(b);
+  });
+
+  function drawLines(row) {
+    svg.replaceChildren();
+    const box = stage.getBoundingClientRect();
+    svg.setAttribute('width', box.width);
+    svg.setAttribute('height', box.height);
+    const tops = [...tokBox.children].map(el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - box.left, y: r.top - box.top };
+    });
+    row.forEach((w, j) => {
+      if (j === qi) return;
+      if (w > 0.004) {
+        const p = document.createElementNS(NS, 'path');
+        const a = tops[qi], b = tops[j];
+        const hgt = 24 + Math.min(52, Math.abs(b.x - a.x) * 0.15);
+        p.setAttribute('d', `M ${a.x.toFixed(1)} ${a.y - 4} Q ${((a.x + b.x) / 2).toFixed(1)} ${(a.y - 4 - hgt).toFixed(1)} ${b.x.toFixed(1)} ${b.y - 4}`);
+        p.setAttribute('stroke-width', (0.8 + 8 * w).toFixed(2));
+        p.setAttribute('opacity', (0.12 + 0.88 * w).toFixed(2));
+        p.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(p);
+      }
+    });
+  }
+
+  function renderGrid(h) {
+    grid.replaceChildren();
+    const frag = document.createDocumentFragment();
+    const corner = document.createElement('div');
+    corner.className = 'mh-h';
+    frag.appendChild(corner);
+    TOK.forEach(t => {
+      const d = document.createElement('div');
+      d.className = 'mh-h';
+      d.textContent = t;
+      frag.appendChild(d);
+    });
+    h.w.forEach((row, i) => {
+      const rh = document.createElement('div');
+      rh.className = 'mh-h' + (i === qi ? ' mh-qs' : '');
+      rh.textContent = TOK[i];
+      frag.appendChild(rh);
+      row.forEach((w, j) => {
+        const c = document.createElement('div');
+        c.className = 'mh-cell' + (i === qi ? ' mh-qs' : '');
+        c.textContent = Math.round(w * 100);
+        const a = Math.min(1, w);
+        c.style.backgroundColor = `rgba(99,102,241,${a.toFixed(2)})`;
+        if (a > 0.55) c.style.color = '#fff';
+        c.setAttribute('title', TOK[i] + ' → ' + TOK[j] + '：' + Math.round(w * 100) + '%');
+        frag.appendChild(c);
+      });
+    });
+    grid.appendChild(frag);
+  }
+
+  function render() {
+    const h = HEADS[hi];
+    [...tabs.children].forEach((b, i) => b.classList.toggle('on', i === hi));
+    desc.textContent = h.desc;
+    tokBox.replaceChildren();
+    TOK.forEach((t, j) => {
+      const s = document.createElement('span');
+      s.className = 'mh-tok' + (j === qi ? ' mh-src' : '');
+      s.textContent = t;
+      s.onclick = () => { qi = j; render(); };
+      tokBox.appendChild(s);
+    });
+    const row = h.w[qi];
+    let hot = 0;
+    row.forEach((w, j) => { if (w > row[hot]) hot = j; });
+    tokBox.children[hot].classList.add('mh-hot');
+    drawLines(row);
+    renderGrid(h);
+  }
+
+  window.addEventListener('resize', render);
+  render();
+})();
+
+/* ================= 位置指纹热力图 ================= */
+(() => {
+  const root = document.getElementById('peDemo');
+  if (!root) return;
+  const D = 16, P = 20;
+  const val = (pos, i) => {
+    const k = Math.floor(i / 2);
+    const ang = pos / Math.pow(10000, 2 * k / D);
+    return i % 2 === 0 ? Math.sin(ang) : Math.cos(ang);
+  };
+  const grid = document.getElementById('peGrid');
+  const posIn = document.getElementById('pePos');
+  const posV = document.getElementById('pePosV');
+  const sum = document.getElementById('peSum');
+  const range = document.getElementById('peRange');
+  if (!grid || !posIn || !posV || !sum || !range) return;
+  const cells = [], labs = [];
+  const corner = document.createElement('div');
+  corner.className = 'pe-labc';
+  grid.appendChild(corner);
+  Array.from({ length: D }, (_, i) => {
+    const d = document.createElement('div');
+    d.className = 'pe-h';
+    d.textContent = i;
+    grid.appendChild(d);
+  });
+  Array.from({ length: P }, (_, p) => {
+    const lab = document.createElement('div');
+    lab.className = 'pe-labc';
+    lab.textContent = p;
+    grid.appendChild(lab);
+    labs.push(lab);
+    const row = [];
+    Array.from({ length: D }, (_, i) => {
+      const v = val(p, i);
+      const c = document.createElement('div');
+      c.className = 'pe-cell';
+      c.style.backgroundColor = v >= 0 ? `rgba(37,99,235,${Math.abs(v).toFixed(3)})` : `rgba(234,88,12,${Math.abs(v).toFixed(3)})`;
+      c.setAttribute('title', 'pos ' + p + ' · 维 ' + i + ' ＝ ' + v.toFixed(2));
+      grid.appendChild(c);
+      row.push(c);
+    });
+    cells.push(row);
+  });
+  function render() {
+    const p = +posIn.value;
+    posV.textContent = p;
+    labs.forEach((l, i) => l.classList.toggle('pe-on', i === p));
+    cells.forEach((row, i) => row.forEach(c => c.classList.toggle('pe-on', i === p)));
+    const vals = Array.from({ length: D }, (_, i) => val(p, i));
+    sum.textContent = `位置 ${p} 的指纹：[${vals.map(v => v.toFixed(2)).join(', ')}]`;
+    const c0 = Array.from({ length: P }, (_, q) => val(q, 0));
+    const c15 = Array.from({ length: P }, (_, q) => val(q, 15));
+    const r0 = Math.max(...c0) - Math.min(...c0);
+    const r15 = Math.max(...c15) - Math.min(...c15);
+    range.textContent = `快慢指针的证据：维度 0 在 0～19 里摆动幅度 ≈ ${r0.toFixed(2)}；维度 15 只动了 ≈ ${r15.toFixed(5)}——低维是快秒针，高维是慢时针，组合起来每个位置都独一无二。`;
+  }
+  posIn.addEventListener('input', render);
+  render();
+})();
+</script>
+</body>
+</html>

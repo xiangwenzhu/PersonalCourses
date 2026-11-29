@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 06 · 数学补给：矩阵</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本课定制：矩阵变换台 ---- */
+.mx-svg{width:100%;max-width:560px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.mx-grid{stroke:var(--border);stroke-width:1}
+.mx-axis{stroke:var(--muted);stroke-width:1.5}
+.mx-house{fill:rgba(245,158,11,.28);stroke:#f59e0b;stroke-width:2;stroke-linejoin:round}
+.mx-blabel{font-size:15px;font-weight:700}
+.mx-matrix{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px;font-size:17px;font-weight:600}
+.mx-brack{display:inline-grid;grid-template-columns:auto auto;column-gap:20px;row-gap:2px;padding:6px 12px;border-left:2.5px solid var(--text);border-right:2.5px solid var(--text);border-radius:8px;font-variant-numeric:tabular-nums;justify-items:end}
+.mx-note{font-size:13px;color:var(--muted);font-weight:400}
+.mx-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 20px;margin:12px 0}
+.mx-sliders label{display:flex;align-items:center;gap:10px;font-size:14px}
+.mx-sliders input[type=range]{flex:1;accent-color:var(--primary)}
+.mx-chip{padding:6px 14px;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--text);cursor:pointer;font-size:14px;font-family:inherit;margin:3px 6px 3px 0}
+.mx-chip:hover{border-color:var(--primary);color:var(--primary)}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 6 讲：数学补给②：矩阵</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：谁来加工词向量？">
+      <h2>开场：谁来加工词向量？</h2>
+      <p class="tldr"><b>矩阵</b>（Matrix）= 一张<b>数字表格</b>；<b>矩阵 × 向量</b> = 一组<b>加权求和</b>。矩阵是模型里最重要的「加工机器」。</p>
+
+      <p>第 5 讲的结尾，模型做完了第一步：查表，把「小猫」换成了一个 768 维的词向量。可是——<mark>向量查到了，然后呢？</mark>把词翻译成数字只是原料入库，模型还要靠这些数字一路推理出答案，中间必须有一台又一台「加工机」，把原始向量一步步加工成理解。这台机器是谁？</p>
+      <p>答案是：<mark>矩阵</mark>。现代大模型里几亿、几百亿个参数，几乎全部装在一张张矩阵里；模型的每一层，都在反复做「矩阵 × 向量」这一个动作。好消息是：这台最重要的机器，规则简单到一页纸就能写完——上一讲你刚学会了它的核心零件「点积」。本讲只需要你带上第 4 讲的「清单」直觉，再加一支笔。</p>
+
+      <div class="key">查表拿到词向量只是开始；真正开始「加工理解」，是从矩阵乘向量那一刻起的。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="矩阵是什么：把数字排成表格">
+      <h2>矩阵是什么：把数字排成表格</h2>
+      <p>你其实天天见矩阵。<b>成绩单</b>就是：两行学生、三列科目，每个格子里一个分数；<mark>购物小票</mark>也是：每行「商品 × 单价 × 数量」，整张纸就是一张数字表格。把表格用中括号一框，它就有了学名——矩阵。矩阵里的每个数字都有<b>位置编号</b>：第几行、第几列，像电影票上的「5 排 3 座」，全楼独一无二。</p>
+      <table>
+        <tr><th></th><th>语文</th><th>数学</th><th>英语</th></tr>
+        <tr><td>小猫</td><td>90</td><td>85</td><td>70</td></tr>
+        <tr><td>小狗</td><td>88</td><td>92</td><td>65</td></tr>
+      </table>
+      <p>这张成绩单就是一个 <b>2 × 3 矩阵</b>：2 行 3 列。记法约定是<mark>先说行、再说列</mark>——「2 × 3」读作「二乘三」，千万别倒过来说成 3 × 2。「第 2 行第 1 列」的 88，就是小狗的语文分。矩阵本身没有任何魔法，它只是「把一堆数字排整齐」——排整齐，是为了让接下来的运算有章法可循。</p>
+
+      <div class="analogy">矩阵像一座集体宿舍楼：每个房间（格子）住一个数字，房间号就是「几行几列」。只要报出房间号，就能准确找到那位数字房客。</div>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="矩阵 × 向量：一行算一个数">
+      <h2>矩阵 × 向量：一行算一个数</h2>
+      <p>矩阵怎么加工向量？规则只有一条：<mark>矩阵的每一行，对输入向量做一次加权求和，算出输出的一个数</mark>。加权求和（每个数乘上各自的比重再相加）眼熟吗？对——这正是第 5 讲的<b>点积</b>。拿一个 2 × 2 矩阵乘一个 2 维向量，死盯这个例子：</p>
+      <p style="text-align:center"><code>M = [[2, 0], [1, 3]]　　v = [4, 5]</code></p>
+      <table>
+        <tr><th>输出的第几个数</th><th>用哪一行</th><th>加权求和过程</th><th>结果</th></tr>
+        <tr><td>第 1 个数</td><td>第 1 行 (2, 0)</td><td>2 × 4 + 0 × 5</td><td><b>8</b></td></tr>
+        <tr><td>第 2 个数</td><td>第 2 行 (1, 3)</td><td>1 × 4 + 3 × 5</td><td><b>19</b></td></tr>
+      </table>
+      <p>输出就是 [8, 19]，一个 2 维向量。一句话说穿：<b>矩阵 × 向量 = 把每一行分别与向量做点积，把得数按顺序排成一列</b>。矩阵的每一行就是一份「配方」，规定输入的每个成分各取多少，混出输出的一个数——第 1 行只取 v 的第 1 位（0 × 5 表示第 2 位一点都不要），第 2 行按 1:3 的比例混合两位。</p>
+
+      <div class="warn">常见误区：把对应位置直接相乘就完事（2×4、0×5 各算各的）——错！必须「乘完再把一整行加起来」，一行才算出输出的一个数。</div>
+
+      <div class="key">口诀：<b>一行算一个数，每行都是一次加权求和</b>。这是全课程出场率最高的运算，后面几十讲你会反复见到它。</div>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="3" data-title="矩阵变换台：亲眼看空间变形">
+      <h2>矩阵变换台：亲眼看空间变形</h2>
+      <p>「矩阵 × 向量」还有一幅惊人的几何画面：<b>它把整个平面连网格带图形一起变形</b>。下面这台变换台里住着两支箭头——红色的 î（读「伊」）和蓝色的 ĵ（读「杰」），叫<mark>基向量</mark>：它们是平面的两根「标尺」，原本分别指向 (1, 0) 和 (0, 1)。矩阵 M 的<mark>两列</mark>写的正是这两根标尺被搬去了哪里（第 1 列 = î 的新位置，第 2 列 = ĵ 的新位置），网格和小房子则被同一套规则整体拖动。拖滑块或点预设按钮，亲眼看空间变形。</p>
+
+      <div class="widget" id="mxDemo">
+        <div class="widget-title">矩阵变换台 · 拖滑块看空间变形</div>
+        <svg id="mxSvg" class="mx-svg" viewBox="0 0 560 420">
+          <g id="mxGrid"></g>
+          <polygon id="mxHouse" class="mx-house"></polygon>
+          <g id="mxBasis"></g>
+        </svg>
+        <div class="mx-matrix">M =
+          <span class="mx-brack">
+            <span id="mxVa">1.0</span><span id="mxVc">0.0</span>
+            <span id="mxVb">0.0</span><span id="mxVd">1.0</span>
+          </span>
+          <span class="mx-note">左列 (a, b) = 红箭头 î 的新位置；右列 (c, d) = 蓝箭头 ĵ 的新位置</span>
+        </div>
+        <div class="mx-sliders">
+          <label>a（î 的新 x）<input type="range" id="mxSa" min="-2" max="2" step="0.1" value="1"></label>
+          <label>b（î 的新 y）<input type="range" id="mxSb" min="-2" max="2" step="0.1" value="0"></label>
+          <label>c（ĵ 的新 x）<input type="range" id="mxSc" min="-2" max="2" step="0.1" value="0"></label>
+          <label>d（ĵ 的新 y）<input type="range" id="mxSd" min="-2" max="2" step="0.1" value="1"></label>
+        </div>
+        <div>
+          <button class="mx-chip" data-p="reset">不变</button>
+          <button class="mx-chip" data-p="rot">旋转 90°</button>
+          <button class="mx-chip" data-p="scale">放大 2 倍</button>
+          <button class="mx-chip" data-p="shear">向右剪切</button>
+          <button class="mx-chip" data-p="flat">压扁（第 1 列 × 0）</button>
+        </div>
+      </div>
+
+      <h3>观察点（建议每条都亲手试一次）</h3>
+      <p><b>1.</b> 点「旋转 90°」：两支基向量一起转身，网格和小房子也整整齐齐转了 90°——<mark>旋转不是图形自己在转，是整个空间被拧了一把</mark>。</p>
+      <p><b>2.</b> 点「放大 2 倍」：一切整体拉长一倍，形状不变——<mark>缩放 = 空间被均匀拉伸</mark>，正是第 4 讲「乘 2 只改长度」的空间版。</p>
+      <p><b>3.</b> 点「向右剪切」：房子被推歪，像一摞扑克牌上下错开——<mark>剪切 = 把空间往一侧推斜</mark>，注意两支基向量也各就各位地跟着歪。</p>
+      <p><b>4.</b> 点「压扁（第 1 列 × 0）」：红箭头缩成原点，整个平面塌成一条竖线——原本不同的点被挤到同一个位置，<mark>信息丢了</mark>。模型的矩阵一般不会这样压扁，因为压扁不可逆。</p>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="权重就是旋钮：参数住在矩阵里">
+      <h2>权重就是旋钮：参数住在矩阵里</h2>
+      <p>现在可以郑重回答第 3 讲埋下的问题了——「参数」到底长什么样？<mark>矩阵里的每一个数字，都是一个参数</mark>。把每个数字想成调音台上的一根旋钮（参与加权求和的数字还有个专名：<b>权重</b>，Weight，它决定每个输入成分占多大比重）：训练前旋钮乱设，模型胡言乱语；训练就是自动拧旋钮，让输出越来越像人话——第 16 讲起会讲「怎么拧」，现在只需记住：<mark>参数 = 旋钮 = 矩阵里的数字</mark>。</p>
+      <p>真实模型里，每一层都摆着几个大矩阵，词向量进模型像进流水线：<mark>矩阵 × 向量 → 再矩阵 × 向量 → 再……</mark>反复几十遍，一层层提炼，直到把「小猫」的向量加工成能预测下一个词的答案。那「矩阵 × 矩阵」又是什么？给一句直觉就够：<b>连续做两次变换</b>——第一个矩阵先把空间拧一遍，第二个矩阵接着再拧一遍（乘法规则细节以后要用再学，今天不展开）。</p>
+
+      <div class="analogy">大模型像一条几十层楼的面包流水线：每层楼摆着几台矩阵机器，每台机器里有几百到几千根旋钮。全楼几亿根旋钮一起调到位，面粉（词向量）才能烤成面包（聪明的回答）。</div>
+
+      <div class="key">模型 = 查表（Embedding）+ 一摞矩阵反复做「矩阵 × 向量」+ 最后一步预测。所谓「几亿参数」，就是这几摞矩阵里所有旋钮的总数。</div>
+
+      <div class="tip">小结：矩阵 = 数字表格；矩阵 × 向量 = 每行做一次点积；矩阵里的数字 = 可学习的旋钮。数学补给到此完工，零件全齐了。</div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">1. 一个 2 × 2 的矩阵乘一个 2 维向量，结果是几维的向量？</p>
+        <button class="opt" data-fb="不止一个数——矩阵有 2 行，每行各算出一个数，输出不会只有 1 维。">1 维</button>
+        <button class="opt" data-fb="4 是矩阵里数字的个数。输出的维数 = 矩阵的行数：2 行出 2 个数，不是 4 个。">4 维</button>
+        <button class="opt" data-fb="正确！口诀「一行算一个数」：2 行 → 2 个数 → 2 维向量。输入的维数 = 矩阵列数，输出的维数 = 矩阵行数。">2 维</button>
+        <button class="opt" data-fb="可以确定！维度由矩阵形状决定：几行就出几个数。2 × 2 矩阵乘 2 维向量，输出一定是 2 维。">无法确定</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="0">
+        <p class="q">2. 手算：[[1, 1], [0, 2]] × [3, 2] = ？</p>
+        <button class="opt" data-fb="正确！第 1 行 (1,1)：1×3 + 1×2 = 5；第 2 行 (0,2)：0×3 + 2×2 = 4。输出 [5, 4]。">[5, 4]</button>
+        <button class="opt" data-fb="第 1 行没做加权求和——要算 1×3 + 1×2，两行都要各自「乘完再加」。">[3, 4]</button>
+        <button class="opt" data-fb="顺序反了。第 1 行 (1,1) 算出的是输出的第 1 个数 5，第 2 行 (0,2) 算出 4——行号对应输出的第几位。">[4, 5]</button>
+        <button class="opt" data-fb="第 2 行算错了：0×3 + 2×2 = 4，不是 6——别忘了那个 0 也要「乘」，虽然结果是 0，步骤不能省。">[5, 6]</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">3. 大模型里说的「参数」，指的是什么？</p>
+        <button class="opt" data-fb="那是软件的版本号，跟参数无关——参数是模型内部参与计算的数字。">模型的版本号</button>
+        <button class="opt" data-fb="那是由人选的「设置/超参数」；我们说的参数是模型自己从数据里学出来的数字。">用户设置的温度、语气等选项</button>
+        <button class="opt" data-fb="正确！参数主要是矩阵里那些可学习的数字，像一根根旋钮——训练就是自动把它们拧到位。">矩阵里那些可以学习调整的数字（旋钮）</button>
+        <button class="opt" data-fb="那叫训练数据。数据是用来「调参」的原料，不是参数本身——训练结束后留在模型里的是参数。">模型训练时读过的课文数量</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">4. 为什么说「大模型的本质是一堆矩阵运算」？</p>
+        <button class="opt" data-fb="速度是工程上的额外好处，不是本质原因。本质是：模型的每一层加工恰好都是加权求和这种形式。">因为矩阵运算的速度最快</button>
+        <button class="opt" data-fb="正确！模型每一步加工——换词向量、提炼特征、混上下文——本质都是一组加权求和，而加权求和写整齐了就是矩阵 × 向量。堆叠几十层，就堆出了语言能力。">模型每一步加工都是加权求和，而加权求和就是矩阵 × 向量</button>
+        <button class="opt" data-fb="数学不是为了显得专业——「加权求和」这个动作天然就写成矩阵的形式，矩阵只是它的整齐记法。">因为矩阵让模型看起来很专业</button>
+        <button class="opt" data-fb="恰恰相反——简单是优点：一个简单动作重复几百亿次，就堆出了复杂的智能，不需要更玄乎的零件。">因为别的运算都太简单了</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 7 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <p>零件全部备齐了：token（第 2 讲）、上下文（第 3 讲）、向量（第 4 讲）、词向量与点积（第 5 讲）、矩阵加工（本讲）。下一讲《注意力的直觉》——<mark>全课程的核心正式开始</mark>：模型读一句话时，怎么决定「该重点看哪个词」？答案会把你已经学会的「点积打分」变成整座大厦的发动机，而且你会发现：注意力几乎全是本讲学的这套动作。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>从成绩单或购物小票切入——先让孩子指出「第 2 行第 3 列」是哪个数，位置感就有了；再抛问题「向量进了模型，谁来加工它」，直接进变换台看动画。讲解全程不用出现「线性代数」四个字。</p>
+        <p><b>孩子最常问的问题：</b>「矩阵乘法为什么要这样定义？」——为了「一次算完一组加权求和」：几行配方同时开工，一个动作出整批结果。「几亿根旋钮谁去拧？」——训练自动拧，第 16~18 讲专门讲，现在只需说「模型会自己调」。</p>
+        <p><b>容易卡住的地方：</b>行列记法容易混——反复念「先行后列」，用成绩单实际数几遍。手算矩阵乘向量最常见的错法是「对应位置相乘就完事」——让他把两行各加一遍、与答案核对。变换台里房子被压扁成一条线时，孩子可能以为「坏了」——正好顺势讲「不可逆、信息丢失」，这是很宝贵的一课。</p>
+        <p><b>本讲验收标准：</b>能口算 [[1,1],[0,2]] × [3,2] = [5,4]；能说出「参数 = 矩阵里可学习的数字（旋钮）」；能解释「2×2 矩阵乘 2 维向量得 2 维向量——几行就出几个数」。三条过关，就可以自信地进入核心篇。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-05-embeddings.html">← 第 5 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-07-attention.html">第 7 讲 · 注意力的直觉 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 矩阵变换台 ================= */
+(() => {
+  const svg = document.getElementById('mxSvg');
+  if (!svg) return;
+  const gridG = document.getElementById('mxGrid');
+  const house = document.getElementById('mxHouse');
+  const basisG = document.getElementById('mxBasis');
+  const UNIT = 40, OX = 280, OY = 210;
+  const S = { a: 1, b: 0, c: 0, d: 1 };
+  const HOUSE = [[0,0],[2.6,0],[2.6,1.8],[3.0,1.8],[1.3,3.1],[-0.4,1.8],[0,1.8]];
+  const fmt = v => (Math.round(v * 10) / 10).toFixed(1);
+  const X = p => OX + p[0] * UNIT;
+  const Y = p => OY - p[1] * UNIT;
+  const tx = p => [S.a * p[0] + S.c * p[1], S.b * p[0] + S.d * p[1]];
+  const L = (p, q, cls) => `<line x1="${X(p).toFixed(1)}" y1="${Y(p).toFixed(1)}" x2="${X(q).toFixed(1)}" y2="${Y(q).toFixed(1)}" class="${cls}"/>`;
+
+  function arrow(x1, y1, x2, y2, color) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 1) return '';
+    const ux = dx / len, uy = dy / len;
+    const hx = x2 - ux * 11, hy = y2 - uy * 11;
+    return `<line x1="${x1}" y1="${y1}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${color}" stroke-width="3"/>` +
+      `<polygon points="${x2},${y2} ${(hx - uy * 5.5).toFixed(1)},${(hy + ux * 5.5).toFixed(1)} ${(hx + uy * 5.5).toFixed(1)},${(hy - ux * 5.5).toFixed(1)}" fill="${color}"/>`;
+  }
+
+  function render() {
+    let g = '';
+    for (let k = -6; k <= 6; k++) g += L(tx([k, -5]), tx([k, 5]), k === 0 ? 'mx-axis' : 'mx-grid');
+    for (let k = -5; k <= 5; k++) g += L(tx([-6, k]), tx([6, k]), k === 0 ? 'mx-axis' : 'mx-grid');
+    gridG.innerHTML = g;
+    house.setAttribute('points', HOUSE.map(p => { const q = tx(p); return `${X(q).toFixed(1)},${Y(q).toFixed(1)}`; }).join(' '));
+    const e1 = tx([1, 0]), e2 = tx([0, 1]);
+    let b = arrow(OX, OY, X(e1), Y(e1), '#ef4444') +
+      `<text x="${X(e1) + 9}" y="${Y(e1) - 9}" class="mx-blabel" fill="#ef4444">î</text>`;
+    b += arrow(OX, OY, X(e2), Y(e2), '#3b82f6') +
+      `<text x="${X(e2) + 9}" y="${Y(e2) - 9}" class="mx-blabel" fill="#3b82f6">ĵ</text>`;
+    basisG.innerHTML = b;
+    document.getElementById('mxVa').textContent = fmt(S.a);
+    document.getElementById('mxVc').textContent = fmt(S.c);
+    document.getElementById('mxVb').textContent = fmt(S.b);
+    document.getElementById('mxVd').textContent = fmt(S.d);
+  }
+
+  ['a', 'b', 'c', 'd'].forEach(k => {
+    const el = document.getElementById('mxS' + k);
+    el.addEventListener('input', () => { S[k] = +el.value; render(); });
+  });
+  const PRESETS = { reset: [1,0,0,1], rot: [0,1,-1,0], scale: [2,0,0,2], shear: [1,0,1,1], flat: [0,0,0,1] };
+  document.querySelectorAll('#mxDemo .mx-chip').forEach(ch => ch.addEventListener('click', () => {
+    const p = PRESETS[ch.dataset.p];
+    ['a', 'b', 'c', 'd'].forEach((k, i) => { S[k] = p[i]; document.getElementById('mxS' + k).value = p[i]; });
+    render();
+  }));
+  render();
+})();
+</script>
+</body>
+</html>

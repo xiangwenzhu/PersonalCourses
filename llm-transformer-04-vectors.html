@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 04 · 数学补给：向量</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本课定制：向量画板 ---- */
+.vg{width:100%;max-width:600px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px;touch-action:none}
+.vg-grid{stroke:var(--border);stroke-width:1}
+.vg-axis{stroke:var(--muted);stroke-width:1.5}
+.vg-label{fill:var(--muted);font-size:11px}
+.vg-name{font-size:16px;font-weight:700}
+.vg-handle{stroke:var(--card);stroke-width:2.5;cursor:grab}
+.vg-handle:active{cursor:grabbing}
+.vg-ha{fill:#4f46e5}.vg-hb{fill:#0d9488}
+.vg-ops{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.vg-chip{padding:6px 14px;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--text);cursor:pointer;font-size:14px;font-family:inherit}
+.vg-chip.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:600}
+.vg-read{display:flex;flex-wrap:wrap;gap:8px;min-height:28px}
+.vg-tag{padding:2px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:13.5px;font-weight:700}
+.vg-note{font-size:14px;color:var(--muted);margin:10px 0 0;line-height:1.7}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 4 讲：数学补给①：向量</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：给「意思」装上数字">
+      <h2>开场：给「意思」装上数字</h2>
+      <p class="tldr"><b>向量</b>（Vector）= 一串<b>有序</b>的数字。它是让「意思」变得<b>可以计算</b>的第一步。</p>
+
+      <p>先回收上一讲留下的悬念。第 3 讲我们看到，查表法撞上了两堵墙——表格爆炸、没见过就不会。统计学家的结论是：出路不在「更大的表」，而在<b>学规律</b>。</p>
+      <p>可是「学规律」说起来轻巧。规律是靠<mark>计算</mark>发现的，而计算只认数字。于是问题来了：<mark>「小猫」这个词，怎么参与加减乘除？</mark>它不是数字，没法算——除非，我们先把每个词翻译成一串数字。</p>
+      <p>这门「数学补给课」要做的，就是补上这块最基础的地基。请放心：这是全课程最温柔的数学，只需要「列清单」和「画箭头」两样本事，不需要任何其他基础。30 分钟后，你会亲手拖动箭头，亲眼看见「意思」开始可以被计算。</p>
+
+      <div class="key">计算机不读字，只算数字。要让模型「理解」语言，第一步是把词变成有意义、能计算的数字——这就是向量的任务。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="向量是什么：一份有序的数字清单">
+      <h2>向量是什么：一份有序的数字清单</h2>
+      <p>先给小猫做一份「特征打分清单」：可爱程度打 0.9 分，体型小小的打 0.2 分，毛茸茸打 0.8 分，会不会飞打 0.0 分。把分数按顺序排成一行：</p>
+      <p style="text-align:center"><code>小猫 = [0.9, 0.2, 0.8, 0.0]</code></p>
+      <p>这一串数，就是一个<b>向量</b>。定义只有一句话：<mark>向量 = 一串按固定顺序排列的数字</mark>。清单里的每个位置都有名字：第 1 位是可爱、第 2 位是体型……「按固定顺序」不是小事——如果把「可爱」和「会飞」的分数对调，清单变成 [0.0, 0.2, 0.8, 0.9]，描述的就是一只「不可爱但会飞」的神秘生物，意思全乱了。<b>顺序本身就是信息</b>。</p>
+      <p>向量还有第二个身份。在平面上画一支箭头：从<mark>原点</mark>（出发的那个点 (0,0)）开始，向右走 2 步、向上走 3 步，记作 (2, 3)。<mark>数字清单 (2, 3) 和这支箭头是同一件事的两种说法</mark>——清单告诉你「怎么走」，箭头把它画出来。数字多到四五个时箭头画不出来，但「清单」的说法永远好用。</p>
+
+      <div class="analogy">向量就像给每个词发一张身份证：上面的数字是它的特征画像。身份证的栏目顺序是固定的——「姓名」栏里绝不能填身高，一填错位，整张证就作废了。</div>
+
+      <div class="key">向量 = 数字清单 = 空间里的箭头，是同一回事。接下来 30 分钟你只需要记住一个约定：<b>算的时候当它是清单，想的时候当它是箭头</b>。</div>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="向量画板：拖一拖就懂">
+      <h2>向量画板：拖一拖就懂</h2>
+      <p>向量真正的威力在于<mark>可以计算</mark>。下面这块画板上有两个向量：紫色的是 a（默认 (2, 3)），青色的是 b（默认 (1, 2)）。<b>按住箭头端点的小圆点拖动</b>（手机也能拖），坐标实时更新；再点亮下面的按钮，看看向量的加法、减法和<mark>缩放</mark>（乘一个数把箭头拉长或缩短）长什么样。</p>
+
+      <div class="widget" id="vecDemo">
+        <div class="widget-title">向量画板 · 拖一拖就懂</div>
+        <svg id="vecSvg" class="vg" viewBox="0 0 600 420">
+          <g id="vecGrid"></g>
+          <g id="vecArrows"></g>
+          <circle id="handleA" class="vg-handle vg-ha" r="10"></circle>
+          <circle id="handleB" class="vg-handle vg-hb" r="10"></circle>
+        </svg>
+        <div class="vg-ops">
+          <button class="vg-chip on" data-op="add">显示 a + b</button>
+          <button class="vg-chip" data-op="sub">显示 a − b</button>
+          <button class="vg-chip" data-op="mul2">显示 2a</button>
+          <button class="vg-chip" data-op="half">显示 0.5a</button>
+        </div>
+        <div class="vg-read" id="vecRead"></div>
+        <p class="vg-note">平行四边形法则：点亮 a+b 后，把 b 平移到 a 的头上（首尾相接），a、b 和结果箭头正好拼出一个<b>平行四边形</b>——结果就是那条对角线。</p>
+      </div>
+
+      <h3>观察点（建议每条都亲手试一次）</h3>
+      <p><b>1.</b> 点亮 a+b：橙色虚线箭头，正好等于「a 的头接上 b 的尾巴」所到达的位置——加法就是<mark>首尾相接</mark>，三支箭头拼出一个平行四边形。</p>
+      <p><b>2.</b> 点亮 a−b：它等于「把 b 掉个头，再接回 a 的头上」——<mark>减一个向量 = 加一个方向相反的向量</mark>，这是减法的全部秘密。</p>
+      <p><b>3.</b> 同时点亮 2a 和 0.5a：方向纹丝不动，只有长度在伸长、缩短——<mark>缩放只改长度、不改方向</mark>，乘几就伸缩几倍。</p>
+      <p><b>4.</b> 固定 a 不动，拖着 b 到处跑，盯着 a+b 的箭头：b 指向哪儿，合力就被拽向哪儿。向量运算不再是符号游戏，而是看得见的「移动」。</p>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="3" data-title="从平面到几千维">
+      <h2>从平面到几千维</h2>
+      <p>画板上的向量只有 2 个数。真实大模型给每个词的向量，却有<mark>几百到几千个数</mark>——比如 GPT-2 给每个词一个 768 维向量。「维」就是清单的位数：768 维 = 清单有 768 个数。768 维没法画在纸上，但别慌，高维向量没有任何玄机：<b>本质就是一份更长的清单</b>，从 4 栏扩成 768 栏而已。只是每一栏的名字不再叫「可爱」「体型」，而是模型自己学出来、人类叫不出名字的特征。</p>
+      <p>拿一份 5 维的迷你清单感受一下（数字是示意）：</p>
+      <table>
+        <tr><th>维度</th><th>可爱</th><th>体型</th><th>毛茸茸</th><th>会飞</th><th>是不是家具</th></tr>
+        <tr><td>小猫</td><td>0.9</td><td>0.2</td><td>0.8</td><td>0.0</td><td>0.1</td></tr>
+        <tr><td>小狗</td><td>0.8</td><td>0.3</td><td>0.7</td><td>0.0</td><td>0.1</td></tr>
+      </table>
+      <p>逐列对比：两位几乎全面接近，只在「体型」上略有差别——所以「小猫」和「小狗」意思相近。再看一列「是不是家具」：都是接近 0 的低分，说明它俩在这个维度上同样「不像家具」。规律出来了：<mark>哪几维相同、哪几维不同，正好对应意思的相同与不同</mark>（换成「小猫 vs 冰箱」，那列家具分立刻拉开巨大差距）。而「清单相近」翻译回箭头的说法，就是<mark>箭头方向相近</mark>。</p>
+
+      <div class="warn">高维空间画不出来 ≠ 学不了。模型不需要「看见」空间，它只管对清单里的数字做计算——画图只是给人类准备的理解辅助。</div>
+
+      <div class="tip">小结：意思相近 = 清单相近 = 箭头方向相近。还剩一个关键问题：怎么用一把「尺子」量出两个方向有多相近？这正是下一讲的主角。</div>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">1. 向量最重要的特点是下面哪一个？</p>
+        <button class="opt" data-fb="长度不是关键——两个数的向量照样有用。关键在于每一位数字的含义与排列方式。">数字越多越好</button>
+        <button class="opt" data-fb="正确！第 1 位是可爱、第 2 位是体型……顺序一换，意思全乱。有序是向量的灵魂。">有序：数字的顺序不能乱换</button>
+        <button class="opt" data-fb="真实词向量几百上千维，根本画不出来，但照样是向量——画箭头只是帮助人类理解的手段。">必须能画成看得见的箭头</button>
+        <button class="opt" data-fb="从原点出发只是「箭头画法」的约定。向量的本质是那串有序数字，怎么表示是次要的。">必须从原点 (0,0) 出发</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">2. 向量加法 (2, 3) + (1, 1) = ？</p>
+        <button class="opt" data-fb="不对——第 2 位也要加：3 + 1 = 4。向量加法是对应位置分别相加，两位都不能漏。">(3, 3)</button>
+        <button class="opt" data-fb="也不对——第 1 位同样要加：2 + 1 = 3。加法要把每一位都各自相加。">(2, 4)</button>
+        <button class="opt" data-fb="正确！第 1 位 2+1=3，第 2 位 3+1=4。在画板上，它就是首尾相接后到达的位置——平行四边形的那条对角线。">(3, 4)</button>
+        <button class="opt" data-fb="这是把两位相乘了。向量加法只做加法：对应位置分别相加，不乘不除。">(2, 3)</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">3. 在画板上看 0.5a——把向量乘 0.5，几何上发生了什么？</p>
+        <button class="opt" data-fb="掉头需要乘负数。0.5 是正数，方向纹丝不动，只缩不放。">方向掉头，长度不变</button>
+        <button class="opt" data-fb="正确！缩放只改长度、不改方向——乘 0.5 就是把箭头缩短为原来的一半。在画板里对比 2a 和 0.5a 看得最清楚。">方向不变，长度缩短为原来的一半</button>
+        <button class="opt" data-fb="0.5a 只跟 a 自己有关，跟 b 没有任何关系——缩放是「一个向量的自变」。">变成 b 长度的一半</button>
+        <button class="opt" data-fb="缩放改变的是箭头的长度，不是它的位置——箭头依然从原点出发，只是变短了。">箭头被挪到靠近原点的位置</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="0">
+        <p class="q">4. 为什么表示一个词，不能只用一个编号（比如小猫 = 12 号），而要用一串数（向量）？</p>
+        <button class="opt" data-fb="正确！一个数装不下「可爱、体型、毛茸茸」这么多特征；而且意思相近的词编号可能差得很远——数字关系和意思关系完全对不上。向量让每一位数字都承载一层特征。">一个数装不下多种特征，编号之间也没有「意思近」的规律</button>
+        <button class="opt" data-fb="恰恰相反——一个数更省内存。问题不在省不省，而在它根本表达不了「意思」。">因为一个编号太占内存</button>
+        <button class="opt" data-fb="编号确实绕开了汉字，但这不是问题所在——编号之后，数字与数字之间依然没有「意思」上的关系。">因为计算机不认识汉字</button>
+        <button class="opt" data-fb="编号可以做到不重复。真正的问题是：不重复 ≠ 有关系——12 号和 838 号词义上可能是一对近义词。">因为编号容易重复</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <p>回到开场的问题：「小猫」怎么参与加减乘除？现在有答案了——先把它翻译成向量：算的时候当清单，想的时候当箭头。但两个新问题立刻冒出来：这么好的清单<b>从哪里来</b>（人可填不完 5 万个词的几千个分数）？「方向相近」又该<b>怎么量</b>？下一讲《词向量 Embedding》解决这两个问题：把清单真正用在「意思」上，亲手算一次著名的「国王 − 男人 + 女人 ≈ 女王」。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>别从数学定义切入，从「给同学打分」切入——让孩子给班里某位同学列一份打分清单（幽默感、运动、耐心……），再问「把顺序打乱还认识这份清单吗」。孩子答出「不认识」的瞬间，向量的「有序」就讲完了。全程不需要出现「线性代数」这类吓人的词。</p>
+        <p><b>孩子最常问的问题：</b>「几千维的空间怎么想象？」——不用想象，当成长清单就好，数学家自己也不想象高维。「这些分数是谁打的？」——不是人打的，是训练时模型自己学的，这正是第 19 讲的内容；现在只需要相信「它学出来的分数很好用」。</p>
+        <p><b>容易卡住的地方：</b>「清单」和「箭头」两套说法来回切换容易晕——约定「算的时候当清单、想的时候当箭头」，并且让孩子在画板里亲手验证一次加法，卡点基本就过了。另一处是「维」这个词，第一次出现时务必解释「维 = 清单的位数」。</p>
+        <p><b>本讲验收标准：</b>能用一句话说出向量是什么（一串有序的数字）；能口算 (2,3)+(1,1)=(3,4)；能解释为什么「一个编号」表示不了词的意思。三条都过关，就可以进第 5 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-03-context.html">← 第 3 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-05-embeddings.html">第 5 讲 · 词向量 Embedding →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 向量画板 ================= */
+(() => {
+  const svg = document.getElementById('vecSvg');
+  if (!svg) return;
+  const UNIT = 50, OX = 300, OY = 210;
+  const gridG = document.getElementById('vecGrid');
+  const arrowsG = document.getElementById('vecArrows');
+  const hA = document.getElementById('handleA');
+  const hB = document.getElementById('handleB');
+  const read = document.getElementById('vecRead');
+  let a = [2, 3], b = [1, 2];
+  const OPS = {
+    add:  { calc: (v, w) => [v[0] + w[0], v[1] + w[1]], color: '#f59e0b', name: 'a + b' },
+    sub:  { calc: (v, w) => [v[0] - w[0], v[1] - w[1]], color: '#ec4899', name: 'a − b' },
+    mul2: { calc: v => [2 * v[0], 2 * v[1]],            color: '#8b5cf6', name: '2a' },
+    half: { calc: v => [0.5 * v[0], 0.5 * v[1]],        color: '#64748b', name: '0.5a' }
+  };
+  const active = new Set(['add']);
+  const px = x => OX + x * UNIT;
+  const py = y => OY - y * UNIT;
+  const fmt = v => `(${Math.round(v[0] * 2) / 2}, ${Math.round(v[1] * 2) / 2})`;
+
+  // 网格（一次性）
+  let g = '';
+  for (let x = 0; x <= 600; x += 50) g += `<line x1="${x}" y1="0" x2="${x}" y2="420" class="${x === OX ? 'vg-axis' : 'vg-grid'}"/>`;
+  for (let y = 0; y <= 420; y += 50) g += `<line x1="0" y1="${y}" x2="600" y2="${y}" class="${y === OY ? 'vg-axis' : 'vg-grid'}"/>`;
+  for (let u = -5; u <= 5; u++) if (u) g += `<text x="${px(u) + 3}" y="${OY + 14}" class="vg-label">${u}</text>`;
+  for (let v = -4; v <= 4; v++) if (v) g += `<text x="${OX + 5}" y="${py(v) - 4}" class="vg-label">${v}</text>`;
+  gridG.innerHTML = g;
+
+  function arrow(x1, y1, x2, y2, color, dash, width) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 1) return '';
+    const ux = dx / len, uy = dy / len;
+    const hx = x2 - ux * 10, hy = y2 - uy * 10;
+    return `<line x1="${x1}" y1="${y1}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${color}" stroke-width="${width || 3}"${dash ? ' stroke-dasharray="7 5"' : ''}/>` +
+      `<polygon points="${x2},${y2} ${(hx - uy * 5).toFixed(1)},${(hy + ux * 5).toFixed(1)} ${(hx + uy * 5).toFixed(1)},${(hy - ux * 5).toFixed(1)}" fill="${color}"/>`;
+  }
+
+  function render() {
+    const pa = [px(a[0]), py(a[1])], pb = [px(b[0]), py(b[1])];
+    let s = arrow(OX, OY, pa[0], pa[1], '#4f46e5') + `<text x="${pa[0] + 10}" y="${pa[1] - 10}" class="vg-name" fill="#4f46e5">a</text>`;
+    s += arrow(OX, OY, pb[0], pb[1], '#0d9488') + `<text x="${pb[0] + 10}" y="${pb[1] - 10}" class="vg-name" fill="#0d9488">b</text>`;
+    for (const k of active) {
+      const o = OPS[k], r = o.calc(a, b);
+      s += arrow(OX, OY, px(r[0]), py(r[1]), o.color, true, 2.5);
+    }
+    arrowsG.innerHTML = s;
+    hA.setAttribute('cx', pa[0]); hA.setAttribute('cy', pa[1]);
+    hB.setAttribute('cx', pb[0]); hB.setAttribute('cy', pb[1]);
+    let html = `<span class="vg-tag" style="border-color:#4f46e5;color:#4f46e5">a = ${fmt(a)}</span>` +
+      `<span class="vg-tag" style="border-color:#0d9488;color:#0d9488">b = ${fmt(b)}</span>`;
+    for (const k of active) {
+      const o = OPS[k], r = o.calc(a, b);
+      html += `<span class="vg-tag" style="border-color:${o.color};color:${o.color}">${o.name} = ${fmt(r)}</span>`;
+    }
+    read.innerHTML = html;
+  }
+
+  function drag(handle, set) {
+    handle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+      const move = ev => {
+        const rect = svg.getBoundingClientRect();
+        const sx = (ev.clientX - rect.left) * (600 / rect.width);
+        const sy = (ev.clientY - rect.top) * (420 / rect.height);
+        const vx = Math.max(-5, Math.min(5, Math.round((sx - OX) / UNIT * 2) / 2));
+        const vy = Math.max(-4, Math.min(4, Math.round((OY - sy) / UNIT * 2) / 2));
+        set([vx, vy]);
+        render();
+      };
+      const up = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', up);
+        handle.removeEventListener('pointercancel', up);
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', up);
+      handle.addEventListener('pointercancel', up);
+    });
+  }
+  drag(hA, v => a = v);
+  drag(hB, v => b = v);
+
+  document.querySelectorAll('#vecDemo .vg-chip').forEach(ch => ch.addEventListener('click', () => {
+    const k = ch.dataset.op;
+    if (active.has(k)) { active.delete(k); ch.classList.remove('on'); }
+    else { active.add(k); ch.classList.add('on'); }
+    render();
+  }));
+  render();
+})();
+</script>
+</body>
+</html>

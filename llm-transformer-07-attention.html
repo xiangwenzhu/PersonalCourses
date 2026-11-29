@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 07 · 注意力的直觉</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本课定制：注意力连线剧场 ---- */
+.at-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.at-tab{padding:7px 14px;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--text);cursor:pointer;font-size:14px;font-family:inherit}
+.at-tab:hover{border-color:var(--primary);color:var(--primary)}
+.at-tab.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
+.at-stage{position:relative;padding:112px 6px 6px;overflow:hidden}
+.at-svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.at-svg path{stroke:var(--primary);fill:none}
+.at-toks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.at-tok{padding:6px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);cursor:pointer;user-select:none;font-size:15px;position:relative;z-index:1}
+.at-tok:hover{border-color:var(--primary)}
+.at-src{border-color:var(--primary);background:var(--primary-soft);font-weight:700;box-shadow:0 0 0 2px var(--primary-soft)}
+.at-hot{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.at-info{margin:12px 0 0;font-size:14.5px;color:var(--muted)}
+.at-bars{margin-top:12px}
+.at-row{display:flex;align-items:center;gap:10px;margin:5px 0}
+.at-name{width:96px;flex:none;text-align:right;font-size:14px}
+.at-max .at-name{color:var(--primary);font-weight:700}
+.at-track{flex:1;height:18px;background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.at-fill{display:block;height:100%;background:var(--primary)}
+.at-max .at-fill{background:var(--ok)}
+.at-pct{width:56px;flex:none;font-size:13px;color:var(--muted)}
+.at-note{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 7 讲：注意的直觉：读一个词时该看谁</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：读「它」时，你的眼睛在看谁">
+      <h2>开场：读「它」时，你的眼睛在看谁</h2>
+      <p class="tldr">注意力（Attention）＝读一个词时，按相关度回头「看」句中其他词，把有用的信息<b>按比例拿过来</b>。</p>
+
+      <p>先来一道阅读理解，不许想太久：「<b>小猫追着蝴蝶跑，它玩得满头大汗。</b>」——「它」指的是谁？</p>
+      <p>你几乎脱口而出：小猫。但请慢一秒，回想一下你刚才是<b>怎么</b>知道的：眼睛读到「它」时，往回瞟了一下；脑子里飞快过了一遍句里的词——谁会「玩得满头大汗」？追着跑的小猫有份，被追的蝴蝶八成没这份闲心。<mark>回头看，再挑出相关的词</mark>——两步加起来不到半秒，你就完成了一次人类版的注意力。</p>
+      <p>模型读句子可没这个福利。它一个词一个词地读，读到「它」时，手里只有一个孤零零的编号——第 2 讲说的 token——根本不知道「它」背后站着谁。要让模型也能回头看、也能挑重点，就需要一台新机器。这台机器叫<b>注意力机制</b>，它是接下来第 7～10 讲的主角，也是整台 Transformer 的心脏。</p>
+      <div class="key">注意力回答的问题是：读这个词时，句子里其他每个词，我各该「看」多少？答案是一组 0 到 1 之间的关注度——关注度越高的词，它的信息被拿过来得越多。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="相关性就是注意力：关注度从 0 到 1">
+      <h2>相关性就是注意力：关注度从 0 到 1</h2>
+      <p>人读句子，眼睛会「回看」；模型把这种回看变成明明白白的数字：读每个词时，给句中<b>每个词</b>（包括它自己）打一个 <mark>0 到 1 之间的关注度</mark>。0 表示一眼都不看，1 表示全部目光都给它。关注度越高，那个词的信息对当前词的影响就越大。</p>
+      <p>两件事别忘了。第一，关注度是<b>一组</b>数字，不是一个：读「它」时，要同时给小猫、蝴蝶、追着、跑……每个词各打一个分。第二，<mark>每个词都要做一遍</mark>：读「追」时也要打分（谁在追？追的是谁？），读「满头大汗」时也要打分（谁满头大汗？）——一句话读下来，每个词都对全句完成一次「目光普查」。</p>
+      <p>那相关度怎么算？用第 5 讲那把尺子——点积：两个词向量方向越一致，点积越大，关注度就该越高。本讲先记住这个结论，「打分」的完整流程第 9 讲我们亲手算一遍。先来玩玩看，注意力长什么样：</p>
+
+      <div class="widget" id="atDemo">
+        <div class="widget-title">注意力连线剧场 · 点一个词看它看谁</div>
+        <div class="at-tabs"></div>
+        <div class="at-stage">
+          <svg class="at-svg"></svg>
+          <div class="at-toks"></div>
+        </div>
+        <p class="at-info"></p>
+        <div class="at-bars"></div>
+        <p class="at-note">连线与权重是特意编排的示意数据（每一行合计 100%），帮你看清机制；真实模型里，权重由训练学出，而且每个词都要对全句所有词各算一遍。</p>
+      </div>
+
+      <h3>观察点（建议每条都亲手点一次）</h3>
+      <p><b>1.</b> 例句①点「它」：最粗的线通向「小猫」（关注度 52%）——模型把最多的目光给了指代对象。这就是「它」被看懂的那一刻。</p>
+      <p><b>2.</b> 例句①点「追着」：目光主要落在「小猫」和「蝴蝶」——动词最关心谁在追、追的是谁。</p>
+      <p><b>3.</b> 换到例句②点「小船」：连线偏向「月亮」——比喻句里本体和喻体互相牵引；再点「弯弯」，目光直奔「月亮」——修饰词只关心它修饰的中心语。</p>
+      <p><b>4.</b> 例句③点「拍飞」：目光集中到「小猫」和「毛线球」——动作要找施动者和受动者。最后随便点几个词看看：每个词都会留一点关注度给自己，谁的目光都不是非黑即白。</p>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="图书馆的比喻：Q、K、V 三兄弟">
+      <h2>图书馆的比喻：Q、K、V 三兄弟</h2>
+      <p>关注度从哪里来？先逛一趟图书馆。</p>
+      <div class="analogy">你去图书馆找书，身上带着三样东西：<b>问题</b>——「我想查猫的习性」；每本书的书脊上贴着<b>标签</b>——「猫科动物」「恐龙」「菜谱」；匹配的书翻开还有<b>内容</b>——真正有用的知识。你拿着问题，跟每本书的标签对暗号：标签对得越准，你越会翻开它，那本书的内容对你的影响就越大。</div>
+      <p>注意力就是这场图书馆之旅，三个角色有正式名字，合称 Q、K、V。<b>Query（查询）</b>是你带着的问题——当前词「想找什么信息」；<b>Key（键）</b>是书脊上的标签——每个词向外广播的「我是什么」，专门用来被人对暗号；<b>Value（值）</b>是书里的内容——每个词实际携带、准备交出去的信息。</p>
+      <p>对暗号用的打分器，正是第 5 讲的点积：Q 和 K 方向越一致，点积越大，匹配分越高。妙的是，<mark>每个词同时持有三张牌</mark>——它有自己的 Q（去查询别人），也有自己的 K 和 V（等着被别人查）。所以「每个词都要对全句做一遍注意力」根本不需要谁下命令：全员互查，自动成立。</p>
+      <div class="key">注意力的全部原料：Q（我在找什么）、K（我是什么标签）、V（我有什么货）；匹配分 ＝ Q 和 K 的点积。还差最后一道工序——把分数变成关注度比例，这台机器叫 softmax，下一讲登场。</div>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="注意力 = 一场加权平均">
+      <h2>注意力 = 一场加权平均</h2>
+      <p>关注度算好之后，拿它做什么？答案是<b>按比例取货</b>。回到剧场例句①的「它」：它对全句的关注度大约是——小猫 52%、蝴蝶 12%、追着 10%、玩得 8%……（还记得吗，这是示意数据）。现在，把每个词的信息 Value 按这个比例兑在一起：</p>
+      <p><code>新的「它」 ≈ 0.52×V(小猫) ＋ 0.12×V(蝴蝶) ＋ 0.10×V(追着) ＋ …</code></p>
+      <p>这种「按比例兑在一起」的算法叫<mark>加权平均</mark>：权重就是关注度，谁的权重高，兑进去的份额就多。兑完之后，原本孤零零的「它」，新表示里就掺进了大半「小猫」的成分——指代消解，就在这一杯混合饮料里完成了。往后不管模型要理解「它」还是要用「它」，用的都是这杯掺好的饮料。</p>
+      <p>细心的你也许已经发现一个漏洞：匹配分是任意数——可能是 3.2，可能是 1.1，甚至可能是 −0.4——而关注度必须是「加起来等于 1 的比例」。中间这道「把分数变成比例」的工序，要交给一台专门的机器：<b>softmax</b>。它就是下一讲的主角。本讲只需要记住流水线的形状：<mark>匹配分 → softmax → 关注度比例 → 加权平均</mark>。</p>
+      <div class="tip">小结：注意力一步 ＝ 对暗号打分（Q·K 点积）→ 分数变比例（softmax，下一讲）→ 按比例取货（加权平均 V）。</div>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="回收第 3 讲：一张会看情况的「活表」">
+      <h2>回收第 3 讲：一张会看情况的「活表」</h2>
+      <p>第 3 讲我们送走了查表法：表格爆炸、没见过就不会。现在把注意力放到老朋友旁边对比，你会发现它像一张<mark>会看情况、学出来的活表</mark>：</p>
+      <table>
+        <tr><th></th><th>N-gram 查表</th><th>注意力</th></tr>
+        <tr><td>表的内容</td><td>提前统计好，写死在表里</td><td>现场算——每读一句算一次</td></tr>
+        <tr><td>查询范围</td><td>固定只看前 n−1 个词</td><td>全句每个词都参与，距离不限</td></tr>
+        <tr><td>查询者与被查者</td><td>上文只能被查，不能反查</td><td>每个词既是查询者，也是被查者</td></tr>
+        <tr><td>取回方式</td><td>整条搬走</td><td>按相关度、按比例取</td></tr>
+      </table>
+      <p>回收开场的问题：「它」指谁？模型不需要背过这句话——它现场计算「它」对全句的关注度，发现「小猫」的匹配分最高，于是新的「它」里大半是「小猫」的成分。换任何一句没见过的话，同一套流程照跑不误。第 3 讲留下的那句「学规律，不背搭配」，到这一讲终于有了第一个具体的机器。</p>
+      <div class="warn">剧场里的连线与百分比都是示意数据。真实的注意力权重<b>没有人编排</b>——Q、K、V 怎么变出来、谁和谁匹配分高，全部是模型在海量文本上训练时自己学出来的参数。「学出来」这三个字怎么落地，第 9 讲看零件，第 16 讲看原理。</div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">1. 还是开场那句「小猫追着蝴蝶跑，它玩得满头大汗」。读「它」时，按本讲的机制，谁的匹配分（Q·K 点积）应该最高？</p>
+        <button class="opt" data-fb="「蝴蝶」是被追的一方，通常不会『玩得满头大汗』；「它」和「蝴蝶」的语义关联比不上「小猫」。">蝴蝶</button>
+        <button class="opt" data-fb="「满头大汗」是「它」自己的状态描述，不是「它」指向的对象——修饰成分不抢指代的戏。">满头大汗</button>
+        <button class="opt" data-fb="正确！「它」的查询和「小猫」的标签最对得上——追着跑、会玩累的都是小猫，所以关注度最高，新的「它」里大半是小猫的成分。">小猫</button>
+        <button class="opt" data-fb="「追着」是动作，而「它」做的是「玩」；动词不是这个代词的指代对象。">追着</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">2. 图书馆比喻里，Q、K、V 分别对应什么？</p>
+        <button class="opt" data-fb="位置对调了：Q 是你带着的『问题』，K 才是书脊上的『标签』。">Q＝书脊标签，K＝问题，V＝内容</button>
+        <button class="opt" data-fb="正确！Q（查询）是你带着的问题——想找什么；K（键）是书脊标签——用来被对暗号；V（值）是书里的内容——真正交出去的信息。">Q＝问题，K＝标签，V＝内容</button>
+        <button class="opt" data-fb="K 和 V 调换了：标签（K）只负责『被找到』，书里的内容（V）才负责『被拿走』，两个分工不同。">Q＝问题，K＝内容，V＝标签</button>
+        <button class="opt" data-fb="全乱了——查询者带的是问题（Q），不是内容；内容（V）是被查的那一方交出来的。">Q＝内容，K＝标签，V＝问题</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">3. 下列哪一项说的是注意力权重（关注度）的性质？</p>
+        <button class="opt" data-fb="权重不能是负数——它表示『看多少』，负数没有意义；讨厌与否不是注意力管的事。">可以是负数，负的表示讨厌</button>
+        <button class="opt" data-fb="正确！每个权重都不小于 0，总和恰好等于 1——这保证它是一组『份额』，可以跨句子通用。这份保证由下一讲的 softmax 实现。">每个都不小于 0，而且总和等于 1</button>
+        <button class="opt" data-fb="总和为 1 和非负缺一不可——只约束总和、不管正负的话，『负份额』会把整杯混合饮料搅乱。">总和等于 1 就行，正负无所谓</button>
+        <button class="opt" data-fb="没有任何限制的话，权重就成了一堆任意数，没法当『比例』用——正是为了当比例，才需要 softmax。">没有任何限制，想是几就是几</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">4. 和第 3 讲的 N-gram 查表法相比，注意力最本质的区别是什么？</p>
+        <button class="opt" data-fb="注意力恰恰不需要更大的表——它是现场计算，不是把搭配存进表格；『更大』是查表法的老路。">表更大、存的词更多</button>
+        <button class="opt" data-fb="速度不是重点——注意力要两两算匹配分，单看一步反而更费计算；换来的是质的提升。">查表速度更快了</button>
+        <button class="opt" data-fb="正确！权重是现场按相关度算出来的『活表』：每个词既是查询者也是被查者，取信息还是按比例取——这三点是查表法完全没有的。">权重现场算、人人可查被查、按比例取信息</button>
+        <button class="opt" data-fb="恰恰相反——注意力就建立在词向量上：Q、K、V 全是向量，点积打分全靠它们（第 5 讲的尺子）。">注意力不需要向量</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 7 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <h3>下一讲</h3>
+      <p>本讲留了一个尾巴：匹配分是 3.2、1.1、−0.4 这样的任意数，怎么变成加起来等于 1 的关注度？答案是一台叫 <b>softmax</b> 的「分数变比例」机器——<b>第 8 讲《数学补给③：Softmax》</b>。放心，它和前两次数学补给一样温柔：只需要「指数」一个新工具，配一个能拖动滑杆的调音台实验，手算一次就懂。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>让孩子先读开场例句并回答「它指谁」，答对后立刻追问一句『你是怎么知道的？』——逼他把「回头看、找相关的词」说出来，再告诉他：模型读字是一个一个来的，它也需要这一步，今天就是要给它装上。这个「人和模型对照」的开场是全讲最省力的抓手。</p>
+        <p><b>孩子最常问的问题：</b>「关注度是不是人写死的？」——不是，剧场里的数字只是示意，真实权重是训练学出来的（可以反问：模型要学几亿句话，你写得过来吗）。另一个常问：「每个词都要对全句算一遍，计算量会不会爆炸？」——会，句长翻倍、计算量约翻四倍（平方级），这正是后面讲算力与上下文长度限制的伏笔，先埋着别展开。</p>
+        <p><b>容易卡住的地方：</b>Q、K、V 为什么拆成三份——用图书馆比喻反复对号入座：问题、标签、内容，缺一不可。可以补一刀：如果每个词直接拿自己当问题、标签、内容，那它和自己最像、永远最关注自己，句子就读死了；拆成三份、各自学各自的变换，才查得动别人。</p>
+        <p><b>本讲验收标准：</b>能不看屏幕说出注意力三原料 Q/K/V 各是什么；能用「关注度」解释「它」为什么指小猫；能说出「权重来自点积匹配、是训练学出来的」。三条过关即可进第 8 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-06-matrices.html">← 第 6 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-08-softmax.html">第 8 讲 · 数学补给③：Softmax →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 注意力连线剧场 ================= */
+(() => {
+  const root = document.getElementById('atDemo');
+  if (!root) return;
+  // 示意权重：人工编排、每行合计 1.00，方便看清机制；真实模型的权重由训练学出
+  const DATA = [
+    { name: '① 指代 · 它指谁', def: 4, toks: ['小猫', '追着', '蝴蝶', '跑', '它', '玩得', '满头大汗'], w: [
+      [0.30, 0.25, 0.20, 0.15, 0.02, 0.04, 0.04],
+      [0.30, 0.12, 0.40, 0.10, 0.02, 0.03, 0.03],
+      [0.20, 0.35, 0.15, 0.20, 0.03, 0.04, 0.03],
+      [0.25, 0.30, 0.30, 0.05, 0.02, 0.04, 0.04],
+      [0.52, 0.10, 0.12, 0.10, 0.04, 0.08, 0.04],
+      [0.35, 0.05, 0.10, 0.15, 0.20, 0.05, 0.10],
+      [0.30, 0.05, 0.08, 0.12, 0.25, 0.15, 0.05]
+    ] },
+    { name: '② 修饰 · 弯弯的月亮', def: 5, toks: ['弯弯', '的', '月亮', '像', '一只', '小船'], w: [
+      [0.15, 0.20, 0.50, 0.08, 0.04, 0.03],
+      [0.45, 0.05, 0.40, 0.05, 0.02, 0.03],
+      [0.40, 0.15, 0.10, 0.15, 0.08, 0.12],
+      [0.12, 0.03, 0.40, 0.05, 0.15, 0.25],
+      [0.05, 0.03, 0.20, 0.12, 0.05, 0.55],
+      [0.15, 0.05, 0.45, 0.10, 0.10, 0.15]
+    ] },
+    { name: '③ 动宾 · 拍飞毛线球', def: 3, toks: ['小猫', '把', '毛线球', '拍飞', '了'], w: [
+      [0.20, 0.10, 0.50, 0.15, 0.05],
+      [0.40, 0.05, 0.40, 0.10, 0.05],
+      [0.30, 0.15, 0.10, 0.40, 0.05],
+      [0.40, 0.08, 0.42, 0.05, 0.05],
+      [0.20, 0.05, 0.35, 0.35, 0.05]
+    ] }
+  ];
+  const tabBox = root.querySelector('.at-tabs');
+  const stage = root.querySelector('.at-stage');
+  const svg = root.querySelector('.at-svg');
+  const tokBox = root.querySelector('.at-toks');
+  const info = root.querySelector('.at-info');
+  const barBox = root.querySelector('.at-bars');
+  const NS = 'http://www.w3.org/2000/svg';
+  const pct = w => parseFloat((w * 100).toFixed(1)) + '%';
+  let si = 0, qi = DATA[0].def;
+
+  DATA.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'at-tab';
+    b.textContent = d.name;
+    b.onclick = () => { si = i; qi = d.def; render(); };
+    tabBox.appendChild(b);
+  });
+
+  function draw(d, row) {
+    svg.replaceChildren();
+    const box = stage.getBoundingClientRect();
+    svg.setAttribute('width', box.width);
+    svg.setAttribute('height', box.height);
+    const tops = [...tokBox.children].map(el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - box.left, y: r.top - box.top };
+    });
+    row.forEach((w, j) => {
+      if (j === qi) return;
+      if (w > 0.004) {
+        const p = document.createElementNS(NS, 'path');
+        const a = tops[qi], b = tops[j];
+        const h = 26 + Math.min(58, Math.abs(b.x - a.x) * 0.16);
+        p.setAttribute('d', `M ${a.x.toFixed(1)} ${a.y - 4} Q ${((a.x + b.x) / 2).toFixed(1)} ${(a.y - 4 - h).toFixed(1)} ${b.x.toFixed(1)} ${b.y - 4}`);
+        p.setAttribute('stroke-width', (0.8 + 9 * w).toFixed(2));
+        p.setAttribute('opacity', (0.12 + 0.88 * w).toFixed(2));
+        p.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(p);
+      }
+    });
+  }
+
+  function render() {
+    const d = DATA[si];
+    [...tabBox.children].forEach((b, i) => b.classList.toggle('on', i === si));
+    tokBox.replaceChildren();
+    d.toks.forEach((t, j) => {
+      const s = document.createElement('span');
+      s.className = 'at-tok' + (j === qi ? ' at-src' : '');
+      s.textContent = t;
+      s.onclick = () => { qi = j; render(); };
+      tokBox.appendChild(s);
+    });
+    const row = d.w[qi];
+    let hot = 0;
+    row.forEach((w, j) => { if (w > row[hot]) hot = j; });
+    tokBox.children[hot].classList.add('at-hot');
+    draw(d, row);
+    barBox.replaceChildren();
+    row.forEach((w, j) => {
+      const r = document.createElement('div');
+      r.className = 'at-row' + (j === hot ? ' at-max' : '');
+      r.innerHTML = `<span class="at-name">${d.toks[j]}${j === qi ? '（自己）' : ''}</span>` +
+        `<span class="at-track"><span class="at-fill" style="width:${(w * 100).toFixed(1)}%"></span></span>` +
+        `<span class="at-pct">${pct(w)}</span>`;
+      barBox.appendChild(r);
+    });
+    const sum = row.reduce((a, b) => a + b, 0);
+    info.textContent = `现在读「${d.toks[qi]}」：它把 ${pct(row[hot])} 的目光给了「${d.toks[hot]}」；全句关注度合计 ${pct(sum)}，正好 100%。`;
+  }
+
+  window.addEventListener('resize', render);
+  render();
+})();
+</script>
+</body>
+</html>

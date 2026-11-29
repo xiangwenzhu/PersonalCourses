@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型与 Transformer 05 · 词向量 Embedding</title>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--warn:#f59e0b;
+  --radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;
+  --primary:#818cf8;--primary-soft:#1e1b4b;--ok-soft:#14321f;--bad-soft:#3b1414;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .3s}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:57px;align-self:flex-start;width:270px;height:calc(100vh - 57px);overflow:auto;padding:20px 12px;border-right:1px solid var(--border)}
+nav.toc a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+nav.toc a:hover{background:var(--primary-soft)}
+nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}
+nav.toc .lv-head{font-size:12px;color:var(--muted);margin:14px 10px 4px;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+@media(max-width:860px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 16px 80px}}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 36px;margin-bottom:28px;max-width:860px;margin-inline:auto}
+body[data-mode="paged"] .chapter{display:none}
+body[data-mode="paged"] .chapter.current{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chapter h2{margin:.2em 0 .6em;font-size:26px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600}
+.badge.l1{background:var(--l1)}.badge.l2{background:var(--l2)}.badge.l3{background:var(--l3)}.badge.l4{background:var(--l4)}
+.tldr{font-size:17px;padding:12px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:12px 0 20px}
+.pager{display:none;justify-content:space-between;max-width:860px;margin:0 auto}
+body[data-mode="paged"] .pager{display:flex}
+.pager button{padding:10px 20px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:15px;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+.key,.analogy,.warn,.tip{padding:14px 18px;border-radius:12px;margin:16px 0}
+.key{background:var(--primary-soft);border:1px solid var(--primary)}
+.key::before{content:"💡 要点  ";font-weight:700}
+.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}
+.analogy::before{content:"🧩 打个比方  ";font-weight:700}
+[data-theme="dark"] .analogy{background:#3a3414;color:#f1eec2}
+.warn{background:var(--bad-soft);border:1px solid var(--bad)}
+.warn::before{content:"⚠️ 常见误区  ";font-weight:700}
+.tip{background:var(--ok-soft);border:1px solid var(--ok)}
+.tip::before{content:"✅ 小结  ";font-weight:700}
+mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:4px}
+[data-theme="dark"] mark{background:#6b5d1f}
+code{background:var(--primary-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--primary-soft)}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.widget-title{font-weight:700;margin-bottom:10px}
+.widget-title::before{content:"🎮 ";}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:15px;font-family:inherit}
+.quiz .opt:hover:not(:disabled){border-color:var(--primary)}
+.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+details.reveal{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:8px 14px;border-radius:99px;font-size:14px}
+.series-link{max-width:860px;margin:0 auto;text-align:center;font-size:14px;color:var(--muted);padding:0 16px 40px}
+.series-link a{color:var(--primary);font-weight:600;text-decoration:none}
+.series-link a:hover{text-decoration:underline}
+.series-link .dim{color:var(--muted)}
+/* ---- 本课定制：词义地图 & 类比计算器 ---- */
+.map-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.map-svg{flex:1 1 340px;min-width:280px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.map-dot{cursor:pointer}
+.map-word{font-size:13px;font-weight:600;pointer-events:none}
+.map-word-on{font-size:15px}
+.map-dist{fill:var(--muted);font-size:10.5px}
+.map-panel{flex:0 0 220px;align-self:flex-start;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;min-height:150px}
+.map-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.map-n{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.map-hint{color:var(--muted);font-size:13.5px;line-height:1.6}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin:8px 0 10px}
+.map-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.an-svg{width:100%;max-width:560px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.an-grid{stroke:var(--border);stroke-width:1}
+.an-axis{stroke:var(--muted);stroke-width:1.5}
+.an-name{font-size:14px;font-weight:700}
+.an-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.an-ctrl label{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.an-ctrl select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:14px;font-family:inherit}
+.an-btn{padding:7px 18px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+.an-formula{padding:10px 14px;border-radius:10px;background:var(--primary-soft);margin:10px 0;font-size:14.5px}
+.an-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.an-word{width:130px;font-weight:600;text-align:right;flex:none;font-size:15px}
+.an-row.an-first .an-word{color:var(--ok);font-weight:700}
+.an-track{flex:1;height:20px;background:var(--bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.an-fill{display:block;height:100%;background:#f472b6}
+.an-num{width:56px;font-size:13px;color:var(--muted);flex:none}
+.an-hint{color:var(--muted);font-size:13.5px;margin:8px 0 0;line-height:1.7}
+</style>
+</head>
+<body data-mode="paged">
+
+<header class="topbar">
+  <button id="tocBtn" aria-label="目录">☰</button>
+  <h1>大模型与 Transformer · 第 5 讲：词向量 Embedding</h1>
+  <button id="modeBtn">切换为长页</button>
+  <button id="themeBtn" aria-label="切换主题">🌓</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc"></nav>
+  <main id="main">
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="开场：怎么让「意思近」变成「数字近」">
+      <h2>开场：怎么让「意思近」变成「数字近」</h2>
+      <p class="tldr"><b>词向量</b>把每个词放进一张「意思地图」——意思相近的词，在地图上<b>挨得近</b>；<b>Embedding</b>（词嵌入）本质上就是<mark>查一张向量表</mark>。</p>
+
+      <p>先抛一个扎心的问题。「小猫」和「小狗」，意思近得像一家人；可如果按字典顺序给词编号——小猫 = 12 号、小狗 = 838 号——12 和 838 在数轴上隔得老远，两个数字之间<b>毫无关系</b>。也就是说：<mark>编号方案里，数字关系和意思关系完全对不上</mark>。更糟的是，一个编号只有孤零零一个数，装不下上一讲那份「可爱、体型、毛茸茸」的特征清单。</p>
+      <p>这一讲就来换一套数字方案：给每个词发一份「清单地址」，让意思近的词在数字世界里也住得近。接下来 30 分钟，你会逛一张词义地图、学会一把叫「点积」的尺子，再亲手算一次曾经轰动 AI 界的「国王 − 男人 + 女人 ≈ 女王」。</p>
+
+      <div class="key">编号方案输在：数字关系 ≠ 意思关系。词向量的使命，就是让「意思近」变成「数字近」。</div>
+    </section>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="意思地图：谁和谁住得近">
+      <h2>意思地图：谁和谁住得近</h2>
+      <p>想象一张二维地图，每个词是一枚图钉：<mark>动物区的图钉扎在一起，水果区扎在一起，动作区也扎在一起</mark>。「小猫」和「小狗」是邻居，「苹果」和「香蕉」是邻居，但「小猫」和「香蕉」隔着大半个地图。这张「意思地图」的承诺只有一条：<b>意思近 = 距离近</b>。</p>
+      <p>真实模型的地图是几百维的，画不出来；下面这张是把真实词向量<mark>降维</mark>（压缩到 2 维以便画图的示意手法）后的样子——坐标数字是示意，但「物以类聚」的格局是真实的。</p>
+
+      <div class="widget" id="mapDemo">
+        <div class="widget-title">词义地图 · 谁和谁住得近</div>
+        <div class="map-legend">
+          <span><i style="background:#4f46e5"></i>动物</span>
+          <span><i style="background:#f59e0b"></i>水果</span>
+          <span><i style="background:#16a34a"></i>动作</span>
+          <span><i style="background:#ec4899"></i>人物</span>
+        </div>
+        <div class="map-wrap">
+          <svg id="mapSvg" class="map-svg" viewBox="0 0 600 400">
+            <g id="mapLinks"></g>
+            <g id="mapDots"></g>
+          </svg>
+          <div class="map-panel" id="mapPanel"></div>
+        </div>
+        <p class="map-hint">鼠标悬停在任何图钉上会浮出词名；点一下选中它，地图会画出它与最近 3 个邻居的连线并标注距离，右侧列出邻居清单。再点一次取消选中。</p>
+      </div>
+
+      <h3>观察点（建议每条都亲手试一次）</h3>
+      <p><b>1.</b> 点「小猫」：最近 3 个邻居是小狗、奶牛、老虎——<mark>全是动物</mark>。同一种意思住同一个片区，这就是「物以类聚」。</p>
+      <p><b>2.</b> 点「国王」：最近的是女王（距离 1.00），其次是女人、男人——整片人物区挤在它周围。多换几个词点一点，你会发现：不管点谁，邻居几乎都来自同一个片区。</p>
+      <p><b>3.</b> 跨区试探：点「西瓜」——最近的永远是苹果、香蕉；离它最近的动物也在 6 开外。<mark>片区之间隔着大半个地图</mark>：远亲不如近邻。</p>
+
+      <div class="tip">小结：词向量就是词的「地图坐标」。接下来要解决的问题是——两个坐标离得近不近，怎么用一把尺子量出来？</div>
+    </section>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <section class="chapter" data-level="3" data-title="点积：给「方向相近」打分">
+      <h2>点积：给「方向相近」打分</h2>
+      <p>地图上的距离好理解，但大模型内部真正常用的尺子是另一把更好算的——<b>点积</b>（Dot Product，符号「·」：两个向量「点」一下，得到一个数）。规则一句话：<mark>对应位置相乘，再把乘积全部加起来</mark>。</p>
+      <p>手算一遍。设 a = [0.8, 0.6]，b = [0.4, 0.3]，那么 a · b = ？</p>
+      <table>
+        <tr><th>步骤</th><th>计算</th><th>结果</th></tr>
+        <tr><td>第 1 对相乘</td><td>0.8 × 0.4</td><td>0.32</td></tr>
+        <tr><td>第 2 对相乘</td><td>0.6 × 0.3</td><td>0.18</td></tr>
+        <tr><td>全部加起来</td><td>0.32 + 0.18</td><td><b>0.50</b></td></tr>
+      </table>
+      <p>就这么简单：乘一乘、加一加。妙处在几何含义。把 a、b 画成两支从原点出发的箭头：<mark>方向越一致，点积越大；方向垂直，点积恰好是 0；方向相反，点积是负数</mark>。比如 [1, 0] · [0, 1] = 1×0 + 0×1 = 0——一横一竖完全错开，各自的数都乘到了对方手里的 0 上，什么都剩不下。所以点积像一场「步调测试」：步调越一致，得分越高。</p>
+
+      <div class="analogy">点积像给两位舞者打配合分：动作一致（方向相同）拿高分，各跳各的（垂直）零分，互相拆台（方向相反）负分。</div>
+
+      <div class="key">点积 = 对应相乘再相加 = 「方向有多一致」的分数。埋个伏笔：第 7 讲的注意力机制，给每个词「打分挑重点」用的正是这把尺子。</div>
+    </section>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <section class="chapter" data-level="3" data-title="类比计算器：国王 − 男人 + 女人 ≈ ？">
+      <h2>类比计算器：国王 − 男人 + 女人 ≈ ？</h2>
+      <p>有了「意思地图」和「点积」两件工具，就能玩一个 2013 年 Google 的 word2vec 团队发现、曾经轰动 AI 界的游戏。思路是：如果「男性 → 女性」相当于在地图上往某个方向走一步，那么从「国王」出发往同样的方向走一步，就应该正好落在「女王」家门口。用向量写出来：<mark>国王 − 男人 + 女人 ≈ 女王</mark>——减去「男人」、补上「女人」，等于给词做了一次「性别替换」。</p>
+
+      <div class="widget" id="anaDemo">
+        <div class="widget-title">类比计算器 · 国王 − 男人 + 女人 ≈ ？</div>
+        <div class="an-ctrl">
+          <label>选一组类比：
+            <select id="anaSel">
+              <option value="0">国王 − 男人 + 女人 ≈ ？</option>
+              <option value="1">妈妈 − 爸爸 + 儿子 ≈ ？</option>
+              <option value="2">男人 − 女人 + 女王 ≈ ？</option>
+            </select>
+          </label>
+          <button class="an-btn" id="anaBtn">计算</button>
+        </div>
+        <svg id="anaSvg" class="an-svg" viewBox="0 0 560 400">
+          <g id="anaGrid"></g>
+          <circle cx="280" cy="200" r="3.5" fill="var(--muted)"></circle>
+          <g id="anaArrows"></g>
+        </svg>
+        <div class="an-formula" id="anaFormula"></div>
+        <div id="anaBars"></div>
+        <p class="an-hint">图上三支实线箭头是参与运算的词向量（a、b、c），粉色虚线是算出的结果向量 a−b+c。计算器用点积给全部 10 个词打分排名（分数 = 结果 · 该词向量），第一名就是它猜的答案。所有数字由页面实时算出，不是写死的。</p>
+      </div>
+
+      <div class="warn">类比计算不是魔法：在真实模型里它只是「大多数时候近似成立」，偶尔也会翻车。但重点是——<b>「性别」这种抽象关系，居然真的在向量空间里变成了一个稳定的方向</b>。这说明模型学到的不只是一个个词，还有词与词之间的关系。</div>
+    </section>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="Embedding 就是查一张学出来的表">
+      <h2>Embedding 就是查一张学出来的表</h2>
+      <p>现在可以给 Embedding 一个朴素定义了：<mark>词向量表</mark>——词表里每个 token（第 2 讲讲过：文字被切成的最小单位）对应一行向量；模型看到「小猫」，第一步就是查表，把这三个字换成它那一行向量。就这么简单？就这么简单。注意一个耐人寻味的对照：第 3 讲的查表法死在「查下一词的概率」上；而这里的查表只是整个流程的第一步、查的是<b>词向量</b>——查完还要加工（下一讲的矩阵加工机马上登场）。</p>
+      <p>那这张表是谁填的？<b>没有人填，是训练学出来的</b>。训练开始前，表里全是随机数字，每个词的「地址」乱七八糟；随着模型在海量文本上反复预测、纠错，意思近的词被一点点挪到同一片区——第 3 讲说的「把规律存进参数」，就是从这张表开始的。<mark>参数</mark>（Parameter）= 模型内部可以被训练调整的数字。</p>
+      <table>
+        <tr><th>项目</th><th>数字</th></tr>
+        <tr><td>GPT-2 词表大小</td><td>50257 个 token</td></tr>
+        <tr><td>每个词向量的维数</td><td>768</td></tr>
+        <tr><td>表里数字总数</td><td>50257 × 768 ≈ <b>3860 万</b>（精确值 38,597,376）</td></tr>
+        <tr><td>换算</td><td>约 0.39 亿个参数——仅这一张表，就占 GPT-2 全部参数的约三成</td></tr>
+      </table>
+
+      <div class="key">Embedding = 查一张会学习的表。它回收了「查表」这个老动作，但查到的是向量，而且表本身就是几千万个可学习的参数——「意思地图」就是这样一层层挪出来的。</div>
+    </section>
+
+    <!-- ==================== 第 6 章 ==================== -->
+    <section class="chapter" data-level="2" data-title="测验：概念把关">
+      <h2>测验：概念把关</h2>
+      <p>4 道题，即时反馈。</p>
+
+      <div class="widget quiz" data-answer="3">
+        <p class="q">1. 手算点积：[1, 2] · [3, 4] = ？</p>
+        <button class="opt" data-fb="只算了 1×3，把第 2 对忘了。点积要把每对乘积都算出来，再加在一起。">3</button>
+        <button class="opt" data-fb="这是错位相乘（1×4 + 2×3=10）的结果。点积必须对应位置相乘：第 1 位乘第 1 位，第 2 位乘第 2 位，不能交叉。">10</button>
+        <button class="opt" data-fb="这是先把两位各自加起来再相乘（(1+2)×(3+4)=21）——点积不是这么算的，顺序是「先乘后加」。">21</button>
+        <button class="opt" data-fb="正确！1×3 + 2×4 = 3 + 8 = 11。乘一乘、加一加，点积就是这么朴实无华。">11</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="0">
+        <p class="q">2. 为什么「小猫 = 12 号、小狗 = 838 号」的编号方案不好？</p>
+        <button class="opt" data-fb="正确！一个数装不下多种特征；而且意思近的词编号可能差得很远——数字上毫无关系，模型没法从编号里读出「小猫和小狗是一家人」。">编号装不下特征，意思近的词编号未必近，数字关系和意思关系对不上</button>
+        <button class="opt" data-fb="12 和 838 一点都不大，存起来毫无压力。问题不在大小，而在编号之间没有「意思」上的关系。">数字太大了，计算机存不下</button>
+        <button class="opt" data-fb="编号当然能加减，但加出来的数没有含义——12 + 838 = 850 不对应任何词的意思，这种运算毫无用处。">编号不能做加法运算</button>
+        <button class="opt" data-fb="5 万个词编号绰绰有余。真正的问题是：编号只给了词一个「门牌号」，把意思的信息全丢了。">词表太大，编号不够用了</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="1">
+        <p class="q">3. 类比计算器里「国王 − 男人 + 女人 ≈ 女王」成立，说明了什么？</p>
+        <button class="opt" data-fb="恰恰相反——类比计算不查任何搭配记录，纯靠向量运算就找到了答案。这正是「学规律」而非「背搭配」的铁证。">模型背下了国王和女王的固定搭配</button>
+        <button class="opt" data-fb="正确！「男性 → 女性」这层关系，在向量空间里是一个大致相同的偏移方向。模型学到的不只是词，还有词与词之间的关系本身。">「男性 → 女性」这层关系，在向量空间里是一个大致相同的方向</button>
+        <button class="opt" data-fb="词向量里根本没有「字面」——每个词只是一串数字，国王和女王相似，指的是数字关系，不是字形。">因为国王和女王这两个词长得像</button>
+        <button class="opt" data-fb="这个实验用的是向量加减法；点积只是最后用来给候选词「打分排名」的工具，不是类比计算的主角。">说明点积能算出词的含义</button>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="widget quiz" data-answer="2">
+        <p class="q">4. GPT-2 的词向量表是 50257 × 768，这张表里大约有多少个数字？</p>
+        <button class="opt" data-fb="这是词表大小 50257，忘了乘上维数 768。表是「每个词 × 每一维」的完整矩阵。">约 3.9 万</button>
+        <button class="opt" data-fb="少了一个零——50257 × 768 ≈ 3860 万。可以粗算：5 万 × 768 ≈ 50000 × 800 = 4000 万，量级就在这附近。">约 386 万</button>
+        <button class="opt" data-fb="正确！50257 × 768 ≈ 3859.7 万，约 3860 万个数字（约 0.39 亿参数），占了 GPT-2 总参数的约三成。">约 3860 万</button>
+        <button class="opt" data-fb="多算了十倍。50257 × 768 ≈ 3.86 × 10⁷，三千八百多万，不到四千万。">约 3.9 亿</button>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 7 章 ==================== -->
+    <section class="chapter" data-level="1" data-title="下一讲预告 · 给家长的话">
+      <h2>下一讲预告 · 给家长的话</h2>
+
+      <p>开场的问题解决了吗？解决了：词向量让「意思近」变成了「数字近」，点积给了我们一把量「方向相近」的尺子。新的问题随之而来——向量查到了，<b>谁来加工它</b>？下一讲《数学补给②：矩阵》登场。先给个安慰：它和第 4 讲一样温柔，整讲只需要学会一件事——一张数字表格如何把向量变成新向量。</p>
+
+      <details class="reveal">
+        <summary>给家长的话（讲课前先看）</summary>
+        <p><b>开场怎么引入：</b>直接复用词典编号的问题——先问「小猫 = 12 号、小狗 = 838 号，你能从数字里看出它俩是一家人吗」，等孩子说「看不出来」，再让他点开词义地图点「小猫」。「点一下就看到邻居」的惊喜感，比任何讲解都有效。</p>
+        <p><b>孩子最常问的问题：</b>「模型真的懂『猫』是什么吗？」——它没见过猫，懂的是猫在数字地图上的位置和邻居；位置对了，用法就对了。「地图上那些特征维是人起的名字吗？」——不是，全是模型自己学出来的，人类只看得见「物以类聚」的结果，说不出每一维的含义。</p>
+        <p><b>容易卡住的地方：</b>点积为什么能衡量相似——卡住就退回手算表格，让孩子一步步乘一遍加一遍，再对照「步调测试」的比喻。类比计算为什么会成立——在纸上画三支箭头：「减去男人、加上女人 = 往同一个方向平移一步」，孩子亲手画出平移就懂了。</p>
+        <p><b>本讲验收标准：</b>能手算二维点积；能用自己的话说出「Embedding = 查向量表，表是训练学出来的」；能解释编号方案为什么不好。三条过关即可进第 6 讲。</p>
+      </details>
+    </section>
+
+  </main>
+</div>
+
+<div class="pager" id="pager" style="padding:0 16px 20px">
+  <button id="prevBtn">← 上一章</button>
+  <button id="nextBtn">下一章 →</button>
+</div>
+<div class="series-link"><a href="llm-transformer-04-vectors.html">← 第 4 讲</a> ｜ <a href="llm-transformer.html">系列入口</a> ｜ 下一讲：<a href="llm-transformer-06-matrices.html">第 6 讲 · 数学补给②：矩阵 →</a></div>
+<div class="score" id="score">测验 0 / 4</div>
+
+<script>
+(() => {
+  const LEVELS = {1:'🌱 直觉',2:'🌿 概念',3:'🌳 机制',4:'🚀 深入'};
+  const KEY = 'course:' + document.title;
+  const state = JSON.parse(localStorage.getItem(KEY) || '{"done":[],"mode":null,"theme":null}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const chapters = $$('.chapter');
+  let cur = 0;
+
+  // ---- 目录与层级徽章 ----
+  const toc = $('#toc');
+  let lastLv = 0;
+  chapters.forEach((c, i) => {
+    c.id ||= 'ch' + (i + 1);
+    const lv = +c.dataset.level || 1;
+    const badge = document.createElement('span');
+    badge.className = 'badge l' + lv;
+    badge.textContent = LEVELS[lv];
+    c.prepend(badge);
+    if (lv !== lastLv) { toc.insertAdjacentHTML('beforeend', `<div class="lv-head">${LEVELS[lv]}</div>`); lastLv = lv; }
+    const a = document.createElement('a');
+    a.href = '#' + c.id;
+    a.textContent = `${i + 1}. ${c.dataset.title || $('h2', c)?.textContent || ''}`;
+    a.addEventListener('click', e => { if (body.dataset.mode === 'paged') { e.preventDefault(); go(i); } toc.classList.remove('open'); });
+    toc.append(a);
+  });
+  const links = $$('a', toc);
+
+  function markDone(i) {
+    if (!state.done.includes(i)) { state.done.push(i); save(); }
+    links[i].classList.add('done');
+  }
+  state.done.forEach(i => links[i]?.classList.add('done'));
+
+  function setActive(i) {
+    cur = i;
+    links.forEach((l, j) => l.classList.toggle('active', j === i));
+    $('#progress').style.width = ((i + 1) / chapters.length * 100) + '%';
+  }
+
+  // ---- 翻页模式 ----
+  function go(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (i !== cur) markDone(cur);
+    chapters.forEach((c, j) => c.classList.toggle('current', j === i));
+    setActive(i);
+    $('#prevBtn').disabled = i === 0;
+    $('#nextBtn').textContent = i === chapters.length - 1 ? '完成 🎉' : '下一章 →';
+    history.replaceState(null, '', '#' + chapters[i].id);
+    window.scrollTo({ top: 0 });
+  }
+  $('#prevBtn').onclick = () => go(cur - 1);
+  $('#nextBtn').onclick = () => cur === chapters.length - 1 ? (markDone(cur), alert('恭喜完成本讲！下一讲见 👋')) : go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (body.dataset.mode !== 'paged' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // ---- 长页模式：滚动同步目录 ----
+  const io = new IntersectionObserver(es => {
+    if (body.dataset.mode !== 'scroll') return;
+    es.forEach(e => { if (e.isIntersecting) { const i = chapters.indexOf(e.target); setActive(i); markDone(i); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  function setMode(m) {
+    body.dataset.mode = m;
+    state.mode = m; save();
+    $('#modeBtn').textContent = m === 'paged' ? '切换为长页' : '切换为翻页';
+    if (m === 'paged') go(cur); else chapters[cur].scrollIntoView();
+  }
+  $('#modeBtn').onclick = () => setMode(body.dataset.mode === 'paged' ? 'scroll' : 'paged');
+  $('#tocBtn').onclick = () => toc.classList.toggle('open');
+
+  // ---- 主题 ----
+  const applyTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  applyTheme(state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // ---- 测验 ----
+  const quizzes = $$('.quiz');
+  let right = 0, answered = 0;
+  const updateScore = () => $('#score').textContent = `测验 ${right} / ${quizzes.length}（已答 ${answered}）`;
+  quizzes.forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), fb = $('.feedback', q);
+    opts.forEach((o, i) => o.onclick = () => {
+      opts.forEach(x => x.disabled = true);
+      opts[ans].classList.add('right');
+      if (i !== ans) o.classList.add('wrong'); else right++;
+      answered++;
+      fb.className = 'feedback show ' + (i === ans ? 'ok' : 'bad');
+      fb.textContent = (i === ans ? '✅ 正确！' : '❌ 不太对。') + (o.dataset.fb || '');
+      if (i !== ans && opts[ans].dataset.fb) fb.textContent += ' 正确答案：' + opts[ans].dataset.fb;
+      updateScore();
+    });
+  });
+  updateScore();
+  if (!quizzes.length) $('#score').remove();
+
+  // ---- 初始化 ----
+  const hashIdx = chapters.findIndex(c => '#' + c.id === location.hash);
+  cur = hashIdx >= 0 ? hashIdx : 0;
+  setMode(state.mode || body.dataset.mode);
+})();
+
+/* ================= 词义地图 ================= */
+(() => {
+  const svg = document.getElementById('mapSvg');
+  if (!svg) return;
+  const panel = document.getElementById('mapPanel');
+  const dotsG = document.getElementById('mapDots');
+  const linksG = document.getElementById('mapLinks');
+  const UNIT = 40, OX = 300, OY = 200;
+  const WORDS = {
+    '小猫':[-4.0,2.0],'小狗':[-3.2,2.2],'老虎':[-3.4,1.0],'奶牛':[-4.2,1.1],
+    '苹果':[3.0,2.2],'香蕉':[3.9,2.5],'西瓜':[3.4,1.4],
+    '跑':[-3.6,-1.8],'跳':[-2.9,-2.4],'睡':[-4.0,-2.6],'追':[-2.8,-1.5],
+    '国王':[3.4,-1.6],'女王':[2.6,-2.2],'男人':[3.0,-2.9],'女人':[2.3,-1.4]
+  };
+  const CLUSTER = {'小猫':0,'小狗':0,'老虎':0,'奶牛':0,'苹果':1,'香蕉':1,'西瓜':1,'跑':2,'跳':2,'睡':2,'追':2,'国王':3,'女王':3,'男人':3,'女人':3};
+  const COLORS = ['#4f46e5','#f59e0b','#16a34a','#ec4899'];
+  const px = p => OX + p[0] * UNIT;
+  const py = p => OY - p[1] * UNIT;
+  let sel = null;
+
+  function render() {
+    let links = '';
+    if (sel) {
+      const p = WORDS[sel];
+      const near = Object.keys(WORDS).filter(w => w !== sel)
+        .map(w => ({ w, d: Math.hypot(WORDS[w][0] - p[0], WORDS[w][1] - p[1]) }))
+        .sort((x, y) => x.d - y.d).slice(0, 3);
+      for (const n of near) {
+        const q = WORDS[n.w];
+        links += `<line x1="${px(p)}" y1="${py(p)}" x2="${px(q)}" y2="${py(q)}" stroke="var(--muted)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+        links += `<text x="${(px(p) + px(q)) / 2}" y="${(py(p) + py(q)) / 2 - 5}" text-anchor="middle" class="map-dist">${n.d.toFixed(2)}</text>`;
+      }
+      panel.innerHTML = `<div style="font-weight:700;font-size:15px;color:${COLORS[CLUSTER[sel]]}">${sel}</div>` +
+        `<div class="map-hint">最近的 3 个邻居：</div>` +
+        near.map(n => `<div class="map-row"><span class="map-n" style="background:${COLORS[CLUSTER[n.w]]}"></span><b>${n.w}</b><span class="map-hint">距离 ${n.d.toFixed(2)}</span></div>`).join('');
+    } else {
+      panel.innerHTML = '<div class="map-hint">点击地图上任何一个词，看看它和谁住得最近。</div>';
+    }
+    linksG.innerHTML = links;
+    let dots = '';
+    for (const [w, p] of Object.entries(WORDS)) {
+      const c = COLORS[CLUSTER[w]], on = w === sel;
+      dots += `<g class="map-dot" data-w="${w}"><title>${w}</title>` +
+        `<circle cx="${px(p)}" cy="${py(p)}" r="${on ? 11 : 7}" fill="${c}" fill-opacity="${on ? 1 : 0.72}"/>` +
+        `<text x="${px(p)}" y="${py(p) - 12}" text-anchor="middle" class="map-word${on ? ' map-word-on' : ''}" fill="${c}">${w}</text></g>`;
+    }
+    dotsG.innerHTML = dots;
+  }
+
+  svg.addEventListener('click', e => {
+    const g = e.target.closest('.map-dot');
+    if (!g) return;
+    const w = g.dataset.w;
+    sel = sel === w ? null : w;
+    render();
+  });
+  render();
+})();
+
+/* ================= 类比计算器 ================= */
+(() => {
+  const root = document.getElementById('anaDemo');
+  if (!root) return;
+  const sel = document.getElementById('anaSel');
+  const svg = document.getElementById('anaSvg');
+  const formula = document.getElementById('anaFormula');
+  const barsEl = document.getElementById('anaBars');
+  const gridG = document.getElementById('anaGrid');
+  const arrowsG = document.getElementById('anaArrows');
+  const UNIT = 45, OX = 280, OY = 200;
+  const px = x => OX + x * UNIT;
+  const py = y => OY - y * UNIT;
+  const V = {
+    '男人':[-1,0],'女人':[1,0],'国王':[-1,3],'女王':[1,3],'爸爸':[-1,1],
+    '妈妈':[1,1],'儿子':[-1,-1],'女儿':[1,-1],'爷爷':[-1,2],'奶奶':[1,2]
+  };
+  const ANA = [['国王','男人','女人'],['妈妈','爸爸','儿子'],['男人','女人','女王']];
+  const COLORS = { a: '#4f46e5', b: '#f59e0b', c: '#16a34a', r: '#ec4899' };
+
+  function arrow(x1, y1, x2, y2, color, dash, width) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 1) return '';
+    const ux = dx / len, uy = dy / len;
+    const hx = x2 - ux * 10, hy = y2 - uy * 10;
+    return `<line x1="${x1}" y1="${y1}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${color}" stroke-width="${width}"${dash ? ' stroke-dasharray="8 5"' : ''}/>` +
+      `<polygon points="${x2},${y2} ${(hx - uy * 5).toFixed(1)},${(hy + ux * 5).toFixed(1)} ${(hx + uy * 5).toFixed(1)},${(hy - ux * 5).toFixed(1)}" fill="${color}"/>`;
+  }
+
+  let g = '';
+  for (let i = -5; i <= 5; i++) g += `<line x1="${px(i)}" y1="0" x2="${px(i)}" y2="400" class="${i === 0 ? 'an-axis' : 'an-grid'}"/>`;
+  for (let i = -4; i <= 4; i++) g += `<line x1="0" y1="${py(i)}" x2="560" y2="${py(i)}" class="${i === 0 ? 'an-axis' : 'an-grid'}"/>`;
+  gridG.innerHTML = g;
+
+  function compute() {
+    const [A, B, C] = ANA[+sel.value];
+    const va = V[A], vb = V[B], vc = V[C];
+    const r = [va[0] - vb[0] + vc[0], va[1] - vb[1] + vc[1]];
+    let s = '';
+    s += arrow(OX, OY, px(va[0]), py(va[1]), COLORS.a, false, 3) + `<text x="${px(va[0]) + 8}" y="${py(va[1]) - 8}" class="an-name" fill="${COLORS.a}">${A}</text>`;
+    s += arrow(OX, OY, px(vb[0]), py(vb[1]), COLORS.b, false, 3) + `<text x="${px(vb[0]) + 8}" y="${py(vb[1]) - 8}" class="an-name" fill="${COLORS.b}">${B}</text>`;
+    s += arrow(OX, OY, px(vc[0]), py(vc[1]), COLORS.c, false, 3) + `<text x="${px(vc[0]) + 8}" y="${py(vc[1]) - 8}" class="an-name" fill="${COLORS.c}">${C}</text>`;
+    s += arrow(OX, OY, px(r[0]), py(r[1]), COLORS.r, true, 3.5) + `<text x="${px(r[0]) + 8}" y="${py(r[1]) - 8}" class="an-name" fill="${COLORS.r}">a−b+c</text>`;
+    arrowsG.innerHTML = s;
+    formula.innerHTML = `<b style="color:${COLORS.r}">${A} − ${B} + ${C}</b>：（${va.join(', ')}）−（${vb.join(', ')}）+（${vc.join(', ')}）= <b>（${r.join(', ')}）</b>`;
+    const scored = Object.keys(V).map(w => ({ w, s: V[w][0] * r[0] + V[w][1] * r[1] })).sort((x, y) => y.s - x.s);
+    const top = scored.slice(0, 3);
+    const max = Math.max(top[0].s, 0.001);
+    barsEl.innerHTML = '<div class="map-hint" style="margin-bottom:4px">点积打分 · 前 3 名（分数 = 结果向量 · 该词向量）：</div>' +
+      top.map((t, i) => `<div class="an-row${i === 0 ? ' an-first' : ''}">` +
+        `<span class="an-word">${i === 0 ? '✓ ' : ''}${t.w}</span>` +
+        `<span class="an-track"><span class="an-fill" style="width:${Math.max((t.s / max) * 100, 3).toFixed(0)}%"></span></span>` +
+        `<span class="an-num">${t.s}</span></div>`).join('');
+  }
+
+  document.getElementById('anaBtn').addEventListener('click', compute);
+  sel.addEventListener('change', compute);
+  compute();
+})();
+</script>
+</body>
+</html>
