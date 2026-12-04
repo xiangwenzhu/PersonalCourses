@@ -376,6 +376,26 @@ strong { color: var(--text); }
 .toggle-wrap.active .toggle-track::after { transform: translateX(18px); }
 .hidden { display: none !important; }
 
+/* ---- 拓展问答 ---- */
+.qa-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 14px;
+}
+.qa-card .qa-q {
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--accent);
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+.qa-card p { font-size: 15px; margin-bottom: 8px; }
+.qa-card p:last-child { margin-bottom: 0; }
+.qa-card ul, .qa-card ol { margin: 6px 0 10px 22px; }
+.qa-card li { font-size: 15px; margin-bottom: 6px; line-height: 1.7; }
+
 /* ---- 课程导航 ---- */
 .lesson-nav {
   display: flex;
@@ -989,6 +1009,62 @@ strong { color: var(--text); }
           思路：核心标准是「该系统的数据/功能是否影响患者安全、产品质量或 GxP 合规性」。① CDS 直接出报告→GxP，需验证；② 洁净区环境影响产品质量→GxP，需确认；③ 报销请假→非 GxP，不验证；④ 在线监测数据是质量证据→GxP，需验证；⑤ 官网若仅做产品宣传、不含法规要求提交的数据→通常非 GxP（但若承担不良反应信息传递等职能则另当别论）。注意：判断"边界情况"时要留下书面理由——这正是批判性思维的体现。
         </div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">Q&amp;A</span> 拓展问答：法规体系与 GAMP5 / CSA</h2>
+    <p>以下是对本课延伸问题的集中解答，帮助你把 Part 11、Annex 11、ICH、数据完整性指南、GAMP 5 与 CSA 的关系理顺。</p>
+
+    <div class="qa-card">
+      <div class="qa-q">Q：为什么欧盟和美国的法规管的内容不同？</div>
+      <p>因为法律性质和监管哲学不同。Part 11 是聚焦电子记录与签名的<strong>成文法</strong>，规定具体、强制力强；Annex 11 是覆盖计算机化系统全生命周期的 <strong>GMP 指南</strong>，采用基于风险的原则性表述。美国用"硬法"划底线，欧盟用"指南"嵌入质量体系。未来欧盟修订版正变得更规定性，两者差异可能缩小。药企稳妥做法是取交集。</p>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">Q：不符合美国和欧盟法规会有什么后果？</div>
+      <ul>
+        <li><strong>市场准入</strong>：FDA 警告信/进口禁令，欧盟产品召回、暂停或吊销生产许可，产品进不去美欧市场。</li>
+        <li><strong>财务</strong>：高昂整改成本、重复研究费用、客户流失、声誉受损。</li>
+        <li><strong>法律与个人责任</strong>：美国可依"负责公司官员"原则追究高管刑事责任；患者伤害可引发巨额诉讼。</li>
+        <li><strong>雪崩效应</strong>：数据完整性问题一旦暴露，检查范围会从 IT 蔓延到整个质量体系，常以全面禁令收场。</li>
+      </ul>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">Q：ICH 是什么？</div>
+      <p>ICH 全称 <strong>The International Council for Harmonisation of Technical Requirements for Pharmaceuticals for Human Use</strong>（人用药品技术要求国际协调理事会），是协调全球药品监管技术要求的国际非盈利组织，中国药监局 2017 年加入。</p>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">Q："数据完整性指南"是一个独立标准吗？</div>
+      <p>不是。它是各监管机构各自发布的一系列指南的统称，不存在全球统一的"数据完整性标准"。FDA 的是建议性指南，EMA 的是问答指南，NMPA 的《药品记录与数据管理要求（试行）》具强制力，MHRA 和 PIC/S 也各有文件。技术内容高度趋同，都围绕 ALCOA+。药企通常取交集应对全球检查。</p>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">Q：PIC/S PI 041 是谁发布的？</div>
+      <p>由 <strong>PIC/S（药品检查合作计划）</strong>发布，2021 年 7 月生效。首要受众是<strong>监管检查员</strong>，是检查工具，用于统一评估企业数据管理状况。但文件公开，药企也应阅读，以了解监管期望。</p>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">Q：GAMP 5、CSA 与上述法规指南是什么关系？</div>
+      <p>一句话：<strong>法规和指南说"必须做到什么"，GAMP 5 和 CSA 说"可以怎样做到"。</strong></p>
+      <ul>
+        <li><strong>强制要求层</strong>：Part 11、Annex 11——法律底线。</li>
+        <li><strong>原则指导层</strong>：ICH Q9、数据完整性指南——上位原则与期望。</li>
+        <li><strong>行业实践层</strong>：GAMP 5——将法规转化为计算机化系统验证的可操作框架。</li>
+        <li><strong>方法补充层</strong>：CSA——强调批判性思考和风险匹配的 assurance 思路，与 GAMP 5 第二版相互呼应。</li>
+      </ul>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">Q：GAMP 5 和 CSA 的分工和不同是什么？</div>
+      <ul>
+        <li><strong>GAMP 5 管"框架"</strong>：提供系统分类、V 模型生命周期、交付物要求的完整结构，强项是可预测性和可审计性，是验证的"操作系统"。</li>
+        <li><strong>CSA 管"重心"</strong>：核心追问"这个功能失效会不会直接影响产品质量或患者安全"，高风险严格测，低风险可简化，是验证的"优先级算法"。</li>
+        <li><strong>配合方式</strong>：CSA 定重心，GAMP 5 定结构。GAMP 5 第二版已主动吸收 CSA 理念（批判性思维、基于风险测试、反对文档堆砌）。</li>
+      </ul>
+      <p>在<strong>适用范围</strong>上：FDA 的 CSA 指南针对医疗器械，不直接适用于药品生产商；药企引用 GAMP 5 来论证"基于风险的精简测试"更安全，因为 GAMP 5 是制药检查员普遍认可的国际框架。实操建议：以 GAMP 5 为工作主线，把 CSA 当"思维校准器"；书面文件中优先引用 GAMP 5，提 CSA 时表述为"参考了 GAMP 5 第二版所吸纳的基于风险保证原则"。</p>
     </div>
   </section>
 

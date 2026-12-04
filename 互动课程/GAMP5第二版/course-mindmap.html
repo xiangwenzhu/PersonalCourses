@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMP5 第二版课程思维导图 | GAMP5 第二版实战课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #2e7d6f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 54px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  z-index: 100;
+}
+.topbar .tb-title { font-size: 15px; font-weight: 700; }
+.topbar .tb-sub { font-size: 12px; color: var(--text-dim); }
+.tb-stats { font-size: 12px; color: var(--text-dim); margin-left: 4px; }
+.tb-spacer { flex: 1; }
+.tb-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.tb-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tb-group { display: flex; gap: 6px; }
+
+/* ---------- 舞台 ---------- */
+#stage {
+  position: fixed;
+  inset: 54px 0 0 0;
+  overflow: hidden;
+  cursor: grab;
+  background:
+    radial-gradient(circle, #e3e0d8 1px, transparent 1px) 0 0 / 26px 26px,
+    var(--bg);
+}
+#stage.grabbing { cursor: grabbing; }
+#world {
+  position: absolute;
+  top: 0; left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+#links {
+  position: absolute;
+  top: 0; left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---------- 节点 ---------- */
+.node {
+  position: absolute;
+  width: 196px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--nc, var(--accent));
+  border-radius: 10px;
+  padding: 9px 12px;
+  box-shadow: 0 2px 8px rgba(30,28,22,0.07);
+  user-select: none;
+  cursor: pointer;
+  transition: box-shadow .15s, transform .15s;
+}
+.node:hover {
+  box-shadow: 0 6px 18px rgba(30,28,22,0.16);
+  z-index: 5;
+}
+.node .n-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+}
+.node .n-sub {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.node.root {
+  width: 224px;
+  background: #1f2a28;
+  border-left: none;
+  text-align: center;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(30,28,22,0.28);
+}
+.node.root .n-title { color: #fff; font-size: 17px; letter-spacing: 1px; }
+.node.root .n-sub { color: #a8b5b1; }
+
+/* 折叠徽标 */
+.n-badge {
+  position: absolute;
+  right: -9px;
+  top: -9px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--nc, var(--accent));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.node.collapsed .n-badge { display: flex; }
+.node.leaf .n-caret {
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--nc, var(--accent));
+  display: none;
+}
+/* 展开状态的小圆点连接提示 */
+.node:not(.collapsed):not(.leaf)::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--nc, var(--accent));
+  opacity: .55;
+}
+
+/* ---------- 缩放控制 ---------- */
+.zoombar {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 100;
+}
+.zoombar button {
+  width: 38px; height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: all .15s;
+}
+.zoombar button:hover { border-color: var(--accent); color: var(--accent); }
+#zoomLabel {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 0;
+}
+
+/* ---------- 底部提示 ---------- */
+.hintbar {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: rgba(31,42,40,0.88);
+  color: #dfe7e5;
+  font-size: 12.5px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  z-index: 100;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.hintbar b { color: #8fd6c6; font-weight: 700; }
+
+/* ---------- 概览图例 ---------- */
+.legend {
+  position: fixed;
+  left: 18px;
+  bottom: 22px;
+  background: rgba(255,255,255,0.94);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  z-index: 100;
+  font-size: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.legend .lg-title { font-weight: 700; margin-bottom: 7px; font-size: 12px; }
+.legend .lg-item { display: flex; align-items: center; gap: 7px; margin: 4px 0; color: var(--text-dim); }
+.legend .lg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+@media (max-width: 760px) {
+  .legend, .hintbar { display: none; }
+  .topbar .tb-sub, .tb-stats { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="tb-title">GAMP5 第二版 · 课程概念思维导图</div>
+    <div class="tb-sub">点击节点折叠 / 展开 · 滚轮缩放 · 拖拽空白处平移</div>
+  </div>
+  <span class="tb-stats" id="statNodes"></span>
+  <div class="tb-spacer"></div>
+  <div class="tb-group">
+    <button class="tb-btn" id="btnExpandAll">全部展开</button>
+    <button class="tb-btn" id="btnCollapseAll">全部收起</button>
+    <button class="tb-btn" id="btnFit">适配窗口</button>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="world">
+    <svg id="links"></svg>
+    <div id="nodes"></div>
+  </div>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="zoombar">
+  <button id="btnZoomIn">＋</button>
+  <div id="zoomLabel">100%</div>
+  <button id="btnZoomOut">－</button>
+  <button id="btnReset" title="重置视图">⟲</button>
+</div>
+
+<div class="hintbar">
+  <b>滚轮</b> 缩放 · <b>拖拽</b> 平移 · <b>点击节点</b> 折叠/展开子概念 · <b>双击空白</b> 适配窗口
+</div>
+
+<script>
+(function() {
+'use strict';
+
+/* ================================================================
+   课程数据 —— 覆盖全部 7 课的核心概念
+   k: 分支配色编号（root / 1-7）
+   s: 补充说明（悬停提示）
+   c: 子概念
+================================================================ */
+const DATA = {
+  t: 'GAMP5 第二版',
+  s: '基于风险的 GxP 计算机化系统验证 · 全 7 课 · 100+ 概念',
+  k: 'root',
+  c: [
+  /* ---------------- 第 1 课 ---------------- */
+  {
+    t: '01 · GAMP5 是什么', k: 1,
+    s: '导论：定位、历史与适用范围',
+    c: [
+      { t: '定义', s: 'Good Automated Manufacturing Practice，ISPE 发布的验证方法论', k: 1 },
+      { t: '性质：最佳实践指南', s: '不是法规，是全球公认的合规方法论，遵循它即向检查官证明方法充分', k: 1 },
+      { t: '版本演进', s: '第一版 2008 → 第二版 2022', k: 1,
+        c: [
+          { t: '第二版五大更新', k: 1, c: [
+            { t: '供应商/服务提供方重要性提升', k: 1 },
+            { t: '支持迭代与增量开发（敏捷）', k: 1 },
+            { t: '数据完整性贯穿全书', k: 1 },
+            { t: '云 / SaaS 等服务模式', k: 1 },
+            { t: '工具与自动化广泛应用', k: 1 }
+          ]}
+        ]
+      },
+      { t: '适用范围', s: 'GxP 计算机化系统，从概念到退役的全生命周期', k: 1 },
+      { t: '与法规的关系', k: 1, c: [
+        { t: 'EU GMP Annex 11', s: '欧洲：计算机化系统要求', k: 1 },
+        { t: '21 CFR Part 11', s: '美国：电子记录与电子签名', k: 1 },
+        { t: '关系：方法论 ↔ 合规要求', s: 'GAMP5 是达成法规要求的路径', k: 1 }
+      ]}
+    ]
+  },
+  /* ---------------- 第 2 课 ---------------- */
+  {
+    t: '02 · 核心理念：务实验证', k: 2,
+    s: '五个关键概念 + 批判性思维',
+    c: [
+      { t: '五个关键概念', k: 2, c: [
+        { t: '① 质量体系', s: '验证活动纳入企业 QMS，有 SOP、有记录、有内审', k: 2 },
+        { t: '② 基于风险', s: '资源投向高风险处；一切裁剪都要有理由留痕', k: 2 },
+        { t: '③ 利益相关方', s: '业务、质量、IT、供应商跨职能协作，人人有责', k: 2 },
+        { t: '④ 全生命周期', s: '验证不是一次性项目，而是贯穿始终的状态', k: 2 },
+        { t: '⑤ 供应商', s: '第二版升级为关键概念：借力供应商知识与证据', k: 2 }
+      ]},
+      { t: '批判性思维 Critical Thinking', s: '第二版反复强调：由懂业务的专家判断"适当的做法"，而非机械套模板', k: 2 },
+      { t: '务实验证', k: 2, c: [
+        { t: '力度与风险匹配', s: '风险-力度模拟器：滑块演示投入如何随风险变化', k: 2 },
+        { t: '反对过度验证', s: '模板化、重复性验证是浪费', k: 2 },
+        { t: '反对验证不足', s: '高风险功能简化必须有书面理由', k: 2 }
+      ]},
+      { t: '文档化的理由', s: '每个裁剪决策记录"为什么"，是检查时的核心答辩材料', k: 2 }
+    ]
+  },
+  /* ---------------- 第 3 课 ---------------- */
+  {
+    t: '03 · 系统分类与风险评估', k: 3,
+    s: '决定"验到什么程度"的两个输入',
+    c: [
+      { t: 'GAMP5 五个类别', k: 3, c: [
+        { t: '类别 1 · 基础设施', s: '操作系统、网络、硬件——通常靠供应商证据 + IQ', k: 3 },
+        { t: '类别 2 · 非配置标准产品', s: '开箱即用办公软件等，不做配置即可用', k: 3 },
+        { t: '类别 3 · 标准配置', s: '标准产品 + 少量配置（如报表、参数）', k: 3 },
+        { t: '类别 4 · 深度配置', s: 'LIMS/ERP/SCADA 等，配置决定行为——最常见', k: 3 },
+        { t: '类别 5 · 定制开发', s: '按需求从头开发，风险最高，加严设计与代码审查', k: 3 }
+      ]},
+      { t: 'GxP 关键性评估', s: '该功能是否影响：数据完整性 / 患者安全 / 产品质量', k: 3,
+        c: [
+          { t: '数据完整性', k: 3 },
+          { t: '患者安全', k: 3 },
+          { t: '产品质量', k: 3 }
+        ]
+      },
+      { t: '风险评估 3×3 矩阵', k: 3, c: [
+        { t: '严重度 Severity', k: 3 },
+        { t: '可能性 Likelihood', k: 3 },
+        { t: '可检测性 Detectability', k: 3 },
+        { t: '风险 = f(三者)', s: '热力图交互：定位高风险功能', k: 3 }
+      ]},
+      { t: '核心公式', k: 3, c: [
+        { t: '测试深度 ∝ 风险', k: 3 },
+        { t: '文档正式度 ∝ 风险', k: 3 }
+      ]},
+      { t: '分类练习机', s: '交互：5 个系统场景判断类别与测试深度', k: 3 }
+    ]
+  },
+  /* ---------------- 第 4 课 ---------------- */
+  {
+    t: '04 · 生命周期管理', k: 4,
+    s: '四阶段 + V 模型 + 保持验证状态',
+    c: [
+      { t: '四个阶段', k: 4, c: [
+        { t: '① 概念 Conceptual', s: '业务需求萌芽、可行性、初步风险', k: 4 },
+        { t: '② 定义 Specification', s: 'URS → FDS → 测试计划，规格层层展开', k: 4 },
+        { t: '③ 验证 Verification', s: 'IQ / OQ / PQ 执行与放行', k: 4 },
+        { t: '④ 运行 Operation', s: '日常运维中"保持"验证状态（占比最长）', k: 4 }
+      ]},
+      { t: 'V 模型', s: '规格与测试一一对应，左降右升', k: 4, c: [
+        { t: 'URS ↔ UAT', s: '用户需求 ↔ 用户验收测试', k: 4 },
+        { t: 'FDS ↔ OQ', s: '功能设计 ↔ 运行测试', k: 4 },
+        { t: 'PQ', s: '验证真实业务场景', k: 4 },
+        { t: 'RTM 追溯矩阵', s: '贯穿两翼的对应线', k: 4 }
+      ]},
+      { t: '运行阶段三大活动', k: 4, c: [
+        { t: '变更控制', s: '六步流程见第 7 课', k: 4 },
+        { t: '事件与 CAPA', s: '问题 → 偏差 → 根因 → 纠正预防', k: 4 },
+        { t: '定期回顾', s: '年度系统体检，见第 7 课', k: 4 }
+      ]},
+      { t: '退役阶段', s: '数据迁移、归档可读性、法定保存期', k: 4, c: [
+        { t: '数据迁移验证', k: 4 },
+        { t: '归档与可获取性', k: 4 }
+      ]},
+      { t: '生命周期步进器', s: '交互：4 阶段演示 + V 模型对照表', k: 4 }
+    ]
+  },
+  /* ---------------- 第 5 课 ---------------- */
+  {
+    t: '05 · 供应商评估与审计', k: 5,
+    s: '第二版关键概念⑤的落地',
+    c: [
+      { t: '评估 vs 审计', k: 5, c: [
+        { t: '评估 = 总称', s: '问卷、文件审查、审计都属于评估手段', k: 5 },
+        { t: '审计 = 最深形式', s: '现场、查证据、有报告', k: 5 }
+      ]},
+      { t: '分层评估（由浅入深）', k: 5, c: [
+        { t: '第一层：问卷', s: '质量体系、能力自述', k: 5 },
+        { t: '第二层：文件审查', s: '证书、审计报告、SDLC 文档', k: 5 },
+        { t: '第三层：现场审计', s: '深度核查开发与测试证据', k: 5 }
+      ]},
+      { t: '质量协议', s: '与供应商的书面责任划分', k: 5, c: [
+        { t: '责任边界', k: 5 },
+        { t: '变更提前告知', k: 5 },
+        { t: '我方审计权', k: 5 },
+        { t: '证据提供义务', k: 5 }
+      ]},
+      { t: '审计对话原则', k: 5, c: [
+        { t: '问证据，不问表态', s: '"请出示测试记录"而非"你们测试做得好吗"', k: 5 },
+        { t: '可追溯到具体版本', k: 5 }
+      ]},
+      { t: '证据复用边界', k: 5, c: [
+        { t: '可复用', s: '供应商测试总结、质量体系证据、SDLC 文档', k: 5 },
+        { t: '不可省', s: 'IQ（我方环境）与 PQ（我方流程）必须自己做', k: 5 }
+      ]},
+      { t: '审计对话模拟器', s: '交互：7 句逐句推进的真实审计场景', k: 5 }
+    ]
+  },
+  /* ---------------- 第 6 课 ---------------- */
+  {
+    t: '06 · 新专题：数据完整性与云', k: 6,
+    s: '第二版为现代场景补上的方法论',
+    c: [
+      { t: '数据完整性 ALCOA+', s: '9 个属性，纸质与电子记录同样适用', k: 6, c: [
+        { t: 'A · Attributable 可归因', s: '追溯到人、时间、原因；共用账号=违反', k: 6 },
+        { t: 'L · Legible 清晰可读', s: '当下与长期都可读', k: 6 },
+        { t: 'C · Contemporaneous 同步', s: '当时记录，不事后补记', k: 6 },
+        { t: 'O · Original 原始', s: '首次记录或认证副本', k: 6 },
+        { t: 'A · Accurate 准确', s: '无未经控制的修改', k: 6 },
+        { t: 'C · Complete 完整', s: '失败/异常数据不得删除', k: 6 },
+        { t: 'C · Consistent 一致', s: '时间顺序合理、流程一致', k: 6 },
+        { t: 'E · Enduring 持久', s: '保存期内不磨损不丢失', k: 6 },
+        { t: 'A · Available 可获取', s: '保存期内随时可调阅含审计追踪', k: 6 }
+      ]},
+      { t: '云 / SaaS 验证', k: 6, c: [
+        { t: '三种部署模式', k: 6, c: [
+          { t: '本地 On-Premise', s: '全部自管，IQ 覆盖自有环境', k: 6 },
+          { t: '私有云 / 托管', s: '设施外管，逻辑自管', k: 6 },
+          { t: 'SaaS 订阅', s: '几乎全栈由供应商运营', k: 6 }
+        ]},
+        { t: '云验证四问', k: 6, c: [
+          { t: '数据在哪里、归谁', s: '驻留地、导出权、终止取回', k: 6 },
+          { t: '谁控制变更', s: '强制升级的评估权', k: 6 },
+          { t: '怎么持续证明受控', s: 'SOC2 / ISO27001 / SLA / 审计权', k: 6 },
+          { t: '隔离与访问如何保证', s: '多租户逻辑隔离 + 我方权限配置', k: 6 }
+        ]},
+        { t: '新风险', s: '多租户、数据驻留、供应商频繁变更', k: 6 }
+      ]},
+      { t: '敏捷 / 迭代开发', k: 6, c: [
+        { t: '规格-验证非本质线性', s: '第二版明确支持迭代与增量方法', k: 6 },
+        { t: '验证摊入每个 Sprint', s: 'AC=最小需求规格，CI 门禁，追溯动态维护', k: 6 },
+        { t: '三条纪律', k: 6, c: [
+          { t: '验证计划前置', k: 6 },
+          { t: '追溯动态维护', k: 6 },
+          { t: '发布门槛不降', s: 'UAT、数据完整性检查、回归评估不可省', k: 6 }
+        ]}
+      ]},
+      { t: '配置管理', s: '变更频繁时代"知道在跑什么版本"', k: 6, c: [
+        { t: '配置基线', k: 6 },
+        { t: '变更受控', k: 6 },
+        { t: '版本可追溯', k: 6 }
+      ]},
+      { t: '案例：数据完整性调查', s: '交互故事：6 次进样只报 1 次 → Complete/Attributable 违反', k: 6 },
+      { t: 'ALCOA+ 九宫格', s: '交互：点击卡片展开定义与违反场景', k: 6 }
+    ]
+  },
+  /* ---------------- 第 7 课 ---------------- */
+  {
+    t: '07 · 验证实战：策略到审计', k: 7,
+    s: '把前六课串成一条实战执行线',
+    c: [
+      { t: '验证策略 VP（总纲）', k: 7, c: [
+        { t: '四个必答', k: 7, c: [
+          { t: '范围', s: '哪些系统/模块/接口', k: 7 },
+          { t: '方法与深度', s: '基于风险、复用边界、敏捷/自动化', k: 7 },
+          { t: '角色与责任', s: '谁写谁审谁批，供应商做什么', k: 7 },
+          { t: '验收与放行标准', s: '上线前定好，不是上线后解释', k: 7 }
+        ]},
+        { t: '验证文件体系', k: 7, c: [
+          { t: 'RA 风险评估', k: 7 },
+          { t: 'URS 用户需求', k: 7 },
+          { t: 'FDS 功能设计', k: 7 },
+          { t: 'RTM 追溯矩阵', s: 'URS↔FDS↔测试 一条不断', k: 7 },
+          { t: 'IQ / OQ / PQ', s: '装对了 → 功能对 → 能用', k: 7 },
+          { t: 'VSR 验证总结报告', k: 7 }
+        ]}
+      ]},
+      { t: '策略决策器', s: '交互：类别 + GxP + 数据敏感度 → 推荐策略', k: 7 },
+      { t: '变更控制六步', k: 7, c: [
+        { t: '① 提出', k: 7 },
+        { t: '② 评估', s: 'GxP 影响 + 风险分级', k: 7 },
+        { t: '③ 批准', k: 7 },
+        { t: '④ 实施', k: 7 },
+        { t: '⑤ 验证', s: '回归范围与风险成比例', k: 7 },
+        { t: '⑥ 关闭', s: '归档、更新基线', k: 7 }
+      ]},
+      { t: '定期回顾（年度）', s: 'Annex 11 第 11 条 · 系统性体检', k: 7, c: [
+        { t: '变更历史', k: 7 },
+        { t: '偏差 / CAPA 趋势', k: 7 },
+        { t: '访问与权限复核', k: 7 },
+        { t: '审计追踪审阅', k: 7 },
+        { t: '备份与恢复演练', k: 7 },
+        { t: '供应商表现', k: 7 },
+        { t: '外部法规/业务变化', k: 7 }
+      ]},
+      { t: '检查 / 审计准备', k: 7, c: [
+        { t: '四大高频场景', k: 7, c: [
+          { t: '追溯：需求→证据链', k: 7 },
+          { t: '数据完整性：审计追踪', k: 7 },
+          { t: '变更：上次升级评估', k: 7 },
+          { t: '供应商：如何保证受控', k: 7 }
+        ]},
+        { t: '三条铁律', k: 7, c: [
+          { t: '平时就是准备', s: '证据链日常自然生成', k: 7 },
+          { t: '答不上来就核实', s: '不编造，边界感是加分项', k: 7 },
+          { t: '主动给上下文', s: '把检查官引到最扎实的证据', k: 7 }
+        ]}
+      ]},
+      { t: '课程主线（六步闭环）', k: 7, c: [
+        { t: '分类定级', k: 7 },
+        { t: '写策略', k: 7 },
+        { t: '管供应商', k: 7 },
+        { t: '执行验证', k: 7 },
+        { t: '保持状态', k: 7 },
+        { t: '接受检查', k: 7 }
+      ]}
+    ]
+  }
+  ]
+};
+
+/* 分支配色 */
+const COLORS = {
+  root: '#2e7d6f',
+  1: '#2e7d6f',  // 导论 teal
+  2: '#3b6fb6',  // 理念 blue
+  3: '#7c5cbf',  // 分类 purple
+  4: '#c2785c',  // 生命周期 terracotta
+  5: '#b58900',  // 供应商 amber
+  6: '#c2557a',  // 新专题 rose
+  7: '#4a7c2f'   // 实战 green
+};
+const BRANCH_NAMES = {
+  1: '01 导论', 2: '02 核心理念', 3: '03 分类与风险',
+  4: '04 生命周期', 5: '05 供应商', 6: '06 新专题', 7: '07 验证实战'
+};
+
+/* ================================================================
+   渲染引擎
+================================================================ */
+const stage = document.getElementById('stage');
+const world = document.getElementById('world');
+const svg = document.getElementById('links');
+const nodesLayer = document.getElementById('nodes');
+
+const STEP_X = 260;      // 每层水平间距
+const GAP_Y = 14;        // 叶子最小垂直间距
+
+// 初始化节点状态
+let idSeq = 0;
+function initNode(n, depth, parent) {
+  n.id = idSeq++;
+  n.depth = depth;
+  n.parent = parent || null;
+  n.collapsed = depth >= 1;   // 默认：根展开，第一层分支收起（显示 +N 徽标）
+  (n.c || []).forEach(ch => initNode(ch, depth + 1, n));
+  return n;
+}
+initNode(DATA, 0, null);
+
+function countDescendants(n) {
+  let cnt = 0;
+  (n.c || []).forEach(ch => { cnt += 1 + countDescendants(ch); });
+  return cnt;
+}
+
+// 可见节点遍历
+function visibleNodes() {
+  const out = [];
+  (function walk(n) {
+    out.push(n);
+    if (!n.collapsed && n.c) n.c.forEach(walk);
+  })(DATA);
+  return out;
+}
+
+function render() {
+  const vis = visibleNodes();
+  nodesLayer.innerHTML = '';
+  const els = new Map();
+
+  vis.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'node' + (n.depth === 0 ? ' root' : '') +
+      (!n.c || n.c.length === 0 ? ' leaf' : '') +
+      (n.collapsed && n.c && n.c.length ? ' collapsed' : '');
+    el.style.setProperty('--nc', COLORS[n.k] || COLORS.root);
+    let html = '<div class="n-title">' + n.t + '</div>';
+    if (n.s) html += '<div class="n-sub">' + n.s + '</div>';
+    if (n.c && n.c.length && n.collapsed) {
+      html += '<div class="n-badge">+' + countDescendants(n) + '</div>';
+    }
+    el.innerHTML = html;
+    if (n.s) el.title = n.s;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (n.c && n.c.length) {
+        n.collapsed = !n.collapsed;
+        render();
+        applyTransform();
+      }
+    });
+    nodesLayer.appendChild(el);
+    els.set(n.id, el);
+  });
+
+  // 测量
+  vis.forEach(n => {
+    const el = els.get(n.id);
+    n._w = el.offsetWidth;
+    n._h = el.offsetHeight;
+  });
+
+  // 布局（后序：子树先排，父居中）
+  let cursorY = 0;
+  (function place(n) {
+    n.x = n.depth * STEP_X;
+    if (n.collapsed || !n.c || !n.c.length) {
+      n.cy = cursorY + n._h / 2;
+      cursorY += n._h + GAP_Y;
+      return;
+    }
+    n.c.forEach(place);
+    const first = n.c[0], last = n.c[n.c.length - 1];
+    n.cy = (first.cy + last.cy) / 2;
+    // 防止父节点比单子节点高时与兄弟重叠：必要时撑开
+    const span = (last.cy - first.cy);
+    const need = n._h + GAP_Y;
+    if (n.c.length === 1 && need > span + GAP_Y) {
+      // 单链：向下顺延即可（cursor 已在子之后）
+    }
+  })(DATA);
+
+  // 定位 DOM
+  vis.forEach(n => {
+    const el = els.get(n.id);
+    el.style.left = n.x + 'px';
+    el.style.top = (n.cy - n._h / 2) + 'px';
+    n._el = el;
+  });
+
+  // 画连线
+  svg.innerHTML = '';
+  const visSet = new Set(vis.map(n => n.id));
+  vis.forEach(n => {
+    if (!n.parent || !visSet.has(n.parent.id) || n.parent.collapsed) return;
+    const p = n.parent;
+    const x1 = p.x + p._w + 6;
+    const y1 = p.cy;
+    const x2 = n.x - 4;
+    const y2 = n.cy;
+    const mx = (x1 + x2) / 2;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', COLORS[n.k] || COLORS.root);
+    path.setAttribute('stroke-width', n.depth === 1 ? 3 : 2);
+    path.setAttribute('stroke-opacity', n.depth === 1 ? 0.7 : 0.4);
+    path.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(path);
+  });
+
+  // 统计
+  document.getElementById('statNodes').textContent =
+    '共 ' + visibleNodes().length + ' 个可见概念（展开全部 ' + (idSeq) + ' 个）';
+
+  fitSVG();
+}
+
+function fitSVG() {
+  let maxX = 0, maxY = 0;
+  visibleNodes().forEach(n => {
+    maxX = Math.max(maxX, n.x + n._w + 40);
+    maxY = Math.max(maxY, n.cy + n._h + 40);
+  });
+  svg.setAttribute('width', maxX + 100);
+  svg.setAttribute('height', maxY + 100);
+}
+
+/* ================================================================
+   平移 / 缩放
+================================================================ */
+let tx = 80, ty = 60, scale = 1;
+const MIN_S = 0.25, MAX_S = 2.2;
+
+function applyTransform() {
+  world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  document.getElementById('zoomLabel').textContent = Math.round(scale * 100) + '%';
+}
+
+function zoomAt(mx, my, factor) {
+  const ns = Math.min(MAX_S, Math.max(MIN_S, scale * factor));
+  const ratio = ns / scale;
+  tx = mx - (mx - tx) * ratio;
+  ty = my - (my - ty) * ratio;
+  scale = ns;
+  applyTransform();
+}
+
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = stage.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  zoomAt(mx, my, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+}, { passive: false });
+
+// 拖拽平移
+let dragging = false, dragMoved = false, sx = 0, sy = 0, stx = 0, sty = 0;
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.node')) return;
+  dragging = true; dragMoved = false;
+  sx = e.clientX; sy = e.clientY; stx = tx; sty = ty;
+  stage.classList.add('grabbing');
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+  tx = stx + dx; ty = sty + dy;
+  applyTransform();
+});
+stage.addEventListener('pointerup', () => {
+  dragging = false;
+  stage.classList.remove('grabbing');
+});
+stage.addEventListener('pointercancel', () => {
+  dragging = false;
+  stage.classList.remove('grabbing');
+});
+
+// 双击空白适配
+stage.addEventListener('dblclick', (e) => {
+  if (e.target.closest('.node')) return;
+  fitView();
+});
+
+/* ================================================================
+   视图控制
+================================================================ */
+function contentBBox() {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  visibleNodes().forEach(n => {
+    minX = Math.min(minX, n.x);
+    minY = Math.min(minY, n.cy - n._h / 2);
+    maxX = Math.max(maxX, n.x + n._w);
+    maxY = Math.max(maxY, n.cy + n._h / 2);
+  });
+  if (minX === Infinity) return { x: 0, y: 0, w: 100, h: 100 };
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+function fitView() {
+  const b = contentBBox();
+  const rect = stage.getBoundingClientRect();
+  const pad = 70;
+  const s = Math.min(
+    (rect.width - pad * 2) / b.w,
+    (rect.height - pad * 2) / b.h,
+    1.4
+  );
+  scale = Math.max(MIN_S, Math.min(MAX_S, s));
+  tx = (rect.width - b.w * scale) / 2 - b.x * scale;
+  ty = (rect.height - b.h * scale) / 2 - b.y * scale;
+  applyTransform();
+}
+
+function setAllCollapsed(v) {
+  (function walk(n) {
+    if (n.depth > 0 && n.c && n.c.length) n.collapsed = v;
+    if (!v || !n.collapsed) (n.c || []).forEach(walk);
+  })(DATA);
+  // 全部收起时只留第一层
+  if (v) DATA.c.forEach(ch => { ch.collapsed = true; });
+  render();
+  fitView();
+}
+
+document.getElementById('btnExpandAll').addEventListener('click', () => {
+  (function walk(n) {
+    n.collapsed = false;
+    (n.c || []).forEach(walk);
+  })(DATA);
+  render(); fitView();
+});
+document.getElementById('btnCollapseAll').addEventListener('click', () => setAllCollapsed(true));
+document.getElementById('btnFit').addEventListener('click', fitView);
+document.getElementById('btnZoomIn').addEventListener('click', () => {
+  const r = stage.getBoundingClientRect();
+  zoomAt(r.width / 2, r.height / 2, 1.25);
+});
+document.getElementById('btnZoomOut').addEventListener('click', () => {
+  const r = stage.getBoundingClientRect();
+  zoomAt(r.width / 2, r.height / 2, 1 / 1.25);
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  (function walk(n) { n.collapsed = n.depth >= 1; (n.c || []).forEach(walk); })(DATA);
+  render(); fitView();
+});
+
+/* ================================================================
+   图例
+================================================================ */
+(function buildLegend() {
+  const lg = document.getElementById('legend');
+  let html = '<div class="lg-title">课程分支</div>';
+  Object.keys(BRANCH_NAMES).forEach(k => {
+    html += '<div class="lg-item"><span class="lg-dot" style="background:' +
+      COLORS[k] + '"></span>' + BRANCH_NAMES[k] + '</div>';
+  });
+  lg.innerHTML = html;
+})();
+
+/* ================================================================
+   启动
+================================================================ */
+render();
+// 初始视图：根 + 7 大分支的全览（节点少，缩放可读）
+requestAnimationFrame(fitView);
+window.addEventListener('resize', () => {});
+
+})();
+</script>
+
+</body>
+</html>
