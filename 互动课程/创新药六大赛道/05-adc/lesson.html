@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第五课：ADC 抗体偶联药物 — 创新药六大赛道通俗课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #a83c5a;
+  --accent2: #8b6d5c;
+  --ok: #2e7d4f;
+  --wrong: #b3402e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.85;
+  font-size: 16.5px;
+}
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #f4e2e7 0%, #faf9f5 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 18px;
+  line-height: 1.35;
+}
+.hero-sub {
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--text-dim);
+  font-size: 17px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { padding: 40px 0 8px; }
+h2 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: 27px;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-family: inherit;
+}
+h3 {
+  font-size: 19px;
+  margin: 28px 0 10px;
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+}
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { font-style: normal; background: rgba(168, 60, 90, 0.12); border-radius: 4px; padding: 0 4px; }
+
+/* ---- 故事卡 ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.story-card .sc-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.story-card p:first-of-type { margin-top: 4px; }
+
+/* ---- 要点框 ---- */
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.insight-box .ib-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.insight-box ul { margin: 8px 0 4px; padding-left: 22px; }
+.insight-box li { margin: 6px 0; }
+
+/* ---- 对比网格 ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.compare-box h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; margin: 6px 0; color: var(--text); }
+.compare-box .cb-dim { color: var(--text-dim); font-size: 13px; }
+
+/* ---- 流程管线 ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin: 22px 0;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .ps-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.pipeline-step h4 { margin: 0 0 6px; font-size: 15px; }
+.pipeline-step p { margin: 0; font-size: 13.5px; color: var(--text-dim); line-height: 1.65; }
+
+/* ---- 对比表 ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0;
+  font-size: 14.5px;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  background: var(--surface2);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+
+/* ---- 引用块 ---- */
+.blockquote {
+  border-left: 4px solid var(--accent2);
+  background: var(--surface2);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 22px;
+  margin: 22px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.blockquote strong { color: var(--accent2); }
+
+/* ---- 快速回顾 ---- */
+.recap {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 8px 0 26px;
+}
+.recap .rc-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 1.5px;
+}
+.recap ul { margin: 8px 0 0; padding-left: 22px; }
+.recap li { margin: 5px 0; font-size: 15px; }
+
+/* ---- 步进动画 ---- */
+.stepper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 26px 0;
+}
+.stepper-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.stepper-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.step-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.step-btn {
+  padding: 8px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-btn:hover { border-color: var(--accent); }
+.step-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.step-stage {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.stage-svg {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 12px;
+}
+.stage-svg svg { width: 100%; height: auto; display: block; }
+.organ {
+  opacity: 0.28;
+  transition: opacity 0.35s ease;
+}
+.organ.active { opacity: 1; }
+.organ-label {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #3c3833;
+}
+.flow-arrow {
+  opacity: 0.18;
+  transition: opacity 0.35s ease;
+}
+.flow-arrow.active { opacity: 1; }
+.step-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  min-height: 150px;
+}
+.step-panel h4 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  color: var(--accent);
+}
+.step-panel p { margin: 0; font-size: 14.5px; }
+.step-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.step-nav button {
+  padding: 9px 20px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-nav button:hover { background: var(--accent); color: #fff; }
+.step-nav button:disabled { opacity: 0.35; cursor: default; }
+.step-nav button:disabled:hover { background: var(--surface); color: var(--accent); }
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 22px 0;
+}
+.quiz .q-text {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); background: var(--surface2); }
+.quiz-option.correct { border-color: var(--ok); background: rgba(46, 125, 79, 0.1); opacity: 1; }
+.quiz-option.wrong { border-color: var(--wrong); background: rgba(179, 64, 46, 0.08); opacity: 1; }
+.quiz-feedback {
+  display: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok {
+  background: rgba(46, 125, 79, 0.1);
+  border: 1px solid rgba(46, 125, 79, 0.35);
+  color: var(--ok);
+}
+.quiz-feedback.no {
+  background: rgba(179, 64, 46, 0.08);
+  border: 1px solid rgba(179, 64, 46, 0.3);
+  color: var(--wrong);
+}
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 15px;
+}
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 48px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lesson-nav a:hover { text-decoration: underline; }
+.lesson-nav .nav-disabled { color: var(--text-dim); font-weight: 500; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active { transform: scale(0.96); }
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active { transform: scale(0.97); }
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 720px) {
+  .step-stage { grid-template-columns: 1fr; }
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">第 5 课 · 共 7 课</div>
+  <h1>ADC 抗体偶联药物：「生物导弹」</h1>
+  <p class="hero-sub">抗体当导航、连接子当引信、毒素当弹头——化疗「杀敌一千自损八百」的老问题，被改写成一次精准空投。</p>
+</div>
+
+<div class="container">
+
+  <section>
+    <div class="recap">
+      <span class="rc-tag">上一课回顾</span>
+      <ul>
+        <li>双抗像一副「手铐」：一头铐癌细胞、一头铐 T 细胞，物理桥接强行拉两军对决，能治「免疫逃逸」型肿瘤。</li>
+        <li>抗体有三种战法：阻断信号、贴通缉令、<strong>押送货物</strong>。</li>
+        <li>本课讲第三种战法的巅峰之作——把毒素精准押送到癌细胞门口。<a href="../04-bispecific/lesson.html">回看第四课 →</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 化疗的困境与「导弹」的设想</h2>
+    <p>传统化疗的逻辑简单粗暴：<strong>毒死所有快速分裂的细胞</strong>。问题是癌细胞快速分裂，骨髓细胞、毛囊细胞、口腔黏膜细胞也快速分裂——于是化疗「杀敌一千、自损八百」：脱发、恶心、免疫力下降，患者常常先被副作用击倒。</p>
+    <div class="story-card">
+      <span class="sc-tag">一个违反直觉的事实</span>
+      <p>ADC 里携带的毒素，毒性往往比普通化疗药<strong>强百倍甚至千倍</strong>——单独拿出来打进人体，患者根本活不了。</p>
+      <p>那为什么它能成为药物？因为它<em>只在癌细胞内部引爆</em>。就像真正的导弹：弹头的威力大到不敢随身携带，但装进制导系统、发射到目标头顶再爆炸，就是改变战局的武器。ADC 的中文全称「抗体偶联药物」，说的就是这套组合——<strong>抗体偶联着毒素</strong>。</p>
+    </div>
+    <p>这个设想 1960 年代就被提出，但直到 2000 年后才真正成功——因为导弹的三个部件，每一个都不好造。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 拆解生物导弹：三件套</h2>
+    <p>一款 ADC 由三个部分组成，缺一不可：</p>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>🎯 导航：抗体</h4>
+        <p>单克隆抗体，专门识别癌细胞表面的抗原（HER2、Trop-2、CD30……），把整枚导弹精确制导到癌细胞门口。</p>
+        <p class="cb-dim">要求：只认癌细胞、结合后要被「吞」进去。</p>
+      </div>
+      <div class="compare-box">
+        <h4>🧨 引信：连接子（Linker）</h4>
+        <p>连接抗体与毒素的化学链条。核心要求：<em>在血液里稳如磐石（不走火），到癌细胞里一断即开（准时引爆）</em>。</p>
+        <p class="cb-dim">分「可裂解」（响应酸性/酶切断）与「不可裂解」（等抗体被彻底拆解才释放）两派。</p>
+      </div>
+      <div class="compare-box">
+        <h4>💀 弹头：细胞毒药物</h4>
+        <p>超高毒性的化疗毒素（如 DXd、MMAE、SN-38），作用于 DNA 或微管，让癌细胞凋亡。</p>
+        <p class="cb-dim">毒性必须足够强，才值得这一整套复杂工程。</p>
+      </div>
+    </div>
+    <p>还有一个关键工程指标：<em>DAR</em>（药物抗体比），即一枚抗体上挂几个毒素分子。早期 ADC 的 DAR 只有 3-4 且参差不齐；新一代 ADC（如德曲妥珠单抗）能做到均匀的<em>约 8 个</em>——挂得更多、送得更多、杀得更狠。</p>
+    <div class="insight-box">
+      <span class="ib-tag">关键认知：每一环都在「防走火」</span>
+      <p>连接子在血液里必须锁死毒素——如果毒素半路脱落，就成了「随地乱扔的毒药」，毒性与化疗无异。<strong>ADC 的全部工程难度，浓缩成一句话：把最毒的东西，安全地送到最该死的细胞里。</strong></p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 投毒全过程：五步引爆</h2>
+    <p>下面这组<strong>步进动画</strong>把 ADC 从进入血液到完成杀伤的完整链条走一遍：</p>
+
+    <div class="stepper" id="adc-stepper">
+      <div class="stepper-title">ADC 投毒过程步进动画：从巡航到旁观者杀伤</div>
+      <div class="stepper-hint">点击步骤按钮逐环查看 · 示意图会高亮当前涉及的对象</div>
+      <div class="step-btns">
+        <button class="step-btn active" data-step="0">① 巡航</button>
+        <button class="step-btn" data-step="1">② 锁定</button>
+        <button class="step-btn" data-step="2">③ 内吞</button>
+        <button class="step-btn" data-step="3">④ 引爆</button>
+        <button class="step-btn" data-step="4">⑤ 旁观者杀伤</button>
+      </div>
+      <div class="step-stage">
+        <div class="stage-svg">
+          <svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg">
+            <!-- ADC 分子 -->
+            <g class="organ" id="organ-adc">
+              <g transform="translate(58,36)">
+                <path d="M46,118 L46,72 M46,72 L18,38 M46,72 L74,38" stroke="#5b6b8c" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <line x1="18" y1="38" x2="6" y2="18" stroke="#8b6d5c" stroke-width="2.5" stroke-dasharray="3 3"/>
+                <circle cx="4" cy="13" r="7" fill="#b3402e"/>
+                <line x1="74" y1="38" x2="86" y2="18" stroke="#8b6d5c" stroke-width="2.5" stroke-dasharray="3 3"/>
+                <circle cx="88" cy="13" r="7" fill="#b3402e"/>
+                <line x1="46" y1="118" x2="60" y2="138" stroke="#8b6d5c" stroke-width="2.5" stroke-dasharray="3 3"/>
+                <circle cx="63" cy="143" r="7" fill="#b3402e"/>
+              </g>
+              <text class="organ-label" x="112" y="212" text-anchor="middle" style="fill:#5b6b8c">ADC：抗体 + 连接子 + 毒素</text>
+              <text class="organ-label" x="112" y="231" text-anchor="middle" style="font-size:10px;font-weight:500;fill:#5b6b8c">血液中稳定巡航，不走火</text>
+            </g>
+            <!-- 癌细胞 -->
+            <g class="organ" id="organ-tumor">
+              <circle cx="285" cy="188" r="82" fill="#f3d9d2" stroke="#b3402e" stroke-width="2.5"/>
+              <text class="organ-label" x="285" y="184" text-anchor="middle">癌细胞</text>
+              <text class="organ-label" x="285" y="203" text-anchor="middle" style="font-size:10px;font-weight:500">表面抗原（HER2 等）</text>
+              <g stroke="#b3402e" stroke-width="3" stroke-linecap="round">
+                <line x1="232" y1="122" x2="220" y2="104"/>
+                <line x1="285" y1="106" x2="285" y2="86"/>
+                <line x1="338" y1="122" x2="350" y2="104"/>
+              </g>
+              <g fill="#b3402e">
+                <circle cx="218" cy="101" r="5.5"/>
+                <circle cx="285" cy="83" r="5.5"/>
+                <circle cx="352" cy="101" r="5.5"/>
+              </g>
+            </g>
+            <!-- 锁定：ADC 停靠 -->
+            <g class="organ" id="organ-bind">
+              <g transform="translate(178,28) rotate(28)">
+                <path d="M42,104 L42,62 M42,62 L18,32 M42,62 L66,32" stroke="#5b6b8c" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                <line x1="18" y1="32" x2="8" y2="14" stroke="#8b6d5c" stroke-width="2.5" stroke-dasharray="3 3"/>
+                <circle cx="6" cy="10" r="6.5" fill="#b3402e"/>
+                <line x1="66" y1="32" x2="76" y2="14" stroke="#8b6d5c" stroke-width="2.5" stroke-dasharray="3 3"/>
+                <circle cx="78" cy="10" r="6.5" fill="#b3402e"/>
+              </g>
+              <text class="organ-label" x="222" y="42" text-anchor="middle" style="fill:#5b6b8c">抗体锁定抗原</text>
+              <text class="organ-label" x="222" y="61" text-anchor="middle" style="font-size:10px;font-weight:500;fill:#5b6b8c">整个 ADC 被「吞」进细胞</text>
+            </g>
+            <!-- 内吞 -->
+            <g class="organ" id="organ-endo">
+              <circle cx="285" cy="196" r="34" fill="#f0d9a8" stroke="#b98d4a" stroke-width="2.5"/>
+              <text class="organ-label" x="285" y="192" text-anchor="middle" style="font-size:11px">内吞体 / 溶酶体</text>
+              <text class="organ-label" x="285" y="209" text-anchor="middle" style="font-size:10px;font-weight:500">酸性 + 酶环境</text>
+            </g>
+            <!-- 引爆 -->
+            <g class="organ" id="organ-burst">
+              <g fill="#b3402e">
+                <circle cx="248" cy="160" r="7"/>
+                <circle cx="268" cy="150" r="6"/>
+                <circle cx="304" cy="152" r="7"/>
+                <circle cx="322" cy="166" r="6"/>
+                <circle cx="256" cy="238" r="6"/>
+                <circle cx="314" cy="236" r="7"/>
+                <circle cx="285" cy="252" r="6"/>
+              </g>
+              <text class="organ-label" x="285" y="292" text-anchor="middle" style="fill:#a5482d">连接子断裂 · 毒素释放 → DNA 损伤 → 凋亡</text>
+            </g>
+            <!-- 旁观者 -->
+            <g class="organ" id="organ-bystander">
+              <circle cx="510" cy="212" r="56" fill="#f3d9d2" stroke="#b3402e" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <text class="organ-label" x="510" y="208" text-anchor="middle" style="font-size:11px">邻近癌细胞</text>
+              <text class="organ-label" x="510" y="225" text-anchor="middle" style="font-size:10px;font-weight:500">抗原阴性 / 表达低</text>
+              <g fill="#b3402e">
+                <circle cx="452" cy="164" r="6"/>
+                <circle cx="486" cy="146" r="6"/>
+                <circle cx="546" cy="152" r="6"/>
+              </g>
+            </g>
+            <!-- 扩散箭头 -->
+            <path class="flow-arrow" id="arrow-b1" d="M352 172 C 396 152, 424 148, 452 152" stroke="#b3402e" stroke-width="3.5" fill="none" marker-end="url(#arrB)"/>
+            <path class="flow-arrow" id="arrow-b2" d="M362 220 C 400 232, 424 236, 450 232" stroke="#b3402e" stroke-width="3.5" fill="none" marker-end="url(#arrB)"/>
+            <defs>
+              <marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#b3402e"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        <div class="step-panel" id="step-panel">
+          <h4 id="step-title">① 巡航：毒素被连接子牢牢拴住</h4>
+          <p id="step-desc">ADC 注入静脉后随血液巡航全身。连接子在血液循环中保持稳定，剧毒弹头被牢牢锁住——这保证了它「不走火」，正常组织不被误伤。</p>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button id="step-prev" disabled>← 上一步</button>
+        <button id="step-next">下一步 →</button>
+      </div>
+    </div>
+
+    <p>整条链条的分工再次呼应本课程的主线：<strong>导航决定精准度，释放决定威力，稳定性决定安全窗</strong>。第 3 课 mRNA 的 LNP、第 6 课小核酸的 GalNAc，解决的都是同一件事——<em>把东西送到该去的地方</em>。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 旁观者效应：炸死门里的，熏死隔壁的</h2>
+    <p>ADC 最被称道的发明之一是<strong>旁观者效应</strong>（bystander effect）。新一代 ADC 释放的毒素（如 DXd）具有<em>膜通透性</em>——它能穿透细胞膜，从被杀死的癌细胞里扩散出去，杀伤周围的邻居细胞。</p>
+    <p>为什么这很重要？因为肿瘤是<em>异质</em>的：同一个肿瘤里，有的细胞高表达抗原，有的表达很低甚至不表达。只杀「门牌号清楚」的细胞，剩下的「漏网之鱼」很快会卷土重来。旁观者效应让毒素「连坐」整个肿瘤微环境——德曲妥珠单抗（DS-8201）能治疗「HER2 低表达」乳腺癌、改写整个乳腺癌治疗格局，靠的正是这一点。</p>
+    <div class="insight-box">
+      <span class="ib-tag">治疗窗口：精准度换来的安全空间</span>
+      <ul>
+        <li><strong>治疗窗口</strong>指「疗效剂量」和「中毒剂量」之间的安全距离。ADC 靠精准递送，让窗口比化疗宽得多——弹头更毒，患者反而更安全。</li>
+        <li>但窗口不是无限的：<strong>脱靶毒性</strong>仍会发生（见下一节）。</li>
+        <li>旁观者效应也是双刃剑：毒素扩散到正常组织邻近区域时，可能带来新的毒性。</li>
+      </ul>
+    </div>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看 ADC 的真实案例？→ <a href="https://www.cancer.gov/news-events/cancer-currents-blog/2020/fda-sacituzumab-govitecan-triple-negative-breast-cancer" target="_blank" rel="noopener">《Sacituzumab Govitecan for Metastatic Triple-Negative Breast Cancer》</a>（美国 NCI 官方科普博客，用通俗语言拆解一款 ADC 如何精准投毒）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 横向对比：化疗 vs 单抗 vs ADC</h2>
+    <table class="compare-table">
+      <tr>
+        <th></th>
+        <th>传统化疗</th>
+        <th>靶向单抗</th>
+        <th>ADC</th>
+      </tr>
+      <tr>
+        <td><strong>打进去的是什么</strong></td>
+        <td>细胞毒药物</td>
+        <td>抗体</td>
+        <td><em>抗体 + 连接子 + 毒素</em>（三合一）</td>
+      </tr>
+      <tr>
+        <td><strong>怎么杀死癌细胞</strong></td>
+        <td>毒死所有快速分裂的细胞</td>
+        <td>阻断信号 / 贴通缉令，等免疫系统</td>
+        <td>导航到癌细胞内，释放毒素直接击杀</td>
+      </tr>
+      <tr>
+        <td><strong>精准度</strong></td>
+        <td>低（地毯式轰炸）</td>
+        <td>高（但杀伤依赖免疫）</td>
+        <td>高（自带弹头，不依赖免疫）</td>
+      </tr>
+      <tr>
+        <td><strong>对「冷肿瘤」</strong></td>
+        <td>有效但代价大</td>
+        <td>常打折扣</td>
+        <td>有效——不依赖免疫细胞配合</td>
+      </tr>
+      <tr>
+        <td><strong>主要副作用</strong></td>
+        <td>脱发、骨髓抑制、恶心</td>
+        <td>输液反应、免疫相关毒性</td>
+        <td>靶点相关毒性（如间质性肺病、眼毒性）+ 骨髓抑制</td>
+      </tr>
+      <tr>
+        <td><strong>代表药</strong></td>
+        <td>紫杉醇、顺铂</td>
+        <td>曲妥珠单抗、K 药</td>
+        <td>德曲妥珠单抗（DS-8201）、戈沙妥珠单抗、维布妥昔单抗</td>
+      </tr>
+    </table>
+    <div class="blockquote">
+      <strong>给别人讲解的 30 秒版本：</strong>「ADC 就是生物导弹：抗体是导航，把导弹制导到癌细胞表面；连接子是引信，保证毒素在路上不走火、到点才引爆；弹头是比普通化疗毒百倍的毒素，进细胞才释放。最妙的是旁观者效应——炸死门里面的，还能顺带熏死隔壁的。代价是万一脱靶，毒性也不小，得盯着肺和眼睛。」
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 代价与边界</h2>
+    <div class="insight-box">
+      <span class="ib-tag">边界与代价（讲解时别漏掉）</span>
+      <ul>
+        <li><strong>脱靶毒性</strong>：抗体识别的抗原在正常组织也有少量表达（如 HER2 在心肌、Trop-2 在皮肤），毒素可能误伤——间质性肺病（可致命）、眼毒性、骨髓抑制是 ADC 的标志性风险。</li>
+        <li><strong>耐药</strong>：癌细胞会下调抗原、增强毒素外排泵，把弹头「吐」出去。</li>
+        <li><strong>适用门槛</strong>：得先测出肿瘤「门牌号」（抗原表达）才敢用；抗原全无的肿瘤，导弹无处制导。</li>
+        <li><strong>价格与可及性</strong>：年治疗费用高昂，属于「用得起才有意义」的创新。</li>
+      </ul>
+    </div>
+    <p>但无论如何，ADC 把「精准」从口号变成了工程学：<em>导航、引信、弹头，三环相扣</em>。带着这个框架去看本课程最后两课——小核酸在基因层面「关开关」，CAR-T 干脆把武器装进活细胞——你会发现六大赛道其实是同一个问题的六种答案：<strong>如何把杀伤力送到该去的地方</strong>。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span> 本课测验</h2>
+
+    <div class="quiz" id="q1">
+      <p class="q-text">Q1 · ADC「生物导弹」的三件套是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">抗体 + 佐剂 + 疫苗</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q1')">抗体（导航）+ 连接子（引信）+ 细胞毒药物（弹头）</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">两个抗体 + 化疗药</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">脂质体 + mRNA + 毒素</button>
+      <div class="quiz-feedback ok" id="q1-correct">✅ 正确。三件套各司其职：抗体负责精准制导，连接子负责「不走火、准时爆」，毒素负责击杀——这就是「偶联」的含义。</div>
+      <div class="quiz-feedback no" id="q1-wrong">❌ 不对。ADC 的全称是抗体偶联药物（Antibody-Drug Conjugate）：一个抗体、一根连接子、一包毒素，三者缺一不可。</div>
+    </div>
+
+    <div class="quiz" id="q2">
+      <p class="q-text">Q2 · ADC 中连接子（Linker）的核心作用是什么？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">增强抗体与抗原的结合力</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">刺激免疫系统发炎</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q2')">在血液中锁住毒素防止走火，到达癌细胞后断裂释放毒素</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">帮助抗体穿过血脑屏障</button>
+      <div class="quiz-feedback ok" id="q2-correct">✅ 正确。「血液里稳、肿瘤里断」是连接子的全部使命——可裂解型响应酸性/酶切断，不可裂解型等抗体被彻底拆解才释放。</div>
+      <div class="quiz-feedback no" id="q2-wrong">❌ 不对。连接子不参与识别也不刺激免疫，它是一根「智能引信」：把剧毒弹头安全地拴住，到点才放开。</div>
+    </div>
+
+    <div class="quiz" id="q3">
+      <p class="q-text">Q3 · 「旁观者效应」指的是什么？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">患者家属也受到辐射影响</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q3')">释放的毒素能穿透细胞膜，杀伤周围抗原阴性的邻近癌细胞</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">旁观的免疫细胞看到杀伤后主动加入</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">药物在体外挥发影响周围人群</button>
+      <div class="quiz-feedback ok" id="q3-correct">✅ 正确。肿瘤内部抗原表达参差不齐，旁观者效应让毒素「连坐」整个微环境——德曲妥珠单抗能治 HER2 低表达乳腺癌，靠的就是它。</div>
+      <div class="quiz-feedback no" id="q3-wrong">❌ 不对。旁观者效应发生在肿瘤内部：膜通透性毒素从被杀的癌细胞扩散出去，殃及邻近「漏网」的癌细胞。</div>
+    </div>
+
+    <div class="quiz" id="q4">
+      <p class="q-text">Q4 · ADC 敢携带比普通化疗毒百倍的弹头，根本原因是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">毒素被抗体中和了毒性</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">毒素只在体外有效，进入人体就失活</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">患者同时服用了解毒剂</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q4')">精准递送 + 到癌细胞内才释放，扩大了治疗窗口</button>
+      <div class="quiz-feedback ok" id="q4-correct">✅ 正确。毒性不是被消灭了，而是被「管住」了——只在目标处释放。当然脱靶毒性（如间质性肺病）提醒我们窗口有边界。</div>
+      <div class="quiz-feedback no" id="q4-wrong">❌ 不对。毒素的化学毒性不变，变的是「在哪里释放」——精准制导把疗效剂量和中毒剂量之间的距离（治疗窗口）拉开了。</div>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nature.com/articles/s43018-025-01042-w" target="_blank" rel="noopener">Nature Cancer: Past, present and future of drug conjugates for cancer therapy</a>
+        </div>
+        <div class="reading-meta">Nature Cancer · 权威综述</div>
+        <div class="reading-desc">从连接子设计到临床格局的全景综述，第 2 节「连接子-载荷模块」的工程细节讲得尤其清楚。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2203690" target="_blank" rel="noopener">NEJM: Trastuzumab Deruxtecan in Previously Treated HER2-Low Advanced Breast Cancer</a>
+        </div>
+        <div class="reading-meta">新英格兰医学杂志 · 临床试验</div>
+        <div class="reading-desc">改写乳腺癌治疗格局的 DESTINY-Breast04 试验原文——「HER2 低表达」人群为何能受益于旁观者效应。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.cancer.gov/news-events/cancer-currents-blog/2020/fda-sacituzumab-govitecan-triple-negative-breast-cancer" target="_blank" rel="noopener">NCI Cancer Currents: Sacituzumab Govitecan for Metastatic Triple-Negative Breast Cancer</a>
+        </div>
+        <div class="reading-meta">美国 NCI · 官方科普</div>
+        <div class="reading-desc">零基础友好的 ADC 案例讲解：抗体怎么导航、毒素怎么进细胞，配图直观。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8300931/" target="_blank" rel="noopener">Targeting cancer with antibody-drug conjugates: Promises and challenges</a>
+        </div>
+        <div class="reading-meta">PMC 免费全文 · 综述</div>
+        <div class="reading-desc">ADC 的作用机制图解与耐药、毒性挑战，适合系统了解这个赛道的「光明与阴影」。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../04-bispecific/lesson.html">← 上一课：双特异性抗体</a>
+    <a href="../06-sirna/lesson.html">下一课：小核酸药物 — 关掉致病基因的「开关」→</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+  // ADC 投毒过程步进动画
+  var steps = [
+    {
+      title: '① 巡航：毒素被连接子牢牢拴住',
+      desc: 'ADC 注入静脉后随血液巡航全身。连接子在血液循环中保持稳定，剧毒弹头被牢牢锁住——这保证了它「不走火」，正常组织不被误伤。',
+      groups: ['organ-adc']
+    },
+    {
+      title: '② 锁定：抗体识别并结合癌细胞抗原',
+      desc: '抗体部分精准识别癌细胞表面抗原（如 HER2、Trop-2）并停靠。导弹到门口了——结合之后，癌细胞会把整个 ADC「吞」进去。',
+      groups: ['organ-tumor', 'organ-bind']
+    },
+    {
+      title: '③ 内吞：整枚导弹被吞进溶酶体',
+      desc: 'ADC 与抗原一起被内吞入细胞，进入内吞体/溶酶体——这里酸性且富含蛋白酶，正是引信设计好的「引爆环境」。',
+      groups: ['organ-tumor', 'organ-endo']
+    },
+    {
+      title: '④ 引爆：连接子断裂，毒素释放',
+      desc: '连接子在溶酶体环境中断裂（或抗体被彻底拆解），剧毒弹头释放入细胞质：破坏 DNA 或微管，癌细胞凋亡。弹头毒性百倍于普通化疗，但只在这里释放。',
+      groups: ['organ-tumor', 'organ-burst']
+    },
+    {
+      title: '⑤ 旁观者杀伤：毒素扩散，殃及邻居',
+      desc: '膜通透性毒素从死亡的癌细胞扩散出去，杀伤邻近抗原低表达/阴性的「漏网」癌细胞——这就是旁观者效应，它对抗肿瘤异质性、防止复发至关重要。',
+      groups: ['organ-tumor', 'organ-burst', 'organ-bystander', 'arrow-b1', 'arrow-b2']
+    }
+  ];
+  var current = 0;
+  var btns = document.querySelectorAll('.step-btn');
+  var titleEl = document.getElementById('step-title');
+  var descEl = document.getElementById('step-desc');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+
+  function render() {
+    var s = steps[current];
+    titleEl.textContent = s.title;
+    descEl.textContent = s.desc;
+    document.querySelectorAll('.organ, .flow-arrow').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    s.groups.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    });
+    btns.forEach(function(b, i) {
+      b.classList.toggle('active', i === current);
+    });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === steps.length - 1;
+  }
+  btns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      current = parseInt(b.dataset.step, 10);
+      render();
+    });
+  });
+  prevBtn.addEventListener('click', function() {
+    if (current > 0) { current--; render(); }
+  });
+  nextBtn.addEventListener('click', function() {
+    if (current < steps.length - 1) { current++; render(); }
+  });
+  render();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第五课：ADC 抗体偶联药物 — 「生物导弹」';
+  var COURSE_NAME  = '创新药六大赛道通俗课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

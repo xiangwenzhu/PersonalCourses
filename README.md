@@ -10,6 +10,13 @@
 | --- | --- | --- |
 | GAMP 5 × 制药 SCADA：流程规范与产品能力 | 制药工程 · GAMP 5 / SCADA | [gamp5-scada-course.html](./gamp5-scada-course.html) |
 | GAMP5 第二版实战课（第 1 课：GAMP5 是什么） | 制药工程 · GAMP5 第二版 | [01-what-is-gamp5/lesson.html](./互动课程/GAMP5第二版/01-what-is-gamp5/lesson.html) |
+| 创新药六大赛道通俗课（第 1 课：药物世界的地图） | 医药 · 创新药科普 | [01-drug-map/lesson.html](./互动课程/创新药六大赛道/01-drug-map/lesson.html) |
+| 创新药六大赛道通俗课（第 2 课：GLP-1 多肽药物） | 医药 · 创新药科普 | [02-glp1/lesson.html](./互动课程/创新药六大赛道/02-glp1/lesson.html) |
+| 创新药六大赛道通俗课（第 3 课：mRNA 核酸疫苗） | 医药 · 创新药科普 | [03-mrna/lesson.html](./互动课程/创新药六大赛道/03-mrna/lesson.html) |
+| 创新药六大赛道通俗课（第 4 课：双特异性抗体） | 医药 · 创新药科普 | [04-bispecific/lesson.html](./互动课程/创新药六大赛道/04-bispecific/lesson.html) |
+| 创新药六大赛道通俗课（第 5 课：ADC 抗体偶联药物） | 医药 · 创新药科普 | [05-adc/lesson.html](./互动课程/创新药六大赛道/05-adc/lesson.html) |
+| 创新药六大赛道通俗课（第 6 课：小核酸药物） | 医药 · 创新药科普 | [06-sirna/lesson.html](./互动课程/创新药六大赛道/06-sirna/lesson.html) |
+| 创新药六大赛道通俗课（第 7 课：CAR-T 与六大赛道大横评） | 医药 · 创新药科普 | [07-car-t/lesson.html](./互动课程/创新药六大赛道/07-car-t/lesson.html) |
 | 快速傅里叶变换（FFT） | 信号处理 · 数学 | [fft-course.html](./fft-course.html) |
 | 从文字接龙到 ChatGPT · 学习路径（28 章规划，已上线 3 章） | AI · 大模型与 Transformer | [llm-transformer-course.html](./llm-transformer-course.html) |
 | 大模型与 Transformer · 第 1 章：大模型到底是什么？ | AI · 零基础样课 | [llm-transformer-01-what-is-llm.html](./llm-transformer-01-what-is-llm.html) |

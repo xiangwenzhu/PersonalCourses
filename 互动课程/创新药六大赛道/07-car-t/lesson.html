@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第七课：CAR-T 细胞治疗与六大赛道大横评 — 创新药六大赛道通俗课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #b07d1e;
+  --accent2: #8b6d5c;
+  --ok: #2e7d4f;
+  --wrong: #b3402e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.85;
+  font-size: 16.5px;
+}
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #f3ecd6 0%, #faf9f5 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 18px;
+  line-height: 1.35;
+}
+.hero-sub {
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--text-dim);
+  font-size: 17px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { padding: 40px 0 8px; }
+h2 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: 27px;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-family: inherit;
+}
+h3 {
+  font-size: 19px;
+  margin: 28px 0 10px;
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+}
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { font-style: normal; background: rgba(176, 125, 30, 0.14); border-radius: 4px; padding: 0 4px; }
+
+/* ---- 故事卡 ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.story-card .sc-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.story-card p:first-of-type { margin-top: 4px; }
+
+/* ---- 要点框 ---- */
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.insight-box .ib-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.insight-box ul { margin: 8px 0 4px; padding-left: 22px; }
+.insight-box li { margin: 6px 0; }
+
+/* ---- 对比网格 ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.compare-box h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; margin: 6px 0; color: var(--text); }
+.compare-box .cb-dim { color: var(--text-dim); font-size: 13px; }
+
+/* ---- 流程管线 ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin: 22px 0;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .ps-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.pipeline-step h4 { margin: 0 0 6px; font-size: 15px; }
+.pipeline-step p { margin: 0; font-size: 13.5px; color: var(--text-dim); line-height: 1.65; }
+
+/* ---- 对比表 ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0;
+  font-size: 14px;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  background: var(--surface2);
+  padding: 11px 12px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+
+/* ---- 引用块 ---- */
+.blockquote {
+  border-left: 4px solid var(--accent2);
+  background: var(--surface2);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 22px;
+  margin: 22px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.blockquote strong { color: var(--accent2); }
+
+/* ---- 快速回顾 ---- */
+.recap {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 8px 0 26px;
+}
+.recap .rc-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 1.5px;
+}
+.recap ul { margin: 8px 0 0; padding-left: 22px; }
+.recap li { margin: 5px 0; font-size: 15px; }
+
+/* ---- 步进动画 ---- */
+.stepper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 26px 0;
+}
+.stepper-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.stepper-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.step-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.step-btn {
+  padding: 8px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-btn:hover { border-color: var(--accent); }
+.step-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.step-stage {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.stage-svg {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 12px;
+}
+.stage-svg svg { width: 100%; height: auto; display: block; }
+.organ {
+  opacity: 0.28;
+  transition: opacity 0.35s ease;
+}
+.organ.active { opacity: 1; }
+.organ-label {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #3c3833;
+}
+.flow-arrow {
+  opacity: 0.18;
+  transition: opacity 0.35s ease;
+}
+.flow-arrow.active { opacity: 1; }
+.step-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  min-height: 150px;
+}
+.step-panel h4 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  color: var(--accent);
+}
+.step-panel p { margin: 0; font-size: 14.5px; }
+.step-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.step-nav button {
+  padding: 9px 20px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-nav button:hover { background: var(--accent); color: #fff; }
+.step-nav button:disabled { opacity: 0.35; cursor: default; }
+.step-nav button:disabled:hover { background: var(--surface); color: var(--accent); }
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 22px 0;
+}
+.quiz .q-text {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); background: var(--surface2); }
+.quiz-option.correct { border-color: var(--ok); background: rgba(46, 125, 79, 0.1); opacity: 1; }
+.quiz-option.wrong { border-color: var(--wrong); background: rgba(179, 64, 46, 0.08); opacity: 1; }
+.quiz-feedback {
+  display: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok {
+  background: rgba(46, 125, 79, 0.1);
+  border: 1px solid rgba(46, 125, 79, 0.35);
+  color: var(--ok);
+}
+.quiz-feedback.no {
+  background: rgba(179, 64, 46, 0.08);
+  border: 1px solid rgba(179, 64, 46, 0.3);
+  color: var(--wrong);
+}
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 15px;
+}
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 48px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lesson-nav a:hover { text-decoration: underline; }
+.lesson-nav .nav-disabled { color: var(--text-dim); font-weight: 500; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active { transform: scale(0.96); }
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active { transform: scale(0.97); }
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 720px) {
+  .step-stage { grid-template-columns: 1fr; }
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">第 7 课 · 共 7 课 · 完结</div>
+  <h1>CAR-T 细胞治疗与六大赛道大横评</h1>
+  <p class="hero-sub">前面的药都是分子，这一课的「药」是活的细胞——取你自己的 T 细胞，装上人工导航，回输给你会增殖、会记忆的「活药」。</p>
+</div>
+
+<div class="container">
+
+  <section>
+    <div class="recap">
+      <span class="rc-tag">上一课回顾</span>
+      <ul>
+        <li>小核酸药在 mRNA 层面「关小」致病蛋白：siRNA 带 GPS 的剪刀（RISC 催化循环）、ASO 是招剪刀的反义胶带。</li>
+        <li>GalNAc「糖导航」骗过肝细胞门卫——<strong>递送又一次决定生死</strong>。</li>
+        <li>本课收官：把「拉 T 细胞杀癌」的思路装进活细胞本身，再给六大赛道做一次大横评。<a href="../06-sirna/lesson.html">回看第六课 →</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 这一次，药是活的</h2>
+    <p>前六课讲的所有药——多肽、mRNA、双抗、ADC、小核酸——本质都是<em>分子</em>：打进体内，按化学规律代谢、被清除。CAR-T 完全不同：<strong>它是从你身体里取出、在工厂改造、再回输给你的一批活细胞</strong>。</p>
+    <div class="story-card">
+      <span class="sc-tag">「活的药物」意味着什么</span>
+      <p>分子药打进多少就是多少，慢慢代谢掉；CAR-T 回输后会在体内<em>自己增殖</em>——一个变一万个、一万个变一亿个，杀完敌人还会留下<em>记忆</em>，像接种了疫苗一样长期驻守。</p>
+      <p>这正是第 4 课双抗思路的「细胞升级版」：双抗是分子级的「拉郎配」（一个分子两头抓），CAR-T 干脆把<em>导航装进杀手 T 细胞本身</em>，让它永远认得癌细胞。</p>
+    </div>
+    <p>CAR 的全称是<em>嵌合抗原受体</em>（Chimeric Antigen Receptor）——「嵌合」指它是拼出来的人造蛋白，装在 T 细胞表面，像给士兵换了一套「认人」的装备。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> CAR 的结构：一套人造「认人装备」</h2>
+    <p>CAR 是插在 T 细胞膜上的蛋白质，从外到内由几段拼成，每段各司其职：</p>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="ps-num">1</div>
+        <h4>导航头（scFv）</h4>
+        <p>来自抗体的识别片段，专门结合癌细胞表面抗原（最常见是 CD19）——相当于把抗体的「两只手」装到 T 细胞上。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">2</div>
+        <h4>铰链 + 跨膜区</h4>
+        <p>把导航头稳稳插在细胞膜上，并留出合适的活动距离。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">3</div>
+        <h4>共刺激域（4-1BB / CD28）</h4>
+        <p>结合目标后给 T 细胞「加油」：增强增殖力与持久力——这是 CAR-T 疗效的关键升级。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">4</div>
+        <h4>激活域（CD3ζ）</h4>
+        <p>最终的「开火按钮」：发出杀伤信号，释放穿孔素和颗粒酶。</p>
+      </div>
+    </div>
+    <div class="insight-box">
+      <span class="ib-tag">关键认知：绕过抗原呈递</span>
+      <p>正常 T 细胞要靠抗原呈递细胞「介绍」才认识敌人（第 3 课讲过这条流水线）；CAR-T 的导航头<em>直接读取癌细胞表面抗原</em>，跳过整个呈递流程。这和双抗的「强行桥接」异曲同工——但 CAR-T 活得更久、杀得更狠、还会记仇。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 从抽血到回输：六步制备之旅</h2>
+    <p>CAR-T 不是现成的针剂，而是「一对一」为患者定制的活药。下面的<strong>步进动画</strong>走完从静脉到静脉（vein-to-vein）的完整旅程：</p>
+
+    <div class="stepper" id="cart-stepper">
+      <div class="stepper-title">CAR-T 制备与起效步进动画</div>
+      <div class="stepper-hint">点击步骤按钮逐环查看 · 示意图会高亮当前涉及的对象</div>
+      <div class="step-btns">
+        <button class="step-btn active" data-step="0">① 采血</button>
+        <button class="step-btn" data-step="1">② 装 CAR</button>
+        <button class="step-btn" data-step="2">③ 扩增</button>
+        <button class="step-btn" data-step="3">④ 清淋 + 回输</button>
+        <button class="step-btn" data-step="4">⑤ 巡航杀敌</button>
+        <button class="step-btn" data-step="5">⑥ 记忆驻守</button>
+      </div>
+      <div class="step-stage">
+        <div class="stage-svg">
+          <svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg">
+            <!-- 采血袋 -->
+            <g class="organ" id="organ-blood">
+              <rect x="34" y="38" width="104" height="76" rx="18" fill="#f3d9d2" stroke="#b3402e" stroke-width="2.5"/>
+              <path d="M86 38 v-14 M72 24 h28" stroke="#b3402e" stroke-width="3" stroke-linecap="round"/>
+              <text class="organ-label" x="86" y="72" text-anchor="middle" style="font-size:11px">采血</text>
+              <text class="organ-label" x="86" y="90" text-anchor="middle" style="font-size:10px;font-weight:500">白细胞分离术</text>
+            </g>
+            <!-- 实验室 -->
+            <g class="organ" id="organ-lab">
+              <rect x="192" y="30" width="180" height="92" rx="16" fill="#efe7dc" stroke="#8b6d5c" stroke-width="2.5"/>
+              <text class="organ-label" x="282" y="58" text-anchor="middle" style="font-size:11px">细胞工厂</text>
+              <text class="organ-label" x="282" y="76" text-anchor="middle" style="font-size:10px;font-weight:500">病毒载体装 CAR 基因</text>
+              <text class="organ-label" x="282" y="93" text-anchor="middle" style="font-size:10px;font-weight:500">体外扩增至数亿个</text>
+            </g>
+            <!-- 患者 -->
+            <g class="organ" id="organ-patient">
+              <circle cx="524" cy="52" r="18" fill="#e2eff0" stroke="#207a80" stroke-width="2.5"/>
+              <path d="M524 70 v40 M524 82 l-20 18 M524 82 l20 18 M524 110 l-14 26 M524 110 l14 26" stroke="#207a80" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <text class="organ-label" x="524" y="168" text-anchor="middle" style="font-size:11px">患者</text>
+              <text class="organ-label" x="524" y="185" text-anchor="middle" style="font-size:10px;font-weight:500">清淋化疗后回输</text>
+            </g>
+            <!-- CAR-T 细胞 -->
+            <g class="organ" id="organ-cart">
+              <circle cx="170" cy="238" r="46" fill="#dce9f7" stroke="#2e5e9e" stroke-width="2.5"/>
+              <text class="organ-label" x="170" y="234" text-anchor="middle" style="font-size:11px">CAR-T</text>
+              <text class="organ-label" x="170" y="251" text-anchor="middle" style="font-size:10px;font-weight:500">装了人工导航</text>
+              <g transform="translate(128,182) rotate(-30)">
+                <path d="M0,26 L0,12 M0,12 L-9,2 M0,12 L9,2" stroke="#b07d1e" stroke-width="4" stroke-linecap="round" fill="none"/>
+              </g>
+              <text class="organ-label" x="102" y="172" text-anchor="middle" style="font-size:9.5px;fill:#96661a">CAR 导航头</text>
+            </g>
+            <!-- 癌细胞 -->
+            <g class="organ" id="organ-tumor">
+              <circle cx="420" cy="238" r="50" fill="#f3d9d2" stroke="#b3402e" stroke-width="2.5"/>
+              <text class="organ-label" x="420" y="234" text-anchor="middle" style="font-size:11px">癌细胞</text>
+              <text class="organ-label" x="420" y="251" text-anchor="middle" style="font-size:10px;font-weight:500">表面 CD19</text>
+              <g stroke="#b3402e" stroke-width="2.5" stroke-linecap="round">
+                <line x1="378" y1="204" x2="368" y2="192"/>
+                <line x1="420" y1="188" x2="420" y2="174"/>
+                <line x1="462" y1="204" x2="472" y2="192"/>
+              </g>
+            </g>
+            <!-- 杀伤 -->
+            <g class="organ" id="organ-kill">
+              <path d="M226 224 C 280 206, 322 204, 364 216" stroke="#b3402e" stroke-width="3.5" fill="none" stroke-dasharray="7 5" marker-end="url(#arrC)"/>
+              <text class="organ-label" x="296" y="192" text-anchor="middle" style="font-size:10.5px;fill:#a5482d">穿孔素 / 颗粒酶</text>
+            </g>
+            <!-- 记忆 -->
+            <g class="organ" id="organ-memory">
+              <rect x="70" y="290" width="196" height="34" rx="12" fill="#e8e2d2" stroke="#b07d1e" stroke-width="2.2"/>
+              <text class="organ-label" x="168" y="312" text-anchor="middle" style="font-size:10.5px;fill:#96661a">记忆 T 细胞长期驻守，复发即出击</text>
+            </g>
+            <defs>
+              <marker id="arrC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#b3402e"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        <div class="step-panel" id="step-panel">
+          <h4 id="step-title">① 采血：把患者的 T 细胞请出来</h4>
+          <p id="step-desc">用白细胞分离术从患者静脉血中分离出白细胞、富集 T 细胞，其余血液成分回输。这是「活药」的原材料——来自患者自己，因此不会被免疫系统排斥。</p>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button id="step-prev" disabled>← 上一步</button>
+        <button id="step-next">下一步 →</button>
+      </div>
+    </div>
+
+    <p>整个流程通常需要<em>数周</em>（采集、运输、改造、质检、扩增、回输）。这段时间患者体内没有这支军队，只能靠其他治疗维持——这也是 CAR-T 可及性的一大瓶颈。</p>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看官方的流程图解？→ <a href="https://www.cancer.gov/about-cancer/treatment/research/car-t-cells" target="_blank" rel="noopener">《CAR T Cells: Engineering Immune Cells to Treat Cancer》</a>（美国 NCI 专题页，从采血到回输的全流程科普）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 效果与代价：奇迹的另一面</h2>
+    <p>CAR-T 最著名的战绩来自血液肿瘤：在复发难治的儿童和青年 B 细胞急性淋巴细胞白血病中，全球性 ELIANA 试验显示<em>3 个月内总缓解率约 81%</em>——这些患者此前大多已无药可治。此后 CAR-T 在淋巴瘤、骨髓瘤中也接连获批。</p>
+    <div class="insight-box">
+      <span class="ib-tag">边界与代价（讲解时别漏掉）</span>
+      <ul>
+        <li><strong>细胞因子释放综合征（CRS）</strong>：和双抗同源的风险——CAR-T 大规模激活后细胞因子飙升，高热、低血压、缺氧，严重可致命，需分级监护（托珠单抗是常用解法）。</li>
+        <li><strong>神经毒性（ICANS）</strong>：意识混乱、失语、震颤，多数可逆。</li>
+        <li><strong>正常 B 细胞躺枪</strong>：CD19 也长在正常 B 细胞上，患者会长期 B 细胞缺乏、需要补充免疫球蛋白。</li>
+        <li><strong>天价与等待</strong>：个体化制备、一对一定制，费用百万元级；制备期间疾病可能进展。</li>
+        <li><strong>实体瘤尚难</strong>：肿瘤微环境抑制、抗原异质性让 CAR-T 在肺癌、肝癌等实体瘤中还在攻关。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 六赛道大横评</h2>
+    <p>走完七课，六大赛道终于可以放在一起看了：</p>
+    <table class="compare-table">
+      <tr>
+        <th>赛道</th>
+        <th>本质</th>
+        <th>一句话起效</th>
+        <th>给药</th>
+        <th>最大亮点</th>
+        <th>最大短板</th>
+      </tr>
+      <tr>
+        <td><strong>GLP-1 多肽</strong></td>
+        <td>多肽激素</td>
+        <td>发「吃饱了」的信号，调血糖、压食欲</td>
+        <td>每周一针（皮下）</td>
+        <td>慢病管理范式，减重降糖双效</td>
+        <td>停药反弹、胃肠道反应</td>
+      </tr>
+      <tr>
+        <td><strong>mRNA</strong></td>
+        <td>信息 + 递送（LNP）</td>
+        <td>发图纸让细胞造抗原，免疫系统建档</td>
+        <td>预防性接种（针剂）</td>
+        <td>研发神速、平台通用</td>
+        <td>冷链、持久性有限</td>
+      </tr>
+      <tr>
+        <td><strong>双抗</strong></td>
+        <td>工程抗体</td>
+        <td>一手铐癌细胞、一手铐 T 细胞，强行拉郎配</td>
+        <td>输注 / 持续泵注</td>
+        <td>治「免疫逃逸」型肿瘤</td>
+        <td>CRS、神经毒性</td>
+      </tr>
+      <tr>
+        <td><strong>ADC</strong></td>
+        <td>抗体 + 连接子 + 毒素</td>
+        <td>生物导弹，进癌细胞才引爆</td>
+        <td>周期性输注</td>
+        <td>精准投毒 + 旁观者效应</td>
+        <td>脱靶毒性（肺、眼）</td>
+      </tr>
+      <tr>
+        <td><strong>小核酸</strong></td>
+        <td>短核酸（信息）</td>
+        <td>剪掉致病蛋白的 mRNA 图纸，源头减产</td>
+        <td>皮下注射，可一年两针</td>
+        <td>长效、「不可成药」靶点有救</td>
+        <td>肝外递送难、需长期用</td>
+      </tr>
+      <tr>
+        <td><strong>CAR-T</strong></td>
+        <td>活细胞药物</td>
+        <td>给 T 细胞装导航，增殖、杀敌、留记忆</td>
+        <td>一次性回输（需清淋）</td>
+        <td>血液肿瘤「活药」，可能长期缓解</td>
+        <td>天价、CRS、实体瘤未破</td>
+      </tr>
+    </table>
+    <h3>每赛道一句「讲给人听」的话</h3>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>GLP-1</h4>
+        <p>「给身体发『吃饱了』的激素信号——脂肪酸侧链帮它续命到一周一针。」</p>
+      </div>
+      <div class="compare-box">
+        <h4>mRNA</h4>
+        <p>「发一张图纸让你的细胞造抗原、免疫系统顺手存档——不进细胞核、不碰基因。」</p>
+      </div>
+      <div class="compare-box">
+        <h4>双抗</h4>
+        <p>「一副手铐：一头铐癌细胞、一头铐杀手 T 细胞，强行拉到一起当面对决。」</p>
+      </div>
+      <div class="compare-box">
+        <h4>ADC</h4>
+        <p>「生物导弹：抗体导航、连接子引信、剧毒弹头，进癌细胞才引爆，还能熏死隔壁。」</p>
+      </div>
+      <div class="compare-box">
+        <h4>小核酸</h4>
+        <p>「把致病蛋白的 mRNA 图纸剪掉，从源头减产——不碰 DNA，糖导航专送肝脏。」</p>
+      </div>
+      <div class="compare-box">
+        <h4>CAR-T</h4>
+        <p>「把你自己的 T 细胞请出来装上导航再回输——活的药，会增殖、会记忆。」</p>
+      </div>
+    </div>
+    <div class="blockquote">
+      <strong>全课程的主线一句话：</strong>「六大创新药赛道，本质是同一个问题的六种答案——<em>如何把杀伤力或治疗信息，送到该去的地方</em>。多肽靠改造续命，mRNA 靠 LNP，双抗靠桥接，ADC 靠抗体导航，小核酸靠 GalNAc，CAR-T 干脆把导航装进活细胞。谁解决了递送，谁就掌握了新药的入场券。」
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 本课测验</h2>
+
+    <div class="quiz" id="q1">
+      <p class="q-text">Q1 · CAR-T 疗法中的「药」本质上是什么？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">一种人工合成的抗体分子</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q1')">患者自己体内取出、经基因改造装上 CAR、再回输的活 T 细胞</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">一种杀死癌细胞的病毒</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">一种癌症疫苗</button>
+      <div class="quiz-feedback ok" id="q1-correct">✅ 正确。CAR-T 是「活细胞药物」：来自患者自己（不被排斥），装上人工导航受体后回输，能在体内增殖并建立记忆——这是它与所有分子药的根本区别。</div>
+      <div class="quiz-feedback no" id="q1-wrong">❌ 不对。CAR-T 的药是活的 T 细胞本身；病毒只是改造细胞时递送基因的「工具」，回输物里没有病毒。</div>
+    </div>
+
+    <div class="quiz" id="q2">
+      <p class="q-text">Q2 · CAR 结构中负责「认出癌细胞」的部分是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">激活域 CD3ζ</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">共刺激域 4-1BB</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q2')">导航头 scFv——来自抗体的识别片段，直接结合癌细胞表面抗原（如 CD19）</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">跨膜区</button>
+      <div class="quiz-feedback ok" id="q2-correct">✅ 正确。scFv 是「认人」的眼睛；共刺激域负责加油、激活域负责开火——各段拼在一起，才是完整的「嵌合抗原受体」。</div>
+      <div class="quiz-feedback no" id="q2-wrong">❌ 不对。CD3ζ 是开火按钮、4-1BB 是加油、跨膜区是固定件；真正识别癌细胞的是最外侧的 scFv 导航头。</div>
+    </div>
+
+    <div class="quiz" id="q3">
+      <p class="q-text">Q3 · CAR-T 回输前，患者要先接受「清淋化疗」，目的是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">先把肿瘤缩小，让 CAR-T 轻松一点</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">清除体内的药物残留</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q3')">抑制患者自身的免疫细胞，为回输的 CAR-T 腾出空间、利于其扩增存活</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">预防感染</button>
+      <div class="quiz-feedback ok" id="q3-correct">✅ 正确。清淋（通常用氟达拉滨 + 环磷酰胺）给 CAR-T「腾营房」，回输后它们才能顺利扩增、长期驻扎。</div>
+      <div class="quiz-feedback no" id="q3-wrong">❌ 不对。清淋恰恰会暂时增加感染风险；它的作用是清除自身淋巴细胞，给 CAR-T 让出扩增空间。</div>
+    </div>
+
+    <div class="quiz" id="q4">
+      <p class="q-text">Q4 · 关于六大赛道的横向对比，以下哪个说法是对的？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">六大赛道的药都是分子，只是大小不同</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">CAR-T 是唯一有副作用的赛道</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">小核酸直接修改患者的 DNA 来治病</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q4')">六大赛道都在解决「把治疗送到该去的地方」，递送方案各有千秋；CAR-T 是其中唯一的活细胞药物</button>
+      <div class="quiz-feedback ok" id="q4-correct">✅ 正确。这就是全课程的主线：递送决定生死（LNP / GalNAc / 抗体导航 / 桥接 / 细胞载体），而 CAR-T 把「载体」升级成了会增殖、会记忆的活细胞。</div>
+      <div class="quiz-feedback no" id="q4-wrong">❌ 不对。CAR-T 是活细胞不是分子；每个赛道都有各自的副作用；小核酸只干扰 mRNA 图纸、不改 DNA。</div>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.cancer.gov/about-cancer/treatment/research/car-t-cells" target="_blank" rel="noopener">NCI: CAR T Cells — Engineering Immune Cells to Treat Cancer</a>
+        </div>
+        <div class="reading-meta">美国 NCI · 官方专题页</div>
+        <div class="reading-desc">CAR-T 从采血到回输的全流程图解，零基础友好，是本课最好的配套读物。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nejm.org/doi/10.1056/nejmoa1709866" target="_blank" rel="noopener">NEJM: Tisagenlecleucel in Children and Young Adults with B-Cell Lymphoblastic Leukemia</a>
+        </div>
+        <div class="reading-meta">新英格兰医学杂志 · 临床试验</div>
+        <div class="reading-desc">ELIANA 试验原文——「81% 缓解率」这一传奇数据的出处。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nature.com/articles/nrclinonc.2017.148" target="_blank" rel="noopener">Nature Reviews Clinical Oncology: CAR T-cell therapy — assessment and management of toxicities</a>
+        </div>
+        <div class="reading-meta">Nature Reviews Clinical Oncology · 权威综述</div>
+        <div class="reading-desc">CRS 与神经毒性的机制与临床管理，想搞懂「奇迹的另一面」从这篇开始。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.cancer.gov/news-events/cancer-currents-blog/2023/car-t-cell-therapies-overcoming-limitations" target="_blank" rel="noopener">NCI Cancer Currents: Engineering CAR T-Cell Therapy to Overcome Limitations</a>
+        </div>
+        <div class="reading-meta">美国 NCI · 官方科普</div>
+        <div class="reading-desc">CAR-T 面临的实体瘤、可及性等局限，以及下一代研究方向——课程的「下一步往哪看」。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../06-sirna/lesson.html">← 上一课：小核酸药物</a>
+    <span class="nav-disabled">🎉 全课程完结</span>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+  // CAR-T 制备与起效步进动画
+  var steps = [
+    {
+      title: '① 采血：把患者的 T 细胞请出来',
+      desc: '用白细胞分离术从患者静脉血中分离出白细胞、富集 T 细胞，其余血液成分回输。这是「活药」的原材料——来自患者自己，因此不会被免疫系统排斥。',
+      groups: ['organ-blood']
+    },
+    {
+      title: '② 装 CAR：给 T 细胞换上人工导航',
+      desc: '在细胞工厂里，用「解除武装」的病毒载体把 CAR 基因导入 T 细胞。CAR 的导航头（scFv）从此让 T 细胞直接认得癌细胞表面的抗原（如 CD19）——跳过抗原呈递的正规流程。',
+      groups: ['organ-lab', 'organ-cart']
+    },
+    {
+      title: '③ 扩增：从一小把到数亿个',
+      desc: '装好 CAR 的 T 细胞在体外大量培养扩增，再经过严格质检。通常需要数周——这段「制备窗口期」患者只能靠其他治疗维持，是 CAR-T 可及性的瓶颈之一。',
+      groups: ['organ-lab', 'organ-cart']
+    },
+    {
+      title: '④ 清淋 + 回输：腾营房，再进驻',
+      desc: '回输前先做清淋化疗（氟达拉滨 + 环磷酰胺），抑制患者自身的免疫细胞、给 CAR-T 腾出扩增空间；随后数亿 CAR-T 细胞回输进患者血液。',
+      groups: ['organ-patient', 'organ-cart']
+    },
+    {
+      title: '⑤ 巡航杀敌：识别、突触、处决',
+      desc: 'CAR-T 在体内巡游，导航头锁住 CD19 阳性癌细胞，形成免疫突触，释放穿孔素和颗粒酶将其处决；同时在体内继续增殖——注意：火力全开时可能引发 CRS（细胞因子释放综合征）。',
+      groups: ['organ-cart', 'organ-tumor', 'organ-kill']
+    },
+    {
+      title: '⑥ 记忆驻守：活药的独家能力',
+      desc: '杀伤完成后一部分 CAR-T 分化为记忆细胞长期驻守体内，复发迹象一出现即可快速出击——一次回输、长期缓解的「活药」特性，是任何分子药都做不到的。',
+      groups: ['organ-cart', 'organ-memory']
+    }
+  ];
+  var current = 0;
+  var btns = document.querySelectorAll('.step-btn');
+  var titleEl = document.getElementById('step-title');
+  var descEl = document.getElementById('step-desc');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+
+  function render() {
+    var s = steps[current];
+    titleEl.textContent = s.title;
+    descEl.textContent = s.desc;
+    document.querySelectorAll('.organ, .flow-arrow').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    s.groups.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    });
+    btns.forEach(function(b, i) {
+      b.classList.toggle('active', i === current);
+    });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === steps.length - 1;
+  }
+  btns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      current = parseInt(b.dataset.step, 10);
+      render();
+    });
+  });
+  prevBtn.addEventListener('click', function() {
+    if (current > 0) { current--; render(); }
+  });
+  nextBtn.addEventListener('click', function() {
+    if (current < steps.length - 1) { current++; render(); }
+  });
+  render();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第七课：CAR-T 细胞治疗与六大赛道大横评';
+  var COURSE_NAME  = '创新药六大赛道通俗课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

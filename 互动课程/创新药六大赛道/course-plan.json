@@ -1,0 +1,78 @@
+{
+  "course_name": "创新药六大赛道通俗课",
+  "topic": "六大创新药赛道（GLP-1、mRNA、双抗、ADC、小核酸、CAR-T）的特点与区别",
+  "audience": "医药和生物制药零基础的小白，学完希望能给别人讲解这些药的特点和区别",
+  "language": "zh",
+  "lesson_count_target": 7,
+  "exercise_type": "none",
+  "output_path": "互动课程/创新药六大赛道",
+  "visual_scheme": "light",
+  "accent_base": "#c25a3c",
+  "created_at": "2026-12-04",
+  "updated_at": "2026-12-04",
+  "lessons": [
+    {
+      "index": 1,
+      "slug": "01-drug-map",
+      "title": "药物世界的地图：从阿司匹林到活细胞",
+      "core_concepts": ["小分子 vs 大分子 vs 细胞基因治疗", "分子量光谱", "六大赛道总览"],
+      "presentation": "药物演进时间轴 + 分子量光谱交互图 + 六赛道卡片网格 + 测验",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 2,
+      "slug": "02-glp1",
+      "title": "GLP-1 多肽药物：「减肥神药」的秘密",
+      "core_concepts": ["多肽与蛋白质药物", "GLP-1 受体激动机制", "血糖与食欲调节", "司美格鲁肽"],
+      "presentation": "GLP-1 通路步进动画 + 故事卡 + 多肽 vs 小分子对比表 + 测验",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 3,
+      "slug": "03-mrna",
+      "title": "mRNA 核酸疫苗：给细胞发「图纸」",
+      "core_concepts": ["mRNA 原理", "中心法则", "脂质纳米颗粒递送", "抗原呈递与免疫激活"],
+      "presentation": "图纸→核糖体→抗原→免疫流程管线 + 步进动画 + 测验",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 4,
+      "slug": "04-bispecific",
+      "title": "双特异性抗体：一手抓癌细胞，一手拉免疫细胞",
+      "core_concepts": ["抗体基础", "双靶点结合", "T 细胞衔接器", "与单抗的区别"],
+      "presentation": "单抗 vs 双抗对比图 + 交互示意 + 对比表 + 测验",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 5,
+      "slug": "05-adc",
+      "title": "ADC 抗体偶联药物：「生物导弹」",
+      "core_concepts": ["抗体+连接子+毒素三件套", "精准投送", "旁观者效应", "毒性窗口"],
+      "presentation": "组件拆解图 + 投毒过程步进动画 + 对比表 + 测验",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 6,
+      "slug": "06-sirna",
+      "title": "小核酸药物：关掉致病基因的「开关」",
+      "core_concepts": ["ASO/siRNA", "基因表达调控", "GalNAc 递送", "从罕见病到慢性病"],
+      "presentation": "基因表达流程图 + A/B 机制辨析交互 + 对比表 + 测验",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 7,
+      "slug": "07-car-t",
+      "title": "CAR-T 细胞治疗与六大赛道大横评",
+      "core_concepts": ["T 细胞改造流程", "CAR 结构", "个体化制备", "六赛道横向对比", "讲解话术"],
+      "presentation": "CAR-T 制备流程管线 + 六赛道对比大表 + 一句话讲清话术卡 + 测验",
+      "exercise_type_override": null,
+      "status": "done"
+    }
+  ]
+}

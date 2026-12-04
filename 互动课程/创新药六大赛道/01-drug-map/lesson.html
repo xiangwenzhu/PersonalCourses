@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一课：药物世界的地图 — 创新药六大赛道通俗课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #c25a3c;
+  --accent2: #8b6d5c;
+  --ok: #2e7d4f;
+  --wrong: #b3402e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.85;
+  font-size: 16.5px;
+}
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #f6ede6 0%, #faf9f5 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 18px;
+  line-height: 1.35;
+}
+.hero-sub {
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--text-dim);
+  font-size: 17px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { padding: 40px 0 8px; }
+h2 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: 27px;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-family: inherit;
+}
+h3 {
+  font-size: 19px;
+  margin: 28px 0 10px;
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+}
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { font-style: normal; background: rgba(194, 90, 60, 0.12); border-radius: 4px; padding: 0 4px; }
+
+/* ---- 故事卡 ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.story-card .sc-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.story-card p:first-of-type { margin-top: 4px; }
+
+/* ---- 要点框 ---- */
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.insight-box .ib-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.insight-box ul { margin: 8px 0 4px; padding-left: 22px; }
+.insight-box li { margin: 6px 0; }
+
+/* ---- 对比网格 ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.compare-box h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; margin: 6px 0; color: var(--text); }
+.compare-box .cb-dim { color: var(--text-dim); font-size: 13px; }
+
+/* ---- 流程管线 ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin: 22px 0;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .ps-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.pipeline-step h4 { margin: 0 0 6px; font-size: 15px; }
+.pipeline-step p { margin: 0; font-size: 13.5px; color: var(--text-dim); line-height: 1.65; }
+
+/* ---- 对比表 ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0;
+  font-size: 14.5px;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  background: var(--surface2);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+
+/* ---- 卡片网格 ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card .mc-icon { font-size: 26px; }
+.method-card h4 {
+  margin: 8px 0 6px;
+  font-size: 16px;
+  color: var(--accent);
+}
+.method-card .mc-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+.method-card p { font-size: 14px; margin: 6px 0 0; color: var(--text); line-height: 1.7; }
+
+/* ---- 引用块 ---- */
+.blockquote {
+  border-left: 4px solid var(--accent2);
+  background: var(--surface2);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 22px;
+  margin: 22px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.blockquote strong { color: var(--accent2); }
+
+/* ---- 时间轴 ---- */
+.timeline {
+  position: relative;
+  margin: 26px 0 10px;
+  padding-left: 28px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background: var(--border);
+  border-radius: 2px;
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 22px;
+}
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 8px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+}
+.tl-year {
+  font-weight: 800;
+  color: var(--accent);
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+.tl-item h4 { margin: 2px 0 4px; font-size: 16px; }
+.tl-item p { margin: 0; font-size: 14px; color: var(--text-dim); }
+
+/* ---- 分子量光谱（交互） ---- */
+.spectrum {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 30px 22px;
+  margin: 26px 0;
+}
+.spectrum-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.spectrum-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 40px; }
+.spectrum-track {
+  position: relative;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e8d5c4 0%, #e8d5c4 25%, #d8c4b2 25%, #d8c4b2 52%, #b8a08c 52%, #b8a08c 100%);
+  margin: 0 8px;
+}
+.spectrum-zone {
+  position: absolute;
+  top: -30px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.spectrum-marker {
+  position: absolute;
+  top: -9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: all 0.15s;
+  padding: 0;
+  line-height: 1;
+}
+.spectrum-marker:hover { transform: translateX(-50%) scale(1.15); }
+.spectrum-marker.active {
+  background: var(--accent);
+  color: #fff;
+  transform: translateX(-50%) scale(1.2);
+}
+.spectrum-detail {
+  margin-top: 34px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  min-height: 92px;
+}
+.spectrum-detail h4 { margin: 0 0 6px; font-size: 16.5px; color: var(--accent); }
+.spectrum-detail .sd-mw {
+  display: inline-block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 2px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.spectrum-detail p { margin: 6px 0 0; font-size: 14.5px; }
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 22px 0;
+}
+.quiz .q-text {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); background: var(--surface2); }
+.quiz-option.correct { border-color: var(--ok); background: rgba(46, 125, 79, 0.1); opacity: 1; }
+.quiz-option.wrong { border-color: var(--wrong); background: rgba(179, 64, 46, 0.08); opacity: 1; }
+.quiz-feedback {
+  display: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok {
+  background: rgba(46, 125, 79, 0.1);
+  border: 1px solid rgba(46, 125, 79, 0.35);
+  color: var(--ok);
+}
+.quiz-feedback.no {
+  background: rgba(179, 64, 46, 0.08);
+  border: 1px solid rgba(179, 64, 46, 0.3);
+  color: var(--wrong);
+}
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 15px;
+}
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 48px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lesson-nav a:hover { text-decoration: underline; }
+.lesson-nav .nav-disabled { color: var(--text-dim); font-weight: 500; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active { transform: scale(0.96); }
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active { transform: scale(0.97); }
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 640px) {
+  .spectrum-zone { display: none; }
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">第 1 课 · 共 7 课</div>
+  <h1>药物世界的地图：从阿司匹林到活细胞</h1>
+  <p class="hero-sub">新闻里的 ADC、GLP-1、CAR-T 到底是什么？这一课先把药物世界画成一张地图，让你看懂后面六大赛道各自站在哪个位置。</p>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">1</span> 你一定听过这些名字</h2>
+    <p>「减肥神药」司美格鲁肽一针难求；新冠疫苗两年内改变了世界；CAR-T 疗法让一些白血病患者「完全缓解」；ADC 被称为「生物导弹」，是全球药企竞相投资的赛道……这些新闻背后，其实是六种完全不同的<strong>药物技术路线</strong>。</p>
+    <p>如果你不是医药专业，很容易被这些缩写劝退：ADC、GLP-1、mRNA、双抗、小核酸、CAR-T——每个词都认识，连起来就不知道在说什么。更难的是，别人问你「这些药有什么区别」时，你发现自己只能复述新闻标题。</p>
+    <p>这门课就是为你准备的。我们的目标很明确：<em>学完之后，你能用大白话给别人讲清楚这些药各自的特点和区别</em>。为此，我们不会堆砌分子生物学名词，而是抓住每种药最核心的「一句话逻辑」，再用比喻和图示把它钉牢。</p>
+    <div class="story-card">
+      <span class="sc-tag">这门课怎么用</span>
+      <p>一共 7 课。第 1 课（本课）先把药物世界的地图画出来；第 2-6 课每课吃透一个赛道：GLP-1、mRNA、双抗、ADC、小核酸；第 7 课讲 CAR-T 并做六大赛道大横评，最后给你一套「给别人讲解」的话术。</p>
+      <p>建议每课读完后，合上页面用自己的话复述一遍「一句话总结」——能讲出来，才算真的懂了。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 药物的第一种分类法：分子有多大</h2>
+    <p>面对五花八门的药物，最简单有效的分类方式不是按「治什么病」，而是按<em>药物分子的大小和身份</em>。药物世界其实分成三个大陆：</p>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>🧪 小分子药物</h4>
+        <p>化学合成的小个子，分子量通常不到 1000 道尔顿。阿司匹林、布洛芬、降压药、抗生素大多是这一类。</p>
+        <p class="cb-dim">特点：个头小、能口服、能进细胞内部，像一把把小钥匙。</p>
+      </div>
+      <div class="compare-box">
+        <h4>🧬 大分子药物（生物药）</h4>
+        <p>蛋白质、抗体、多肽、核酸这类「生物大分子」，分子量从几千到上百万道尔顿。胰岛素、抗体药、GLP-1 都属于此类。</p>
+        <p class="cb-dim">特点：个头大、多为注射、靶向更精准，像智能机器人。</p>
+      </div>
+      <div class="compare-box">
+        <h4>🩸 细胞与基因治疗</h4>
+        <p>药物不再是「分子」，而是「活的细胞」或「遗传指令」。CAR-T 疗法、基因疗法属于这个新大陆。</p>
+        <p class="cb-dim">特点：一次性、个体化、价格昂贵，像给自己请了一支特种部队。</p>
+      </div>
+    </div>
+    <p>为什么按大小分类有用？因为<em>分子的大小决定了药物能去哪里、怎么给药、怎么起效</em>。小个子能钻进细胞内部撬锁；大个子只能在细胞表面精准识别；而「活的药」本身就是一支会巡逻、会记忆的军队。记住这条主线，后面六大赛道的位置就都好摆了。</p>
+    <p>衡量大小的单位叫<em>道尔顿（Da）</em>，你可以把它粗略理解为「分子的体重」。下面这张光谱图把常见药物按体重排了个队——<strong>点击圆点</strong>看看它们分别是谁：</p>
+
+    <div class="spectrum">
+      <div class="spectrum-title">药物「体重」光谱图（对数刻度）</div>
+      <div class="spectrum-hint">点击圆点查看每种药物的分子量与身份 · 越往右分子越大</div>
+      <div class="spectrum-track">
+        <div class="spectrum-zone" style="left:12.5%">小分子区</div>
+        <div class="spectrum-zone" style="left:38%">多肽 / 小核酸区</div>
+        <div class="spectrum-zone" style="left:76%">生物大分子区</div>
+        <button class="spectrum-marker active" style="left:6.4%" data-name="阿司匹林" data-mw="约 180 Da" data-desc="经典小分子药的代表，1899 年上市。这个大小的分子可以口服、可以穿过细胞膜，进入细胞内部起效——小分子药一百多年来的核心优势。">阿</button>
+        <button class="spectrum-marker" style="left:17.4%" data-name="格列本脲（降糖药）" data-mw="约 494 Da" data-desc="常见口服降糖药，典型的小分子化学药。在 GLP-1 出现之前，2 型糖尿病主要靠这类小分子控制血糖，需要每天吃药。">格</button>
+        <button class="spectrum-marker" style="left:40.4%" data-name="司美格鲁肽（GLP-1）" data-mw="约 4100 Da" data-desc="「减肥神药」的主角，是一种多肽药物——由 31 个氨基酸串成的链子，再挂上一条脂肪酸侧链延长作用时间。比小分子大 20 倍左右，已经无法口服吸收传统剂型，所以要注射（口服司美格鲁肽需要特殊吸收技术）。">GLP</button>
+        <button class="spectrum-marker" style="left:53.6%" data-name="siRNA（小核酸药物）" data-mw="约 14000 Da" data-desc="一段人工设计的双链 RNA，约 20 个核苷酸。它不做任何体力活，只负责进入细胞后「指挥」降解致病基因的信使 RNA——信息类药物的代表。">RNA</button>
+        <button class="spectrum-marker" style="left:79.4%" data-name="抗体药 / ADC" data-mw="约 150000 Da" data-desc="抗体是免疫系统制造的 Y 形蛋白质，分子量约 15 万道尔顿，是阿司匹林的 800 多倍。ADC（抗体偶联药物）就是在抗体上再挂一个毒素分子，体重差不多，威力大增。">Ab</button>
+        <button class="spectrum-marker" style="left:96%" data-name="mRNA 疫苗" data-mw="约 100 万 Da 以上" data-desc="一条由几千个核苷酸组成的信使 RNA 长链，加上脂质纳米颗粒包裹后总分子量超百万道尔顿——光谱图最右端的巨无霸。但它携带的不是药效，而是一张「图纸」。">mR</button>
+      </div>
+      <div class="spectrum-detail" id="spectrum-detail">
+        <h4>阿司匹林</h4>
+        <div class="sd-mw">约 180 Da</div>
+        <p>经典小分子药的代表，1899 年上市。这个大小的分子可以口服、可以穿过细胞膜，进入细胞内部起效——小分子药一百多年来的核心优势。</p>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <span class="ib-tag">关键认知</span>
+      <p>从左到右，药物的「身份」在悄悄改变：<strong>小分子是「化学制品」，大分子是「生物制品」，最右端的 mRNA 和细胞治疗更像「信息」和「活物」</strong>。监管审批、生产工艺、定价逻辑都因此完全不同——这也是为什么新闻里它们总是被当作不同「赛道」来讨论。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 药物的三次浪潮</h2>
+    <p>今天的六大赛道不是凭空出现的，而是药物研发一百多年演进的结果。粗略地看，药物史经历了三次浪潮：</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-year">1899 - 1980s</div>
+        <h4>第一次浪潮：化学药的黄金时代</h4>
+        <p>阿司匹林、青霉素、降压药……人们从天然产物和化学合成中寻找能治病的小分子。逻辑是「找到一把能开锁的钥匙」。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">1982 - 2010s</div>
+        <h4>第二次浪潮：生物药崛起</h4>
+        <p>1982 年重组人胰岛素上市，人类第一次用基因工程技术「制造」蛋白质药物。随后抗体药大爆发（如抗癌的赫赛汀、修美乐），GLP-1 多肽药物也在这波浪潮中诞生。逻辑是「用生物大分子做精准识别」。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2017 至今</div>
+        <h4>第三次浪潮：细胞、基因与核酸药物</h4>
+        <p>2017 年首款 CAR-T 疗法获批，2020 年 mRNA 疫苗紧急使用，小核酸药物从罕见病拓展到高血脂等常见慢病。逻辑从「给身体递送药物」变成<em>「给身体递送指令，让身体自己造药或改造细胞」</em>。</p>
+      </div>
+    </div>
+    <p>值得注意的是，三次浪潮<em>不是替代关系，而是叠加关系</em>。今天最好的医院里，阿司匹林和 CAR-T 可能同时出现在同一位患者的治疗方案里。新浪潮解决的是老浪潮解决不了的问题，而不是把老药淘汰。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 六大赛道总览：一句话认识每个选手</h2>
+    <p>现在可以正式介绍本课程的六位主角了。它们全都属于「创新药」范畴，但技术路线各不相同。先给每条赛道一个「一句话人设」，后面每一课会逐个深挖：</p>
+    <div class="method-cards">
+      <div class="method-card">
+        <div class="mc-icon">💉</div>
+        <div class="mc-sub">多肽药物 · 熟悉度最高</div>
+        <h4>GLP-1</h4>
+        <p>「减肥神药」背后的技术路线。通过调节血糖和食欲起效，2025 年全球销量最高的药物几乎都是 GLP-1 多肽。</p>
+      </div>
+      <div class="method-card">
+        <div class="mc-icon">🚀</div>
+        <div class="mc-sub">抗体偶联药物</div>
+        <h4>ADC</h4>
+        <p>「生物导弹」：抗体负责精准制导，把化疗毒素只投送到癌细胞，只炸敌人不伤平民。</p>
+      </div>
+      <div class="method-card">
+        <div class="mc-icon">🛡️</div>
+        <div class="mc-sub">双特异性抗体</div>
+        <h4>双抗</h4>
+        <p>同时认两个靶点：一只手抓癌细胞，一只手拉免疫细胞，让两者「贴贴」方便杀敌。</p>
+      </div>
+      <div class="method-card">
+        <div class="mc-icon">📄</div>
+        <div class="mc-sub">核酸疫苗</div>
+        <h4>mRNA</h4>
+        <p>不直接打「药」，给细胞发「图纸」让它们自己生产防御零件。新冠疫苗让这个技术家喻户晓。</p>
+      </div>
+      <div class="method-card">
+        <div class="mc-icon">🔕</div>
+        <div class="mc-sub">寡核苷酸药物</div>
+        <h4>小核酸</h4>
+        <p>调控基因的「开关」来治病，从罕见病拓展到高血脂、高血压等常见慢病。</p>
+      </div>
+      <div class="method-card">
+        <div class="mc-icon">⚔️</div>
+        <div class="mc-sub">细胞治疗</div>
+        <h4>CAR-T</h4>
+        <p>把患者 T 细胞取出来「改造升级」再输回去打癌细胞，在白血病、淋巴瘤中效果显著。</p>
+      </div>
+    </div>
+    <div class="blockquote">
+      <strong>一句话总结：</strong>ADC 是「生物导弹」，GLP-1 是「减肥神药」，CAR-T 是「改造免疫细胞」，mRNA 是「给细胞发图纸」，双抗是「牵线搭桥」，小核酸是「关基因开关」——这些赛道正是当前创新药研发和投资的焦点。
+    </div>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想先感受一下行业热度？→ <a href="https://www.bcg.com/publications/2026/new-drug-modalities-pipeline-plateau" target="_blank" rel="noopener">BCG：New Drug Modalities 2026</a>（波士顿咨询，2026 年新药模态行业报告，看标题即可感受各赛道热度）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 所有药物的共同逻辑：钥匙与锁</h2>
+    <p>六大赛道再花哨，底层逻辑都是同一个：<strong>药物要起效，必须先「认出」体内的某个目标</strong>。这个目标在药学上叫<em>靶点</em>，通常是一个蛋白质——比如某个受体、某个酶、某个基因产物。</p>
+    <p>你可以把靶点想象成一把锁，药物是钥匙。小分子药是小钥匙，能捅进锁孔深处（细胞内部）；抗体是带人脸识别的智能钥匙，只认细胞表面的锁；CAR-T 干脆是把小偷的照片发给警察，让警察自己去找人。</p>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>🔒 靶点</h4>
+        <p>疾病通路上的关键蛋白质或基因产物。药物「认错人」就无效，「认对人」就起效。</p>
+        <p class="cb-dim">例：GLP-1 受体、HER2 蛋白、PCSK9 基因产物</p>
+      </div>
+      <div class="compare-box">
+        <h4>🎯 特异性</h4>
+        <p>药物只认目标、不乱碰别的地方的能力。特异性越高，副作用通常越小。</p>
+        <p class="cb-dim">化疗药特异性低（伤敌一千自损八百），抗体药特异性高</p>
+      </div>
+      <div class="compare-box">
+        <h4>📦 递送</h4>
+        <p>药物要到达靶点，得先穿过重重关卡：肠胃、血液、细胞膜……递送技术是创新药的核心壁垒。</p>
+        <p class="cb-dim">mRNA 靠脂质纳米颗粒，小核酸靠 GalNAc，ADC 靠抗体导航</p>
+      </div>
+    </div>
+    <p>抓住「<em>靶点 × 递送</em>」这条主线，你会发现六大赛道的区别只是回答了两个问题：<strong>认谁（靶点）</strong>和<strong>怎么送过去（递送）</strong>。GLP-1 认受体、自己就是钥匙；ADC 认癌细胞表面抗原、用抗体把毒素送过去；mRNA 干脆把图纸送进细胞让细胞自己造钥匙。后面每一课，我们都会回到这两个问题上。</p>
+    <div class="insight-box">
+      <span class="ib-tag">给讲解者的提示</span>
+      <p>别人问你「创新药到底新在哪」时，最简洁的回答是：<strong>老药是「吃化学品碰运气」，新药是「认准靶点、精准递送、让身体自己参与治疗」</strong>。靶点更准、递送更巧、动员身体自身的力量，就是三条创新主线。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 速记口诀：把六大赛道钉进脑子里</h2>
+    <p>最后，用一套「人设化」的口诀帮你在 30 秒内记住六大赛道。这套口诀会在第 7 课的大横评中再次出现，届时你能把它们扩展成完整讲解：</p>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="ps-num">1</div>
+        <h4>GLP-1 · 减肥神药</h4>
+        <p>多肽调节血糖和食欲，是全球卖得最好的药。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">2</div>
+        <h4>ADC · 生物导弹</h4>
+        <p>抗体导航 + 化疗毒素，精准炸癌细胞。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">3</div>
+        <h4>双抗 · 牵线搭桥</h4>
+        <p>一手抓癌细胞，一手拉免疫细胞。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">4</div>
+        <h4>mRNA · 发图纸</h4>
+        <p>教细胞自己造防御零件。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">5</div>
+        <h4>小核酸 · 关开关</h4>
+        <p>沉默致病基因，治慢病。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">6</div>
+        <h4>CAR-T · 特种部队</h4>
+        <p>改造自己的免疫细胞回输抗癌。</p>
+      </div>
+    </div>
+    <p>这六句话就是你未来给别人讲解时的「开场白」。接下来的每一课，都是把其中一句话展开成一段经得起追问的完整故事。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span> 本课测验</h2>
+    <p>用下面 4 道题检验一下理解程度——别怕答错，错误选项的解析同样是学习材料。</p>
+
+    <div class="quiz" id="q1">
+      <p class="q-text">Q1 · 按「分子大小」分类，抗体药物（如赫赛汀）属于哪一类？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">小分子药物，因为它是化学合成的</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q1')">大分子（生物药），因为它是蛋白质，分子量约 15 万道尔顿</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">细胞治疗，因为它来自生物体</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">核酸药物，因为它由基因编码</button>
+      <div class="quiz-feedback ok" id="q1-correct">✅ 正确。抗体是免疫系统产生的 Y 形蛋白质，分子量约 150000 Da，属于典型的生物大分子药物，一般需要注射给药。</div>
+      <div class="quiz-feedback no" id="q1-wrong">❌ 不对。「由基因编码」不等于「核酸药物」——抗体虽然由基因编码，但真正做成药的是蛋白质本身。按分子大小分类，它是 15 万道尔顿的大分子生物药。</div>
+    </div>
+
+    <div class="quiz" id="q2">
+      <p class="q-text">Q2 · 关于药物研发的「三次浪潮」，下列说法正确的是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">每次新浪潮都淘汰了上一代药物</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q2')">三次浪潮是叠加关系，今天小分子药、生物药和细胞治疗可以同时使用</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">mRNA 疫苗属于第一次浪潮（化学药时代）</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">CAR-T 属于第二次浪潮（生物药时代）</button>
+      <div class="quiz-feedback ok" id="q2-correct">✅ 正确。新浪潮解决的是老浪潮解决不了的问题。CAR-T（2017）和 mRNA 疫苗（2020）都是第三次浪潮的代表，而阿司匹林至今仍在广泛使用。</div>
+      <div class="quiz-feedback no" id="q2-wrong">❌ 不对。三次浪潮是叠加而非替代关系；mRNA 疫苗和 CAR-T 都属于第三次浪潮（细胞、基因与核酸药物时代）。</div>
+    </div>
+
+    <div class="quiz" id="q3">
+      <p class="q-text">Q3 · 「靶点 × 递送」这条主线中，「递送」指的是什么？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">药物的定价和配送物流</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">药物在体内的代谢速度</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q3')">药物如何穿过重重关卡、准确到达靶点的技术</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">药物的副作用管理</button>
+      <div class="quiz-feedback ok" id="q3-correct">✅ 正确。再好的药物如果到不了靶点就是浪费。mRNA 靠脂质纳米颗粒、小核酸靠 GalNAc、ADC 靠抗体导航——递送技术往往是创新药最核心的壁垒。</div>
+      <div class="quiz-feedback no" id="q3-wrong">❌ 不对。递送解决的是「药物怎么到达靶点」的问题——穿过肠胃、血液、细胞膜等重重关卡，这是起效的前提。</div>
+    </div>
+
+    <div class="quiz" id="q4">
+      <p class="q-text">Q4 · 如果朋友问你「mRNA 疫苗是药吗？」，最准确的回答是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">它是药，因为它能直接杀死病毒</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">它不是药，只是保健品</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q4')">它更像一张「图纸」：不直接起效，而是教细胞自己生产防御零件、激活免疫</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">它是抗生素的一种</button>
+      <div class="quiz-feedback ok" id="q4-correct">✅ 正确。mRNA 不直接杀敌，而是把「制造抗原蛋白的图纸」送进细胞，让细胞自己生产、激活免疫系统——这是「信息类药物」的核心特征。</div>
+      <div class="quiz-feedback no" id="q4-wrong">❌ 不对。mRNA 既不直接杀病毒，也不是抗生素。它携带的是「制造防御零件的图纸」，真正的防御工作由你自己的细胞和免疫系统完成。</div>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nature.com/subjects/drug-discovery" target="_blank" rel="noopener">Nature：Drug Discovery 专题</a>
+        </div>
+        <div class="reading-meta">Nature · 专题合集</div>
+        <div class="reading-desc">权威科学媒体的药物研发专题，浏览标题即可了解当下创新药的热点方向。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6113160/" target="_blank" rel="noopener">Drugs, Devices, and the FDA: Part 1 — An Overview of Approval Processes for Drugs</a>
+        </div>
+        <div class="reading-meta">JACC Basic to Translational Science · 综述文章（免费全文）</div>
+        <div class="reading-desc">用一篇综述看懂一款药从实验室到患者的完整审批旅程，与本课「三次浪潮」的监管背景直接对应。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.certara.com/blog/small-molecules-vs-biologics/" target="_blank" rel="noopener">From Small Molecules to Biologics: New Modalities in Drug Development</a>
+        </div>
+        <div class="reading-meta">Certara · 科普博客</div>
+        <div class="reading-desc">小分子与生物药的系统对比（靶点、给药、生产），配对比表格，正好巩固本课第 2 节的分类法。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.bcg.com/publications/2026/new-drug-modalities-pipeline-plateau" target="_blank" rel="noopener">New Drug Modalities 2026: Pipeline Value Plateaus</a>
+        </div>
+        <div class="reading-meta">BCG 波士顿咨询 · 行业报告</div>
+        <div class="reading-desc">从投资与产业视角看 ADC、GLP-1、CAR-T 等各赛道的最新热度与商业验证，帮你建立「行业语感」。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <span class="nav-disabled">← 这是第一课</span>
+    <a href="../02-glp1/lesson.html">下一课：GLP-1 多肽药物 —「减肥神药」的秘密 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+  // 分子量光谱交互
+  var markers = document.querySelectorAll('.spectrum-marker');
+  var detail = document.getElementById('spectrum-detail');
+  markers.forEach(function(m) {
+    m.addEventListener('click', function() {
+      markers.forEach(function(x) { x.classList.remove('active'); });
+      m.classList.add('active');
+      detail.innerHTML = '<h4>' + m.dataset.name + '</h4>' +
+        '<div class="sd-mw">' + m.dataset.mw + '</div>' +
+        '<p>' + m.dataset.desc + '</p>';
+    });
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第一课：药物世界的地图 — 从阿司匹林到活细胞';
+  var COURSE_NAME  = '创新药六大赛道通俗课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

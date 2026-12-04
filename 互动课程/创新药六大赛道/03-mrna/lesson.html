@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第三课：mRNA 核酸疫苗 — 创新药六大赛道通俗课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #2e5e9e;
+  --accent2: #8b6d5c;
+  --ok: #2e7d4f;
+  --wrong: #b3402e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.85;
+  font-size: 16.5px;
+}
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #e7edf6 0%, #faf9f5 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 18px;
+  line-height: 1.35;
+}
+.hero-sub {
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--text-dim);
+  font-size: 17px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { padding: 40px 0 8px; }
+h2 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: 27px;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-family: inherit;
+}
+h3 {
+  font-size: 19px;
+  margin: 28px 0 10px;
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+}
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { font-style: normal; background: rgba(46, 94, 158, 0.12); border-radius: 4px; padding: 0 4px; }
+
+/* ---- 故事卡 ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.story-card .sc-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.story-card p:first-of-type { margin-top: 4px; }
+
+/* ---- 要点框 ---- */
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.insight-box .ib-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.insight-box ul { margin: 8px 0 4px; padding-left: 22px; }
+.insight-box li { margin: 6px 0; }
+
+/* ---- 对比网格 ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.compare-box h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; margin: 6px 0; color: var(--text); }
+.compare-box .cb-dim { color: var(--text-dim); font-size: 13px; }
+
+/* ---- 流程管线 ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin: 22px 0;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .ps-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.pipeline-step h4 { margin: 0 0 6px; font-size: 15px; }
+.pipeline-step p { margin: 0; font-size: 13.5px; color: var(--text-dim); line-height: 1.65; }
+
+/* ---- 对比表 ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0;
+  font-size: 14.5px;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  background: var(--surface2);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+
+/* ---- 引用块 ---- */
+.blockquote {
+  border-left: 4px solid var(--accent2);
+  background: var(--surface2);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 22px;
+  margin: 22px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.blockquote strong { color: var(--accent2); }
+
+/* ---- 快速回顾 ---- */
+.recap {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 8px 0 26px;
+}
+.recap .rc-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 1.5px;
+}
+.recap ul { margin: 8px 0 0; padding-left: 22px; }
+.recap li { margin: 5px 0; font-size: 15px; }
+
+/* ---- 步进动画 ---- */
+.stepper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 26px 0;
+}
+.stepper-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.stepper-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.step-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.step-btn {
+  padding: 8px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-btn:hover { border-color: var(--accent); }
+.step-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.step-stage {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.stage-svg {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 12px;
+}
+.stage-svg svg { width: 100%; height: auto; display: block; }
+.organ {
+  opacity: 0.28;
+  transition: opacity 0.35s ease;
+}
+.organ.active { opacity: 1; }
+.organ-label {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #3c3833;
+}
+.flow-arrow {
+  opacity: 0.18;
+  transition: opacity 0.35s ease;
+}
+.flow-arrow.active { opacity: 1; }
+.step-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  min-height: 150px;
+}
+.step-panel h4 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  color: var(--accent);
+}
+.step-panel p { margin: 0; font-size: 14.5px; }
+.step-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.step-nav button {
+  padding: 9px 20px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-nav button:hover { background: var(--accent); color: #fff; }
+.step-nav button:disabled { opacity: 0.35; cursor: default; }
+.step-nav button:disabled:hover { background: var(--surface); color: var(--accent); }
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 22px 0;
+}
+.quiz .q-text {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); background: var(--surface2); }
+.quiz-option.correct { border-color: var(--ok); background: rgba(46, 125, 79, 0.1); opacity: 1; }
+.quiz-option.wrong { border-color: var(--wrong); background: rgba(179, 64, 46, 0.08); opacity: 1; }
+.quiz-feedback {
+  display: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok {
+  background: rgba(46, 125, 79, 0.1);
+  border: 1px solid rgba(46, 125, 79, 0.35);
+  color: var(--ok);
+}
+.quiz-feedback.no {
+  background: rgba(179, 64, 46, 0.08);
+  border: 1px solid rgba(179, 64, 46, 0.3);
+  color: var(--wrong);
+}
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 15px;
+}
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 48px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lesson-nav a:hover { text-decoration: underline; }
+.lesson-nav .nav-disabled { color: var(--text-dim); font-weight: 500; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active { transform: scale(0.96); }
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active { transform: scale(0.97); }
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 720px) {
+  .step-stage { grid-template-columns: 1fr; }
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">第 3 课 · 共 7 课</div>
+  <h1>mRNA 核酸疫苗：给细胞发「图纸」</h1>
+  <p class="hero-sub">它不直接杀敌、不改造基因，只是递送一张「图纸」——新冠疫苗让这个技术家喻户晓，但它真正的含义远不止于疫苗。</p>
+</div>
+
+<div class="container">
+
+  <section>
+    <div class="recap">
+      <span class="rc-tag">上一课回顾</span>
+      <ul>
+        <li>GLP-1 是身体自带的「吃饱了」激素；多肽药物的工程核心是「续命」——脂肪酸侧链让半衰期从 1-2 分钟延长到约一周。</li>
+        <li>多肽的处境：<strong>靶点识别天生优秀，递送和稳定性天生短板</strong>。</li>
+        <li>给别人讲 GLP-1 要连「边界」（副作用、停药反弹）一起讲。<a href="../02-glp1/lesson.html">回看第二课 →</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 一款「不治病」的药，改变了世界</h2>
+    <p>2020 年底，两款 mRNA 新冠疫苗在创纪录的时间里获批紧急使用——从病毒基因序列公布到疫苗上市不到一年，而传统疫苗研发通常需要十年。全世界第一次听说了 mRNA 这个词。</p>
+    <div class="story-card">
+      <span class="sc-tag">一个违反直觉的事实</span>
+      <p>如果你问「mRNA 疫苗里有没有杀死的病毒、减毒的病毒、病毒蛋白」，答案全是<strong>没有</strong>。疫苗里只有一段人造的 mRNA 分子和包裹它的一层脂质小球。</p>
+      <p>它自己<em>什么都没做</em>——真正的防御零件（病毒表面的刺突蛋白）是你自己的细胞生产的，真正的防御军队（抗体和记忆细胞）也是你自己的免疫系统组建的。所谓疫苗，只是一张递送到细胞手里的<em>「图纸」</em>。</p>
+    </div>
+    <p>要理解「发图纸」这个比喻的精确含义，我们需要先补上一堂 3 分钟的生物学课：细胞里的信息是怎么流动的。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 中心法则：生命是一条信息流</h2>
+    <p>你身体里的每个细胞都有一套完整的<em>DNA</em>——那是生命的「总档案库」，锁在细胞核里，几乎从不外借。但细胞每天要生产几千种蛋白质（酶、激素、结构件……），不可能让档案库原件到处跑。怎么办？<strong>抄一份副本送出去</strong>。</p>
+    <p>这份副本就是<em>mRNA</em>（信使 RNA）：一段临时的、用完即弃的「图纸」。生物学的<em>中心法则</em>描述的正是这条信息流水线：</p>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="ps-num">1</div>
+        <h4>DNA → 永久档案</h4>
+        <p>细胞核里的总设计图，一生基本不变，绝不轻易离开细胞核。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">2</div>
+        <h4>转录 → mRNA 图纸副本</h4>
+        <p>按需抄录一段基因信息，送出细胞核。寿命以小时计，用完即降解。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">3</div>
+        <h4>翻译 → 核糖体造蛋白</h4>
+        <p>核糖体（细胞的「装配车间」）照着 mRNA 图纸，把氨基酸串成蛋白质。</p>
+      </div>
+    </div>
+    <p>mRNA 疫苗的设计思路精妙得近乎「取巧」：<em>不递送任何成品，只递送第 2 步的图纸</em>。图纸内容是「刺突蛋白」的制造说明——细胞照单生产，免疫系统一看：「这不是我们自己的零件！」于是拉响警报、组建防御。</p>
+    <div class="insight-box">
+      <span class="ib-tag">关键认知：图纸 ≠ 档案</span>
+      <p>mRNA <strong>只在细胞质里工作，从不进入细胞核，更不会整合进 DNA</strong>。它是临时副本，几天内就会被细胞正常降解清除。给别人讲解 mRNA 疫苗时，「它会不会改变我的基因」是最常见的疑问——答案就在中心法则里：图纸副本碰不到档案库。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 从一针到免疫记忆：六步走</h2>
+    <p>下面这组<strong>步进动画</strong>把「注射 → 图纸 → 产品 → 免疫」的完整链条走一遍。每一步都对应真实发生在这个过程中的事件：</p>
+
+    <div class="stepper" id="mrna-stepper">
+      <div class="stepper-title">mRNA 疫苗机制步进动画：从注射到免疫记忆</div>
+      <div class="stepper-hint">点击步骤按钮逐环查看 · 示意图会高亮当前涉及的对象</div>
+      <div class="step-btns">
+        <button class="step-btn active" data-step="0">① 注射</button>
+        <button class="step-btn" data-step="1">② 进入细胞</button>
+        <button class="step-btn" data-step="2">③ 翻译生产</button>
+        <button class="step-btn" data-step="3">④ 抗原呈递</button>
+        <button class="step-btn" data-step="4">⑤ 免疫集结</button>
+        <button class="step-btn" data-step="5">⑥ 免疫记忆</button>
+      </div>
+      <div class="step-stage">
+        <div class="stage-svg">
+          <svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg">
+            <!-- 注射部位 -->
+            <g class="organ" id="organ-inject">
+              <rect x="36" y="40" width="122" height="62" rx="18" fill="#e7edf6" stroke="#2e5e9e" stroke-width="2.5"/>
+              <text class="organ-label" x="97" y="66" text-anchor="middle">肌肉注射</text>
+              <text class="organ-label" x="97" y="86" text-anchor="middle" style="font-size:11px;font-weight:500">LNP + mRNA 图纸</text>
+            </g>
+            <!-- 你的细胞 -->
+            <g class="organ" id="organ-cell">
+              <ellipse cx="270" cy="120" rx="108" ry="72" fill="#dce9df" stroke="#27785f" stroke-width="2.5"/>
+              <circle cx="240" cy="112" r="26" fill="#b9d3c2" stroke="#27785f" stroke-width="2"/>
+              <text class="organ-label" x="240" y="117" text-anchor="middle" style="font-size:11px">细胞核</text>
+              <text class="organ-label" x="310" y="150" text-anchor="middle" style="font-size:11px">核糖体</text>
+              <circle cx="310" cy="132" r="7" fill="#27785f"/>
+            </g>
+            <!-- 刺突蛋白 -->
+            <g class="organ" id="organ-antigen">
+              <g transform="translate(268,205)">
+                <circle cx="0" cy="0" r="8" fill="#c25a3c"/>
+                <path d="M-12,-10 L-4,-3 M12,-10 L4,-3 M0,-14 L0,-6" stroke="#c25a3c" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(310,222)">
+                <circle cx="0" cy="0" r="8" fill="#c25a3c"/>
+                <path d="M-12,-10 L-4,-3 M12,-10 L4,-3 M0,-14 L0,-6" stroke="#c25a3c" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+              <text class="organ-label" x="292" y="255" text-anchor="middle" style="fill:#a5482d">刺突蛋白（抗原）</text>
+            </g>
+            <!-- 树突细胞 -->
+            <g class="organ" id="organ-dendritic">
+              <ellipse cx="448" cy="108" rx="52" ry="38" fill="#f0e2c8" stroke="#b98d4a" stroke-width="2.5"/>
+              <path d="M410 82 L392 62 M448 70 L448 46 M486 82 L504 62" stroke="#b98d4a" stroke-width="3" stroke-linecap="round"/>
+              <text class="organ-label" x="448" y="113" text-anchor="middle" style="font-size:11px">树突细胞</text>
+              <text class="organ-label" x="448" y="130" text-anchor="middle" style="font-size:10px;font-weight:500">抗原呈递</text>
+            </g>
+            <!-- 免疫细胞 + 抗体 -->
+            <g class="organ" id="organ-immune">
+              <circle cx="452" cy="236" r="30" fill="#e7edf6" stroke="#2e5e9e" stroke-width="2.5"/>
+              <text class="organ-label" x="452" y="233" text-anchor="middle" style="font-size:11px">B / T 细胞</text>
+              <text class="organ-label" x="452" y="250" text-anchor="middle" style="font-size:10px;font-weight:500">抗体 + 攻击</text>
+              <path d="M540 200 v22 M540 222 l-10 12 M540 222 l10 12" stroke="#2e5e9e" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <path d="M566 214 v22 M566 236 l-10 12 M566 236 l10 12" stroke="#2e5e9e" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <text class="organ-label" x="556" y="192" text-anchor="middle" style="font-size:10px;fill:#2e5e9e">抗体</text>
+            </g>
+            <!-- 记忆 -->
+            <g class="organ" id="organ-memory">
+              <rect x="64" y="228" width="150" height="64" rx="18" fill="#efe7dc" stroke="#8b6d5c" stroke-width="2.5"/>
+              <text class="organ-label" x="139" y="255" text-anchor="middle" style="font-size:11px">记忆细胞档案</text>
+              <text class="organ-label" x="139" y="274" text-anchor="middle" style="font-size:10px;font-weight:500">下次遇到 → 快速反应</text>
+            </g>
+            <!-- 箭头 -->
+            <path class="flow-arrow" id="arrow-inject-cell" d="M162 84 C 195 92, 210 100, 218 108" stroke="#2e5e9e" stroke-width="3.5" fill="none" marker-end="url(#arr)"/>
+            <path class="flow-arrow" id="arrow-cell-antigen" d="M280 192 C 284 200, 286 202, 288 202" stroke="#c25a3c" stroke-width="3.5" fill="none" marker-end="url(#arr2)"/>
+            <path class="flow-arrow" id="arrow-antigen-dc" d="M330 205 C 380 175, 405 145, 420 132" stroke="#b98d4a" stroke-width="3.5" fill="none" marker-end="url(#arr3)"/>
+            <path class="flow-arrow" id="arrow-dc-immune" d="M452 150 C 452 175, 452 190, 452 202" stroke="#2e5e9e" stroke-width="3.5" fill="none" marker-end="url(#arr)"/>
+            <path class="flow-arrow" id="arrow-immune-memory" d="M418 245 C 340 265, 280 262, 218 258" stroke="#8b6d5c" stroke-width="3.5" fill="none" marker-end="url(#arr4)"/>
+            <defs>
+              <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#2e5e9e"/>
+              </marker>
+              <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#c25a3c"/>
+              </marker>
+              <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#b98d4a"/>
+              </marker>
+              <marker id="arr4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#8b6d5c"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        <div class="step-panel" id="step-panel">
+          <h4 id="step-title">① 注射：图纸装在「小油滴」里进入肌肉</h4>
+          <p id="step-desc">疫苗被注射进上臂肌肉。针剂里的两种成分：人造 mRNA 图纸，和包裹它的一层脂质纳米颗粒（LNP）。为什么需要这层外壳？下一节会揭晓。</p>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button id="step-prev" disabled>← 上一步</button>
+        <button id="step-next">下一步 →</button>
+      </div>
+    </div>
+
+    <p>注意这条链条里的角色分工：<strong>疫苗只负责前半程（递图纸），后半程全部由你的身体完成</strong>。这也是 mRNA 技术平台特性的体现——换一种病，只需要换图纸上的「文字」（基因序列），生产工艺几乎不变。新冠疫苗能快速更新针对新变异株的版本，靠的正是这一点。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 被低估的英雄：脂质纳米颗粒（LNP）</h2>
+    <p>裸露的 mRNA 是个脆弱的「玻璃心」：放进体内几秒钟就会被血液和细胞外的酶降解；即使侥幸存活，它带负电、个头又大，根本穿不进同样带负电的细胞膜。2023 年诺贝尔奖同时认可了 mRNA 修饰技术和递送技术，正是因为<em>递送是 mRNA 药物真正的生死关</em>。</p>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>🛡️ 保护</h4>
+        <p>LNP（脂质纳米颗粒）是直径约 100 纳米的脂质小球，把 mRNA 包在内部，隔绝外界酶的降解。</p>
+        <p class="cb-dim">像给易碎的图纸套上一个防水防撕的快递袋。</p>
+      </div>
+      <div class="compare-box">
+        <h4>🔑 递送</h4>
+        <p>LNP 与细胞膜「同材质相亲」，能被细胞吞入；进入细胞后释放 mRNA 到细胞质开始翻译。</p>
+        <p class="cb-dim">没有 LNP，就没有 mRNA 药物——这是整个赛道的核心专利壁垒。</p>
+      </div>
+      <div class="compare-box">
+        <h4>❄️ 冷链代价</h4>
+        <p>mRNA + LNP 在常温下会逐渐降解，需要超低温冷冻保存（辉瑞疫苗最初要求 -70°C）。</p>
+        <p class="cb-dim">这是 mRNA 技术当前最大的现实短板之一。</p>
+      </div>
+    </div>
+    <p>递送思路其实在六大赛道中反复出现：第 5 课的 ADC 用抗体导航递送毒素，第 6 课的小核酸用 GalNAc 递送到肝脏。<strong>谁能解决递送，谁就掌握了新药的入场券</strong>——这是贯穿本课程的主线之一。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 横向对比：mRNA 疫苗 vs 传统疫苗</h2>
+    <p>把 mRNA 疫苗放回疫苗家族中，它的优势和短板都一目了然：</p>
+    <table class="compare-table">
+      <tr>
+        <th></th>
+        <th>灭活 / 减毒疫苗</th>
+        <th>重组蛋白疫苗</th>
+        <th>mRNA 疫苗</th>
+      </tr>
+      <tr>
+        <td><strong>打进身体的东西</strong></td>
+        <td>杀死或弱化的完整病毒</td>
+        <td>体外生产的病毒蛋白</td>
+        <td>图纸（mRNA）+ 递送外壳（LNP）</td>
+      </tr>
+      <tr>
+        <td><strong>抗原谁来生产</strong></td>
+        <td>疫苗自己带</td>
+        <td>工厂生产好，疫苗自己带</td>
+        <td><em>你自己的细胞照图纸生产</em></td>
+      </tr>
+      <tr>
+        <td><strong>研发更新速度</strong></td>
+        <td>慢（需要培养病毒）</td>
+        <td>中等（需要蛋白表达纯化）</td>
+        <td>极快（拿到序列即可设计生产）</td>
+      </tr>
+      <tr>
+        <td><strong>免疫激活</strong></td>
+        <td>体液免疫为主</td>
+        <td>体液免疫为主，常需佐剂</td>
+        <td>体液 + 细胞免疫（图纸激活天然免疫警戒）</td>
+      </tr>
+      <tr>
+        <td><strong>短板</strong></td>
+        <td>生产周期长、生物安全要求高</td>
+        <td>产能有限、可能需多次接种</td>
+        <td>冷链要求高、反应原性较明显</td>
+      </tr>
+    </table>
+    <div class="insight-box">
+      <span class="ib-tag">边界与代价（讲解时别漏掉）</span>
+      <ul>
+        <li>常见副作用是注射部位疼痛、发热、乏力——这其实是免疫系统被激活的信号，通常一两天消退。</li>
+        <li>极罕见的不良反应（如年轻人中心肌炎风险略有升高）被持续监测，这是「真实世界数据」的一部分。</li>
+        <li>抗体水平会随时间衰减，因此需要加强针——图纸造出的防御不是终身档案。</li>
+      </ul>
+    </div>
+    <div class="blockquote">
+      <strong>给别人讲解的 30 秒版本：</strong>「mRNA 疫苗不含任何病毒成分。它是一张『刺突蛋白制造图纸』，装在脂质小球里送进你的细胞；你的细胞照图纸造出蛋白零件，免疫系统认出这是外来物，就顺手把『通缉令』存了档。下次真病毒来，军队早就认识它了。它不进细胞核、不碰你的 DNA，用完几天就降解。」
+    </div>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看这项技术的高光时刻？→ <a href="https://www.nobelprize.org/prizes/medicine/2023/press-release/" target="_blank" rel="noopener">2023 年诺贝尔生理学或医学奖官方公告</a>（NobelPrize.org，表彰 mRNA 核苷修饰与递送技术的突破）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 不止疫苗：图纸平台的想象力</h2>
+    <p>mRNA 真正让资本和药企兴奋的，不只是疫苗，而是它作为<em>「通用图纸平台」</em>的可能性：</p>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="ps-num">1</div>
+        <h4>传染病疫苗</h4>
+        <p>流感、RSV、HIV、疟疾……凡是「知道抗原长什么样」的病，原则上都能设计图纸。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">2</div>
+        <h4>癌症个性化疫苗</h4>
+        <p>测序患者肿瘤的突变，为ta「定制」一张肿瘤新抗原图纸，训练免疫系统攻击癌细胞。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">3</div>
+        <h4>蛋白替代疗法</h4>
+        <p>罕见病因缺少某种蛋白而致病——直接发图纸，让细胞自己补产缺失的蛋白。</p>
+      </div>
+    </div>
+    <p>还记得第 1 课的光谱图吗？mRNA 是最右端的巨无霸，但它携带的信息量也是最大的。<em>从「递送药物」到「递送信息」</em>——这是第三次浪潮的核心逻辑，也是理解后面小核酸（第 6 课）和 CAR-T（第 7 课）的钥匙。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span> 本课测验</h2>
+
+    <div class="quiz" id="q1">
+      <p class="q-text">Q1 · mRNA 疫苗中的脂质纳米颗粒（LNP）主要起什么作用？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">直接杀死病毒</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">充当佐剂，刺激发炎反应</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q1')">保护 mRNA 不被酶降解，并帮助它进入细胞</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">延长 mRNA 在细胞核里的寿命</button>
+      <div class="quiz-feedback ok" id="q1-correct">✅ 正确。裸 mRNA 极易被降解且进不了细胞，LNP 既是「快递袋」也是「钥匙」——递送是 mRNA 药物的核心壁垒。</div>
+      <div class="quiz-feedback no" id="q1-wrong">❌ 不对。LNP 不杀病毒也不是佐剂；而且 mRNA 只在细胞质工作，根本不进细胞核。</div>
+    </div>
+
+    <div class="quiz" id="q2">
+      <p class="q-text">Q2 · 关于 mRNA 疫苗与 DNA 的关系，正确的是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">mRNA 会进入细胞核并整合进 DNA</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q2')">mRNA 只在细胞质中被核糖体读取，不进细胞核，几天内被正常降解</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">mRNA 会改变生殖细胞的基因</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">mRNA 就是 DNA 的一种</button>
+      <div class="quiz-feedback ok" id="q2-correct">✅ 正确。这正是「中心法则」的要点：mRNA 是临时图纸副本，碰不到 DNA 档案库——这也是回答「会不会改变基因」疑问的最有力依据。</div>
+      <div class="quiz-feedback no" id="q2-wrong">❌ 不对。mRNA 与 DNA 是不同的分子，只在细胞质中起作用，不会整合进基因组，会像细胞里所有 mRNA 一样被降解清除。</div>
+    </div>
+
+    <div class="quiz" id="q3">
+      <p class="q-text">Q3 · mRNA 疫苗能以创纪录速度更新（例如针对新变异株），根本原因是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">跳过了临床试验</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">mRNA 在体内会自动适应新病毒</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q3')">拿到病毒基因序列即可设计图纸，生产工艺几乎不变</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">它不需要监管审批</button>
+      <div class="quiz-feedback ok" id="q3-correct">✅ 正确。这是「信息类药物」的平台特性：换图纸不换产线。疫苗仍然要经过临床试验和审批，但研发起跑线大大缩短。</div>
+      <div class="quiz-feedback no" id="q3-wrong">❌ 不对。mRNA 不会自动适应病毒，临床试验和审批也从未被跳过——速度来自「序列已知即可设计、生产平台通用」。</div>
+    </div>
+
+    <div class="quiz" id="q4">
+      <p class="q-text">Q4 · 接种后，疫苗中的「刺突蛋白」是谁生产的？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">疫苗工厂预先生产好、装在针剂里</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q4')">你自己的细胞，按疫苗送来的图纸用核糖体生产</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">注入的 mRNA 自己组装出来的</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">肠道菌群生产的</button>
+      <div class="quiz-feedback ok" id="q4-correct">✅ 正确。「疫苗发图纸、细胞造零件、免疫系统存档」——这个角色分工是 mRNA 技术最反直觉也最精彩的地方。</div>
+      <div class="quiz-feedback no" id="q4-wrong">❌ 不对。针剂里没有预制的蛋白零件；mRNA 是信息不是工匠，真正的生产者是你细胞里的核糖体。</div>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nobelprize.org/prizes/medicine/2023/press-release/" target="_blank" rel="noopener">The Nobel Prize in Physiology or Medicine 2023 — 官方公告</a>
+        </div>
+        <div class="reading-meta">NobelPrize.org · 官方公告</div>
+        <div class="reading-desc">mRNA 核苷修饰与递送技术如何突破的关键节点，诺奖委员会的通俗综述本身就是一篇好科普。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nature.com/articles/nrd.2017.243" target="_blank" rel="noopener">Nature Reviews Drug Discovery: mRNA vaccines — a new era in vaccinology</a>
+        </div>
+        <div class="reading-meta">Nature Reviews Drug Discovery · 综述</div>
+        <div class="reading-desc">mRNA 疫苗领域的奠基性综述，从原理到临床全景式讲解（较专业，可只读图和摘要）。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.cdc.gov/vaccines/basics/explaining-how-vaccines-work.html" target="_blank" rel="noopener">CDC: Explaining How Vaccines Work</a>
+        </div>
+        <div class="reading-meta">美国 CDC · 官方科普</div>
+        <div class="reading-desc">免疫系统如何被疫苗「训练」的图解入门，适合补齐抗体与记忆细胞的基础概念。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7076378/" target="_blank" rel="noopener">Opportunities and Challenges in the Delivery of mRNA-Based Vaccines</a>
+        </div>
+        <div class="reading-meta">Pharmaceutics（PMC 免费全文）· 综述</div>
+        <div class="reading-desc">想搞懂第 4 节 LNP「快递袋」的工程细节，这篇 mRNA 递送综述是最好的起点。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../02-glp1/lesson.html">← 上一课：GLP-1 多肽药物</a>
+    <a href="../04-bispecific/lesson.html">下一课：双特异性抗体 — 一手抓癌细胞，一手拉免疫细胞 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+  // mRNA 疫苗机制步进动画
+  var steps = [
+    {
+      title: '① 注射：图纸装在「小油滴」里进入肌肉',
+      desc: '疫苗被注射进上臂肌肉。针剂里的两种成分：人造 mRNA 图纸，和包裹它的一层脂质纳米颗粒（LNP）。为什么需要这层外壳？下一节会揭晓。',
+      groups: ['organ-inject']
+    },
+    {
+      title: '② 进入细胞：LNP 把图纸送进细胞质',
+      desc: 'LNP 与细胞膜「同材质相亲」，被细胞吞入后在细胞质里释放 mRNA。注意：图纸只到细胞质为止，从不进入细胞核——不会碰到 DNA 档案库。',
+      groups: ['organ-inject', 'organ-cell', 'arrow-inject-cell']
+    },
+    {
+      title: '③ 翻译生产：核糖体照图纸造刺突蛋白',
+      desc: '细胞的装配车间——核糖体读取 mRNA 图纸，把氨基酸串成刺突蛋白零件。整个过程和细胞生产自己的蛋白质毫无区别，只是这次的图纸是「外来的」。',
+      groups: ['organ-cell', 'organ-antigen', 'arrow-cell-antigen']
+    },
+    {
+      title: '④ 抗原呈递：树突细胞举起「通缉令」',
+      desc: '生产的刺突蛋白被呈递到细胞表面，专职的抗原呈递细胞（如树突细胞）把它捕获、展示给免疫系统——相当于把嫌疑人的照片挂上通缉令。',
+      groups: ['organ-antigen', 'organ-dendritic', 'arrow-antigen-dc']
+    },
+    {
+      title: '⑤ 免疫集结：B 细胞造抗体，T 细胞出动',
+      desc: '免疫系统识别出「这不是自己的零件」：B 细胞开始生产能结合刺突蛋白的中和抗体，T 细胞则负责清除被感染特征标记的细胞。双线防御同时建立。',
+      groups: ['organ-dendritic', 'organ-immune', 'arrow-dc-immune']
+    },
+    {
+      title: '⑥ 免疫记忆：图纸用完即焚，档案长久保存',
+      desc: 'mRNA 图纸几天内被正常降解清除（用完即焚），但记忆细胞把「通缉令」存了长期档案。下次真病毒入侵，免疫系统跳过摸索阶段、直接快速反应。',
+      groups: ['organ-immune', 'organ-memory', 'arrow-immune-memory']
+    }
+  ];
+  var current = 0;
+  var btns = document.querySelectorAll('.step-btn');
+  var titleEl = document.getElementById('step-title');
+  var descEl = document.getElementById('step-desc');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+
+  function render() {
+    var s = steps[current];
+    titleEl.textContent = s.title;
+    descEl.textContent = s.desc;
+    document.querySelectorAll('.organ, .flow-arrow').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    s.groups.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    });
+    btns.forEach(function(b, i) {
+      b.classList.toggle('active', i === current);
+    });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === steps.length - 1;
+  }
+  btns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      current = parseInt(b.dataset.step, 10);
+      render();
+    });
+  });
+  prevBtn.addEventListener('click', function() {
+    if (current > 0) { current--; render(); }
+  });
+  nextBtn.addEventListener('click', function() {
+    if (current < steps.length - 1) { current++; render(); }
+  });
+  render();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第三课：mRNA 核酸疫苗 — 给细胞发「图纸」';
+  var COURSE_NAME  = '创新药六大赛道通俗课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第二课：GLP-1 多肽药物 — 创新药六大赛道通俗课</title>
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #27785f;
+  --accent2: #8b6d5c;
+  --ok: #2e7d4f;
+  --wrong: #b3402e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.85;
+  font-size: 16.5px;
+}
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #e9f0ea 0%, #faf9f5 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 18px;
+  line-height: 1.35;
+}
+.hero-sub {
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--text-dim);
+  font-size: 17px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { padding: 40px 0 8px; }
+h2 {
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+  font-size: 27px;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-family: inherit;
+}
+h3 {
+  font-size: 19px;
+  margin: 28px 0 10px;
+  font-family: Georgia, "Source Serif 4", "Noto Serif SC", serif;
+}
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { font-style: normal; background: rgba(39, 120, 95, 0.12); border-radius: 4px; padding: 0 4px; }
+
+/* ---- 故事卡 ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.story-card .sc-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.story-card p:first-of-type { margin-top: 4px; }
+
+/* ---- 要点框 ---- */
+.insight-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 22px 0;
+}
+.insight-box .ib-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.insight-box ul { margin: 8px 0 4px; padding-left: 22px; }
+.insight-box li { margin: 6px 0; }
+
+/* ---- 对比网格 ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.compare-box h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; margin: 6px 0; color: var(--text); }
+.compare-box .cb-dim { color: var(--text-dim); font-size: 13px; }
+
+/* ---- 流程管线 ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin: 22px 0;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .ps-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.pipeline-step h4 { margin: 0 0 6px; font-size: 15px; }
+.pipeline-step p { margin: 0; font-size: 13.5px; color: var(--text-dim); line-height: 1.65; }
+
+/* ---- 对比表 ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0;
+  font-size: 14.5px;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  background: var(--surface2);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+
+/* ---- 引用块 ---- */
+.blockquote {
+  border-left: 4px solid var(--accent2);
+  background: var(--surface2);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 22px;
+  margin: 22px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.blockquote strong { color: var(--accent2); }
+
+/* ---- 快速回顾 ---- */
+.recap {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 8px 0 26px;
+}
+.recap .rc-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 1.5px;
+}
+.recap ul { margin: 8px 0 0; padding-left: 22px; }
+.recap li { margin: 5px 0; font-size: 15px; }
+
+/* ---- 步进动画 ---- */
+.stepper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 26px 0;
+}
+.stepper-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.stepper-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.step-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.step-btn {
+  padding: 8px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-btn:hover { border-color: var(--accent); }
+.step-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.step-stage {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.stage-svg {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 12px;
+}
+.stage-svg svg { width: 100%; height: auto; display: block; }
+.organ {
+  opacity: 0.28;
+  transition: opacity 0.35s ease;
+}
+.organ.active { opacity: 1; }
+.organ-label {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #4a443e;
+}
+.flow-arrow {
+  opacity: 0.18;
+  transition: opacity 0.35s ease;
+}
+.flow-arrow.active { opacity: 1; }
+.step-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  min-height: 150px;
+}
+.step-panel h4 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  color: var(--accent);
+}
+.step-panel p { margin: 0; font-size: 14.5px; }
+.step-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.step-nav button {
+  padding: 9px 20px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.step-nav button:hover { background: var(--accent); color: #fff; }
+.step-nav button:disabled { opacity: 0.35; cursor: default; }
+.step-nav button:disabled:hover { background: var(--surface); color: var(--accent); }
+
+/* ---- 测验 ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin: 22px 0;
+}
+.quiz .q-text {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); background: var(--surface2); }
+.quiz-option.correct { border-color: var(--ok); background: rgba(46, 125, 79, 0.1); opacity: 1; }
+.quiz-option.wrong { border-color: var(--wrong); background: rgba(179, 64, 46, 0.08); opacity: 1; }
+.quiz-feedback {
+  display: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok {
+  background: rgba(46, 125, 79, 0.1);
+  border: 1px solid rgba(46, 125, 79, 0.35);
+  color: var(--ok);
+}
+.quiz-feedback.no {
+  background: rgba(179, 64, 46, 0.08);
+  border: 1px solid rgba(179, 64, 46, 0.3);
+  color: var(--wrong);
+}
+
+/* ---- 延伸阅读 ---- */
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 15px;
+}
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- 课程导航 ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 48px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lesson-nav a:hover { text-decoration: underline; }
+.lesson-nav .nav-disabled { color: var(--text-dim); font-weight: 500; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active { transform: scale(0.96); }
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active { transform: scale(0.97); }
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 720px) {
+  .step-stage { grid-template-columns: 1fr; }
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">第 2 课 · 共 7 课</div>
+  <h1>GLP-1 多肽药物：「减肥神药」的秘密</h1>
+  <p class="hero-sub">一针难求的司美格鲁肽，凭什么让全球卖得最好的两种药都是它？这一课拆解 GLP-1 多肽的机制、改造与边界。</p>
+</div>
+
+<div class="container">
+
+  <section>
+    <div class="recap">
+      <span class="rc-tag">上一课回顾</span>
+      <ul>
+        <li>药物按「分子大小」分三个大陆：小分子、大分子（生物药）、细胞与基因治疗。</li>
+        <li>所有药物的共同逻辑是<strong>「靶点 × 递送」</strong>：认谁（靶点）+ 怎么送过去（递送）。</li>
+        <li>六大赛道口诀：GLP-1 减肥神药、ADC 生物导弹、双抗牵线搭桥、mRNA 发图纸、小核酸关开关、CAR-T 特种部队。<a href="../01-drug-map/lesson.html">回看第一课 →</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 一针难求的「减肥神药」</h2>
+    <p>过去几年，医药行业最出圈的新闻不是某种抗癌新药，而是一款<em>减肥针</em>。司美格鲁肽（商品名包括 Ozempic、Wegovy）从降糖药「跨界」成减重药后，迅速成为全球现象级产品：社交媒体上是它的减肥故事，药房里是它的缺货通知，资本市场则用真金白银投票。</p>
+    <div class="story-card">
+      <span class="sc-tag">现象级数字</span>
+      <p>2025 年，全球销售额最高的两种药物都是 GLP-1 多肽——司美格鲁肽和替尔泊肽，两者合计年销售额超过 <strong>700 亿美元</strong>。一个品类包揽全球前二，这在医药史上极为罕见。</p>
+      <p>更值得注意的是它们的身份：这不是传统意义上的「化学药」，而是<em>多肽药物</em>——一种由氨基酸串成的生物大分子。为什么大分子反而打败了小分子？这就是本课要讲的故事。</p>
+    </div>
+    <p>先把一个常见误会摆上台面：GLP-1 不是「减肥成分」，而是<em>你身体里本来就有的激素</em>。所谓 GLP-1 药物，本质上是把身体自带的信号分子做成了更耐用的药。理解这一点，就理解了这类药的一半。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 多肽：介于小分子和蛋白质之间的「中等个子」</h2>
+    <p>第一课的分子量光谱图里，多肽正好夹在小分子和抗体之间。多肽是由<em>氨基酸</em>像串珠子一样连成的短链子：几个到几十个氨基酸的叫多肽，上百个并折叠成复杂立体结构的叫蛋白质。</p>
+    <p>这个「中等个子」的定位带来一组鲜明的特点：</p>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>✅ 靶点结合极强</h4>
+        <p>多肽是蛋白质的一部分，与受体的结合像「握手」一样贴合，特异性远高于小分子。</p>
+        <p class="cb-dim">代价：结构复杂，化学合成难度大，生产成本高。</p>
+      </div>
+      <div class="compare-box">
+        <h4>⚠️ 肠胃里活不长</h4>
+        <p>多肽会被消化酶当作「食物」切碎，所以大多数多肽药无法像小分子那样口服，需要注射。</p>
+        <p class="cb-dim">例外：通过吸收技术改良的口服司美格鲁肽片剂已经上市，但工艺门槛极高。</p>
+      </div>
+      <div class="compare-box">
+        <h4>⏱️ 半衰期是关键战场</h4>
+        <p>天然多肽在血液里几分钟就被降解。多肽药物的核心改造，几乎都在解决「怎么让它活得久一点」。</p>
+        <p class="cb-dim">这正是本课第 4 节的主角：司美格鲁肽的改造。</p>
+      </div>
+    </div>
+    <p>所以，在「靶点 × 递送」的框架里，多肽药物的处境是：<strong>靶点识别天生优秀，递送和稳定性天生短板</strong>。整个 GLP-1 赛道的进化史，就是一部补齐短板的工程史。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 身体自带的「吃饱了」信号</h2>
+    <p>GLP-1 的全称是<em>胰高血糖素样肽-1</em>（Glucagon-Like Peptide-1）。它是肠道 L 细胞在你进食后分泌的一种激素，属于「肠促胰素」家族——通俗说，就是<em>肠道发给全身的「吃饱了，该处理血糖了」信号弹</em>。</p>
+    <p>这个信号弹同时下达三道命令：</p>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="ps-num">1</div>
+        <h4>胰腺：按需分泌胰岛素</h4>
+        <p>血糖高时多分泌胰岛素来降糖，血糖不高就几乎不发——这种「葡萄糖依赖」特性让低血糖风险很低。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">2</div>
+        <h4>胃：排空变慢</h4>
+        <p>食物在胃里停留更久，餐后血糖上升更平缓，饱腹感维持更长。</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">3</div>
+        <h4>大脑：食欲下降</h4>
+        <p>作用于下丘脑的饱食中枢，直接降低食欲——这是它减重效果的核心来源。</p>
+      </div>
+    </div>
+    <p>三道命令合在一起的效果是：<strong>吃得少、消化慢、血糖稳</strong>。这解释了为什么 GLP-1 类药物既能降糖、又能减重——不是「加速燃烧脂肪」的玄学，而是从食欲到消化到血糖的全链路调节。</p>
+    <div class="insight-box">
+      <span class="ib-tag">一个关键细节</span>
+      <p>天然 GLP-1 的寿命只有 <strong>1-2 分钟</strong>——分泌出来很快就被体内的 DPP-4 酶切碎失效。身体显然不希望这个「暂停键」被一直按着。但作为药物，我们恰恰希望它<strong>一直按着</strong>。于是问题变成：怎么改造 GLP-1，让它在体内活一周而不是一分钟？</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 司美格鲁肽：一个「续命」工程</h2>
+    <p>下面用一组<strong>步进动画</strong>把「天然 GLP-1 → 药物 GLP-1」的完整链条走一遍。点击上方步骤按钮或「下一步」，跟着示意图理解每一环：</p>
+
+    <div class="stepper" id="glp1-stepper">
+      <div class="stepper-title">GLP-1 机制步进动画：从一餐饭到一针药</div>
+      <div class="stepper-hint">点击步骤按钮逐环查看 · 示意图会高亮当前涉及的器官</div>
+      <div class="step-btns">
+        <button class="step-btn active" data-step="0">① 进食</button>
+        <button class="step-btn" data-step="1">② 肠道发信号</button>
+        <button class="step-btn" data-step="2">③ 信号被秒杀</button>
+        <button class="step-btn" data-step="3">④ 胰腺降糖</button>
+        <button class="step-btn" data-step="4">⑤ 胃与大脑</button>
+        <button class="step-btn" data-step="5">⑥ 药物改造</button>
+      </div>
+      <div class="step-stage">
+        <div class="stage-svg">
+          <svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg">
+            <!-- 大脑 -->
+            <g class="organ" id="organ-brain">
+              <ellipse cx="310" cy="52" rx="78" ry="34" fill="#cfe3d9" stroke="#27785f" stroke-width="2.5"/>
+              <text class="organ-label" x="310" y="57" text-anchor="middle">大脑 · 饱食中枢</text>
+            </g>
+            <!-- 胃 -->
+            <g class="organ" id="organ-stomach">
+              <path d="M140 130 q-28 26 -8 62 q22 40 74 32 q46 -8 44 -48 q-2 -38 -50 -48 z" fill="#e8d5c4" stroke="#8b6d5c" stroke-width="2.5"/>
+              <text class="organ-label" x="178" y="185" text-anchor="middle">胃</text>
+            </g>
+            <!-- 肠道 -->
+            <g class="organ" id="organ-gut">
+              <rect x="118" y="238" width="140" height="58" rx="22" fill="#dce9df" stroke="#27785f" stroke-width="2.5"/>
+              <text class="organ-label" x="188" y="264" text-anchor="middle">肠道 L 细胞</text>
+              <text class="organ-label" x="188" y="283" text-anchor="middle" style="font-size:11px;font-weight:500">分泌 GLP-1</text>
+            </g>
+            <!-- 胰腺 -->
+            <g class="organ" id="organ-pancreas">
+              <ellipse cx="440" cy="205" rx="88" ry="34" fill="#f0e2c8" stroke="#b98d4a" stroke-width="2.5"/>
+              <text class="organ-label" x="440" y="202" text-anchor="middle">胰腺 β 细胞</text>
+              <text class="organ-label" x="440" y="221" text-anchor="middle" style="font-size:11px;font-weight:500">分泌胰岛素</text>
+            </g>
+            <!-- 药物 -->
+            <g class="organ" id="organ-drug">
+              <circle cx="72" cy="66" r="30" fill="#c25a3c" stroke="#8f3f27" stroke-width="2.5"/>
+              <text x="72" y="71" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#fff">药物</text>
+            </g>
+            <!-- 箭头 -->
+            <path class="flow-arrow" id="arrow-gut-pancreas" d="M262 262 C 320 250, 340 225, 352 212" stroke="#27785f" stroke-width="3.5" fill="none" marker-end="url(#arr)"/>
+            <path class="flow-arrow" id="arrow-gut-brain" d="M190 236 C 210 160, 250 100, 275 82" stroke="#27785f" stroke-width="3.5" fill="none" marker-end="url(#arr)"/>
+            <path class="flow-arrow" id="arrow-drug-body" d="M102 82 C 200 60, 320 120, 330 170" stroke="#c25a3c" stroke-width="3.5" fill="none" stroke-dasharray="8 6" marker-end="url(#arr2)"/>
+            <defs>
+              <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#27785f"/>
+              </marker>
+              <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L7,3 L0,6 z" fill="#c25a3c"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        <div class="step-panel" id="step-panel">
+          <h4 id="step-title">① 进食，血糖升高</h4>
+          <p id="step-desc">一餐饭下肚，碳水被消化成葡萄糖吸收入血，血糖开始上升。此时身体需要一个「吃饱了，启动血糖管理」的信号——它来自意想不到的地方：肠道。</p>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button id="step-prev" disabled>← 上一步</button>
+        <button id="step-next">下一步 →</button>
+      </div>
+    </div>
+
+    <p>走完六步，你已经把 GLP-1 药物的核心工程看完了。把这些改造浓缩成一句话：<em>在天然 GLP-1 上挂一条「脂肪酸尾巴」</em>。这条尾巴让药物能蹭着血液里的白蛋白「搭便车」，免于被酶快速切碎，半衰期从 1-2 分钟延长到<strong>约一周</strong>——于是每天要打的激素，变成了每周一针的药。</p>
+    <p>顺带一提改造的另一条路线：既然 DPP-4 酶是「秒杀」GLP-1 的凶手，那用小分子药抑制这个酶不就行了？<em>DPP-4 抑制剂</em>（如西格列汀）正是这个思路——它是小分子药，可口服，但效果弱于 GLP-1 受体激动剂。同一靶点问题，多肽和小分子给出了两种答案，这是理解两种药物大陆差异的绝佳案例。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 不止减肥：GLP-1 的能力边界</h2>
+    <p>GLP-1 药物的适应症正在快速扩张：从 2 型糖尿病起步，到肥胖症，再到心脑血管获益（降低心血管事件风险）、慢性肾病，甚至睡眠呼吸暂停、脂肪肝等领域的研究也在推进。它已经从「降糖药」变成了<em>代谢类疾病的平台型药物</em>。</p>
+    <p>赛道内部也在进化：第二代产品<em>替尔泊肽</em>走的是「双靶点」路线——同时激活 GIP 和 GLP-1 两个受体，在临床试验中展现出更强的减重效果。这正好呼应第 4 课要讲的「双抗」逻辑：<strong>同时按两个按钮，往往比只按一个更有效</strong>。</p>
+    <div class="insight-box">
+      <span class="ib-tag">边界与代价（讲解时别漏掉）</span>
+      <ul>
+        <li>常见副作用集中在消化道：恶心、呕吐、腹泻——因为「胃排空变慢」这道命令本身就作用于肠胃。</li>
+        <li>停药后体重容易反弹：药物只是按下暂停键，并没有改变导致肥胖的生理「设定点」。</li>
+        <li>有禁忌人群（如甲状腺髓样癌病史者），必须在医生指导下使用。</li>
+      </ul>
+      <p>给别人讲 GLP-1 时，把「神药」和「边界」一起讲，才是专业且诚实的版本。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span> 对比表：GLP-1 vs 传统降糖药 vs 胰岛素</h2>
+    <p>把 GLP-1 放回降糖药的大家族里比较，它的独特性会更清晰：</p>
+    <table class="compare-table">
+      <tr>
+        <th></th>
+        <th>传统小分子降糖药（如二甲双胍、格列本脲）</th>
+        <th>胰岛素（蛋白质药物）</th>
+        <th>GLP-1 多肽药物（如司美格鲁肽）</th>
+      </tr>
+      <tr>
+        <td><strong>身份</strong></td>
+        <td>化学小分子</td>
+        <td>生物大分子（激素蛋白）</td>
+        <td>生物大分子（多肽激素改造）</td>
+      </tr>
+      <tr>
+        <td><strong>给药方式</strong></td>
+        <td>口服，方便</td>
+        <td>注射，需频繁监测</td>
+        <td>注射，每周一次（口服剂型为高难度特例）</td>
+      </tr>
+      <tr>
+        <td><strong>降糖机制</strong></td>
+        <td>促进胰岛素分泌或改善敏感性</td>
+        <td>直接补充胰岛素</td>
+        <td>按需促胰岛素 + 抑制胰高血糖素</td>
+      </tr>
+      <tr>
+        <td><strong>低血糖风险</strong></td>
+        <td>部分药物较高（如格列本脲）</td>
+        <td>较高，剂量需精细调整</td>
+        <td>低（葡萄糖依赖性分泌）</td>
+      </tr>
+      <tr>
+        <td><strong>减重效果</strong></td>
+        <td>多数中性或增重</td>
+        <td>常增重</td>
+        <td>显著减重（抑制食欲 + 延缓胃排空）</td>
+      </tr>
+    </table>
+    <div class="blockquote">
+      <strong>给别人讲解的 30 秒版本：</strong>「GLP-1 不是什么减肥新成分，而是你吃饱后肠道分泌的天然激素。天然的只能活一两分钟，科学家给它挂了条脂肪酸尾巴，让它活一周——每周一针，就能同时做到少吃、消化慢、血糖稳。它不是神药，停药会反弹，也有副作用，但它是多肽药物工程改造的教科书级案例。」
+    </div>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看 GLP-1 是如何被发现的？→ <a href="https://www.pnas.org/doi/full/10.1073/pnas.2416868121" target="_blank" rel="noopener">PNAS：2024 拉斯克奖得主访谈</a>（PNAS，GLP-1 激素发现者与司美格鲁肽发明人的第一人称讲述）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span> 本课测验</h2>
+
+    <div class="quiz" id="q1">
+      <p class="q-text">Q1 · 天然 GLP-1 在血液里只能活 1-2 分钟，司美格鲁肽凭什么做到每周一针？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">把剂量加大 100 倍，靠量取胜</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q1')">在 GLP-1 上挂一条脂肪酸侧链，让它搭白蛋白的便车，半衰期延长到约一周</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">把它做成胶囊，靠肠道缓释</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q1')">它其实是小分子，本来就不容易被降解</button>
+      <div class="quiz-feedback ok" id="q1-correct">✅ 正确。脂肪酸侧链让药物与血液中的白蛋白结合，免于被 DPP-4 酶快速切碎——这是多肽药物「续命」改造的经典思路。</div>
+      <div class="quiz-feedback no" id="q1-wrong">❌ 不对。司美格鲁肽是多肽（约 4100 Da），不是小分子；它的长效秘诀是脂肪酸侧链 + 白蛋白结合，而非加大剂量。</div>
+    </div>
+
+    <div class="quiz" id="q2">
+      <p class="q-text">Q2 · GLP-1 促进胰岛素分泌有一个特殊性质，使其低血糖风险较低，这个性质是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">它只在夜间起效</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q2')">葡萄糖依赖性：血糖高时才多促分泌，血糖不高时几乎不发</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">它会同时升高血糖来对冲</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q2')">它其实不促进胰岛素分泌，只抑制食欲</button>
+      <div class="quiz-feedback ok" id="q2-correct">✅ 正确。这种「按需分泌」机制是 GLP-1 类药物相对于胰岛素和部分磺脲类降糖药的重要安全优势。</div>
+      <div class="quiz-feedback no" id="q2-wrong">❌ 不对。GLP-1 确实会促进胰岛素分泌，但它的分泌是「葡萄糖依赖」的——这正是低血糖风险低的原因。</div>
+    </div>
+
+    <div class="quiz" id="q3">
+      <p class="q-text">Q3 · GLP-1 药物减重的机制组合，下列哪一项最完整？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">加速脂肪燃烧代谢</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">只靠抑制食欲</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q3')">抑制食欲（大脑饱食中枢）+ 延缓胃排空 + 改善血糖调节</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q3')">阻断肠道对脂肪的吸收</button>
+      <div class="quiz-feedback ok" id="q3-correct">✅ 正确。GLP-1 的三道命令——胰腺促胰岛素、胃排空变慢、大脑食欲下降——共同作用，才是它降糖又减重的完整解释。</div>
+      <div class="quiz-feedback no" id="q3-wrong">❌ 不对。GLP-1 不「燃烧」脂肪也不阻断脂肪吸收，它的作用是「吃得少、消化慢、血糖稳」的组合。</div>
+    </div>
+
+    <div class="quiz" id="q4">
+      <p class="q-text">Q4 · 关于 GLP-1 药物的「边界」，下列说法正确的是？</p>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">它是天然激素改造的，所以没有任何副作用</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'q4')">常见消化道副作用（恶心、呕吐），停药后体重易反弹，且有禁忌人群</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">停药后减重效果会永久保留</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'q4')">任何人都可以自行购买注射</button>
+      <div class="quiz-feedback ok" id="q4-correct">✅ 正确。给别人讲解时把「神药」和「边界」一起讲，才是专业且诚实的版本。</div>
+      <div class="quiz-feedback no" id="q4-wrong">❌ 不对。GLP-1 有明确的副作用谱、停药反弹问题和禁忌人群，属于处方药，需要医生指导。</div>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.pnas.org/doi/full/10.1073/pnas.2416868121" target="_blank" rel="noopener">QnAs with the Winners of the 2024 Lasker~DeBakey Clinical Medical Research Award</a>
+        </div>
+        <div class="reading-meta">PNAS · 访谈</div>
+        <div class="reading-desc">GLP-1 激素的发现者与长效改造发明人亲口讲述「从肠道激素到重磅药物」的完整历程，故事性极强。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2032183" target="_blank" rel="noopener">NEJM: Once-Weekly Semaglutide in Adults with Overweight or Obesity（STEP 1 试验）</a>
+        </div>
+        <div class="reading-meta">New England Journal of Medicine · 里程碑临床试验</div>
+        <div class="reading-desc">司美格鲁肽减重适应症的奠基性临床试验原文，「平均减重约 15%」这个数字的出处。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://www.novonordisk.com/content/nncorp/global/en/disease-areas/obesity/the-story-of-semaglutide.html" target="_blank" rel="noopener">The Story of Semaglutide</a>
+        </div>
+        <div class="reading-meta">诺和诺德 · 研发故事</div>
+        <div class="reading-desc">药厂视角的司美格鲁肽研发史：脂肪酸侧链怎么想到的、每周一针的挑战如何被攻克。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title">
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11304055/" target="_blank" rel="noopener">Mechanisms of Action and Therapeutic Applications of GLP-1 and Dual GIP/GLP-1 Receptor Agonists</a>
+        </div>
+        <div class="reading-meta">PMC · 机制综述（免费全文）</div>
+        <div class="reading-desc">系统综述 GLP-1 与双靶点激动剂的作用机制，适合想把本课第 3-5 节吃透的读者。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../01-drug-map/lesson.html">← 上一课：药物世界的地图</a>
+    <a href="../03-mrna/lesson.html">下一课：mRNA 核酸疫苗 — 给细胞发「图纸」 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+  // GLP-1 机制步进动画
+  var steps = [
+    {
+      title: '① 进食，血糖升高',
+      desc: '一餐饭下肚，碳水被消化成葡萄糖吸收入血，血糖开始上升。此时身体需要一个「吃饱了，启动血糖管理」的信号——它来自意想不到的地方：肠道。',
+      groups: []
+    },
+    {
+      title: '② 肠道 L 细胞发出「吃饱了」信号',
+      desc: '肠道 L 细胞感知到营养物质到来，分泌 GLP-1（胰高血糖素样肽-1）进入血液。这是一种「肠促胰素」——肠道发给全身的信号弹，同时通知胰腺、胃和大脑。',
+      groups: ['organ-gut', 'arrow-gut-pancreas', 'arrow-gut-brain']
+    },
+    {
+      title: '③ 天然信号只能活 1-2 分钟',
+      desc: '麻烦在于：天然 GLP-1 一分泌出来，很快就被体内的 DPP-4 酶切碎失效，半衰期只有 1-2 分钟。身体不希望「暂停键」被一直按着，但药物恰恰希望——这就是改造的起点。',
+      groups: ['organ-gut']
+    },
+    {
+      title: '④ 胰腺：按需分泌胰岛素',
+      desc: 'GLP-1 到达胰腺，与 β 细胞上的受体结合，促进胰岛素分泌。关键特性是「葡萄糖依赖」：血糖高时多分泌，血糖不高时几乎不发——所以低血糖风险很低。',
+      groups: ['organ-pancreas', 'arrow-gut-pancreas']
+    },
+    {
+      title: '⑤ 胃排空变慢 + 大脑食欲下降',
+      desc: '另外两道命令同时下达：胃的排空速度变慢（饱得久、血糖升得慢），大脑饱食中枢被作用（直接少吃）。这一步解释了为什么 GLP-1 在降糖之外还有显著的减重效果。',
+      groups: ['organ-stomach', 'organ-brain', 'arrow-gut-brain']
+    },
+    {
+      title: '⑥ 药物改造：脂肪酸侧链「续命」一周',
+      desc: '司美格鲁肽在天然 GLP-1 上挂了一条脂肪酸侧链，让它能结合血液中的白蛋白「搭便车」，免于被酶切碎，半衰期从 1-2 分钟延长到约一周——于是每天要打的激素，变成了每周一针的药。',
+      groups: ['organ-drug', 'arrow-drug-body', 'organ-gut', 'organ-pancreas', 'organ-stomach', 'organ-brain']
+    }
+  ];
+  var current = 0;
+  var btns = document.querySelectorAll('.step-btn');
+  var titleEl = document.getElementById('step-title');
+  var descEl = document.getElementById('step-desc');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+
+  function render() {
+    var s = steps[current];
+    titleEl.textContent = s.title;
+    descEl.textContent = s.desc;
+    document.querySelectorAll('.organ, .flow-arrow').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    s.groups.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    });
+    btns.forEach(function(b, i) {
+      b.classList.toggle('active', i === current);
+    });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === steps.length - 1;
+  }
+  btns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      current = parseInt(b.dataset.step, 10);
+      render();
+    });
+  });
+  prevBtn.addEventListener('click', function() {
+    if (current > 0) { current--; render(); }
+  });
+  nextBtn.addEventListener('click', function() {
+    if (current < steps.length - 1) { current++; render(); }
+  });
+  render();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第二课：GLP-1 多肽药物 —「减肥神药」的秘密';
+  var COURSE_NAME  = '创新药六大赛道通俗课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>
