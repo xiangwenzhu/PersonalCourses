@@ -17,6 +17,12 @@
 | 创新药六大赛道通俗课（第 5 课：ADC 抗体偶联药物） | 医药 · 创新药科普 | [05-adc/lesson.html](./互动课程/创新药六大赛道/05-adc/lesson.html) |
 | 创新药六大赛道通俗课（第 6 课：小核酸药物） | 医药 · 创新药科普 | [06-sirna/lesson.html](./互动课程/创新药六大赛道/06-sirna/lesson.html) |
 | 创新药六大赛道通俗课（第 7 课：CAR-T 与六大赛道大横评） | 医药 · 创新药科普 | [07-car-t/lesson.html](./互动课程/创新药六大赛道/07-car-t/lesson.html) |
+| JEPA 世界模型 · 第 1 课：为什么需要世界模型——像素级预测的困境 | AI · 世界模型 | [01-why-world-models/lesson.html](./互动课程/JEPA世界模型/01-why-world-models/lesson.html) |
+| JEPA 世界模型 · 第 2 课：JEPA 核心思想——在表示空间中预测 | AI · 世界模型 | [02-joint-embedding/lesson.html](./互动课程/JEPA世界模型/02-joint-embedding/lesson.html) |
+| JEPA 世界模型 · 第 3 课：I-JEPA——图像里的表示预测 | AI · 世界模型 | [03-i-jepa/lesson.html](./互动课程/JEPA世界模型/03-i-jepa/lesson.html) |
+| JEPA 世界模型 · 第 4 课：H-JEPA 与分层世界模型——LeCun 的智能路线图 | AI · 世界模型 | [04-h-jepa-planning/lesson.html](./互动课程/JEPA世界模型/04-h-jepa-planning/lesson.html) |
+| JEPA 世界模型 · 第 5 课：V-JEPA 与 V-JEPA 2——视频世界模型走向机器人 | AI · 世界模型 | [05-v-jepa/lesson.html](./互动课程/JEPA世界模型/05-v-jepa/lesson.html) |
+| JEPA 世界模型 · 第 6 课：争议与未来——JEPA 对决生成式路线 | AI · 世界模型 | [06-debate-and-future/lesson.html](./互动课程/JEPA世界模型/06-debate-and-future/lesson.html) |
 | 快速傅里叶变换（FFT） | 信号处理 · 数学 | [fft-course.html](./fft-course.html) |
 | 从文字接龙到 ChatGPT · 学习路径（28 章规划，已上线 3 章） | AI · 大模型与 Transformer | [llm-transformer-course.html](./llm-transformer-course.html) |
 | 大模型与 Transformer · 第 1 章：大模型到底是什么？ | AI · 零基础样课 | [llm-transformer-01-what-is-llm.html](./llm-transformer-01-what-is-llm.html) |

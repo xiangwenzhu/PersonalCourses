@@ -1,0 +1,101 @@
+{
+  "course_name": "JEPA 世界模型",
+  "topic": "Yann LeCun 的 JEPA（Joint Embedding Predictive Architecture）世界模型",
+  "audience": "有深度学习基础的开发者：了解神经网络、训练/损失函数等基本概念，但没深入研究过自监督学习和世界模型",
+  "language": "zh",
+  "lesson_count_target": "6",
+  "exercise_type": "thinking",
+  "output_path": "互动课程/JEPA世界模型",
+  "visual_scheme": "dark",
+  "accent_base": "#6c8cff",
+  "created_at": "2026-12-16",
+  "updated_at": "2026-12-16T17:00:00+08:00",
+  "lessons": [
+    {
+      "index": 1,
+      "slug": "01-why-world-models",
+      "title": "为什么需要世界模型：像素级预测的困境",
+      "core_concepts": [
+        "自监督学习",
+        "像素级预测的三宗罪",
+        "表示空间",
+        "世界模型"
+      ],
+      "presentation": "故事卡 + 三栏对比 + Canvas 不确定性演示",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 2,
+      "slug": "02-joint-embedding",
+      "title": "JEPA 核心思想：在表示空间中预测",
+      "core_concepts": [
+        "联合嵌入",
+        "孪生编码器",
+        "EMA 目标编码器",
+        "防崩塌机制"
+      ],
+      "presentation": "架构步进动画 + 对比表 + 交互演示",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 3,
+      "slug": "03-i-jepa",
+      "title": "I-JEPA：图像里的表示预测",
+      "core_concepts": [
+        "掩码块",
+        "context encoder",
+        "predictor",
+        "Hiera",
+        "多块掩码策略"
+      ],
+      "presentation": "交互式掩码模拟器 + 流程管线",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 4,
+      "slug": "04-h-jepa-planning",
+      "title": "H-JEPA 与分层世界模型：LeCun 的智能路线图",
+      "core_concepts": [
+        "世界模型定义",
+        "分层预测",
+        "时间抽象",
+        "成本模块与规划",
+        "System 1/2"
+      ],
+      "presentation": "分层架构图 + 时间轴 + 对比表",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 5,
+      "slug": "05-v-jepa",
+      "title": "V-JEPA 与 V-JEPA 2：视频世界模型走向机器人",
+      "core_concepts": [
+        "视频掩码预测",
+        "动作条件预测器",
+        "机器人规划",
+        "V-JEPA 2-AC"
+      ],
+      "presentation": "时间轴 + 性能对比条 + 故事卡",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 6,
+      "slug": "06-debate-and-future",
+      "title": "争议与未来：JEPA 对决生成式路线",
+      "core_concepts": [
+        "像素 vs 表示之争",
+        "与 Diffusion 世界模型对比",
+        "评估之争",
+        "开放问题"
+      ],
+      "presentation": "观点对比 + 辩论卡",
+      "exercise_type_override": null,
+      "status": "done"
+    }
+  ]
+}

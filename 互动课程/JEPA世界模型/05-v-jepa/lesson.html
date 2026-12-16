@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEPA 世界模型 · 第 5 课：V-JEPA 与 V-JEPA 2——视频世界模型走向机器人</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #34d399;
+  --accent2: #6c8cff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.85; }
+
+.hero {
+  padding: 72px 24px 56px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% -20%, rgba(52,211,153,0.18), transparent 60%);
+  border-bottom: 1px solid var(--border);
+}
+.hero .lesson-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 { font-size: clamp(26px, 4.5vw, 40px); font-weight: 800; line-height: 1.35; margin-bottom: 16px; }
+.hero .subtitle { font-size: 17px; color: var(--text-dim); max-width: 680px; margin: 0 auto; }
+
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+
+.container { max-width: 860px; margin: 0 auto; padding: 24px 24px 80px; }
+section { margin: 48px 0; }
+h2 {
+  font-size: 25px;
+  font-weight: 750;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; color: var(--text); }
+p { margin-bottom: 16px; font-size: 15.5px; color: var(--text); }
+strong { color: #fff; }
+em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+.story-card {
+  background: linear-gradient(135deg, rgba(52,211,153,0.10), rgba(108,140,255,0.07));
+  border: 1px solid rgba(52,211,153,0.35);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin: 24px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 20px 24px;
+  margin: 24px 0;
+}
+.insight-box .insight-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 10px; color: var(--accent); }
+.compare-box p { font-size: 14px; color: var(--text-dim); margin-bottom: 8px; }
+.compare-box p:last-child { margin-bottom: 0; }
+.compare-box.bad h4 { color: #f87171; }
+.compare-box.good h4 { color: #4ade80; }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 24px 0; }
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  position: relative;
+}
+.pipeline-step .step-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 14px; }
+.pipeline-step .step-desc { color: var(--text-dim); line-height: 1.6; }
+
+.code-block {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 20px 0;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--text);
+}
+
+.blockquote {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 24px 0;
+  font-size: 15px;
+  color: var(--text-dim);
+  position: relative;
+}
+.blockquote::before {
+  content: "❝";
+  font-size: 30px;
+  color: var(--accent);
+  position: absolute;
+  top: 8px; left: 14px;
+  opacity: 0.6;
+}
+.blockquote p { color: var(--text-dim); margin: 0 0 8px; padding-left: 26px; }
+.blockquote p:last-child { margin-bottom: 0; }
+.blockquote .cite { font-size: 13px; color: var(--text-dim); opacity: 0.8; padding-left: 26px; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 14px;
+  overflow-x: auto;
+  display: table;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: left;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  vertical-align: top;
+}
+.compare-table tr td:first-child { color: var(--text); font-weight: 600; }
+
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent2); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin-bottom: 0; }
+
+.demo-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 24px 0;
+}
+.demo-title { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+.demo-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.demo-btn {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.demo-btn:hover { border-color: var(--accent); }
+.demo-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.demo-btn.primary:hover { filter: brightness(1.12); }
+.demo-caption { font-size: 13px; color: var(--text-dim); line-height: 1.7; margin-top: 10px; }
+
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.quiz .quiz-q { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #4ade80; background: rgba(74,222,128,0.12); }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.12); }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-top: 6px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(74,222,128,0.10); border: 1px solid rgba(74,222,128,0.35); }
+.quiz-feedback.no { background: rgba(248,113,113,0.10); border: 1px solid rgba(248,113,113,0.35); }
+
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; color: var(--accent); }
+.exercise-question { background: var(--surface2); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+.exercise-question p { margin-bottom: 8px; font-size: 14.5px; }
+.exercise-question p:last-child { margin-bottom: 0; }
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hint-toggle:hover { border-color: var(--accent); color: var(--text); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 14px 18px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 56px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); background: var(--surface); }
+.lesson-nav .nav-disabled { color: var(--text-dim); opacity: 0.6; pointer-events: none; }
+
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+  h2 { font-size: 21px; }
+  .compare-table { font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="lesson-tag">第 5 课 · 共 6 课</div>
+  <h1>V-JEPA 与 V-JEPA 2：视频世界模型走向机器人</h1>
+  <p class="subtitle">让模型"看视频"学世界的动态规律，再让机械臂用学到的规律指导动作——从表示空间预测到真实世界里的抓取与放置。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾：从表示空间预测到世界模型愿景</h2>
+    <p>前四课搭好了完整的概念底座：第 1 课看到<em>像素级预测</em>的三宗罪——浪费容量、被多模态未来平均、与语义脱钩；第 2 课确立了 JEPA 的核心转变——<strong>在联合嵌入（表示）空间里做预测</strong>，让编码器先把无关细节抽象掉；第 3 课的 I-JEPA 把这个思想落到图像上，用掩码块 + 表示预测学出了可迁移的视觉特征；第 4 课的 H-JEPA 则把视野抬高到"世界模型"——一个能在表示空间里推演未来的内部模拟器，配上成本模块与规划，构成 LeCun 心目中的完整智能架构。</p>
+    <p>但要支撑"世界模型"这个愿景，光有静态图片还不够。世界模型要预测的是<em>变化</em>：物体怎么动、推一把会发生什么、杯子被松手后会怎样。这些动态知识恰恰写在<strong>视频</strong>里。互联网每天产生海量的视频片段，没有人标注"这一帧里球往左滚"，但运动、因果、状态变化全都自然地蕴含在帧与帧之间。</p>
+    <p>于是问题变成：能不能让模型通过"看视频"学会世界的动态规律，并且仍然坚持 JEPA 的原则——不重建像素，只在表示空间里预测被遮住的时空片段？这就是本课的主角 V-JEPA 系列要回答的问题，也是 JEPA 路线第一次真正<em>闭环</em>到机器人控制的一步。</p>
+    <div class="insight-box">
+      <div class="insight-label">本课主线</div>
+      <p>视频 = 世界动态最好的免费训练场。V-JEPA 证明"在表示空间预测被遮时空区域"能从视频学到可迁移的动态理解；V-JEPA 2 把规模推到百万小时级，并加上<em>动作条件预测</em>与<em>模型基规划</em>，让机械臂在没见过的场景里零样本完成抓放操作。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 为什么是视频：时间维度里的世界规律</h2>
+    <p>图片记录的是世界的"一瞬间"，而视频记录的是世界的"一段演化"。这个时间维度带来了图片里根本不存在的监督信号：<strong>物体运动</strong>（球在滚、人在走）、<strong>因果事件</strong>（手推杯子、杯子移动）、<strong>状态变化</strong>（门从关到开、水从满到洒）。要学习"世界如何运转"，这些动态信息比再多的静态图片都更直接——它们本身就是世界模型想要预测的对象。</p>
+    <p>更诱人的是视频的规模与"免费"程度。YouTube 这类平台上公开的视频以百万小时计，覆盖烹饪、维修、运动、实验等几乎全部人类活动场景，且完全<em>无需人工标注</em>。第 1 课讲过自监督学习的套路——"把数据的一部分藏起来让模型预测"，它在文本和图像上都已成功；而视频的自监督任务天然更丰富：可以遮住一段<em>时间</em>、遮住一个<em>空间区域</em>，或者同时遮住两者，让模型预测"被遮住的时空片段里发生了什么"。</p>
+    <p>关键在于"预测什么"。如果预测被遮片段的<em>像素</em>，就会掉回第 1 课讲的所有陷阱：树叶的颤动、光影的抖动根本不可预测，模型容量白白浪费在这些细节上。但如果预测被遮片段的<em>表示</em>——也就是让模型回答"那段时间里，物体大概运动到了哪里、状态大概变成了什么"——那么不可预测的细节被抽象掉，留下的是纯粹的动态规律。用一句话概括：<strong>预测"被遮住的时空片段的表示"，就是在表示空间里学习世界动态</strong>。</p>
+    <p>从 I-JEPA 到 V-JEPA 是一次非常自然的延伸。I-JEPA 在图像上遮住若干<em>2D 图像块</em>（patch），让预测器猜这些块的表示；V-JEPA 则把"块"扩展成跨越时间的<em>时空块</em>（tube / block）——一块被遮住的区域在空间上覆盖一片画面、在时间上覆盖连续的若干帧。掩码从"平面上的洞"变成了"时空里的管子"，预测任务也从"补全画面"变成了"补全动态"。整个 JEPA 的训练哲学原封不动：编码器抽象、预测器在表示空间工作、目标来自未遮挡版本的编码结果。</p>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想回顾 JEPA 家族的全貌？→ <a href="https://ai.meta.com/blog/ai-world-models-jepa-yann-lecun/" target="_blank" rel="noopener">《V-JEPA：通往 LeCun 高级机器智能愿景的下一步》</a>（Meta AI 官方博客，用直观语言介绍 JEPA 从图像到视频的延伸思路）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> V-JEPA：在表示空间里补全被遮的时空</h2>
+    <p>2024 年，Meta AI 发布 V-JEPA（论文《Revisiting Feature Prediction for Learning Visual Representations from Video》，Bardes 等人）。它的训练方式是 I-JEPA 在时间轴上的推广：取一段视频片段，随机遮住若干<em>时空块</em>，编码器只看得到可见部分，预测器的任务是输出<em>被遮时空区域的表示</em>；训练目标则是预测表示与目标编码器（对完整片段编码）给出的表示之间的差距。整个过程不生成任何像素、不使用负样本，只需要海量无标注视频。</p>
+    <div class="code-block"># V-JEPA 的训练循环（伪代码）
+clip = sample_video_clip(frames=16)         # 采一段视频片段
+visible, masked = spatio_temporal_mask(clip) # 遮住若干时空块（tube）
+
+z = context_encoder(visible)               # 编码器只看可见部分
+pred = predictor(z, mask_tokens)           # 预测器输出被遮区域的表示
+target = target_encoder(clip)              # 目标编码器看完整片段
+loss = smooth_l1(pred, target[masked])     # 在表示空间里比较，不碰像素</div>
+    <p>预训练数据是<em>大规模混合视频数据集</em>——把多个公开视频数据集拼在一起训练，让模型见到尽可能多样的动态场景。V-JEPA 论文一个值得注意的发现是：用这种"预测特征"的方式从视频里学到的表示，质量能与当时最好的图像/视频自监督方法<em>竞争</em>，而且在语义不变的变换下更鲁棒——这正是"抽象掉无关细节"带来的好处。具体的消融实验与数字以论文为准，本课不复述具体百分比。</p>
+    <p>评估方式也刻意选择了能检验"可迁移动态理解"的设置：<strong>冻结预训练特征 + 线性探测</strong>（linear probing）——把编码器冻住，只在上面训一个线性分类器。在动作识别（如 Something-Something v2、Kinetics 这类需要理解"发生了什么动作"的数据集）和视频问答等任务上，这种简单评估下的 V-JEPA 特征与当时监督/自监督的最先进方法竞争。"冻结特征就能用"意味着学到的不是死记某几个数据集的纹理，而是<em>通用的动态理解</em>。</p>
+    <div class="insight-box">
+      <div class="insight-label">V-JEPA 的特点一句话</div>
+      <p><strong>看视频学到可迁移的动态理解：无需像素生成、无负样本、只预测表示。</strong>它验证了"预测被遮时空区域的表示"这个目标确实能把视频里的世界动态"压"进表示空间——为下一阶段的"用世界模型做事"打下了地基。</p>
+    </div>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看 V-JEPA 的完整方法与实验？→ <a href="https://arxiv.org/abs/2404.08471" target="_blank" rel="noopener">《Revisiting Feature Prediction for Learning Visual Representations from Video》</a>（arXiv，Bardes et al., 2024，V-JEPA 原始论文，掩码策略与线性探测结果都在里面）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> V-JEPA 2：百万小时视频 + 动作条件预测 + 模型基规划</h2>
+    <p>2025 年，Meta AI 推出 V-JEPA 2（arXiv:2506.09985），把这条路线推向了新的规模与新的能力边界。规模上，预训练数据从"若干数据集的混合"扩展到<em>百万小时级的互联网视频</em>（搭配大规模图像数据），编码器也同步放大到十亿参数级。更大规模带来的不只是分数提升，而是对物理世界动态更完整的覆盖——这为"让世界模型指导真实机器人"提供了前提。</p>
+    <p>但 V-JEPA 2 最关键的新能力是<strong>行为条件预测器</strong>（action-conditioned predictor，简称 V-JEPA 2-AC）。此前的 V-JEPA 只能预测"世界自己会怎么演化"，而机器人需要知道的是"<em>我执行某个动作之后</em>世界会怎么演化"。V-JEPA 2-AC 在机器人数据（如 Droid 等真实机器人操作数据集）上做后训练，让预测器把<em>动作</em>作为额外输入：给定当前状态和一个候选动作序列，它能预测执行后的未来表示。世界模型从此有了"输入动作、输出后果"的接口——这正是智能体做决策所需要的。</p>
+    <p>有了动作条件预测器，就可以做<strong>模型基规划</strong>（model-based planning）。V-JEPA 2 采用交叉熵方法（CEM，Cross-Entropy Method）在动作空间里搜索：反复采样多条候选动作序列，每条都在世界模型里<em>推演</em>出未来表示，然后按"离目标有多近"打分，把得分好的序列保留为"精英"，围绕它们继续采样更精细的动作序列，迭代若干轮后执行最优的一条。整个规划过程发生在表示空间里——不需要生成一帧像素，只需要比较表示的远近。</p>
+    <div class="pipeline">
+      <div class="pipeline-step"><div class="step-title">2022 · 立场论文</div><div class="step-desc">LeCun 提出模块化认知架构与 JEPA 路线图</div></div>
+      <div class="pipeline-step"><div class="step-title">2023 · I-JEPA</div><div class="step-desc">图像上的表示空间预测，验证思想可行</div></div>
+      <div class="pipeline-step"><div class="step-title">2024 · V-JEPA</div><div class="step-desc">扩展到视频时空块，学到可迁移的动态理解</div></div>
+      <div class="pipeline-step"><div class="step-title">2025 · V-JEPA 2</div><div class="step-desc">百万小时规模 + 动作条件预测 + CEM 规划，走向机器人</div></div>
+    </div>
+    <p>最终的成果是<em>零样本机器人操作</em>（zero-shot）：机械臂在没见过的物体和场景上，仅凭"目标图像"给出的样子，就能通过规划完成抓取、搬运、放置等操作——动作不是从模仿某个具体数据集学来的固定套路，而是世界模型现场"想"出来的。这是 JEPA 路线第一次闭环到真实机器人控制：视频里学到的世界规律，加上少量机器人数据校准的动作接口，就能指导物理世界里的行动。</p>
+    <table class="compare-table">
+      <tr><th>对比维度</th><th>V-JEPA（2024）</th><th>V-JEPA 2（2025）</th></tr>
+      <tr><td>预训练数据</td><td>多个视频数据集的大规模混合</td><td><em>百万小时级</em>互联网视频 + 大规模图像</td></tr>
+      <tr><td>预测器</td><td>无动作输入，预测世界自然演化</td><td>新增<em>动作条件预测器</em>（V-JEPA 2-AC）</td></tr>
+      <tr><td>下游能力</td><td>冻结特征 + 线性探测的理解类任务</td><td>理解 + 预测 + <em>模型基规划</em>（CEM）</td></tr>
+      <tr><td>机器人应用</td><td>未涉及</td><td>零样本抓取/放置，可泛化到新物体、新场景</td></tr>
+    </table>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想跑一跑 V-JEPA 2 的模型？→ <a href="https://github.com/facebookresearch/vjepa2" target="_blank" rel="noopener">facebookresearch/vjepa2</a>（GitHub，Meta 官方 PyTorch 代码库与预训练权重，含各尺寸编码器与加载示例）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 交互演示：CEM 规划是怎么"想"出动作的</h2>
+    <p>规划发生在世界模型的"脑内"。下面先看一个小故事，再动手操作模拟器，体会"采样 → 推演 → 打分 → 精英筛选"的完整循环。</p>
+    <div class="story-card">
+      <div class="story-label">故事 · 机械臂抓杯子</div>
+      <p>桌上有只杯子，机械臂要把它抓起来放到左边的托盘上。真实世界里试错的代价很高——用力过猛会把杯子碰倒，路径绕远会撞到旁边的瓶子。于是机械臂先不动手，而是<em>在世界模型里推演</em>：随便想一条动作序列"抬高 5 厘米、左移 10 厘米、下压"，世界模型立刻给出"执行完之后场景会长什么样"的表示；推演几十条之后，机械臂给每条打分——"结束时的场景离'杯子在托盘上'的目标有多近"。</p>
+      <p>第一轮推演里可能只有几条"碰巧还行"的动作序列。机械臂不急着执行，而是把这几条<em>好序列</em>当作种子，在它们附近继续采样更精细的变体，再推演、再打分。几轮之后，一条清晰的"抬、移、放"路线浮出水面——整个过程一次都没有真的碰过杯子。这就是 V-JEPA 2 用交叉熵方法（CEM）做规划的日常。</p>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">交互演示 · CEM 规划循环：采样动作序列 → 世界模型推演 → 打分 → 挑最优</div>
+      <p style="font-size:14px;color:var(--text-dim);margin-bottom:4px;">场景：小球（机械臂末端）要到达右上角的目标。每点一次"🎲 采样并推演一轮"，世界模型会推演 8 条候选动作序列的未来，按"终点离目标多近"打分排序；最优的一条会成为下一轮采样的种子（CEM 的精英机制）。点击"▶ 执行最优序列"看小球沿最优轨迹运动。</p>
+      <canvas id="cem-canvas" width="760" height="330" style="width:100%;height:auto;border-radius:10px;background:var(--surface2);margin-top:10px;"></canvas>
+      <div class="demo-controls">
+        <button class="demo-btn primary" id="cem-sample">🎲 采样并推演一轮</button>
+        <button class="demo-btn" id="cem-exec">▶ 执行最优序列</button>
+        <button class="demo-btn" id="cem-reset">重置</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-dim);margin-top:8px;">
+        <strong style="color:var(--text);">本轮推演排名</strong>（距离目标越小越好）：
+        <ol id="cem-rank" style="margin:8px 0 0 20px;padding:0;color:var(--text-dim);font-size:12.5px;line-height:1.9;"></ol>
+      </div>
+      <div class="demo-caption" id="cem-caption">点击"采样并推演一轮"开始。注意：每一轮采样都围绕上一轮的最优轨迹展开，分布越来越集中——这就是交叉熵方法（CEM）"让好答案带出更好答案"的核心机制。</div>
+    </div>
+
+    <p>把演示里的步骤翻译回 V-JEPA 2 的语言：<strong>动作序列</strong>是机械臂未来若干步的控制指令；<strong>世界模型推演</strong>就是动作条件预测器根据"当前状态 + 候选动作"预测未来的<em>表示</em>；<strong>打分</strong>比较的是推演出的未来表示与目标表示（比如目标照片的编码）之间的距离；<strong>精英筛选 + 迭代</strong>则是 CEM 用好答案更新采样分布、逐步逼近最优动作的过程。全程在表示空间完成，不渲染任何画面。</p>
+    <div class="insight-box">
+      <div class="insight-label">为什么"打分"能用表示距离？</div>
+      <p>因为 V-JEPA 系列的表示空间把语义上相近的场景映射得更近——"杯子在托盘上"的不同照片，编码后互相接近。于是"未来表示离目标表示多近"就成了一个可用的规划代价函数。这又回到第 2 课的要点：<em>好的表示空间是整个体系的地基</em>，规划只是在它上面做搜索。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 意义与局限：闭环了，但离"通用"还远</h2>
+    <p>V-JEPA 2 的意义怎么强调都不过分：<strong>世界模型第一次"闭环"到了真实机器人的控制回路里</strong>。此前的世界模型多停留在"预测演示"层面，而 V-JEPA 2 证明"大规模视频预训练 + 少量机器人数据后训练"足以支撑真实机械臂的零样本操作。它同时验证了 LeCun 路线图中的一个关键假设：智能体可以主要靠<em>观察</em>（看视频）学习世界，再用少量<em>交互</em>（机器人数据）校准动作接口，而不必从零开始在真实世界里海量试错。这对数据效率要求极高的机器人领域是一个重要的方向性信号。</p>
+    <p>但冷静看，局限同样清晰。首先是<strong>规划速度慢</strong>：CEM 每一步都要推演成百上千条候选动作序列，计算量巨大，机械臂目前还做不到"边看边动"的实时反应，更像"想很久、动一下"。其次是<strong>动作空间简单</strong>：演示和论文里处理的多是较短的动作序列与相对简单的操作（抓取、放置），离流畅的长时程任务（做一顿饭、整理一间屋）还有距离。第三，<strong>长时程任务仍难</strong>——推演越远，误差累积越多，表示空间里的"未来"也会越来越不可靠。</p>
+    <p>还有一点常被忽略：这套规划<strong>依赖目标图像做规划</strong>。"离目标多近"需要目标状态的表示来定义，也就是你得先给机械臂看一张"完成后的样子"。这对"把杯子放到托盘上"很方便，但对"帮我收拾一下房间"这类没有明确目标画面的任务就无从下手了。如何把目标从"一张图"升级为"一句话"或"一个抽象意图"，是这条路线走向通用必须跨过的坎。</p>
+    <div class="compare-grid">
+      <div class="compare-box good">
+        <h4>意义</h4>
+        <p><strong>闭环：</strong>世界模型首次直接驱动真实机器人操作</p>
+        <p><strong>数据效率：</strong>海量视频观察 + 少量机器人交互数据</p>
+        <p><strong>零样本泛化：</strong>对没见过的物体、新场景有一定适应力</p>
+      </div>
+      <div class="compare-box bad">
+        <h4>局限</h4>
+        <p><strong>慢：</strong>CEM 需要大量推演，规划耗时难以实时</p>
+        <p><strong>窄：</strong>动作空间简单、操作类型有限</p>
+        <p><strong>短：</strong>长时程任务误差累积，仍难胜任</p>
+        <p><strong>依赖目标图像：</strong>目标必须能被"拍成一张照片"来指定</p>
+      </div>
+      <div class="compare-box">
+        <h4>留下的问题</h4>
+        <p><strong>规划快不快？</strong>能不能把"搜索"蒸馏成一步到位的策略？</p>
+        <p><strong>目标怎么给？</strong>图像之外，语言指令能否定义目标？</p>
+        <p>这些正是下一课"争议与未来"的战场。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 本课小结与下集预告</h2>
+    <p>本课的逻辑链：视频天然包含时间维度，是世界动态最好的免费训练场 → 把 I-JEPA 的 2D 图像块扩展成时空块，在表示空间预测被遮时空区域的表示，就是 V-JEPA → 它从大规模视频中学到可迁移的动态理解，冻结特征 + 线性探测即可与最先进方法竞争 → V-JEPA 2 把规模推到百万小时级，加上动作条件预测器（V-JEPA 2-AC）与 CEM 模型基规划 → 机械臂零样本完成抓取、放置，世界模型第一次闭环到真实机器人。</p>
+    <div class="insight-box">
+      <div class="insight-label">一句话带走</div>
+      <p><strong>看视频学世界规律，用世界模型"想"动作，再让机械臂照做</strong>——这就是 V-JEPA 2 的完整故事。它既是 JEPA 路线迄今最雄心勃勃的落地，也把"该走表示路线还是生成路线"的争论推到了台前。</p>
+    </div>
+    <p>下集预告：第 6 课《争议与未来》。V-JEPA 2 的成功是不是意味着生成式路线（扩散世界模型、像素级预测）输了？LeCun 与社区的分歧到底在哪里？"预测表示"和"生成像素"是二选一，还是殊途同归？我们把这场关乎世界模型未来的大辩论摆上桌面。</p>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2404.08471" target="_blank" rel="noopener">Revisiting Feature Prediction for Learning Visual Representations from Video（V-JEPA）</a></div>
+        <div class="reading-meta">arXiv · Bardes et al., Meta AI（2024）</div>
+        <div class="reading-desc">V-JEPA 原始论文：时空掩码策略、表示空间预测目标、冻结特征线性探测的完整实验，本课第 2 节的全部依据。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener">V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning</a></div>
+        <div class="reading-meta">arXiv · Meta AI（2025）</div>
+        <div class="reading-desc">V-JEPA 2 论文：百万小时级视频预训练、动作条件预测器 V-JEPA 2-AC、CEM 模型基规划与机器人零样本实验都在其中。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://www.about.fb.com/news/2025/06/our-new-model-helps-ai-think-before-it-acts/" target="_blank" rel="noopener">Our New Model Helps AI Think Before it Acts</a></div>
+        <div class="reading-meta">Meta 官方公告（2025 年 6 月）</div>
+        <div class="reading-desc">V-JEPA 2 发布的官方解读，配有机器人演示与三个新物理世界基准的介绍，比论文更轻量直观。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://github.com/facebookresearch/vjepa2" target="_blank" rel="noopener">facebookresearch/vjepa2</a></div>
+        <div class="reading-meta">GitHub · Meta 官方代码库（MIT 协议）</div>
+        <div class="reading-desc">V-JEPA 2 的官方 PyTorch 实现与各尺寸预训练权重，想动手跑模型、复现规划流程从这里开始。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture（I-JEPA）</a></div>
+        <div class="reading-meta">arXiv · Mahmoud et al., Meta AI（2023）</div>
+        <div class="reading-desc">V-JEPA 的直系前身，图像版 JEPA 的掩码预测设计，读它能看清"从 2D 块到时空块"到底改了什么。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://www.infoq.com/news/2025/06/meta-vjepa2/" target="_blank" rel="noopener">Meta Introduces V-JEPA 2, a Video-Based World Model for Physical Reasoning</a></div>
+        <div class="reading-meta">InfoQ · 技术报道（2025 年 6 月）</div>
+        <div class="reading-desc">第三方视角的技术综述，梳理了 V-JEPA 2 的能力边界与社区反应，适合作为论文前的快速预览。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">1. V-JEPA 的训练目标是什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 生成被遮时空区域的像素，把视频补完整</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">B. 预测视频的下一帧，逐帧外推未来画面</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">C. 在表示空间里预测被遮时空区域的表示，与完整片段的目标表示对齐</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 用对比学习拉近正样本、推远负样本的表示</button>
+      <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！V-JEPA 延续 JEPA 的原则：把视频切出时空块（tube）遮住，预测器输出被遮区域的<em>表示</em>，损失在表示空间计算——不重建像素，也不需要负样本。</div>
+      <div class="quiz-feedback no" id="quiz1-wrong">❌ 再想想。A 和 B 都是"生成式"路线（补像素/推帧），D 是对比学习的套路。V-JEPA 的关键正是<em>预测表示而非像素</em>，且不使用负样本——回忆第 2 节的训练伪代码。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">2. V-JEPA 2 中的 V-JEPA 2-AC（动作条件预测器）解决了 V-JEPA 的什么局限？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 让模型能生成更高清的视频画面</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">B. 让世界模型能预测"执行某个动作之后"世界会变成什么样，而不只是世界自然演化</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">C. 让预训练不再需要视频数据，只用机器人数据</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 让模型不再需要编码器，直接输出控制指令</button>
+      <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！机器人决策需要的是"动作 → 后果"的接口。V-JEPA 2-AC 在机器人数据（如 Droid）上后训练，把动作序列作为预测器输入，从而能推演"我做某动作后会发生什么"。</div>
+      <div class="quiz-feedback no" id="quiz2-wrong">❌ 再想想。V-JEPA 2-AC 的 AC 指 action-conditioned（动作条件）——它不是为了生成画面（A），也没有抛弃视频预训练或编码器（C、D），而是让预测器<em>吃进动作</em>，预测动作执行后的未来表示。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">3. V-JEPA 2 用交叉熵方法（CEM）做模型基规划，其基本循环是什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 反向传播更新策略网络参数，直到收敛出最优动作</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. 在真实机器人上反复试错，用成功/失败信号强化学习</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. 采样多条动作序列 → 在世界模型里推演未来 → 按"离目标多近"打分 → 围绕高分序列继续采样，迭代后执行最优</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 枚举所有可能的动作组合，逐一评估后选最好的</button>
+      <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！CEM 是一种基于采样的优化：每轮推演一批候选动作序列并打分，把得分好的"精英"当作下一轮采样的中心，分布逐渐收敛到最优动作——全程在世界模型的"脑内"完成。</div>
+      <div class="quiz-feedback no" id="quiz3-wrong">❌ 再想想。CEM 不训练参数（A）、不碰真实机器人（B）、更不会穷举（D，动作组合是天文数字）。它靠的是<em>采样 + 打分 + 精英迭代</em>，正是第 4 节演示里的那个循环。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">4. 下列哪一项是 V-JEPA 2 当前被明确指出的局限？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 训练必须使用人工标注的视频标签</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 预训练数据太少，只有几小时视频</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">C. 规划慢（CEM 需要大量推演）、长时程任务仍难、且依赖目标图像来指定目标</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 完全不能泛化到没见过的物体</button>
+      <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！CEM 的大量推演让规划难以实时，长时程任务误差累积仍是难题，而"打分"依赖目标图像给出的表示。D 也不对——零样本泛化到新物体恰恰是它的亮点。</div>
+      <div class="quiz-feedback no" id="quiz4-wrong">❌ 再想想。A 和 B 与事实相反（自监督、无需标注；预训练是百万小时级），D 也错了（对没见过的物体有一定泛化）。正确答案是 C——对照第 5 节的"局限"部分。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">✦</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：评估机器人世界模型该测什么</h3>
+      <div class="exercise-scenario">
+        <p>假设你加入了一个团队，他们训练了一个类似 V-JEPA 2 的视频世界模型，声称"能让机械臂更聪明"。老板让你设计一套评估方案来验证这个说法。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>请设计 3-5 个评估维度（例如：表示质量、预测准确性、规划效果、真实机器人成功率、泛化能力……），每个维度说明：(1) 具体怎么测；(2) 为什么这个维度能区分"世界模型有用"与"碰巧能用"。特别思考：哪些测试在离线数据上就能做，哪些必须上真实机器人？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">可以参考 V-JEPA 2 论文的评估结构分三层：① 理解层（冻结特征 + 线性探测，动作识别/视频问答，离线可测）；② 预测层（动作条件预测的准确度，如给定动作预测未来表示与真实未来表示的差距，离线可测）；③ 规划/控制层（CEM 规划成功率、真实机械臂零样本抓放成功率，必须上机器人）。想一想：为什么"预测得准"不等于"规划得好"？（误差会被规划搜索放大；表示空间的距离是否对齐任务目标也很关键。）</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：CEM 规划 vs 策略网络，怎么选？</h3>
+      <div class="exercise-scenario">
+        <p>让机器人干活有两条经典路线：<strong>路线甲</strong>——学一个策略网络，输入当前画面直接输出动作，一步到位；<strong>路线乙</strong>——像 V-JEPA 2 那样用世界模型 + CEM 现场搜索动作序列。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>分别列出路线甲和路线乙的优缺点（提示：从推理速度、对新场景的适应、对数据的需求、出错方式等角度想）。如果任务是"流水线上以每秒 5 次的节拍抓取传送带上的零件"，你会选哪条路线？如果是"进入一个陌生房间找到并拿来指定的物品"呢？有没有结合两者优点的第三条路线？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">甲快但"死"：策略是从训练分布里蒸馏的，新场景容易失效，且不知道自己不知道；乙慢但"活"：每次任务现场推理、可用目标图像灵活指定，但 CEM 太慢。流水线节拍场景要求实时性 → 偏向甲（或离线用乙蒸馏出甲）；陌生房间探索 → 偏向乙（目标灵活、现场适应）。第三条路线就是"用世界模型 + 规划来训练/校正策略网络"，兼顾速度与适应性。</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 3：给"看视频学物理"挑盲区</h3>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>V-JEPA 2 的世界知识主要来自互联网视频。请想 3-5 个"光看视频学不到、或很容易学错"的物理/操作知识（提示：可以从视频拍不到的东西、视频里的剪辑欺骗、罕见但重要的情况等角度想），并说明每一项对机器人操作可能造成什么具体的错误行为。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">可从这几个角度发散：① 视频只有视觉，没有力/触觉——"抓多大力才不捏碎鸡蛋"看视频学不到精确值；② 剪辑制造虚假因果——上一秒手伸向杯子、下一秒杯子在手里，中间过程被剪掉，模型可能学到"意念移物"式的错误关联；③ 罕见但关键的情况（打滑、碰撞）在数据里稀缺；④ 相机视角偏差——视频多是人拍的，与机械臂的第一人称视角不同。每条都试着落到"机械臂会犯什么错"上。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../04-h-jepa-planning/lesson.html">← 上一课：H-JEPA 与分层世界模型</a>
+    <a href="../06-debate-and-future/lesson.html">下一课：争议与未来 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+// CEM 规划演示：采样动作序列 → 世界模型推演 → 打分 → 精英迭代
+(function() {
+  const canvas = document.getElementById('cem-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const startPt = { x: 90, y: 270 };
+  const goalPt = { x: 665, y: 68 };
+  const STEPS = 24;            // 每条动作序列的步数（动作序列长度）
+  const N_SAMPLES = 8;         // 每轮采样条数
+  const COLORS = {
+    accent: '#34d399',
+    accent2: '#6c8cff',
+    dim: '#8b8fa8',
+    goal: '#fbbf24',
+    line: '#3a4058'
+  };
+  let meanPath = null;         // 当前采样分布的中心轨迹
+  let round = 0;
+  let lastBest = null;
+  let anim = null;
+
+  function pathFromDeltas(deltas) {
+    const pts = [ { x: startPt.x, y: startPt.y } ];
+    let x = startPt.x, y = startPt.y;
+    for (let i = 0; i < deltas.length; i++) {
+      x += deltas[i].dx;
+      y += deltas[i].dy;
+      x = Math.max(15, Math.min(W - 15, x));
+      y = Math.max(15, Math.min(H - 15, y));
+      pts.push({ x: x, y: y });
+    }
+    return pts;
+  }
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function sampleDeltasAround(mean, spread) {
+    // mean: null（首轮）→ 朝目标的平滑趋势 + 噪声；否则在 mean 附近扰动
+    const deltas = [];
+    for (let i = 0; i < STEPS; i++) {
+      if (mean) {
+        deltas.push({
+          dx: mean[i].dx + gauss() * spread,
+          dy: mean[i].dy + gauss() * spread
+        });
+      } else {
+        const t = i / STEPS;
+        const toGoalX = (goalPt.x - startPt.x) / STEPS;
+        const toGoalY = (goalPt.y - startPt.y) / STEPS;
+        const wobble = Math.sin(t * Math.PI * 2 + round) * 3.2;
+        deltas.push({
+          dx: toGoalX + gauss() * 9 + wobble,
+          dy: toGoalY + gauss() * 9
+        });
+      }
+    }
+    return deltas;
+  }
+  function scoreOf(pts) {
+    const end = pts[pts.length - 1];
+    const d = Math.hypot(end.x - goalPt.x, end.y - goalPt.y);
+    return d; // 终点离目标越近越好
+  }
+
+  function drawScene(trajos, progress, bestIdx) {
+    ctx.clearRect(0, 0, W, H);
+    // 背景网格
+    ctx.strokeStyle = 'rgba(58,64,88,0.35)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 40) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += 40) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+    // 目标
+    ctx.beginPath();
+    ctx.arc(goalPt.x, goalPt.y, 26, 0, Math.PI * 2);
+    ctx.strokeStyle = COLORS.goal;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(goalPt.x, goalPt.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.goal;
+    ctx.fill();
+    ctx.fillStyle = COLORS.goal;
+    ctx.font = '13px sans-serif';
+    ctx.fillText('目标', goalPt.x - 14, goalPt.y - 36);
+    // 起点（机械臂末端）
+    ctx.fillStyle = COLORS.dim;
+    ctx.fillText('机械臂末端（起点）', startPt.x - 40, startPt.y + 34);
+    ctx.beginPath();
+    ctx.arc(startPt.x, startPt.y, 10, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.accent2;
+    ctx.fill();
+
+    if (!trajos) return;
+    // 轨迹
+    trajos.forEach(function(t, idx) {
+      const pts = t.pts;
+      const n = Math.max(2, Math.floor(pts.length * progress));
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < n; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      if (bestIdx === idx && progress >= 1) {
+        ctx.strokeStyle = COLORS.accent;
+        ctx.lineWidth = 3.2;
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.strokeStyle = COLORS.accent2;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = bestIdx >= 0 && progress >= 1 ? 0.22 : 0.55;
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (progress >= 1) {
+        const end = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.arc(end.x, end.y, bestIdx === idx ? 5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = bestIdx === idx ? COLORS.accent : COLORS.accent2;
+        ctx.globalAlpha = bestIdx === idx ? 1 : 0.45;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    });
+  }
+
+  function renderRanking(trajos, bestIdx) {
+    const ol = document.getElementById('cem-rank');
+    if (!ol) return;
+    ol.innerHTML = '';
+    trajos.forEach(function(t, idx) {
+      const li = document.createElement('li');
+      li.style.color = idx === bestIdx ? COLORS.accent : '';
+      li.textContent = '第 ' + (idx + 1) + ' 条：终点距目标 ' + Math.round(t.score) + ' 像素' +
+        (idx === bestIdx ? '  ← 本轮最优（下一轮采样围绕它展开）' : '');
+      ol.appendChild(li);
+    });
+  }
+
+  function animateTrajectories(trajos, bestIdx, done) {
+    if (anim) cancelAnimationFrame(anim);
+    const t0 = performance.now();
+    const dur = 1100;
+    (function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      drawScene(trajos, p, p >= 1 ? bestIdx : -1);
+      if (p < 1) anim = requestAnimationFrame(frame);
+      else if (done) done();
+    })(t0);
+  }
+
+  document.getElementById('cem-sample').onclick = function() {
+    round++;
+    const spread = Math.max(3.2, 9 * Math.pow(0.78, round - 1)); // 分布随轮次收窄
+    const trajos = [];
+    for (let i = 0; i < N_SAMPLES; i++) {
+      const deltas = sampleDeltasAround(meanPath, spread);
+      const pts = pathFromDeltas(deltas);
+      trajos.push({ deltas: deltas, pts: pts, score: scoreOf(pts) });
+    }
+    const ranked = trajos.map(function(t, i) { return { i: i, s: t.score }; })
+                         .sort(function(a, b) { return a.s - b.s; });
+    const bestIdx = ranked[0].i;
+    // CEM 精英机制：采样中心向最优轨迹靠拢
+    const bestDeltas = trajos[bestIdx].deltas;
+    if (!meanPath) {
+      meanPath = bestDeltas.map(function(d) { return { dx: d.dx, dy: d.dy }; });
+    } else {
+      for (let i = 0; i < STEPS; i++) {
+        meanPath[i].dx = meanPath[i].dx * 0.35 + bestDeltas[i].dx * 0.65;
+        meanPath[i].dy = meanPath[i].dy * 0.35 + bestDeltas[i].dy * 0.65;
+      }
+    }
+    lastBest = trajos[bestIdx].pts;
+    animateTrajectories(trajos, bestIdx, function() {
+      renderRanking(trajos, bestIdx);
+      const cap = document.getElementById('cem-caption');
+      cap.textContent = '第 ' + round + ' 轮推演完成：8 条候选动作序列里最优的一条终点距目标 ' +
+        Math.round(trajos[bestIdx].score) + ' 像素。采样分布已向它收拢，再点一次看看下一轮能不能更接近目标——多轮之后，CEM 会收敛出一条清晰的动作路线。';
+    });
+    document.getElementById('cem-caption').textContent = '世界模型正在推演 8 条动作序列的未来……';
+    document.getElementById('cem-rank').innerHTML = '';
+  };
+
+  document.getElementById('cem-exec').onclick = function() {
+    if (!lastBest) {
+      document.getElementById('cem-caption').textContent = '请先"采样并推演一轮"，找到最优动作序列后再执行。';
+      return;
+    }
+    if (anim) cancelAnimationFrame(anim);
+    const pts = lastBest;
+    const t0 = performance.now();
+    const dur = 1500;
+    (function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      drawScene([{ pts: pts, score: 0 }], 1, 0);
+      const idx = Math.min(pts.length - 1, Math.floor(p * (pts.length - 1)));
+      ctx.beginPath();
+      ctx.arc(pts[idx].x, pts[idx].y, 11, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.accent;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(pts[idx].x, pts[idx].y, 16, 0, Math.PI * 2);
+      ctx.strokeStyle = COLORS.accent;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (p < 1) anim = requestAnimationFrame(frame);
+      else {
+        const end = pts[pts.length - 1];
+        document.getElementById('cem-caption').textContent =
+          '机械臂按最优动作序列执行完毕，终点距目标 ' + Math.round(Math.hypot(end.x - goalPt.x, end.y - goalPt.y)) +
+          ' 像素。真实系统里每走一步都会重新规划，以应对执行误差和意外扰动。';
+      }
+    })(t0);
+    document.getElementById('cem-caption').textContent = '机械臂执行中……';
+  };
+
+  document.getElementById('cem-reset').onclick = function() {
+    if (anim) cancelAnimationFrame(anim);
+    meanPath = null;
+    lastBest = null;
+    round = 0;
+    drawScene(null, 0, -1);
+    document.getElementById('cem-rank').innerHTML = '';
+    document.getElementById('cem-caption').textContent =
+      '点击"采样并推演一轮"开始。注意：每一轮采样都围绕上一轮的最优轨迹展开，分布越来越集中——这就是交叉熵方法（CEM）"让好答案带出更好答案"的核心机制。';
+  };
+
+  drawScene(null, 0, -1);
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第 5 课：V-JEPA 与 V-JEPA 2——视频世界模型走向机器人';
+  var COURSE_NAME  = 'JEPA 世界模型';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEPA 世界模型 · 第 2 课：JEPA 核心思想——在表示空间中预测</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #a78bfa;
+  --accent2: #6c8cff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.85; }
+
+.hero {
+  padding: 72px 24px 56px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% -20%, rgba(167,139,250,0.18), transparent 60%);
+  border-bottom: 1px solid var(--border);
+}
+.hero .lesson-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 { font-size: clamp(26px, 4.5vw, 40px); font-weight: 800; line-height: 1.35; margin-bottom: 16px; }
+.hero .subtitle { font-size: 17px; color: var(--text-dim); max-width: 680px; margin: 0 auto; }
+
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+
+.container { max-width: 860px; margin: 0 auto; padding: 24px 24px 80px; }
+section { margin: 48px 0; }
+h2 {
+  font-size: 25px;
+  font-weight: 750;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; color: var(--text); }
+p { margin-bottom: 16px; font-size: 15.5px; color: var(--text); }
+strong { color: #fff; }
+em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+.story-card {
+  background: linear-gradient(135deg, rgba(167,139,250,0.10), rgba(108,140,255,0.07));
+  border: 1px solid rgba(167,139,250,0.35);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin: 24px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 20px 24px;
+  margin: 24px 0;
+}
+.insight-box .insight-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 10px; color: var(--accent); }
+.compare-box p { font-size: 14px; color: var(--text-dim); margin-bottom: 8px; }
+.compare-box p:last-child { margin-bottom: 0; }
+.compare-box.bad h4 { color: #f87171; }
+.compare-box.good h4 { color: #4ade80; }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 24px 0; }
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  position: relative;
+}
+.pipeline-step .step-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 14px; }
+.pipeline-step .step-desc { color: var(--text-dim); line-height: 1.6; }
+
+.code-block {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 20px 0;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--text);
+}
+
+.blockquote {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 24px 0;
+  font-size: 15px;
+  color: var(--text-dim);
+  position: relative;
+}
+.blockquote::before {
+  content: "❝";
+  font-size: 30px;
+  color: var(--accent);
+  position: absolute;
+  top: 8px; left: 14px;
+  opacity: 0.6;
+}
+.blockquote p { color: var(--text-dim); margin: 0 0 8px; padding-left: 26px; }
+.blockquote p:last-child { margin-bottom: 0; }
+.blockquote .cite { font-size: 13px; color: var(--text-dim); opacity: 0.8; padding-left: 26px; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 14px;
+  overflow-x: auto;
+  display: table;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: left;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  vertical-align: top;
+}
+.compare-table tr td:first-child { color: var(--text); font-weight: 600; }
+
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent2); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin-bottom: 0; }
+
+.demo-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 24px 0;
+}
+.demo-title { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+.demo-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.demo-btn {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.demo-btn:hover { border-color: var(--accent); }
+.demo-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.demo-btn.primary:hover { filter: brightness(1.12); }
+.demo-caption { font-size: 13px; color: var(--text-dim); line-height: 1.7; margin-top: 10px; }
+
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.quiz .quiz-q { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #4ade80; background: rgba(74,222,128,0.12); }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.12); }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-top: 6px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(74,222,128,0.10); border: 1px solid rgba(74,222,128,0.35); }
+.quiz-feedback.no { background: rgba(248,113,113,0.10); border: 1px solid rgba(248,113,113,0.35); }
+
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; color: var(--accent); }
+.exercise-question { background: var(--surface2); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+.exercise-question p { margin-bottom: 8px; font-size: 14.5px; }
+.exercise-question p:last-child { margin-bottom: 0; }
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hint-toggle:hover { border-color: var(--accent); color: var(--text); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 14px 18px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 56px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); background: var(--surface); }
+.lesson-nav .nav-disabled { color: var(--text-dim); opacity: 0.6; pointer-events: none; }
+
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+  h2 { font-size: 21px; }
+  .compare-table { font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="lesson-tag">第 2 课 · 共 6 课</div>
+  <h1>JEPA 核心思想：在表示空间中预测</h1>
+  <p class="subtitle">两个编码器 + 一个预测器——拆解 JEPA 的最小机器，看它如何把"预测未来"变成"预测表示"，以及为什么必须先解决"表示崩塌"这个暗礁。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾</h2>
+    <p>上一课我们立起了 JEPA 的出发点：把"补全像素"当作训练目标的生成式路线背负着三宗罪——浪费模型容量在噪声和纹理等无关细节上；面对多模态的未来只能输出模糊的平均；像素重建对了不等于语义理解到位。结论是：预测应该发生在<em>抽象的表示空间</em>里——编码器先把不可预测、不重要的细节抽象掉，再在抽象空间中预测"接下来/被遮挡部分"的样子。</p>
+    <p>但上一课结尾留下了一个悬念：语义级预测需要先有一个语义的表示空间，而这个空间不是天上掉下来的。这一课就来拆解 JEPA 的最小机器——<strong>两个编码器 + 一个预测器</strong>——看它是怎么一边学出表示空间、一边在这个空间里做预测的。</p>
+    <p>同时要直面一个绕不开的暗礁：凡是"让两个输入的表示互相靠近"的训练目标，都存在一种偷懒的最优解，叫作<em>表示崩塌（representation collapse）</em>。JEPA 的工程设计有一大半是在对付它。本课按"联合嵌入是什么 → 崩塌是什么 → JEPA 怎么防"的顺序展开，最后用一个可交互的小演示把崩塌直观地演出来。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 联合嵌入：预测的是表示，不是数据</h2>
+    <p>先给"联合嵌入（Joint Embedding）"下一个准确的定义。给定一对相互关联的输入——x 是<em>上下文（context）</em>，y 是<em>目标（target）</em>——JEPA 不去重建 y 本身，而是把 x 和 y 都送进编码器、映射到<em>同一个</em>表示空间，再训练一个预测器：从 x 的表示出发，预测 y 的表示。记 context 编码器为 s_θ(·)、target 编码器为 s_ξ(·)，预测器从 x 的表示输出对 y 表示的预测 ŝ_θ(y)，那么训练目标就是最小化预测表示与目标表示之间的距离：</p>
+    <div class="code-block">L = ‖ ŝ_θ(y) − s_ξ(y) ‖        # smooth L1 或 L2，全部计算发生在表示空间</div>
+    <p>关键在于：<strong>损失函数从头到尾没有碰过原始数据 y</strong>。y 的像素、词元、波形都不参与比较，比较只发生在两个向量之间。这就是"在表示空间中预测"的字面含义。至于 x 和 y 怎么配对，取决于模态：在图像里可以是"可见块 vs 被遮挡块"（I-JEPA 的做法，第 3 课细讲），在视频里可以是"过去 vs 未来"（V-JEPA 的做法）——只要 y 是能从 x 推断出部分内容的"另一半"，预测任务就有意义。</p>
+
+    <h3>1.1 和"自编码器重建"的本质区别</h3>
+    <p>熟悉自编码器（Autoencoder）的读者容易把两者混为一谈，但它们的训练目标有本质差别。自编码器把 x 编码后再<em>解码重建 y 本身</em>，损失算在数据空间（逐像素/逐词元对比），这迫使编码器保留 y 的一切细节——否则解码器就没有原料完成重建。JEPA 则把 x 和 y <em>都</em>编码，损失算在表示空间，编码器只要保证"关于 y 的可预测信息"都在表示里即可，那些不可预测的细节（噪声、随机纹理、光照抖动）没有任何理由被保留下来。</p>
+    <div class="compare-grid">
+      <div class="compare-box bad">
+        <h4>重建式自编码器（生成式）</h4>
+        <p><strong>数据流：</strong>编码 x → 解码出 y 的副本</p>
+        <p><strong>损失位置：</strong>数据空间（像素/词元逐点对比）</p>
+        <p><strong>对编码器的要求：</strong>保留重建所需的一切细节</p>
+        <p><strong>典型：</strong>MAE、去噪自编码器、VAE</p>
+      </div>
+      <div class="compare-box good">
+        <h4>联合嵌入预测（JEPA）</h4>
+        <p><strong>数据流：</strong>编码 x → 预测 y 的<em>表示</em> s_ξ(y)</p>
+        <p><strong>损失位置：</strong>表示空间（两个向量的距离）</p>
+        <p><strong>对编码器的要求：</strong>保留"可预测的结构"，细节可抽象</p>
+        <p><strong>典型：</strong>I-JEPA、V-JEPA</p>
+      </div>
+      <div class="compare-box">
+        <h4>一句话区别</h4>
+        <p>重建问的是"<strong>y 长什么样</strong>"，JEPA 问的是"<strong>y 意味着什么</strong>"。</p>
+        <p>两者都需要编码器，但损失所在的那个空间，决定了编码器必须留住什么、可以扔掉什么。</p>
+      </div>
+    </div>
+
+    <div class="story-card">
+      <div class="story-label">一个比喻 · 临摹考试 vs 对笔记考试</div>
+      <p>自编码器像一场<strong>临摹考试</strong>：给学生一张高清照片，评分标准是逐像素对齐。学生要想拿高分，只能把容量花在"复印"细节上——照片里的噪点也得画出来。而 JEPA 像一场<strong>对笔记考试</strong>：两个学生分别看同一个场景的两半，各自写下自己的"理解笔记"，然后只对笔记——只要求关键理解一致，不要求字迹、措辞、无关细节一模一样。</p>
+      <p>值得注意的是，JEPA 里"笔记怎么写"（编码器）和"答案对到什么程度"（预测器与损失）都是学出来的，没有人工规定"什么算重要"。临摹考试逼学生当复印机；对笔记考试逼学生先<em>看懂</em>。</p>
+    </div>
+
+    <div class="code-block"># JEPA 训练循环（伪代码）
+x, y = sample_pair(data)          # 相关联的两部分：如可见块 x、被遮挡块 y
+h_x = context_encoder(x)          # context 编码器（梯度正常回传）
+h_y = target_encoder(y).detach()  # target 编码器（stop-gradient，不回传）
+pred = predictor(h_x)             # 预测器只挂在 context 分支
+
+loss = smooth_l1(pred, h_y)       # 只比较表示向量，不碰原始数据
+loss.backward()                   # 更新 context 编码器 + 预测器
+optimizer.step()
+# target 编码器不走梯度，而是 EMA 跟踪（第 3 节细讲）</div>
+
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看三种架构的并排对比图？→ <a href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener">《Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture》</a>（I-JEPA 论文，Figure 2 把"生成式 / 联合嵌入 / 联合嵌入预测"画成了一目了然的三连图）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 表示崩塌：非对比方法绕不开的暗礁</h2>
+    <p>损失 L = ‖ŝ_θ(y) − s_ξ(y)‖ 有一个危险的性质：如果编码器把<em>所有</em>输入都映射成同一个常数向量 c，预测器也输出 c，那么无论 x、y 是什么，损失永远是 0。模型什么结构都没学到，却拿到了"完美"的训练分数。这种把所有输入挤到一个点上的退化解叫作<em>表示崩塌（representation collapse）</em>；由于它不需要任何真实学习就能达到最优，也常被称为<em>平凡解（trivial solution）</em>。</p>
+    <p>为什么梯度下降真的会掉进去？直观地说，损失只要求"x 的表示能预测 y 的表示"，从来没有要求"不同输入的表示要不一样"。在所有满足"互相可预测"的方案里，常数映射是最省力的一个——拉近两个表示的梯度天然有"向心力"，把一切往一起拽，没有任何力量把它们撑开。对比学习用负样本的排斥力抵消这股向心力；而<em>不用负样本</em>的方法，就必须在别的地方补上这股撑开的力。</p>
+    <div class="insight-box">
+      <div class="insight-label">关键直觉</div>
+      <p>崩塌不是 bug，而是损失函数的<strong>合法最优解</strong>。任何非对比的联合嵌入方法都必须回答同一个问题："靠什么把表示撑开？"——这是理解各家防崩塌机制的统一视角，也是 JEPA 工程设计的主旋律。</p>
+    </div>
+    <p>历史上的解法大致有三条谱系。<strong>其一，对比学习</strong>：SimCLR、MoCo 等用负样本，InfoNCE 损失把同一样本两个增广的表示拉近、不同样本的表示推远，靠排斥力防崩塌——代价是需要负样本（batch 内负样本或动量队列）、大 batch，还要精心设计数据增广来定义"什么算同一个样本"。<strong>其二，动量蒸馏</strong>：BYOL 完全不用负样本，靠 EMA 目标网络加在线分支的预测器这对非对称结构，在经验上稳稳避开了崩塌。<strong>其三，显式正则</strong>：VICReg 在损失里加"方差下限 + 协方差去相关"两项，逼着每个维度都有变化、维度之间不冗余；Barlow Twins 则让两个视图表示的互相关矩阵接近单位阵（冗余消除），把"不许塌"直接写进优化目标。</p>
+    <table class="compare-table">
+      <tr><th>方法谱系</th><th>怎么防崩塌</th><th>需要负样本</th><th>代表工作</th></tr>
+      <tr><td>对比学习</td><td>InfoNCE：拉近正样本表示、推开负样本表示，用排斥力撑开点云</td><td>需要（大 batch 或动量队列）</td><td>SimCLR、MoCo</td></tr>
+      <tr><td>动量蒸馏</td><td>EMA 目标网络 + 在线分支预测器，非对称结构 + 慢目标</td><td>不需要</td><td>BYOL</td></tr>
+      <tr><td>方差-协方差正则</td><td>方差项逼每个维度"有变化"，协方差项去相关，显式禁止塌缩</td><td>不需要</td><td>VICReg</td></tr>
+      <tr><td>冗余消除</td><td>两个视图表示的互相关矩阵拉向单位阵，各维度各司其职</td><td>不需要</td><td>Barlow Twins</td></tr>
+      <tr><td>JEPA</td><td>stop-gradient + EMA 目标编码器 + 非对称预测器（下一节展开）</td><td>不需要</td><td>I-JEPA、V-JEPA</td></tr>
+    </table>
+    <p>可以看到，JEPA 走的正是 BYOL 一脉的动量蒸馏路线。它没有发明新的防崩塌理论，而是把这套久经考验的配方原样搬进了"表示空间预测"的场景——但配方里的每一个零件都值得细看。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> JEPA 的防崩塌配方：慢目标 + 不对称</h2>
+    <p>JEPA 的防崩塌三件套是：<strong>① target 编码器 stop-gradient；② target 编码器参数由 context 编码器指数滑动平均（EMA）更新；③ 预测器非对称地只挂在 context 分支</strong>。我们逐条拆开看。</p>
+    <p><strong>stop-gradient：把 y 分支从计算图上摘下来。</strong>损失对 target 编码器的参数 ξ 不求梯度——y 这一侧永远不会为了"让 loss 变小"而主动改变自己去迁就预测。要想对上答案，只能 x 这一侧（context 编码器和预测器）努力。这一下就把"两边一起滑向常数"的合作式退化破坏掉了：崩塌需要两套参数协同，而现在只有一套能动。</p>
+    <div class="code-block"># JEPA 的参数更新：梯度 + EMA 双轨
+loss.backward()                       # 梯度只流向 context 编码器 + 预测器
+optimizer.step()                      # θ、φ 正常梯度下降更新
+
+# target 编码器 ξ 不走梯度，而是指数滑动平均（EMA）：
+ξ ← τ·ξ + (1−τ)·θ                    # τ 接近 1，如 0.996 → 1（随训练退火）
+# τ 越接近 1 → 目标网络更新越慢 → 一张"慢半拍的靶纸"</div>
+    <p><strong>EMA 与 τ 的含义。</strong>在 ξ ← τξ + (1−τ)θ 中，τ ∈ (0,1) 是动量系数，越接近 1，目标网络走得越慢。BYOL 和 I-JEPA 都从 τ=0.996 起步、并随训练逐步退火到 1：训练刚开始时目标还能小步跟上在线网络的改进，训练后期目标几乎固定，成为一张越来越稳定的靶纸。每隔一步，目标只被轻轻地拽向当前的 context 编码器，而不是跟着它的瞬时抖动乱跑。</p>
+    <p><strong>非对称预测器：射手与靶子的分工。</strong>预测器只存在于 context 分支——它接收 x 的表示、输出对 y 表示的预测；target 分支没有预测器，直接输出表示当答案。这种结构上的不对称把"适配"的负担全部压在 context 一侧：目标网络是慢速移动的靶纸，预测器是必须不断追靶的射手。两边既不对称、又不同时更新，"合谋塌成一个点"的通路就被堵死了。</p>
+    <div class="blockquote">
+      <p>崩塌需要"两边合谋"：stop-gradient 切断了合谋，EMA 让塌陷追不上目标的变化，非对称预测器保证永远只有单边在做适配。</p>
+      <p class="cite">—— 对 JEPA 防崩塌机制的一种直观概括（直觉版，非严格证明）</p>
+    </div>
+    <p>为什么这套组合有效？用直觉讲：崩塌要发生，需要 context 编码器输出常数、target 编码器也停在<em>同一个</em>常数。但目标是被 EMA 拖慢的在线网络的"影子"——假如在线网络试图输出常数，目标网络要很多步之后才会塌到位，而在这段滞后期里预测器面对的仍然是一个保有信息的目标，损失下不去，梯度会把在线网络从常数解推离。换句话说，<strong>EMA 让崩塌在时间上"来不及"发生</strong>；而目标网络作为多步参数的平均，天然比在线网络更平滑、更慢变，提供的回归信号也更稳定，这对表示质量同样有好处。需要诚实地说明：这只是直觉解释，预测器、stop-gradient、EMA 各自贡献多少，严格的理论分析至今仍是活跃的研究课题。</p>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想追问"预测器 + stop-gradient 为什么不崩塌"的理论分析？→ <a href="https://arxiv.org/abs/2102.06810" target="_blank" rel="noopener">《Understanding Self-Supervised Learning Dynamics without Contrastive Pairs》</a>（Tian et al., ICML 2021，用动力学视角解释非对比方法的稳定性，进阶必读）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 交互演示：亲眼看着表示崩塌发生</h2>
+    <p>说了这么多，最好亲手"看"一次崩塌。下面的小演示把一批输入的编码位置画成表示空间里的散点：每个点是一个样本的表示向量（示意成二维平面中的位置）。点云铺得开，说明模型在用表示空间的不同方向区分不同输入；点云缩成一团甚至一个点，就是表示崩塌——此时预测损失也能降到 0，但表示里已经没有任何信息。</p>
+
+    <div class="demo-box">
+      <div class="demo-title">交互演示 · 表示空间会不会崩塌</div>
+      <p style="font-size:14px;color:var(--text-dim);margin-bottom:4px;">每个点是一个输入样本在表示空间中的编码位置，虚线圈表示点云的分散程度。分别点击两种训练方式，观察点云、损失和分散度三个读数的变化：</p>
+      <canvas id="collapse-canvas" width="760" height="320" style="width:100%;height:auto;border-radius:10px;background:var(--surface2);margin-top:10px;"></canvas>
+      <div class="demo-controls">
+        <button class="demo-btn primary" id="btn-ema">训练（有 EMA 保护）</button>
+        <button class="demo-btn" id="btn-collapse">训练（无保护）</button>
+        <button class="demo-btn" id="btn-reset">重置</button>
+      </div>
+      <div class="demo-caption" id="collapse-caption">点击"训练（有 EMA 保护）"看正常训练：点云收敛到有序结构、分散度保持健康；再点"训练（无保护）"看表示崩塌：点云坍缩成一个点，损失照样降到 0。</div>
+    </div>
+
+    <p>请特别留意"无保护"模式下两个读数的关系：<em>预测损失和表示分散度一起掉到 0</em>。损失函数非常满意——它要的就是预测与目标一致，而常数向量让这件事永远成立；但这个"完美"是空虚的，表示已经挤成了一个点，什么都没编码。<strong>loss 的下降从来不是学习发生的证据</strong>，这是第 2 节"平凡解是合法最优解"最直观的一课。</p>
+    <p>而在"有 EMA 保护"模式下，点云向三个清晰的簇收敛（示意"语义相近的样本聚在一起"），分散度稳定在健康水平，预测损失同样降得很低——但不是 0，预测器仍需认真工作才能对上慢半拍的目标。需要说明的是，这是示意性的简化模拟：真实的 JEPA 训练在高维空间中进行、有更复杂的动态，演示只保留了"向心力 vs 防塌机制"的核心张力。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 不变性与抽象：JEPA 学到了什么</h2>
+    <p>那么防住了崩塌之后，JEPA 学出的表示长什么样？两个特点：<strong>对无关变换不变，对语义结构敏感</strong>。同一物体的不同"视图"——同一张图的两个裁剪、同一段视频的相邻时刻、加了噪声的同一个信号——编码后的表示几乎重合；而语义不同的输入（猫 vs 狗、开门 vs 关门）的表示则明显分开。这种不变性不是靠数据增广"规定"出来的，而是预测目标<em>倒逼</em>出来的：凡是不影响"从 x 预测 y 的表示"的细节，都会被编码器自动抽象掉；凡是预测所依赖的结构，都会被留下来。</p>
+    <p>这正是对第 1 课的回应。第 1 课说，像素级预测浪费容量在无关细节上，而好的表示要"保留重要的、丢弃无关的、可预测的"。JEPA 的损失恰好充当了那个过滤器：噪声、光照、纹理这些既不可预测、又无助于预测的部分，没有理由留在表示里；而"物体怎么运动、遮挡后面是什么"这类可预测的结构，正是预测器赖以工作的原料，必然被保留下来。抽象不需要先验地告诉模型"什么重要"——<em>可预测性本身就是重要性的裁判</em>。</p>
+    <p>还可以和对比学习的不变性做个区分。SimCLR 一族的不变性来自人工设计的增广：你规定"裁剪 + 变色还算同一只猫"，模型就对裁剪和变色不变；换个领域——比如医学影像，颜色本身就是关键信息——就得重新设计增广配方。JEPA 的不变性来自预测关系本身：x 与 y 的关系由数据的结构定义（同一场景的两部分、先后两段），不依赖手写增广。I-JEPA 的实验也表明，完全不用视图增广也能学到强语义表示——这一点第 3 课会看到证据。</p>
+    <div class="method-cards">
+      <div class="method-card">
+        <h4>对无关变换不变</h4>
+        <p>增广、噪声、光照、纹理扰动——凡是不改变"含义"的扰动，都不影响表示。不需要人工规定哪些变换该被忽略。</p>
+      </div>
+      <div class="method-card">
+        <h4>保留语义结构</h4>
+        <p>相似语义的输入在表示空间中彼此靠近，语义关系（远近、因果、先后）以几何结构的形式沉淀下来。</p>
+      </div>
+      <div class="method-card">
+        <h4>可预测的动态</h4>
+        <p>世界的运动规律被编码为表示空间中可预测的模式——这正是第 4-6 课世界模型、规划与行动的基础。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 本课小结与下集预告</h2>
+    <p>回顾本课的逻辑链条：JEPA 的训练目标是联合嵌入预测——把 x 和 y 编码进同一个表示空间，用 L = ‖ŝ_θ(y) − s_ξ(y)‖ 对齐预测表示与目标表示，全程不碰原始数据 → 这种损失存在"表示崩塌"的平凡解，一切非对比方法都必须防 → 历史上有负样本（SimCLR 的 InfoNCE）、EMA + 预测器（BYOL）、方差-协方差正则（VICReg/Barlow Twins）三条路线 → JEPA 采用 stop-gradient + EMA 目标编码器（ξ ← τξ + (1−τ)θ，τ 接近 1）+ 非对称预测器的三件套 → 学到的表示对无关变换不变、对语义结构敏感。</p>
+    <div class="insight-box">
+      <div class="insight-label">一句话带走</div>
+      <p>JEPA 的最小机器 = 两个编码器 + 一个预测器 + 一条不成文的规矩——<strong>目标一侧只当靶子、不当射手</strong>。预测发生在表示空间，崩塌防线藏在目标网络的"慢"里。</p>
+    </div>
+    <p>到这里，JEPA 还只是一张抽象蓝图。下一课我们把它落到图像上：<em>I-JEPA</em> 用 Vision Transformer 编码可见块、预测被遮挡块的表示，掩码策略怎么设计才有语义、预测器长什么样、为什么它不用数据增广也能在语义任务上超过像素重建的 MAE——第 3 课见分晓。</p>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2006.07733" target="_blank" rel="noopener">Bootstrap Your Own Latent（BYOL）</a></div>
+        <div class="reading-meta">arXiv · Grill et al., NeurIPS 2020</div>
+        <div class="reading-desc">"EMA 目标网络 + 预测器、不用负样本"这条路线的开山之作，JEPA 防崩塌配方的直接来源。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2002.05709" target="_blank" rel="noopener">A Simple Framework for Contrastive Learning of Visual Representations（SimCLR）</a></div>
+        <div class="reading-meta">arXiv · Chen et al., ICML 2020</div>
+        <div class="reading-desc">对比学习路线的代表作，读懂 InfoNCE 与负样本机制，才能理解 JEPA"不用负样本"省掉了什么、又补上了什么。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2105.04906" target="_blank" rel="noopener">VICReg: Variance-Invariance-Covariance Regularization</a></div>
+        <div class="reading-meta">arXiv · Bardes, Ponce, LeCun, ICLR 2022</div>
+        <div class="reading-desc">用"方差下限 + 协方差去相关"显式防崩塌的代表作，出自 LeCun 组，是理解"防崩塌第三条路"的最佳入口。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2103.03230" target="_blank" rel="noopener">Barlow Twins: Self-Supervised Learning via Redundancy Reduction</a></div>
+        <div class="reading-meta">arXiv · Zbontar et al., ICML 2021</div>
+        <div class="reading-desc">让互相关矩阵对角化的"冗余消除"思路，与 VICReg 殊途同归，两者对读很有收获。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2102.06810" target="_blank" rel="noopener">Understanding Self-Supervised Learning Dynamics without Contrastive Pairs</a></div>
+        <div class="reading-meta">arXiv · Tian et al., ICML 2021</div>
+        <div class="reading-desc">从动力学角度分析"预测器 + stop-gradient 为什么不崩塌"，是把本课直觉升级为理论的进阶读物。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture（I-JEPA）</a></div>
+        <div class="reading-meta">arXiv · Assran et al., CVPR 2023</div>
+        <div class="reading-desc">本课抽象蓝图的图像实现，Figure 2 的三种架构对比图值得反复看——第 3 课将逐段拆解这篇论文。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">1. JEPA 的训练损失比较的是什么与什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 预测出的像素块和真实的像素块</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">B. 预测的表示 ŝ_θ(y) 和目标编码器给出的表示 s_ξ(y)</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">C. context 编码器的输出和人工标注的类别标签</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 两个编码器参数之间的数值距离</button>
+      <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！JEPA 的损失（smooth L1 / L2）完全在表示空间里计算：预测器输出的表示 vs 目标编码器给出的表示。原始数据 y 从不参与比较——这正是"在表示空间中预测"的含义。</div>
+      <div class="quiz-feedback no" id="quiz1-wrong">❌ 再想想。逐像素比较是 MAE 那类生成式方法的做法；监督标签是监督学习的概念；比较参数距离也不是训练目标。JEPA 比较的是<strong>两个表示向量</strong>——预测的表示和目标编码器的表示。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">2. 什么是"表示崩塌"（representation collapse）？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 模型参数太多导致在小数据集上过拟合</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">B. 编码器把所有输入映射成同一个常数向量，loss=0 但表示不含任何信息</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">C. 表示向量维度太高，导致计算和存储开销过大</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 训练过程中损失震荡不收敛，模型发散</button>
+      <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！常数映射让预测"永远正确"，损失为 0，但它是最偷懒的平凡解——所有输入都变成同一个点，表示里什么结构都没有学到。</div>
+      <div class="quiz-feedback no" id="quiz2-wrong">❌ 再想想。崩塌描述的是<strong>表示的退化</strong>：不管输入是什么，编码器输出都一样。它恰恰发生在"训练得很顺利"的时候——loss 可以完美降到 0，这才是它危险的地方。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">3. 下列哪种机制<strong>不是</strong> JEPA 用来防崩塌的？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 对 target 编码器做 stop-gradient</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. 用 EMA（指数滑动平均）更新 target 编码器参数</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. 构造负样本，用 InfoNCE 把不同样本的表示推开</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 预测器非对称地只挂在 context 分支</button>
+      <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！JEPA 不用负样本——它继承的是 BYOL 一脉的动量蒸馏思路（stop-gradient + EMA + 非对称预测器）。负样本排斥是 SimCLR 对比学习的手段，JEPA 刻意避开了它。</div>
+      <div class="quiz-feedback no" id="quiz3-wrong">❌ 再看看第 3 节。A、B、D 正是 JEPA 的防崩塌三件套；而"负样本 + InfoNCE"是对比学习（SimCLR）的配方，JEPA 的训练里根本没有负样本这个东西。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">4. EMA 更新 ξ ← τξ + (1−τ)θ 中，τ 取接近 1 的值（如 0.996 → 1）意味着什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. target 编码器比 context 编码器学得更快</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">B. target 编码器参数变化非常缓慢，提供稳定而滞后的回归目标</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">C. 训练损失会被放大上千倍，迫使模型更保守</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. context 编码器的梯度会被自动截断，防止过拟合</button>
+      <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！τ 越接近 1，ξ 越像 θ 的"慢速影子"：目标每次只被轻轻拽向当前参数。这种滞后让崩塌"追不上"目标的变化，训练后期目标几乎固定，成为稳定的靶纸。</div>
+      <div class="quiz-feedback no" id="quiz4-wrong">❌ 再想想。EMA 是对<strong>参数</strong>做滑动平均：τ 接近 1 表示每次只把目标往当前参数挪一小步，目标变化很慢（不是更快）。它不放大损失；截梯度是 stop-gradient 的职责，不是 τ 的。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">✦</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：概念辨析——自编码器为什么不等于联合嵌入预测</h3>
+      <div class="exercise-scenario">
+        <p>一位同事把 MAE 的解码器删掉，只留 encoder，说："反正都是在表示空间里干活，这就是 JEPA 了吧。"</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>请指出这个说法错在哪里。从"x 和 y 的表示如何产生""预测目标是什么""loss 在哪里计算"三个角度，说明自编码器重建与联合嵌入预测的区别。另外想一想：如果把 JEPA 的 predictor 换成一个足够强的 decoder、并把 loss 改回像素重建，第 1 课的三宗罪会回来哪几条？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">三个角度对照：自编码器只编码 x、解码重建 y，y 本身不经过编码器，loss 在数据空间；JEPA 把 x 和 y 都编码进同一表示空间，预测目标是 s_ξ(y) 这个表示，loss 在表示空间。删掉解码器不改变"目标仍是重建数据"的本质——只要 loss 还要求把数据对齐，编码器就得保留一切细节。换回像素重建后，"浪费容量在细节"和"多模态未来被平均"会原样回来（所有细节都要对上、不确定细节被平均成模糊），"像素与语义脱钩"也会回来——因为训练目标又变回了像素对齐。</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：案例分析——BYOL 不用负样本为什么不崩塌</h3>
+      <div class="exercise-scenario">
+        <p>一位同事说："BYOL 真奇怪。SimCLR 那么认真地用负样本防止塌缩，BYOL 把负样本全扔了，居然不崩塌，这里面肯定有 bug。"</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>用本课第 3 节的三件套（stop-gradient、EMA、非对称预测器）向他解释：表示崩塌需要什么条件、这三件套各自破坏了哪个条件。再做一个思想实验：如果把 EMA 的 τ 从 0.996 改成 0.5，你预期训练会发生什么？为什么实践中 τ 还要随训练退火到 1？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">崩塌 = 两套参数协同输出同一个常数。stop-gradient 切断"目标迁就预测"的通路，只剩单边能动；EMA 让目标慢半拍，协同退化在时间上追不上；非对称预测器把适配负担全压给在线分支，没有"合谋"通道。τ=0.5 意味着目标几乎实时跟着在线网络跑，两套网络可以携手滑向常数，"时间滞后"的保护消失，崩塌风险大增。退火到 1 是为了让训练后期目标稳定成"固定靶"——预测器在稳定的靶上收敛出的表示更平滑、质量更高。</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 3：设计题——给文本设计一个 JEPA 目标</h3>
+      <div class="exercise-scenario">
+        <p>假设要把 JEPA 思路搬到自然语言：x 是一篇文档的一部分，y 是同一文档的另一部分，训练模型从 x 的表示预测 y 的表示。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>(1) x 和 y 怎么切分，才能既有"可预测性"又不至于太简单？（提示：对照 I-JEPA 掩码策略的原则——目标块要"足够大才有语义"、上下文要"足够分散才有信息量"。）(2) 你的方案里崩塌防线是什么？（对照三件套逐条检查。）(3) 与 BERT 的掩码语言模型相比，你的目标预测的是什么、主动放弃了什么？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">切分方式：句子/段落级的跨度掩码（span masking），而不是单个词——单个词靠邻近搭配就能猜中，学不到篇章结构；context 用周边段落并附上位置信息，target 是被挖掉的段落。防崩塌可以沿用三件套：target encoder + stop-gradient + EMA，预测器只挂 context 一侧。与 BERT 比：BERT 预测离散词元本身（生成式），你的方案预测的是目标段落的连续表示——抽象掉了措辞层面的不可预测细节（同一个意思有无数种说法），代价是不能直接拿来做"填空"，需要额外的下游头。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../01-why-world-models/lesson.html">← 上一课：为什么需要世界模型</a>
+    <a href="../03-i-jepa/lesson.html">下一课：I-JEPA——图像里的表示预测 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+// 表示崩塌演示：点云会不会坍缩成一个点
+(function() {
+  const canvas = document.getElementById('collapse-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const N = 36;
+  const cx = W / 2, cy = H / 2;
+  let anim = null;
+  let mode = 'idle';   // 'idle' | 'ema' | 'none'
+  let steps = 0;
+  let lossVal = 1.0;
+
+  const clusters = [
+    { x: W * 0.30, y: H * 0.32 },
+    { x: W * 0.70, y: H * 0.30 },
+    { x: W * 0.50, y: H * 0.74 }
+  ];
+  const pts = [];
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function initPoints() {
+    pts.length = 0;
+    for (let i = 0; i < N; i++) {
+      const c = clusters[i % 3];
+      const ang = (i / N) * Math.PI * 2 * 3;
+      const r = 18 + (i % 6) * 9;
+      pts.push({
+        tx: c.x + Math.cos(ang) * r,          // 有语义结构的"理想"位置
+        ty: c.y + Math.sin(ang) * r * 0.8,
+        x: rand(W * 0.12, W * 0.88),          // 随机初始化：编码器还没学到东西
+        y: rand(H * 0.15, H * 0.85)
+      });
+    }
+  }
+
+  function centroid() {
+    let mx = 0, my = 0;
+    pts.forEach(p => { mx += p.x; my += p.y; });
+    return { x: mx / N, y: my / N };
+  }
+  function spread() {
+    const c = centroid();
+    let s = 0;
+    pts.forEach(p => { s += Math.hypot(p.x - c.x, p.y - c.y); });
+    return s / N;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // 轻微网格
+    ctx.strokeStyle = 'rgba(46,51,71,0.55)';
+    ctx.lineWidth = 1;
+    for (let gx = 80; gx < W; gx += 80) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (let gy = 80; gy < H; gy += 80) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+    // 分散度圈
+    const c = centroid();
+    const s = spread();
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = mode === 'none' ? 'rgba(248,113,113,0.55)' : 'rgba(167,139,250,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, Math.max(2, s * 1.35), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    // 散点
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = mode === 'none' ? '#f87171' : (mode === 'ema' ? '#a78bfa' : '#6c8cff');
+      ctx.fill();
+    });
+    // 读数
+    ctx.fillStyle = '#8b8fa8';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('训练步数 ' + steps, 16, 26);
+    ctx.fillText('预测损失 ' + lossVal.toFixed(2), 16, 48);
+    ctx.fillText('表示分散度 ' + (s / 80).toFixed(2), 16, 70);
+    ctx.fillText('表示空间（示意）', W - 130, 26);
+  }
+
+  function step() {
+    steps++;
+    if (mode === 'ema') {
+      pts.forEach((p, i) => {
+        p.x += (p.tx - p.x) * 0.045 + Math.sin(steps * 0.05 + i) * 0.3;
+        p.y += (p.ty - p.y) * 0.045 + Math.cos(steps * 0.05 + i * 1.3) * 0.3;
+      });
+      lossVal += (0.12 - lossVal) * 0.02;
+    } else if (mode === 'none') {
+      pts.forEach(p => {
+        p.x += (cx - p.x) * 0.035 + (Math.random() - 0.5) * 1.0;
+        p.y += (cy - p.y) * 0.035 + (Math.random() - 0.5) * 1.0;
+      });
+      lossVal += (0 - lossVal) * 0.04;
+    }
+  }
+
+  function loop() {
+    step();
+    draw();
+    anim = requestAnimationFrame(loop);
+  }
+
+  document.getElementById('btn-ema').onclick = function() {
+    if (anim) cancelAnimationFrame(anim);
+    initPoints();
+    steps = 0; lossVal = 1.0; mode = 'ema';
+    loop();
+    document.getElementById('collapse-caption').textContent =
+      '有 EMA 保护：点云向三个"语义簇"收敛（不同输入的表示保持区分），分散度稳定在健康水平；损失降得很低但不为 0——预测器仍要认真追上慢半拍的目标。';
+  };
+  document.getElementById('btn-collapse').onclick = function() {
+    if (anim) cancelAnimationFrame(anim);
+    initPoints();
+    steps = 0; lossVal = 1.0; mode = 'none';
+    loop();
+    document.getElementById('collapse-caption').textContent =
+      '无保护（没有 EMA / stop-gradient）：所有点被拉向同一个位置——表示崩塌正在发生。注意读数：损失一路降到 0.00，分散度也归零了——loss 的完美，掩盖了学习的空虚。';
+  };
+  document.getElementById('btn-reset').onclick = function() {
+    if (anim) cancelAnimationFrame(anim);
+    initPoints();
+    steps = 0; lossVal = 1.0; mode = 'idle';
+    draw();
+    document.getElementById('collapse-caption').textContent =
+      '点击"训练（有 EMA 保护）"看正常训练：点云收敛到有序结构、分散度保持健康；再点"训练（无保护）"看表示崩塌：点云坍缩成一个点，损失照样降到 0。';
+  };
+
+  initPoints();
+  draw();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第 2 课：JEPA 核心思想——在表示空间中预测';
+  var COURSE_NAME  = 'JEPA 世界模型';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

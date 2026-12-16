@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEPA 世界模型 · 第 3 课：I-JEPA——图像里的表示预测</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #38bdf8;
+  --accent2: #a78bfa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.85; }
+
+.hero {
+  padding: 72px 24px 56px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% -20%, rgba(56,189,248,0.18), transparent 60%);
+  border-bottom: 1px solid var(--border);
+}
+.hero .lesson-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 { font-size: clamp(26px, 4.5vw, 40px); font-weight: 800; line-height: 1.35; margin-bottom: 16px; }
+.hero .subtitle { font-size: 17px; color: var(--text-dim); max-width: 680px; margin: 0 auto; }
+
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+
+.container { max-width: 860px; margin: 0 auto; padding: 24px 24px 80px; }
+section { margin: 48px 0; }
+h2 {
+  font-size: 25px;
+  font-weight: 750;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; color: var(--text); }
+p { margin-bottom: 16px; font-size: 15.5px; color: var(--text); }
+strong { color: #fff; }
+em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+.story-card {
+  background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(167,139,250,0.07));
+  border: 1px solid rgba(56,189,248,0.35);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin: 24px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 20px 24px;
+  margin: 24px 0;
+}
+.insight-box .insight-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 10px; color: var(--accent); }
+.compare-box p { font-size: 14px; color: var(--text-dim); margin-bottom: 8px; }
+.compare-box p:last-child { margin-bottom: 0; }
+.compare-box.bad h4 { color: #f87171; }
+.compare-box.good h4 { color: #4ade80; }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 24px 0; }
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  position: relative;
+}
+.pipeline-step .step-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 14px; }
+.pipeline-step .step-desc { color: var(--text-dim); line-height: 1.6; }
+
+.code-block {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 20px 0;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--text);
+}
+
+.blockquote {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 24px 0;
+  font-size: 15px;
+  color: var(--text-dim);
+  position: relative;
+}
+.blockquote::before {
+  content: "❝";
+  font-size: 30px;
+  color: var(--accent);
+  position: absolute;
+  top: 8px; left: 14px;
+  opacity: 0.6;
+}
+.blockquote p { color: var(--text-dim); margin: 0 0 8px; padding-left: 26px; }
+.blockquote p:last-child { margin-bottom: 0; }
+.blockquote .cite { font-size: 13px; color: var(--text-dim); opacity: 0.8; padding-left: 26px; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 14px;
+  overflow-x: auto;
+  display: table;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: left;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  vertical-align: top;
+}
+.compare-table tr td:first-child { color: var(--text); font-weight: 600; }
+
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent2); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin-bottom: 0; }
+
+.demo-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 24px 0;
+}
+.demo-title { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+.demo-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.demo-btn {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.demo-btn:hover { border-color: var(--accent); }
+.demo-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.demo-btn.primary:hover { filter: brightness(1.12); }
+.demo-caption { font-size: 13px; color: var(--text-dim); line-height: 1.7; margin-top: 10px; }
+
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.quiz .quiz-q { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #4ade80; background: rgba(74,222,128,0.12); }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.12); }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-top: 6px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(74,222,128,0.10); border: 1px solid rgba(74,222,128,0.35); }
+.quiz-feedback.no { background: rgba(248,113,113,0.10); border: 1px solid rgba(248,113,113,0.35); }
+
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; color: var(--accent); }
+.exercise-question { background: var(--surface2); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+.exercise-question p { margin-bottom: 8px; font-size: 14.5px; }
+.exercise-question p:last-child { margin-bottom: 0; }
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hint-toggle:hover { border-color: var(--accent); color: var(--text); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 14px 18px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 56px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); background: var(--surface); }
+.lesson-nav .nav-disabled { color: var(--text-dim); opacity: 0.6; pointer-events: none; }
+
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+  h2 { font-size: 21px; }
+  .compare-table { font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="lesson-tag">第 3 课 · 共 6 课</div>
+  <h1>I-JEPA：图像里的表示预测</h1>
+  <p class="subtitle">遮住几块，预测它们的表示——看 JEPA 思想如何第一次完整落到图像上：两个编码器、一个轻量预测器，加一套"大块遮挡"的掩码策略。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾：第 2 课的三件套</h2>
+    <p>上一课我们拆解了 JEPA 的抽象机制，得到一套可以复用的"三件套"。第一件是<em>联合嵌入</em>：不直接比较原始数据，而是把"输入"和"目标"都编码进同一个表示空间，在这个空间里做预测与比较——第 1 课说的"抽象掉不可预测的细节"，就是由编码器来完成的。第二件是<em>EMA 目标编码器</em>：目标表示由一个"慢更新"的编码器给出，它的参数是在线编码器参数的指数滑动平均（exponential moving average），而不是靠梯度下降独立学习。第三件是<em>预测器与防崩塌设计</em>：预测器负责"从 A 的表示猜 B 的表示"；而如果两个编码器一起自由更新，最省事的解是把所有输入都映射成同一个常数（表示崩塌），EMA 加上对目标端截断梯度（stop-gradient）正是为了堵死这条捷径。</p>
+    <p>三件套回答的是"怎么防止模型作弊"，但它刻意保持了模态无关：上一课的示意图里，x 和 y 可以是视频的前后两帧、同一张图的两个区域、甚至两张不同的图。要把 JEPA 真正变成可用的视觉模型，还差最后一步——<strong>选定一种具体的预测任务，并把它做成能大规模训练的系统</strong>。这一步就是本课的主角。</p>
+    <div class="insight-box">
+      <div class="insight-label">本课的问题</div>
+      <p>把 JEPA 落到静态图像上，需要回答三个具体问题：<strong>遮什么</strong>（掩码策略）、<strong>谁来给学习目标</strong>（target encoder）、<strong>谁来做预测</strong>（predictor）。I-JEPA 给出了一套完整答案——而其中最精妙、影响最大的设计，既不是编码器也不是预测器，而是"遮什么"。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> I-JEPA 登场：预测表示，而不是重建像素</h2>
+    <p>2023 年，Meta AI 的 Assran 等人发表论文《Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture》，提出了 <strong>I-JEPA</strong>（Image-based JEPA）——JEPA 思想第一次在图像上的完整实现，论文发表于 CVPR 2023。它的想法一句话就能说完：<em>在同一张图里遮住几块，用可见部分的表示去预测被遮块的表示</em>。</p>
+    <p>注意这里与 MAE 的关键差别。MAE 同样遮住图像的一部分，但它的训练目标是把<em>像素</em>补回来：解码器输出 RGB 数值，损失是逐像素的 MSE。I-JEPA 没有像素解码器，它的训练目标是被遮块的<em>表示</em>——由第 2 课那套 target encoder 计算出来的特征向量。用第 1 课的话说，MAE 还在"预测你无法预测的东西"（叶子的纹理、墙纸的噪声都得补），I-JEPA 则把预测搬进了抽象空间，让模型只对"能预测的结构"负责。</p>
+    <div class="code-block"># MAE：预测"数据本身"
+loss = MSE( decoder(visible_patches), masked_pixels )
+
+# I-JEPA：预测"数据的表示"
+loss = smooth_l1( predictor(ctx_repr, masked_pos), target_encoder(image)[masked] )</div>
+    <p>这条训练目标带来了三个连锁的"不需要"：不需要<em>负样本</em>（不是对比学习，没有正负样本对）；不需要<em>像素重建</em>（没有像素级解码器，容量全部花在表示上）；也不需要对比学习赖以生存的<em>手工数据增强</em>（SimCLR/DINO 那套强裁剪、强色彩抖动），论文特别强调 I-JEPA 不依赖手工设计的增强不变性。这些都是"非生成式（non-generative）"路线的直接红利。</p>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想直接看原始出处？→ <a href="https://ai.meta.com/research/publications/self-supervised-learning-from-images-with-a-joint-embedding-predictive-architecture/" target="_blank" rel="noopener">《Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture》</a>（Meta AI 官方论文页，含摘要与作者信息，入口很干净）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> 架构三件套：context encoder、target encoder、predictor</h2>
+    <p>I-JEPA 的训练系统由三个网络组成，恰好对应第 2 课三件套的落地。整体数据流可以概括为：先采样掩码，再让两个编码器各看各的，最后由预测器在表示空间里"填空"。</p>
+    <div class="pipeline">
+      <div class="pipeline-step"><div class="step-title">① 多块掩码采样</div><div class="step-desc">遮住 1–4 个大块作 target，其余作 context</div></div>
+      <div class="pipeline-step"><div class="step-title">② context encoder</div><div class="step-desc">ViT，只看可见 patch，输出 context 表示</div></div>
+      <div class="pipeline-step"><div class="step-title">③ target encoder</div><div class="step-desc">EMA 更新，看完整图像，输出目标表示（不回传梯度）</div></div>
+      <div class="pipeline-step"><div class="step-title">④ predictor + 损失</div><div class="step-desc">预测被遮块表示，smooth L1 只算在被遮块上</div></div>
+    </div>
+
+    <h3>2.1 context encoder：只看可见的部分</h3>
+    <p>context encoder 是一个标准的 Vision Transformer（ViT），但它的输入只有<em>可见 patch</em>——被遮块的 patch 根本不进入它的序列。它输出可见区域的 patch 级表示，这些表示就是预测器的全部"证据"。这个设计有个附带的效率好处：context 是稀疏的（很多 patch 被遮掉了），编码一步的计算量随之下降，同样的算力可以喂更大的 batch、更多的图。</p>
+
+    <h3>2.2 target encoder：给"标准答案"，但不许作弊</h3>
+    <p>target encoder 是与 context encoder 同架构的 ViT，它看<em>完整图像</em>（包括被遮块），输出目标块的 patch 级表示——这些表示就是训练的"标准答案"。关键在于它<strong>不通过梯度下降更新</strong>：它的参数是 context encoder 参数的指数滑动平均（θ_tgt ← τ·θ_tgt + (1−τ)·θ_ctx），并且计算损失时对它截断梯度（stop-gradient）。如果允许目标端也接收梯度，两个编码器会合谋把表示压成常数来消掉损失——表示崩塌；EMA 的慢更新让目标端成为一个稳定、缓慢漂移的靶子，这正是第 2 课"防崩塌"机制的落地。</p>
+
+    <h3>2.3 predictor：拿着位置信息的轻量填空器</h3>
+    <p>predictor 是一个<em>轻量级（窄）Transformer</em>。它接收两样东西：context encoder 输出的可见表示，以及每个待预测 patch 的<em>掩码 token 加位置编码</em>——位置编码明确告诉它"你要预测的是图中哪个位置的哪几块"。它输出目标块的预测表示，与 target encoder 的对应表示比较。值得注意的是，predictor 的计算量只有 context encoder 的<strong>十分之一左右</strong>：它故意做得很小，因为真正要留下的是编码器学到的表示，预测器只是训练期的脚手架，训练完成后就功成身退，留下 ViT 编码器作为下游任务的特征提取器。</p>
+    <div class="code-block"># I-JEPA 训练一步（伪代码）
+img = load("cat.jpg")
+context, targets = multi_block_mask(img, K=1..4)    # 少量大块作 target，其余是 context
+
+z_ctx = context_encoder(context_patches)            # ViT，只见可见 patch
+with no_grad:
+    z_tgt = target_encoder(all_patches)             # 完整图像；EMA 更新，不回传梯度
+
+mask_tokens = positional_encoding(targets)          # 告诉 predictor"预测哪里"
+z_pred = predictor(z_ctx, mask_tokens)              # 轻量 Transformer
+
+loss = smooth_l1(z_pred, z_tgt[targets])            # 只在被遮块上算损失
+loss.backward(); optimizer.step()
+ema_update(target_encoder, context_encoder)         # θ_tgt ← τ·θ_tgt + (1−τ)·θ_ctx</div>
+    <div class="insight-box">
+      <div class="insight-label">职责分工</div>
+      <p>一句话记三件套：<strong>context encoder 学习</strong>（梯度只流向它）、<strong>target encoder 出题</strong>（EMA 慢更新，答案稳定）、<strong>predictor 填空</strong>（轻量，带位置信息，用完即弃）。学到的东西全部沉淀在编码器的表示里。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> 掩码策略：为什么是"大块 + 少量"（本课重点）</h2>
+    <p>I-JEPA 论文反复强调一个结论：引导模型产出<em>语义级</em>表示的核心设计选择，是掩码策略。具体做法叫 <strong>multi-block masking</strong>：每张图随机采样 1–4 个<strong>中等偏大的 target block</strong>（论文默认采 4 块，每块约占图像面积的 15%–20%，长宽比在 0.75–1.5 之间随机），<em>其余部分全部作为 context</em>，且 context 与 target 不重叠。被遮的不是零散的 patch，而是几块完整的"补丁"。</p>
+    <p>为什么要这样遮？关键在图像的<em>局部冗余</em>。相邻 patch 之间高度相关：一块 3×3 的小遮挡，周围一圈像素的颜色、纹理、边缘走向几乎就是答案本身，模型用双线性插值或纹理复制就能把损失压得很低——它学会的是"低层插值"，与语义理解无关。而当遮挡是一块 15%–20% 面积的大区域时，块内没有邻近像素可抄，块外的线索是"这是一只狗的头部轮廓""这里应该是车轮的位置"这类<em>语义级约束</em>。换句话说：<strong>大块遮挡把"抄近路"的通道堵死了，模型只能做语义推断</strong>。至于"少量"（1–4 块），则是在难度上取平衡：遮得太多连语义线索也没了，遮得太少又退回插值。</p>
+    <table class="compare-table">
+      <tr><th>对比维度</th><th>BERT（文本）</th><th>MAE（图像）</th><th>I-JEPA（图像）</th></tr>
+      <tr><td>遮挡单位</td><td>随机 token，约 15%</td><td>随机 patch，约 75%</td><td>少量大块：1–4 块，每块约占 15%–20% 面积</td></tr>
+      <tr><td>预测目标</td><td>被遮词的离散符号</td><td>被遮 patch 的<em>像素</em></td><td>被遮块的<em>表示</em>（target encoder 特征）</td></tr>
+      <tr><td>可借用的近路</td><td>上下文词的搭配规律</td><td>邻近 patch 的纹理/边缘，局部插值即可</td><td>大块内部无线索可抄，只能用远处的语义约束</td></tr>
+      <tr><td>迫使模型学到</td><td>语言的组合规律</td><td>局部统计 + 一部分语义</td><td>物体级、语义级的推断</td></tr>
+      <tr><td>训练信号类型</td><td>交叉熵（离散）</td><td>像素 MSE（生成式）</td><td>smooth L1（表示回归，非生成式）</td></tr>
+    </table>
+    <p>训练目标本身也很朴素：对每个 target block，把 predictor 的输出与 target encoder 的对应表示用 <strong>smooth L1 损失</strong>（一种在 0 附近更平滑、对离群值更稳健的回归损失）比较，且<em>只在被遮块上计算</em>——可见部分预测得再准也不计入损失。论文的消融实验显示，掩码策略不是小技巧：把 multi-block 换成传统的随机小块遮挡，ImageNet 上的性能会大幅下滑；而 target 块的规模是否"足够语义"、context 是否"足够丰富"，都是决定性因素。</p>
+    <div class="story-card">
+      <div class="story-label">一个类比：两道难度不同的猜谜题</div>
+      <p>小块遮挡像<strong>完形填空</strong>："这只小狗的毛是棕色的，耳朵软软地___在脑袋两边"——前后文几乎是答案的复读，靠语感插值就能填。大块遮挡像<strong>看照片猜被手挡住的部分</strong>：你只看到照片的四周——草地、跑动的姿势、扬起的尘土——却要说出"手底下压着的是什么"。这道题没有局部线索可抄，你必须真的理解"这是一只在草地上追球的狗"，才能推断出手掌下面大概是狗的前半身。</p>
+      <p>I-JEPA 出的正是第二道题。它赌的是：能答对这道题的表示，必然编码了场景与物体的语义——而那正是我们想要的视觉特征。</p>
+    </div>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看逐段论文解读？→ <a href="https://mchromiak.github.io/articles/2023/Jun/17/Self-Supervised-Learning-from-Images-with-a-Joint-Embedding-Predictive-Architecture/" target="_blank" rel="noopener">《I-JEPA: Learning from images by predicting missing features》</a>（Michał Chromiak 博客，2023，图文拆解三件套与掩码策略，配合论文读很顺）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 交互演示：掩码策略模拟器</h2>
+    <p>下面的模拟器把一张图切成 16×16 = 256 个 patch。你可以调整<strong>target block 的数量（1–4 块）</strong>和<strong>块的大小</strong>，实时观察 context（可见）与 target（被遮）的布局。请特别留意"小块"和"大块"两种布局下模型面对的题目难度差别——这正是 I-JEPA 论文里消融实验的核心变量。</p>
+    <div class="demo-box">
+      <div class="demo-title">交互演示 · multi-block masking 掩码策略模拟器</div>
+      <p style="font-size:14px;color:var(--text-dim);margin-bottom:4px;">灰色 = context（可见 patch，进入 context encoder）；紫色 = target（被遮块，predictor 需要预测它们的表示）。拖动按钮换布局：</p>
+      <canvas id="mask-canvas" width="760" height="430" style="width:100%;height:auto;border-radius:10px;background:var(--surface2);margin-top:10px;"></canvas>
+      <div class="demo-controls">
+        <button class="demo-btn mask-count primary" data-count="1">target 块数：1</button>
+        <button class="demo-btn mask-count" data-count="2">2 块</button>
+        <button class="demo-btn mask-count" data-count="3">3 块</button>
+        <button class="demo-btn mask-count" data-count="4">4 块</button>
+      </div>
+      <div class="demo-controls">
+        <button class="demo-btn mask-size" data-size="small">小块（约 3×3 patch）</button>
+        <button class="demo-btn mask-size primary" data-size="medium">中块（I-JEPA 默认，约 6×6–7×7）</button>
+        <button class="demo-btn mask-size" data-size="large">大块（约 9×9 patch）</button>
+        <button class="demo-btn" id="btn-remask">🎲 重新随机摆放</button>
+      </div>
+      <div class="demo-caption" id="mask-caption">当前是 I-JEPA 论文的默认区间（中块）。目标块足够大，块内没有邻近像素可抄，模型必须从远处的语义线索推断"这块里应该是什么"——语义级推断被掩码策略逼了出来。</div>
+    </div>
+    <p>多试几组组合，你会发现规律：<strong>块越小</strong>，被遮 patch 与可见 patch 的相关性越高，模型抄局部纹理就能过关；<strong>块越大</strong>，可用的低层线索越少，预测必须依赖"图里有什么物体、它大致是什么形状"这类语义知识；<strong>块数越多</strong>，每块能分到的语义线索越分散，预测器越需要聚合全图上下文。I-JEPA 选择"1–4 块、每块 15%–20%"，就是在"太容易（退化成插值）"和"太难（连语义线索都没了）"之间找到的甜点区。</p>
+    <p>把这个观察和第 2 节的架构拼起来，I-JEPA 的完整闭环就清楚了：掩码策略保证<em>题目本身需要语义</em>，target encoder 保证<em>答案是抽象表示而非像素</em>，EMA + stop-gradient 保证<em>靶子稳定不崩塌</em>，轻量 predictor 保证<em>算力花在编码器上</em>。四个设计环环相扣，每个都有明确的动机。</p>
+    <div class="insight-box">
+      <div class="insight-label">动手验证</div>
+      <p>本课的思考练习会让你把这个观察变成实验设计：如果给论文的消融表补一组"小块 + 多量"的配置，你预测线性探测性能会怎样变化？为什么？先想清楚机制再看答案，理解会深一层。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 效果与意义：语义级特征、训练高效</h2>
+    <p>效果方面保持谨慎的表述：<strong>在同等计算量下，I-JEPA 与最先进方法竞争</strong>——在线性探测（冻结特征 + 线性分类器）等标准评测上与监督 ViT、MAE 等强基线可比，并且<em>不使用负样本、不做像素重建、不依赖手工强增强</em>。具体的基准数字随模型规模、分辨率、训练时长变化，建议直接查论文表格，本课不复述具体数值。</p>
+    <p>更值得关注的是特征的<em>性质</em>。由于训练目标就是"预测被遮块的语义表示"，学到的特征天然偏语义：迁移到语义分割、物体计数、深度估计等一系列下游任务时表现良好，尤其在语义密集的任务上相对像素重建路线更占优；在"少量标注 + 海量无标注"的半监督场景里也展现出优势。论文还给出一个很能说明效率的数据点：ViT-Huge/14 在 ImageNet 上用 16 张 A100 不到 72 小时即可训完——没有像素解码器、没有负样本队列、predictor 只有约十分之一的计算量，训练管线相当干净。</p>
+    <div class="method-cards">
+      <div class="method-card">
+        <h4>语义级特征</h4>
+        <p>训练目标就是"预测表示"，特征天然偏语义，在分割、计数、深度估计等下游任务上迁移良好。</p>
+      </div>
+      <div class="method-card">
+        <h4>训练高效</h4>
+        <p>无像素解码器、predictor 轻量、context 稀疏编码；ViT-Huge/14 用 16 张 A100 不到 72 小时训完。</p>
+      </div>
+      <div class="method-card">
+        <h4>干净的训练配方</h4>
+        <p>无负样本、无像素重建、不依赖手工强数据增强——少了对比学习那套昂贵的增强不变性约束。</p>
+      </div>
+    </div>
+    <p>从更大的图景看，I-JEPA 的意义是<em>验证</em>：它第一次证明"在表示空间里做预测"不是纸上谈兵，而是一条能落地、能扩展、能打出有竞争力结果的工程路线。有了这个立足点，JEPA 系列才能继续往前走——把预测对象从"同一张图的被遮块"升级到"视频的未来帧"（V-JEPA），再升级到"分层的、可用于规划的世界模型"（H-JEPA）。I-JEPA 是这条路线上第一块、也是最扎实的一块地基。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 本课小结与下集预告</h2>
+    <p>本课的逻辑链条：JEPA 三件套（联合嵌入、EMA target encoder、防崩塌 predictor）→ I-JEPA 是它在图像上的完整实现 → 架构上是 context encoder（学可见）+ target encoder（出题，EMA + stop-gradient）+ 轻量 predictor（带位置信息填空）→ 训练目标是 smooth L1 比较"预测表示 vs 目标表示"，只算被遮块 → 真正的灵魂是 multi-block masking：少量大块遮挡堵死插值近路，逼出语义推断 → 结果是语义级特征、训练高效、配方干净。</p>
+    <div class="insight-box">
+      <div class="insight-label">一句话带走</div>
+      <p>I-JEPA 证明了：<strong>预测"表示"不仅更省算力，还能逼出比重建像素更语义化的视觉特征——前提是遮挡策略出的题，难到只能靠理解来答。</strong>下一课我们把"被遮块"换成"未来"：H-JEPA 与分层世界模型，从看图填空走向预测世界。</p>
+    </div>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture（I-JEPA）</a></div>
+        <div class="reading-meta">arXiv · Assran et al., CVPR 2023</div>
+        <div class="reading-desc">本课的原始论文。掩码策略的消融表、下游任务的具体数字都在这里，是核实一切细节的第一来源。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://openaccess.thecvf.com/content/CVPR2023/html/Assran_Self-Supervised_Learning_From_Images_With_a_Joint-Embedding_Predictive_Architecture_CVPR_2023_paper.html" target="_blank" rel="noopener">I-JEPA · CVPR 2023 Open Access 正式版</a></div>
+        <div class="reading-meta">CVF 开放获取 · 会议正式版（含补充材料）</div>
+        <div class="reading-desc">与 arXiv 内容一致的会议版，附带 supp 链接，查实验设置和额外消融时最方便。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://ai.meta.com/research/publications/self-supervised-learning-from-images-with-a-joint-embedding-predictive-architecture/" target="_blank" rel="noopener">Meta AI 官方论文页：I-JEPA</a></div>
+        <div class="reading-meta">Meta AI · 官方发布页</div>
+        <div class="reading-desc">一页摘要讲清"从单个 context 块预测多个 target 块的表示"这一核心想法，适合快速回顾。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener">Masked Autoencoders Are Scalable Vision Learners（MAE）</a></div>
+        <div class="reading-meta">arXiv · He et al., CVPR 2022</div>
+        <div class="reading-desc">像素重建路线的对照组。把它和 I-JEPA 并排读，"预测像素 vs 预测表示"的差别会非常具体。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://mchromiak.github.io/articles/2023/Jun/17/Self-Supervised-Learning-from-Images-with-a-Joint-Embedding-Predictive-Architecture/" target="_blank" rel="noopener">I-JEPA: Learning from images by predicting missing features</a></div>
+        <div class="reading-meta">Michał Chromiak 博客 · 论文解读（2023）</div>
+        <div class="reading-desc">用一张图的完整数据流讲解三件套与掩码策略，适合论文读不下去时换一种节奏。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">1. I-JEPA 与 MAE 的训练目标最核心的差异是什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. I-JEPA 遮住更多比例的 patch，MAE 遮得少</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">B. I-JEPA 用交叉熵预测离散的 patch 类别，MAE 用 MSE 预测像素</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">C. I-JEPA 预测被遮块的表示（target encoder 特征），MAE 重建被遮块的像素</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. I-JEPA 用对比学习的负样本损失，MAE 用重建损失</button>
+      <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！差别的本质在"预测什么"：I-JEPA 在表示空间里回归 target encoder 的特征（smooth L1），MAE 在像素空间里重建 RGB（MSE）。I-JEPA 恰恰不用负样本、不做像素重建。</div>
+      <div class="quiz-feedback no" id="quiz1-wrong">❌ 再想想。遮挡比例和损失形式都不是本质差异，而且 I-JEPA 明确不用负样本。核心区别是<strong>预测目标的层级</strong>：被遮块的"表示"还是被遮块的"像素"。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">2. I-JEPA 的 target encoder 是如何更新的？为什么不给它回传梯度？</div>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">A. 参数是 context encoder 的指数滑动平均（EMA），且截断梯度——防止两个编码器合谋把表示压成常数（崩塌）</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">B. 与 context encoder 一起用梯度下降更新，只是学习率调小一半</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">C. 完全随机初始化后冻结不动，充当固定的随机投影</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 用对抗训练更新，让判别器来监督表示质量</button>
+      <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！EMA + stop-gradient 让目标端成为一个稳定、缓慢漂移的"靶子"。如果目标端也接收梯度，最省事的解是把一切映射成同一个常数，损失瞬间消失——这就是表示崩塌，第 2 课讲过的陷阱。</div>
+      <div class="quiz-feedback no" id="quiz2-wrong">❌ 再想想。target encoder 不是独立训练的，也不是冻结的随机网络——它是 context encoder 参数的<strong>指数滑动平均</strong>。截断梯度的目的正是防崩塌：不让"出题的人"和"答题的人"串通。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">3. 为什么 I-JEPA 的 multi-block masking 要用"少量大块"遮挡，而不是 BERT/MAE 式的随机小 patch？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 大块遮挡能减少训练时的显存占用</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. 随机小 patch 会让 ViT 的位置编码失效</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. 小块遮挡可以靠邻近 patch 插值蒙混过关；大块把局部线索全移走，逼模型做语义级推断</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 大块遮挡能让损失函数更容易收敛到全局最优</button>
+      <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！图像局部冗余极强，小遮挡周围的像素就是半个答案，模型学会插值就够了。15%–20% 面积的大块把这条近路堵死，预测只能建立在"这里应该是物体的哪个部分"这样的语义推断上——这正是论文强调的核心设计选择。</div>
+      <div class="quiz-feedback no" id="quiz3-wrong">❌ 再想想。掩码策略与显存、收敛性关系不大。关键在<strong>题目难度</strong>：遮挡块越大，可抄的局部线索越少，模型被迫依赖语义级的上下文约束；论文消融显示换成随机小块会让性能大幅下滑。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">4. 关于 I-JEPA 的 predictor，下列哪项描述是正确的？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 它是一个像素解码器，负责把预测表示渲染回图像</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 它与两个编码器一样大，三方参数量基本相等</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">C. 它只看被遮块，不接收任何可见部分的信息</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">D. 它是轻量 Transformer，输入 context 表示 + 被遮块的位置编码，输出预测表示，计算量约为 context encoder 的十分之一</button>
+      <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！predictor 是"带位置信息的填空器"：位置编码告诉它要预测哪里，context 表示提供证据，输出的是表示而非像素。它刻意做得很小（约十分之一计算量），因为要留下的是编码器的表示，预测器只是训练期脚手架。</div>
+      <div class="quiz-feedback no" id="quiz4-wrong">❌ 再想想。I-JEPA 没有像素解码器（A 错）；predictor 刻意做窄、计算量约为 context encoder 的十分之一（B 错）；它必须接收 context 表示作为预测依据（C 错）——位置编码的作用恰恰是告诉它"预测哪里"。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">✦</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：给新数据集设计掩码策略</h3>
+      <div class="exercise-scenario">
+        <p>假设你要在以下某个数据集上做 I-JEPA 式的自监督预训练：(甲) 医学 CT 切片；(乙) 高分辨率卫星遥感图；(丙) 手机拍摄的文档扫描件。三种数据的"语义结构"完全不同——CT 里病灶是小而孤立的，遥感图是大片重复纹理（农田、街区），文档是规则的文字排版。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>任选一种数据集，为它设计掩码策略：target block 该多大、该采几块、要不要修改长宽比？请用"大块遮挡逼出语义推断"的原理论证你的选择，并指出照搬 I-JEPA 默认设置（15%–20% 面积的方块）在你的数据上可能会失效的原因。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">先想清楚该数据里"语义单元"的尺度：病灶可能只占全图 1%（遮 15% 的块会把病灶连同大量背景一起遮住，题目变得无从推断）；遥感图的语义单元可能是"一个街区/一块田"（I-JEPA 的方块反而接近合适尺度，但可能需要更细长的长宽比来覆盖道路）；文档的语义单元是"一行/一段"（横向长条遮挡比方块更贴合）。核心检验标准始终是：被遮的部分是否大到"抄不了局部近路"、又小到"剩余上下文足以推断"。</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：设计一组消融实验</h3>
+      <div class="exercise-scenario">
+        <p>论文的消融表比较了 multi-block masking 中 target 块的数量与规模对线性探测性能的影响。假设审稿人质疑："性能好可能只是因为遮挡面积合适，跟'大块 vs 小块'的形状无关。"</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>请设计 2–3 组对照实验来回应该质疑：每组实验固定什么、改变什么、预期结果是什么？特别注意：要区分"遮挡总面积"和"遮挡的空间聚集程度（大块 vs 零散小块）"这两个变量。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">关键是控制变量：(1) 固定被遮 patch 总数（比如都遮 25% 面积），一组用 1 个大块、一组用 64 个零散 1×1 小块，比较线性探测——若大块显著更好，证明"聚集程度"本身起作用；(2) 固定块数为 1，把块的面积从 3×3 逐步放大到 9×9，画出性能随块规模的曲线，预期存在"太小→插值、太大→无从推断"的倒 U 形；(3) 固定总面积与块大小，把块数从 1 调到 4，看上下文信息量的影响。预训练预算、模型、epoch 全部保持一致。</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 3：改造 I-JEPA，分析得失</h3>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>分别分析以下两种"魔改"会让 I-JEPA 退化成什么、失去什么：</p>
+        <p>(甲) 把训练目标从"预测表示"改回"预测被遮块的像素"，其余不变；</p>
+        <p>(乙) 去掉 target encoder，直接拿 context encoder 自己的输出当目标，其余不变。</p>
+        <p>用本课的框架（预测目标层级 / 防崩塌机制）各写两三句分析。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">甲会把它变回"MAE 风格"的生成式目标（只是遮挡策略不同）：重新引入像素细节的容量浪费与语义脱钩，但保留了"大块遮挡逼语义"的好处——所以性能通常介于两者之间。乙更致命：没有独立的、EMA 慢更新的靶子，"自己预测自己"存在平凡解（把表示压成常数），即第 2 课讲的表示崩塌；训练会失效或学到退化的表示。写完可以对照第 2 课的防崩塌一节自查。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../02-joint-embedding/lesson.html">← 上一课：JEPA 核心思想</a>
+    <a href="../04-h-jepa-planning/lesson.html">下一课：H-JEPA 与分层世界模型 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+// 掩码策略模拟器：multi-block masking
+(function() {
+  const canvas = document.getElementById('mask-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const N = 16;               // 16x16 patch 网格
+  const cell = 22;            // 每个 patch 的像素尺寸
+  const gap = 2;
+  const gridX = 42, gridY = 32;
+  const state = { count: 1, size: 'medium', blocks: [] };
+
+  const SIZE_SIDE = { small: [3, 3], medium: [6, 7], large: [9, 9] };
+  const CAPTIONS = {
+    small: '目标块只有 3×3 个 patch 左右。周围的可见 patch 与它高度相关——颜色、纹理的连续性足以"猜"出内容。这种布局下，模型做低层插值就能把损失压低，几乎学不到语义。',
+    medium: '当前是 I-JEPA 论文的默认区间（中块，约占图像 15%–20% 面积）。目标块足够大，块内没有邻近像素可抄，模型必须从远处的语义线索推断"这块里应该是什么"——语义级推断被掩码策略逼了出来。',
+    large: '目标块接近图像的三分之一，缺的信息太多。光知道"这里有物体"不够，模型需要理解整幅图的物体布局与场景结构才能给出合理预测——题目变难，但难度过高也可能超出可推断的范围。'
+  };
+
+  function sampleBlocks() {
+    const [lo, hi] = SIZE_SIDE[state.size];
+    const blocks = [];
+    let guard = 0;
+    while (blocks.length < state.count && guard < 300) {
+      guard++;
+      const side = lo + Math.floor(Math.random() * (hi - lo + 1));
+      const x = Math.floor(Math.random() * (N - side));
+      const y = Math.floor(Math.random() * (N - side));
+      const overlap = blocks.some(b =>
+        x < b.x + b.side && x + side > b.x && y < b.y + b.side && y + side > b.y
+      );
+      if (!overlap) blocks.push({ x: x, y: y, side: side });
+    }
+    state.blocks = blocks;
+  }
+
+  function coveredPatches() {
+    return state.blocks.reduce((s, b) => s + b.side * b.side, 0);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const target = new Set();
+    state.blocks.forEach(b => {
+      for (let i = 0; i < b.side; i++)
+        for (let j = 0; j < b.side; j++)
+          target.add((b.y + j) * N + (b.x + i));
+    });
+    // 网格：context 与 target
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = gridX + c * (cell + gap);
+        const y = gridY + r * (cell + gap);
+        const isTarget = target.has(r * N + c);
+        ctx.fillStyle = isTarget ? 'rgba(167,139,250,0.55)' : '#242836';
+        ctx.fillRect(x, y, cell, cell);
+        ctx.strokeStyle = isTarget ? 'rgba(167,139,250,0.9)' : '#2e3347';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+      }
+    }
+    // target block 外框
+    state.blocks.forEach(b => {
+      const x = gridX + b.x * (cell + gap);
+      const y = gridY + b.y * (cell + gap);
+      const s = b.side * (cell + gap) - gap;
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 2, y - 2, s + 4, s + 4);
+    });
+
+    // 图例与统计
+    const lx = gridX + N * (cell + gap) + 36;
+    const sw = 26;
+    ctx.fillStyle = '#242836';
+    ctx.fillRect(lx, gridY + 6, sw, sw);
+    ctx.strokeStyle = '#2e3347';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(lx + 0.5, gridY + 6.5, sw - 1, sw - 1);
+    ctx.fillStyle = '#8b8fa8';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('context（可见 patch）', lx + sw + 12, gridY + 25);
+
+    ctx.fillStyle = 'rgba(167,139,250,0.55)';
+    ctx.fillRect(lx, gridY + 52, sw, sw);
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(lx + 1, gridY + 53, sw - 2, sw - 2);
+    ctx.fillStyle = '#8b8fa8';
+    ctx.fillText('target（被遮，预测其表示）', lx + sw + 12, gridY + 71);
+
+    const covered = coveredPatches();
+    const pct = (covered / (N * N) * 100).toFixed(1);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('target 块数：' + state.blocks.length, lx, gridY + 136);
+    ctx.fillText('被遮 patch：' + covered + ' / ' + (N * N), lx, gridY + 164);
+    ctx.fillText('遮挡面积：' + pct + '%', lx, gridY + 192);
+
+    ctx.fillStyle = '#8b8fa8';
+    ctx.font = '13px sans-serif';
+    const note = state.size === 'medium'
+      ? 'I-JEPA 默认区间：每块约 15%–20%'
+      : (state.size === 'small' ? '太小：插值即可蒙混过关' : '太大：需要全图级的语义理解');
+    wrapText(ctx, note, lx, gridY + 232, 250, 20);
+  }
+
+  function wrapText(context, text, x, y, maxWidth, lineHeight) {
+    let line = '';
+    for (let i = 0; i < text.length; i++) {
+      const test = line + text[i];
+      if (context.measureText(test).width > maxWidth && line) {
+        context.fillText(line, x, y);
+        line = text[i];
+        y += lineHeight;
+      } else {
+        line = test;
+      }
+    }
+    context.fillText(line, x, y);
+  }
+
+  function updateCaption() {
+    const el = document.getElementById('mask-caption');
+    let text = CAPTIONS[state.size];
+    if (state.count > 1 && state.size !== 'small') {
+      text += ' 目标块有 ' + state.count + ' 块，每块能用的语义线索更分散，预测器需要聚合更大范围的上下文——I-JEPA 采 1–4 块，正是在"太容易"和"太难"之间取平衡。';
+    }
+    el.textContent = text;
+  }
+
+  function refresh() {
+    sampleBlocks();
+    draw();
+    updateCaption();
+  }
+
+  document.querySelectorAll('.mask-count').forEach(btn => {
+    btn.onclick = function() {
+      document.querySelectorAll('.mask-count').forEach(b => b.classList.remove('primary'));
+      btn.classList.add('primary');
+      state.count = parseInt(btn.dataset.count, 10);
+      refresh();
+    };
+  });
+  document.querySelectorAll('.mask-size').forEach(btn => {
+    btn.onclick = function() {
+      document.querySelectorAll('.mask-size').forEach(b => b.classList.remove('primary'));
+      btn.classList.add('primary');
+      state.size = btn.dataset.size;
+      refresh();
+    };
+  });
+  const remask = document.getElementById('btn-remask');
+  if (remask) remask.onclick = refresh;
+
+  refresh();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第 3 课：I-JEPA——图像里的表示预测';
+  var COURSE_NAME  = 'JEPA 世界模型';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEPA 世界模型 · 第 4 课：H-JEPA 与分层世界模型——LeCun 的智能路线图</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #f0abfc;
+  --accent2: #6c8cff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.85; }
+
+.hero {
+  padding: 72px 24px 56px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% -20%, rgba(240,171,252,0.18), transparent 60%);
+  border-bottom: 1px solid var(--border);
+}
+.hero .lesson-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 { font-size: clamp(26px, 4.5vw, 40px); font-weight: 800; line-height: 1.35; margin-bottom: 16px; }
+.hero .subtitle { font-size: 17px; color: var(--text-dim); max-width: 680px; margin: 0 auto; }
+
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+
+.container { max-width: 860px; margin: 0 auto; padding: 24px 24px 80px; }
+section { margin: 48px 0; }
+h2 {
+  font-size: 25px;
+  font-weight: 750;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+h2 .num {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; color: var(--text); }
+p { margin-bottom: 16px; font-size: 15.5px; color: var(--text); }
+strong { color: #fff; }
+em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+.story-card {
+  background: linear-gradient(135deg, rgba(240,171,252,0.10), rgba(108,140,255,0.07));
+  border: 1px solid rgba(240,171,252,0.35);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin: 24px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.story-card p:last-child { margin-bottom: 0; }
+
+.insight-box {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 20px 24px;
+  margin: 24px 0;
+}
+.insight-box .insight-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.insight-box p:last-child { margin-bottom: 0; }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 10px; color: var(--accent); }
+.compare-box p { font-size: 14px; color: var(--text-dim); margin-bottom: 8px; }
+.compare-box p:last-child { margin-bottom: 0; }
+.compare-box.bad h4 { color: #f87171; }
+.compare-box.good h4 { color: #4ade80; }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 24px 0; }
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  position: relative;
+}
+.pipeline-step .step-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 14px; }
+.pipeline-step .step-desc { color: var(--text-dim); line-height: 1.6; }
+
+.code-block {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 20px 0;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--text);
+}
+
+.blockquote {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 24px 0;
+  font-size: 15px;
+  color: var(--text-dim);
+  position: relative;
+}
+.blockquote::before {
+  content: "❝";
+  font-size: 30px;
+  color: var(--accent);
+  position: absolute;
+  top: 8px; left: 14px;
+  opacity: 0.6;
+}
+.blockquote p { color: var(--text-dim); margin: 0 0 8px; padding-left: 26px; }
+.blockquote p:last-child { margin-bottom: 0; }
+.blockquote .cite { font-size: 13px; color: var(--text-dim); opacity: 0.8; padding-left: 26px; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 14px;
+  overflow-x: auto;
+  display: table;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: left;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+}
+.compare-table td {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  vertical-align: top;
+}
+.compare-table tr td:first-child { color: var(--text); font-weight: 600; }
+
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent2); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin-bottom: 0; }
+
+.demo-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 24px 0;
+}
+.demo-title { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+.demo-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.demo-btn {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.demo-btn:hover { border-color: var(--accent); }
+.demo-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.demo-btn.primary:hover { filter: brightness(1.12); }
+.demo-caption { font-size: 13px; color: var(--text-dim); line-height: 1.7; margin-top: 10px; }
+
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.quiz .quiz-q { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #4ade80; background: rgba(74,222,128,0.12); }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.12); }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-top: 6px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(74,222,128,0.10); border: 1px solid rgba(74,222,128,0.35); }
+.quiz-feedback.no { background: rgba(248,113,113,0.10); border: 1px solid rgba(248,113,113,0.35); }
+
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; color: var(--accent); }
+.exercise-question { background: var(--surface2); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+.exercise-question p { margin-bottom: 8px; font-size: 14.5px; }
+.exercise-question p:last-child { margin-bottom: 0; }
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hint-toggle:hover { border-color: var(--accent); color: var(--text); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 14px 18px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+.further-reading { padding: 40px 0; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 56px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); background: var(--surface); }
+.lesson-nav .nav-disabled { color: var(--text-dim); opacity: 0.6; pointer-events: none; }
+
+.hidden { display: none !important; }
+
+/* ---- 分层抽象堆叠图（本课新增，沿用同一套设计语言） ---- */
+.layer-stack { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+.layer-band {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.layer-band .layer-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.layer-band .layer-name { font-size: 15px; font-weight: 700; color: var(--accent); }
+.layer-band .layer-scale { font-size: 12px; color: var(--text-dim); }
+.layer-band p { font-size: 14px; color: var(--text-dim); margin-bottom: 8px; }
+.layer-band p:last-child { margin-bottom: 0; }
+.layer-time {
+  display: block;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  margin-top: 6px;
+}
+.layer-time-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; display: block; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 52px 18px 40px; }
+  .container { padding: 16px 18px 60px; }
+  h2 { font-size: 21px; }
+  .compare-table { font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="lesson-tag">第 4 课 · 共 6 课</div>
+  <h1>H-JEPA 与分层世界模型：LeCun 的智能路线图</h1>
+  <p class="subtitle">世界模型是智能体脑内的模拟器——在真实行动之前，先在表示空间里预演未来。H-JEPA 把这种预演分层展开：从毫秒级的像素细节，到分钟级的行为意图，越高的层看得越远。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+  <section>
+    <h2><span class="num">0</span> 快速回顾：从像素困境到 I-JEPA</h2>
+    <p>前三课我们走完了一条完整的逻辑链。第 1 课从"像素级预测的困境"讲起：把遮住的像素补回来（MAE 式的生成式路线）有三宗罪——浪费容量在无关细节上、被多模态未来的"平均"困住、像素对了不等于语义对了。结论是：不要预测你无法预测的东西，应该在<em>抽象的表示空间</em>里预测。</p>
+    <p>第 2 课拆解了 JEPA 的核心机制：两个编码器（context encoder 与 EMA 目标编码器）把输入和目标都映射到联合嵌入空间，预测器在表示空间里预测"被遮挡部分的表示"，配合 EMA 更新等防崩塌机制，让模型学到抽象而可预测的表示。第 3 课看到 I-JEPA 把这套机制落实到图像上：遮住若干图像块，让模型从可见块预测被遮块的表示，在 ImageNet 等基准上验证了"表示级预测"确实能学到强视觉特征，还顺手产出了 Hiera 这样的骨干网络。</p>
+    <p>但到 I-JEPA 为止，我们处理的始终是<em>静态的单张图像</em>——没有时间、没有动作、没有目标。要让机器真正"聪明"起来，还需要回答四个问题：智能体内部那个能推演未来的<em>世界模型</em>到底怎么定义？整个认知系统怎么分工？单层表示为什么不够、为什么要分层（H-JEPA）？有了世界模型之后，行动该怎么选？本课把 JEPA 放回 LeCun 的完整蓝图里，一并回答这四个问题。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> 世界模型的正式定义：脑内的模拟器</h2>
+    <p>先给出定义。<strong>世界模型（world model）</strong>是智能体内部的一个"模拟器"（也常叫前向模型，forward model）：<em>给定当前状态的表示和一个候选动作序列，预测未来一系列状态的表示</em>。用伪代码写出来就是一行：</p>
+    <div class="code-block"># 世界模型的一次调用
+s_t = perception(观测)                       # 当前状态的表示
+future = world_model(s_t, [a_t, a_t+1, ..., a_t+k])   # 输入：状态 + 动作序列
+# future = [ŝ_t+1, ŝ_t+2, ..., ŝ_t+k]       # 输出：未来状态的表示序列</div>
+    <p>注意两个关键词。第一是"<em>给定动作序列</em>"——世界模型不是笼统地"猜未来"，而是回答一个条件问题："如果我做这一串动作，会发生什么？"这正是它能用来做决策的原因：不同的动作序列喂进去，就能比较不同行动的后果。第二是"<em>状态的表示</em>"——按 JEPA 的哲学，预测发生在表示空间，而不是像素空间。世界模型不需要知道下一帧每个像素的颜色，它只需要知道下一刻的*状态*如何变化。</p>
+    <p>世界模型的<em>作用</em>可以用一句话概括：让智能体在"脑内预演"行动的后果，<strong>无需真实试错</strong>。真实世界的试错是有代价的——机器人抓翻杯子要收拾残局，开车变道失误就是事故，下棋走错一步可能葬送整盘。而脑内预演是免费的：同一套世界模型可以在几毫秒内推演成百上千条候选轨迹，把"会出事"的选项在想象阶段就淘汰掉。</p>
+    <div class="story-card">
+      <div class="story-label">三个日常例子</div>
+      <p><strong>下棋推演：</strong>棋手不落子就能在脑中推演"我走这步、他应那步、我再……"的多步棋局变化。棋盘规则就是这个世界模型的动态规律，推演到哪一步局面占优，就走哪一步。</p>
+      <p><strong>机械臂规划：</strong>机械臂在真的执行"抓起杯子—抬高—移到托盘—放下"之前，先在脑内模拟这条动作序列，预测每个时刻臂与杯的相对状态，确认全程不会碰翻旁边的瓶子。</p>
+      <p><strong>开车预判：</strong>司机踩下油门前，脑内已经预演过"这个速度变道，两秒后和后车的距离会是多少"。这种预判靠的不是像素级的想象，而是对"车流如何流动"的抽象模拟。</p>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">关键直觉</div>
+      <p>世界模型预测的是"<strong>会发生什么</strong>"（状态如何随动作演化），而不是"世界看起来什么样"（像素长什么样）。当它的预测发生在 JEPA 学到的表示空间里时，不可预测的细节（树叶纹理、光照噪声）早已被编码器抽象掉，预演因此既快又稳——这就是"JEPA + 世界模型"组合的威力所在。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> LeCun 的模块化认知架构：一张完整的蓝图</h2>
+    <p>世界模型不是孤立存在的。2022 年，Yann LeCun 发表立场论文《A Path Towards Autonomous Machine Intelligence》，给出了一套完整的<em>模块化认知架构</em>——它回答的不是"某个网络怎么训练"，而是"一台自主机器的脑子里应该有哪些部件、怎么协作"。这套架构包含六个核心模块：</p>
+    <div class="method-cards">
+      <div class="method-card">
+        <h4>配置器 Configurator</h4>
+        <p>总调度。根据当前任务目标配置其他所有模块：感知该关注什么、成本模块该在乎什么、推理该想多深。同一个人，"赶火车"和"散步"时配置完全不同。</p>
+      </div>
+      <div class="method-card">
+        <h4>感知 Perception</h4>
+        <p>把观测（图像、声音、触觉）编码成世界状态的表示，并对被遮挡、未观测的部分做出估计——"门后面大概是墙"。</p>
+      </div>
+      <div class="method-card">
+        <h4>世界模型 World Model</h4>
+        <p>核心引擎。给定状态表示与候选动作序列，预测未来状态的表示——也就是上一节定义的"脑内模拟器"。</p>
+      </div>
+      <div class="method-card">
+        <h4>成本 Cost</h4>
+        <p>评判"什么是好的"。分两部分：<em>内在成本</em>（写死的基本驱动力：安全、能量、舒适）+ <em>可训练的任务成本</em>（"把车开到目的地"）。给每个想象中的未来打分。</p>
+      </div>
+      <div class="method-card">
+        <h4>行动者 Actor</h4>
+        <p>产生并优化动作序列，目标是让世界模型预测出的未来"成本尽可能低"。它既可以快速直觉地输出动作，也可以深度参与规划。</p>
+      </div>
+      <div class="method-card">
+        <h4>短期记忆 Short-term Memory</h4>
+        <p>存放近期的状态序列与对应成本，让预测和评估能沿着时间轴展开——"刚才发生了什么、代价如何"都在这里。</p>
+      </div>
+    </div>
+    <p>这些模块的协作方式有两种：<strong>Mode-1（快速直觉反应）</strong>和 <strong>Mode-2（慢速深思规划）</strong>。Mode-1 是反射式的：感知到状态，行动者直接输出动作，一次前向计算就完成，不运行世界模型——就像骑车时身体自动维持平衡。Mode-2 是慎思式的：行动者先提出候选动作序列，世界模型把每条序列的未来*想象*出来，成本模块给每条想象中的未来打分，行动者再据此优化出最优序列，只执行第一步，然后重新循环——就像出发前对着地图规划路线。</p>
+    <p>这个区分和认知心理学中 Kahneman 的<strong>System 1 / System 2</strong>几乎一一对应：System 1 快速、自动、不费力（Mode-1），System 2 缓慢、费力、有意识地推理（Mode-2）。LeCun 还设想两者可以互相转化：Mode-2 花时间规划出的好策略，可以蒸馏、缓存进 Mode-1 的快速反应模块里——练熟了的"深思"就变成了"直觉"。这和人类学技能的过程如出一辙：新手开车全靠 System 2 想每一步，老司机的变道超车是 System 1 的肌肉记忆。</p>
+    <table class="compare-table">
+      <tr><th>对比维度</th><th>Mode-1 快速直觉</th><th>Mode-2 慢速深思</th></tr>
+      <tr><td>运作方式</td><td>感知状态 → 行动者直接输出动作</td><td>提议动作序列 → 世界模型预演 → 成本打分 → 优化</td></tr>
+      <tr><td>是否运行世界模型</td><td>否，一次前向计算</td><td>是，多轮想象与迭代优化</td></tr>
+      <tr><td>速度与代价</td><td>快、几乎零开销</td><td>慢、计算开销大</td></tr>
+      <tr><td>心理学对应</td><td>Kahneman System 1</td><td>Kahneman System 2</td></tr>
+      <tr><td>适用场景</td><td>熟练、紧急、常规反应（骑车平衡、躲闪）</td><td>新问题、高风险、需要多步推理（路线规划、下棋）</td></tr>
+      <tr><td>相互关系</td><td colspan="2">Mode-2 的规划结果可以蒸馏/缓存成 Mode-1 的快速反应——"深思熟虑"训练成"直觉"</td></tr>
+    </table>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看这套架构的原始出处？→ <a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener">《A Path Towards Autonomous Machine Intelligence》</a>（OpenReview，LeCun 2022 立场论文，模块化架构、Mode-1/2 与分层 JEPA 的完整论述都在里面）</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> H-JEPA：分层预测，把时间尺度也分层</h2>
+    <p>现在进入本课的主角。<strong>H-JEPA（Hierarchical JEPA，分层 JEPA）</strong>要解决的是一个单层表示绕不开的矛盾：<em>细节与可预测的时长不可兼得</em>。刻画细节的低层表示（手臂每毫秒的位姿、衣褶的形状、像素的变化）适合短时间预测——动作之后 0.5 秒手臂在哪，可以估得很准；但想用它预测 10 秒后的细节，就必然失败，因为那些细节依赖无数不可预测的扰动（气流、他人的动作、光影）。反过来，抽象的高层表示（"这个人正在走向门口"）能稳定预测几分钟以后，但代价是丢掉了大量细节——它说不出手指的具体位置。</p>
+    <p>LeCun 在立场论文里用开车的例子说明这一点：给定未来几秒方向盘和踏板的动作序列，司机能*精确*预测车辆这几秒的轨迹；但几分钟后的具体轨迹无法预测，因为它取决于其他车、红绿灯、行人。然而在更高的抽象层上，司机依然能做*准确*的预测——忽略具体轨迹细节，"车大概会在可预期的时间内到达目的地"，地图上的大致路线甚至可以用一个离散变量表示多种备选路线。同一个人的头脑里，同时运行着不同抽象层、不同时间尺度的预测。</p>
+    <p>H-JEPA 的设计由此而来：<em>每一层都在自己的抽象水平上做 JEPA 式预测</em>。低层 JEPA 用细节丰富的表示做短时预测（毫秒—秒级）；层与层之间用<em>时间池化</em>（temporal pooling）衔接，把一段时间的低层状态压缩、粗粒度化成一个高层状态；高层 JEPA 在更抽象的表示上做更长跨度的预测（秒—分钟级）。<strong>越往上，预测的时间跨度越远、内容越抽象。</strong>预测的训练信号仍然是"在表示空间里预测被遮挡/未来部分的表示"——也就是 JEPA，只是纵向叠了多层。</p>
+    <div class="layer-stack">
+      <div class="layer-band">
+        <div class="layer-head"><span class="layer-name">高层 · 意图 / 目标</span><span class="layer-scale">时间尺度：秒 ~ 分钟级</span></div>
+        <p>刻画慢变的抽象概念：行为意图、任务进度、场景语义。例："这个人正在走向门口，准备开门离开"。预测跨度最远——十分钟后依然清晰。</p>
+        <span class="layer-time" style="width:90%"></span>
+        <span class="layer-time-label">可预测时间跨度：分钟级</span>
+      </div>
+      <div class="layer-band">
+        <div class="layer-head"><span class="layer-name">中层 · 物体 / 关系</span><span class="layer-scale">时间尺度：秒级</span></div>
+        <p>刻画物体的存在、位置与相互关系。例："人离门还有两米，门还关着，旁边有张桌子"。预测跨度以秒计——几秒后物体关系大体可估，更远就开始模糊。</p>
+        <span class="layer-time" style="width:55%"></span>
+        <span class="layer-time-label">可预测时间跨度：数秒 ~ 十数秒</span>
+      </div>
+      <div class="layer-band">
+        <div class="layer-head"><span class="layer-name">低层 · 细节 / 像素</span><span class="layer-scale">时间尺度：毫秒 ~ 秒级</span></div>
+        <p>刻画快速变化的细节：精确位姿、纹理、光影。例："右手抬高 3 厘米，衣褶呈现这个形状"。预测跨度最短——零点几秒后细节就散入不可预测的噪声。</p>
+        <span class="layer-time" style="width:25%"></span>
+        <span class="layer-time-label">可预测时间跨度：不到一秒</span>
+      </div>
+    </div>
+    <p>分层带来的直接好处是<strong>任务分解</strong>。LeCun 指出：多层的世界状态表示让复杂任务可以逐层分解为越来越细的子任务。以"通勤上班"为例——最高层是"去公司"；它分解为"开车去火车站、坐火车"；"开车去火车站"分解为"走出门、启动车、驾驶"；"走出门"再分解为"站起来、走到门口、开门"……一路细化到毫秒级的肌肉控制，而最底层的动作只在感知到当下环境条件（障碍物、红绿灯、移动物体）时才实例化。高层负责"方向对不对"，低层负责"这一步怎么走"——这正是人类处理长时程任务的方式。</p>
+    <table class="compare-table">
+      <tr><th>抽象层</th><th>表示内容</th><th>时间尺度</th><th>可预测跨度</th><th>例子</th></tr>
+      <tr><td>高层</td><td>意图、目标、任务进度</td><td>秒 ~ 分钟</td><td>分钟级仍清晰</td><td>"这个人正在走向门口"</td></tr>
+      <tr><td>中层</td><td>物体、关系、场景布局</td><td>秒级</td><td>数秒 ~ 十数秒</td><td>"人接近了门，门还关着"</td></tr>
+      <tr><td>低层</td><td>像素、纹理、精确位姿</td><td>毫秒 ~ 秒</td><td>不到一秒</td><td>"衣褶形状、手的精确位置"</td></tr>
+    </table>
+    <p>值得一提的是，"H-JEPA"在这门课里既指 LeCun 蓝图中<em>分层 JEPA 世界模型</em>这一构想，也有近期工作直接以此为名：2026 年的论文《H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning》（作者包括 LeCun）训练了一整套动作条件的 JEPA 层级，每一层在自己的表示空间里预测更远的未来，规划自顶向下进行——顶层优化"朝目标前进"，每层的预测作为下层的子目标。在模拟的 Visual AntMaze 任务上，三层层级把成功率从 18% 提升到 73%，且规划开销更低。蓝图正在变成可运行的系统。</p>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想读分层世界模型的最新实现？→ <a href="https://arxiv.org/abs/2610.06805" target="_blank" rel="noopener">《H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning》</a>（arXiv，含 LeCun，把"每层预测更远、自顶向下规划"做成了端到端可训练的系统）</span>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">本课核心</div>
+      <p>H-JEPA 是"世界模型"愿景的完整形态：<strong>不是一个模型预测一个未来，而是一组不同抽象层的模型，各自主管自己那个时间尺度上的未来</strong>。细节层负责眼前的精确，抽象层负责长远的方向——这正是"世界模型"从单点技巧升级为智能路线图的关键一步。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> 规划与成本模块：预演之后，如何选行动</h2>
+    <p>有了世界模型，"选行动"就变成了一个<em>在想象中比较</em>的问题。完整的 Mode-2 规划循环是这样的：感知模块给出当前状态；行动者提出候选动作序列；世界模型把每条序列对应的<em>未来状态轨迹</em>推演出来；成本模块给每条想象中的轨迹打分（内在成本 + 任务成本之和）；行动者通过优化找到总代价最小的动作序列，<strong>只执行第一步</strong>，然后基于新的观测重新走一遍整个循环。这种"执行一步、重新规划"的策略叫<em>模型预测控制（MPC, Model Predictive Control）</em>——它对模型误差和外界扰动天然鲁棒，因为每一步都会根据真实结果纠偏。</p>
+    <p>怎么在连续的动作空间里高效地找到低代价序列？一个常用的思路是 <strong>CEM（Cross-Entropy Method，交叉熵方法）</strong>：随机采样一大批候选动作序列，用世界模型+成本给它们打分，取分数最好的一小撮（"精英样本"）拟合出一个新的动作分布，再从这个分布里采样下一批——如此迭代几轮，分布逐渐收敛到低代价的动作序列上。V-JEPA 2-AC 的机器人规划用的正是"CEM + 目标表示距离"这一组合：在表示空间里推演候选动作序列的未来，以"预测出的未来表示和目标表示之间的距离"作为代价来优化。</p>
+    <div class="code-block"># Mode-2 规划循环（MPC + CEM 思路的伪代码）
+while 任务未完成:
+    s = perception(观测)                        # 估计当前状态
+    for iteration in range(K):                  # CEM 迭代
+        seqs = 采样 N 条候选动作序列              # 从当前动作分布里抽样
+        costs = [cost(world_model(s, seq))       # 世界模型推演 + 成本打分
+                 for seq in seqs]
+        elites = 取代价最小的前 M 条序列
+        动作分布 = fit(精英样本)                  # 用精英样本更新分布
+    执行最优序列的第一个动作 a_t
+    # 然后基于新的真实观测，重新规划（receding horizon）</div>
+    <p>这套流程里藏着 LeCun 架构中一个非常工程化、也非常聪明的设计：<strong>"预测"与"评估"的分离</strong>。世界模型只负责回答"<em>会发生什么</em>"——它是对世界动态的事实描述，不含任何偏好；成本模块只负责回答"<em>什么是好的</em>"——它是价值观，不含任何物理规律。两者各司其职，好处是显而易见的：换一个任务（从"开到公司"变成"去机场"），只需要改写任务成本，<em>世界模型一个字都不用重训</em>；同一个世界模型可以同时服务导航、避障、节能等多个目标，由配置器按需调制成本权重；而且"物理规律"和"偏好"混在一个模型里时容易互相干扰——预测明天天气的模型不应该因为你讨厌下雨而预测出晴天。</p>
+    <div class="insight-box">
+      <div class="insight-label">关键直觉</div>
+      <p>世界模型回答"<strong>会发生什么</strong>"，成本模块回答"<strong>什么是好的</strong>"。前者是科学，后者是价值观。把预测与评估分开，智能体才能做到：同一套物理直觉，面对不同任务时做出不同的取舍——这恰恰是通用智能的基本要求。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> 交互演示：三个抽象层，三种可预测的时间跨度</h2>
+    <p>抽象层与时间尺度的关系，最好亲眼看一遍。下面的演示画了一个简单场景：<em>一个人正走向门口，准备开门离开</em>。三个横条分别对应低层（像素细节）、中层（物体）、高层（意图）三个抽象层。点击"预测 0.5 秒后 / 2 秒后 / 10 秒后"，观察每一层在对应时间跨度上还剩下多少"可预测的东西"。</p>
+    <div class="demo-box">
+      <div class="demo-title">交互演示 · 分层预测：抽象层越高，看得越远</div>
+      <p style="font-size:14px;color:var(--text-dim);margin-bottom:4px;">场景：一个人正在走向门口。三个抽象层各自预测同一段未来——注意每层的"预测精度"随时间跨度如何衰减：</p>
+      <canvas id="hier-canvas" width="760" height="420" style="width:100%;height:auto;border-radius:10px;background:var(--surface2);margin-top:10px;"></canvas>
+      <div class="demo-controls">
+        <button class="demo-btn primary" data-h="now">现在（当前观测）</button>
+        <button class="demo-btn" data-h="0.5">预测 0.5 秒后</button>
+        <button class="demo-btn" data-h="2">预测 2 秒后</button>
+        <button class="demo-btn" data-h="10">预测 10 秒后</button>
+      </div>
+      <div class="demo-caption" id="hier-caption">当前观测：三层都清晰——像素有细节、物体位置精确、意图明确。点击右侧按钮，看不同时间跨度上各层的预测会变成什么样。</div>
+    </div>
+    <p>把三个时间跨度连起来看，会发现三个现象。第一，<strong>低层衰减最快</strong>：0.5 秒后手臂和衣褶还能较准地预测，2 秒后已经模糊，10 秒后像素层的预测彻底沦为噪声——衣服的具体褶皱、光线的细微变化根本不可预测，这一层的"长时预测"在原理上就不存在。第二，<strong>中层衰减居中</strong>：物体层在 10 秒后说不出人的精确位置，但仍能给出"有人在门附近"这样的粗描述——物体的存在与去向比细节稳定得多。第三，<strong>高层几乎不衰减</strong>："走向门口、开门离开"这个意图在 10 秒后依然清晰，甚至在分钟尺度上依然成立。</p>
+    <p>这正是 H-JEPA 的设计依据：<em>抽象层越高，可预测的时间跨度越远</em>。既然不同层的"可预测窗口"不同，就让每一层在自己的窗口里做 JEPA 预测，高层吸收低层经时间池化后的输出、把预测跨度不断向远处延伸。到了规划环节（第 4 节），高层负责"要不要继续朝门口走"这种长远决策，低层负责"这一步脚落在哪"这种即时执行——各得其所。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 本课小结与下集预告</h2>
+    <p>这节课把 JEPA 从一个训练技巧升级成了一张智能路线图。回顾整条逻辑链：<em>世界模型</em>是智能体内部的模拟器——给定当前状态与动作序列，预测未来状态的表示，让智能体在脑内免费预演行动后果；LeCun 的<em>模块化认知架构</em>把智能拆成配置器、感知、世界模型、成本、行动者、短期记忆六个模块，并以 Mode-1（快速直觉）/ Mode-2（慢速深思）两种方式运转，恰好对应 Kahneman 的 System 1/System 2；单层表示无法兼得"细节"与"预测时长"，于是 <em>H-JEPA</em> 把预测分层——低层管毫秒级细节、高层管分钟级意图，每层在自己的抽象水平上做 JEPA 预测，越往上跨度越远；最后，有了世界模型之后用<em>规划</em>选行动——在表示空间里推演多条轨迹、由成本模块打分、以 MPC/CEM 找到低代价序列，"预测"与"评估"各司其职。</p>
+    <div class="insight-box">
+      <div class="insight-label">一句话带走</div>
+      <p>LeCun 的路线图是：<strong>用 JEPA 学出可预测的抽象表示，把预测分层组成世界模型，用世界模型在脑内预演、由成本模块裁决，最终让机器像人一样"三思而后行"</strong>。蓝图已经画好——下一课看它怎么走向真实世界。</p>
+    </div>
+    <p><strong>下集预告：</strong>第 5 课进入 <em>V-JEPA 与 V-JEPA 2</em>——JEPA 思想走向视频与机器人。从图像块的掩码预测到视频的时空掩码预测，再到动作条件世界模型 V-JEPA 2-AC：用不到 62 小时的机器人数据，就让机械臂在没见过的实验室里靠"脑内预演"完成抓取与搬运。世界模型不再只是蓝图，而是真会干活的系统。</p>
+  </section>
+
+  <section class="further-reading">
+    <h2><span class="num">✦</span> 延伸阅读</h2>
+    <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+    <div class="reading-list">
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener">A Path Towards Autonomous Machine Intelligence</a></div>
+        <div class="reading-meta">OpenReview · Yann LeCun 立场论文（2022）</div>
+        <div class="reading-desc">本课内容的主要依据：模块化认知架构（第 3-4 节）、Mode-1/Mode-2、多层多尺度 JEPA 世界模型（图 15）与分层规划（图 16、"通勤上班"任务分解例子）都出自这篇。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2610.06805" target="_blank" rel="noopener">H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning</a></div>
+        <div class="reading-meta">arXiv · Zhang, Terver, Rabbat, LeCun, Balestriero（2026）</div>
+        <div class="reading-desc">把"分层 JEPA 世界模型 + 自顶向下规划"做成了端到端可训练的系统，Visual AntMaze 成功率 18%→73%，是理解分层预测如何落地的最新论文。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener">V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning</a></div>
+        <div class="reading-meta">arXiv · Meta AI（2025）</div>
+        <div class="reading-desc">动作条件世界模型 V-JEPA 2-AC 的完整论文：CEM 规划、目标表示距离打分、机械臂零样本部署——第 4 节"规划与成本"的工程实现原型，也是第 5 课的主角。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2507.00028" target="_blank" rel="noopener">HiT-JEPA: A Hierarchical Self-supervised Trajectory Embedding Framework</a></div>
+        <div class="reading-meta">arXiv · 论文（2025）</div>
+        <div class="reading-desc">"分层 JEPA"思想在轨迹数据上的应用：三层层级分别捕捉点级细节、中间模式与高层抽象，可作为理解"多尺度 JEPA 表示"的旁证。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://www.datacamp.com/blog/jepa-architecture-explained" target="_blank" rel="noopener">JEPA Architecture Explained: How LeCun's World Model Works</a></div>
+        <div class="reading-meta">DataCamp · 科普文章</div>
+        <div class="reading-desc">用浅显语言串讲 JEPA 家族（I-JEPA、V-JEPA、V-JEPA 2-AC）与世界模型的关系，适合读论文前建立整体印象。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">✦</span> 测验</h2>
+
+    <div class="quiz" id="quiz1">
+      <div class="quiz-q">1. 按照 LeCun 的定义，"世界模型"是什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 一个把当前像素直接翻译成下一帧像素的生成器</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">B. 智能体内部的模拟器：给定当前状态的表示和一个动作序列，预测未来状态的表示</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">C. 一个存储全部历史经验、按相似度检索的数据库</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 一个给动作好坏打分的奖励函数</button>
+      <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！世界模型是"前向模型/模拟器"：输入当前状态 + 候选动作序列，输出未来状态的预测。注意它预测的是状态的<em>表示</em>（JEPA 式），不是像素；给动作打分的是成本模块，不是世界模型。</div>
+      <div class="quiz-feedback no" id="quiz1-wrong">❌ 再想想。三个易混点：生成器重建的是像素（世界模型不负责）；数据库只检索不推演；奖励函数/成本模块管"什么是好的"（世界模型只管"会发生什么"）。世界模型的核心是<strong>条件预测</strong>——"如果做这串动作，会到达什么状态"。</div>
+    </div>
+
+    <div class="quiz" id="quiz2">
+      <div class="quiz-q">2. Mode-1 / Mode-2 与 Kahneman 的 System 1 / System 2 的对应关系，下列说法正确的是？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. Mode-1 对应 System 2，因为它更精确可靠</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">B. Mode-1 对应 System 1：快速、自动、不运行世界模型；Mode-2 对应 System 2：慢速、深思、用世界模型预演并按成本优化</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">C. 两者都对应 System 1，因为神经网络前向计算都是快速的</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. Mode-2 对应 System 1，因为规划是在无意识中完成的</button>
+      <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！Mode-1 是反射式的一次前向（骑车平衡），Mode-2 是"提议动作 → 世界模型预演 → 成本打分 → 优化"的循环（规划路线）。而且 Mode-2 的规划结果可以蒸馏成 Mode-1 的快速反应——"深思"练熟了就变成"直觉"。</div>
+      <div class="quiz-feedback no" id="quiz2-wrong">❌ 再想想。区分的关键在于<strong>是否运行世界模型做多步推演</strong>：不推演、直接映射动作的是 Mode-1（System 1 式的快思考）；用世界模型想象后果并按成本优化的是 Mode-2（System 2 式的慢思考）。</div>
+    </div>
+
+    <div class="quiz" id="quiz3">
+      <div class="quiz-q">3. H-JEPA 中，为什么越高的抽象层能预测越久以后的未来？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 因为高层网络的参数量更大、算力更多</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">B. 因为高层表示抽象掉了快速变化、不可预测的细节，只保留慢变的、与任务相关的状态（如意图）</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">C. 因为高层用的损失函数不是 MSE</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 因为高层直接对像素做长序列预测</button>
+      <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！可预测性来自抽象：细节（衣褶、光影、精确位姿）本来就不可长时预测，被高层编码器过滤掉之后，剩下的慢变状态（"正在走向门口"）在分钟尺度上依然稳定可预测。每层在自己的抽象水平上做 JEPA 预测，越往上跨度越远。</div>
+      <div class="quiz-feedback no" id="quiz3-wrong">❌ 再想想。与参数量和损失函数无关，更不是直接预测像素——恰恰相反，高层正是<strong>不预测</strong>那些不可预测的细节。把快变的、随机的部分丢掉，留下慢变的、有规律的部分，长时预测才成立。</div>
+    </div>
+
+    <div class="quiz" id="quiz4">
+      <div class="quiz-q">4. LeCun 架构中"预测"与"评估"分离指的是什么？这样设计的好处是什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 训练和推理用不同的模块，好处是节省显存</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 感知和行动由两个网络负责，好处是模块化清晰</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">C. 世界模型只负责预测"会发生什么"（未来状态的表示），成本模块只负责判断"什么是好的"；好处是换任务只需更换成本，世界模型无需重训，一套物理直觉服务多个目标</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. Mode-1 负责预测，Mode-2 负责评估，好处是速度更快</button>
+      <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！世界模型是"事实描述"（不含偏好），成本模块是"价值观"（不含物理规律）。分开之后：改任务（改目标/偏好）只动成本模块；同一个世界模型可被配置器调制出避障、节能、赶时间等多种行为。</div>
+      <div class="quiz-feedback no" id="quiz4-wrong">❌ 再想想。"预测 vs 评估"说的是<strong>世界模型 vs 成本模块</strong>的分工：前者回答"会发生什么"，后者回答"什么是好的"。如果把偏好混进预测模型（比如因为讨厌下雨就预测晴天），预测就不再客观，规划也就失去了依据。</div>
+    </div>
+  </section>
+
+  <section id="code-exercise">
+    <h2><span class="num">✦</span> 思考练习</h2>
+
+    <div class="exercise-card">
+      <h3>练习 1：为"机械臂整理桌面"设计分层预测方案</h3>
+      <div class="exercise-scenario">
+        <p>假设你要为一台桌面机械臂设计 H-JEPA 式的分层世界模型，任务是"把桌上的杂物整理进收纳盒"。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>请设计三层抽象（参考"细节/物体/意图"的划分）：每层的表示分别刻画什么？每层的时间尺度和预测跨度是多少？每层的 JEPA 训练目标（预测什么、从什么预测）怎么定？层与层之间用什么方式衔接（时间池化具体压缩什么）？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">从"任务分解"倒推：顶层意图（"杂物进盒"→ 进度 30%）、中层物体（"杯子在机械臂左前方，盒子在右侧"）、底层细节（夹爪开合角度、关节角、接触力）。顶层预测跨度可以到分钟级（整理进度），中层秒级（物体关系变化），底层百毫秒级（执行细节）。衔接处想清楚：一段时间的底层状态序列如何池化成一个中层状态（比如"夹爪从 A 移到 B 并松开"这 2 秒压缩成"杯子已入盒"）。训练目标仍然是 JEPA 式：遮住/未来片段的表示预测，而不是重建像素。</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 2：给"自动驾驶变道"设计成本模块</h3>
+      <div class="exercise-scenario">
+        <p>假设你有一个很准的自动驾驶世界模型：给定当前车流状态和候选的变道动作序列，它能预测未来 10 秒各车的位置表示。现在要设计成本模块来挑选动作序列。</p>
+      </div>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>(1) 写出这个场景下"内在成本"（基本驱动力）和"任务成本"各应包含哪些项；(2) 如果只用"到达时间最短"做任务成本，会出什么事故？(3) 结合"预测与评估分离"，说明为什么这个世界模型可以同时服务"激进通勤模式"和"带娃安全模式"两种驾驶风格，而不必重训。</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">内在成本是写死的、与任务无关的：碰撞风险、急加速度（舒适）、偏离车道、遵守交规等；任务成本是可训练/可配置的：接近目标车道、保持车速、省油。只用"到达时间最短"会让模型学会贴车变道、连续加塞——因为碰撞的痛没被计入。两种驾驶风格的差异只体现在成本权重（安全项权重、舒适项权重）上，世界模型描述的物理规律（车怎么动）对谁都一样——这正是分离的好处。</div>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <h3>练习 3：给熟悉系统划分 Mode-1 / Mode-2</h3>
+      <div class="exercise-question">
+        <p><strong>问题：</strong>选一个你熟悉的系统（游戏 AI、语音助手、推荐系统、导航 App……），列出它的 5 个以上具体决策点，逐一标注应该走 Mode-1（快速直觉）还是 Mode-2（慢速深思规划），并说明理由。最后回答：如果要用 Mode-2 的规划结果去训练/蒸馏 Mode-1 的快速反应，在你的系统里具体怎么实现？</p>
+      </div>
+      <div class="exercise-hints">
+        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
+        <div class="hint-content">判断标准是两条：<strong>是否需要多步推演</strong>（需要 → Mode-2）和<strong>反应时间预算</strong>（毫秒级 → Mode-1）。以游戏 AI 为例：躲避飞来的子弹走 Mode-1（条件反射），选择进攻路线走 Mode-2（推演对手应对）；平时把"用世界模型搜出来的好走法"存成定式/策略网络，下次遇到相似局面直接查表输出——这就是"规划结果蒸馏成直觉"。想想你选的系统里，哪些决策慢半拍就没意义？哪些决策错了代价高昂、值得多想一会儿？</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lesson-nav">
+    <a href="../03-i-jepa/lesson.html">← 上一课：I-JEPA</a>
+    <a href="../05-v-jepa/lesson.html">下一课：V-JEPA 与 V-JEPA 2 →</a>
+  </div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+// 分层预测演示：不同抽象层的可预测时间跨度
+(function() {
+  const canvas = document.getElementById('hier-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const ROWS = [
+    { top: 10,  bottom: 136, name: '低层 · 像素细节', sub: '毫秒 ~ 秒级' },
+    { top: 150, bottom: 276, name: '中层 · 物体',     sub: '秒级' },
+    { top: 290, bottom: 410, name: '高层 · 意图',     sub: '秒 ~ 分钟级' }
+  ];
+
+  const HORIZONS = {
+    'now': {
+      px: 235, u: 0,
+      badges: ['观测', '观测', '观测'],
+      caption: '当前观测：三层都清晰——像素有细节、物体位置精确、意图明确。点击上方按钮，看不同时间跨度上各层的预测会变成什么样。'
+    },
+    '0.5': {
+      px: 255, u: 0.15,
+      badges: ['高', '高', '高'],
+      caption: '0.5 秒后：低层还能较准地预测（手臂的微小移动、衣褶的变化尚可跟踪）；物体层位置基本确定；意图层毫无悬念。三个层都还"看"得清未来。'
+    },
+    '2': {
+      px: 350, u: 0.55,
+      badges: ['低', '中', '高'],
+      caption: '2 秒后：像素层已经模糊——衣褶、光影这类细节不可预测；物体层只能说"人大概在这个范围里"；意图层依然清晰。细节先"散"，语义还"在"。'
+    },
+    '10': {
+      px: 505, u: 1,
+      badges: ['无', '低', '高'],
+      caption: '10 秒后：像素层完全不可预测（画面沦为噪声）；物体层只剩"有人在门附近"这样的粗描述；但意图层"走向门口、开门离开"依然明确。抽象层越高，可预测的时间跨度越远。'
+    }
+  };
+
+  let current = 'now';
+
+  function seeded(seed) {
+    let s = seed;
+    return function() { s = (s * 48271) % 2147483647; return s / 2147483647; };
+  }
+
+  function badgeColor(t) {
+    return t === '高' || t === '观测' ? '#4ade80' : t === '中' ? '#fbbf24' : '#f87171';
+  }
+
+  function drawRowFrame(row) {
+    ctx.fillStyle = '#1a1d27';
+    ctx.fillRect(12, row.top, W - 24, row.bottom - row.top);
+    ctx.strokeStyle = '#2e3347';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(12.5, row.top + 0.5, W - 25, row.bottom - row.top - 1);
+    // 左侧标签
+    ctx.fillStyle = '#f0abfc';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(row.name, 26, row.top + 30);
+    ctx.fillStyle = '#8b8fa8';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(row.sub, 26, row.top + 50);
+  }
+
+  function drawPersonDetailed(px, top, bottom, u) {
+    // 低层：像素细节场景（人 + 门 + 地面 + 噪声）
+    const floorY = bottom - 26;
+    ctx.save();
+    if (u > 0) ctx.filter = 'blur(' + (u * 3).toFixed(2) + 'px)';
+    // 门
+    ctx.fillStyle = '#3a4058';
+    ctx.fillRect(520, top + 24, 60, floorY - (top + 24));
+    ctx.fillStyle = '#4a5170';
+    ctx.fillRect(524, top + 28, 52, floorY - (top + 28));
+    ctx.fillStyle = '#8b8fa8';
+    ctx.beginPath(); ctx.arc(568, top + 62, 3, 0, Math.PI * 2); ctx.fill();
+    // 地面
+    ctx.strokeStyle = '#3a4058';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(160, floorY); ctx.lineTo(596, floorY); ctx.stroke();
+    // 人
+    const headY = top + 52;
+    ctx.fillStyle = '#6c8cff';
+    ctx.beginPath(); ctx.arc(px, headY, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(px - 9, headY + 11, 18, 34);
+    ctx.strokeStyle = '#6c8cff';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(px - 4, headY + 45); ctx.lineTo(px - 8, floorY);
+    ctx.moveTo(px + 4, headY + 45); ctx.lineTo(px + 10, floorY);
+    ctx.stroke();
+    ctx.restore();
+    // 噪声叠加：u 越大，细节越不可预测
+    if (u > 0) {
+      const rand = seeded(97 + Math.round(u * 1000));
+      const n = Math.floor(u * 190);
+      const palette = ['#5a6180', '#8b8fa8', '#f0abfc', '#6c8cff', '#141726', '#3a4058'];
+      for (let i = 0; i < n; i++) {
+        const x = 160 + rand() * 430;
+        const y = top + 12 + rand() * (bottom - top - 30);
+        const s = 5 + rand() * 14;
+        ctx.globalAlpha = 0.12 + rand() * 0.38;
+        ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+        ctx.fillRect(x, y, s, s);
+      }
+      ctx.globalAlpha = 1;
+      if (u >= 1) {
+        ctx.fillStyle = '#f87171';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('细节完全不可预测 →', 330, top + 26);
+      }
+    }
+  }
+
+  function drawObjectLayer(px, top, bottom, u) {
+    // 中层：物体框 + 不确定度
+    const floorY = bottom - 26;
+    // 门（固定，确定的）
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
+    ctx.strokeRect(520, top + 24, 60, floorY - (top + 24));
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('门（关着）', 524, top + 18);
+    // 人（框随不确定度扩大）
+    const w = 70 + u * 150, h = 92 + u * 36;
+    const cx = px, cy = (top + 22 + floorY) / 2;
+    ctx.strokeStyle = '#6c8cff';
+    ctx.setLineDash([7, 5]);
+    ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#6c8cff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('人', cx - 6, cy + 5);
+    if (u > 0.4) {
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('?', cx - 4, cy - h / 2 - 10);
+    }
+    ctx.fillStyle = '#8b8fa8';
+    ctx.font = '12px sans-serif';
+    const un = u < 0.3 ? '不确定度：小' : u < 0.7 ? '不确定度：中' : '不确定度：大（只剩"有人在门附近"）';
+    ctx.fillText(un, 170, bottom - 10);
+  }
+
+  function drawIntentLayer(top, bottom) {
+    // 高层：意图（不随时间衰减）
+    const midY = (top + bottom) / 2;
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(200, midY + 22);
+    ctx.lineTo(540, midY + 22);
+    ctx.stroke();
+    // 箭头
+    ctx.beginPath();
+    ctx.moveTo(540, midY + 22);
+    ctx.lineTo(528, midY + 15);
+    ctx.lineTo(528, midY + 29);
+    ctx.closePath();
+    ctx.fillStyle = '#4ade80';
+    ctx.fill();
+    // 门图标
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(552, midY - 2, 26, 42);
+    // 文字
+    ctx.fillStyle = '#e4e6f0';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillText('意图：走向门口 → 开门离开', 232, midY - 10);
+    ctx.fillStyle = '#8b8fa8';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('分钟级依然清晰：不随时间衰减', 300, midY + 52);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const h = HORIZONS[current];
+
+    ROWS.forEach(function(row, i) {
+      drawRowFrame(row);
+      if (i === 0) drawPersonDetailed(h.px, row.top, row.bottom, h.u);
+      if (i === 1) drawObjectLayer(h.px, row.top, row.bottom, h.u);
+      if (i === 2) drawIntentLayer(row.top, row.bottom);
+      // 右侧预测精度徽章
+      const badge = h.badges[i];
+      ctx.fillStyle = badgeColor(badge);
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('预测精度', 620, row.top + 34);
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(badge, 620, row.top + 66);
+    });
+  }
+
+  const btns = document.querySelectorAll('.demo-btn[data-h]');
+  btns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      current = btn.dataset.h;
+      btns.forEach(function(b) { b.classList.remove('primary'); });
+      btn.classList.add('primary');
+      draw();
+      document.getElementById('hier-caption').textContent = HORIZONS[current].caption;
+    });
+  });
+
+  draw();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第 4 课：H-JEPA 与分层世界模型——LeCun 的智能路线图';
+  var COURSE_NAME  = 'JEPA 世界模型';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>
