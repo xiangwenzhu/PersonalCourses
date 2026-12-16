@@ -601,7 +601,7 @@ em { color: var(--accent); font-style: normal; font-weight: 600; }
 <div class="hero">
   <div class="lesson-tag">第 6 课 · 共 6 课</div>
   <h1>争议与未来：JEPA 对决生成式路线</h1>
-  <p class="subtitle">生成式路线押注"能演出来就是理解"，JEPA 把注押在"抽象空间里的预测"上——两条路线各自押注什么、手里的筹码是什么、这场赌局的裁判是谁？最后一课，公平地摆一摆双方的论据。</p>
+  <p class="subtitle">生成式路线押注"把数据分布学到极致，智能自己长出来"，JEPA 路线押注"在抽象空间预测，理解才算发生"——两条路线各自押注什么、各自输不起的又是什么。</p>
 </div>
 
 <div class="settings-bar">
@@ -615,230 +615,251 @@ em { color: var(--accent); font-style: normal; font-weight: 600; }
 
   <section>
     <h2><span class="num">0</span> 快速回顾：六课走过的主线</h2>
-    <p>这是本课程的最后一课。前五课我们沿着"提出问题 → 给出机制 → 落地验证"的顺序，把 JEPA 从头到尾走了一遍。先把这条主线重新串起来：</p>
+    <p>欢迎来到最后一课。前五课我们从一个看似简单的问题出发——"能不能把遮住的像素补回来就算学会视觉？"——一路走到真实的机器人闭环。先把这条主线串起来：</p>
     <div class="pipeline">
-      <div class="pipeline-step"><div class="step-title">第 1 课 · 像素预测的困境</div><div class="step-desc">像素级预测浪费容量、被多模态未来逼出"模糊平均"、与语义脱钩——三宗罪</div></div>
-      <div class="pipeline-step"><div class="step-title">第 2 课 · 联合嵌入</div><div class="step-desc">双编码器 + 预测器，在表示空间预测；EMA 目标编码器与防崩塌机制</div></div>
-      <div class="pipeline-step"><div class="step-title">第 3 课 · I-JEPA</div><div class="step-desc">图像上的实例：掩码块、context encoder、predictor、Hiera 骨干</div></div>
-      <div class="pipeline-step"><div class="step-title">第 4 课 · H-JEPA 世界模型</div><div class="step-desc">分层预测、时间抽象、成本模块与规划——LeCun 的智能路线图</div></div>
-      <div class="pipeline-step"><div class="step-title">第 5 课 · V-JEPA 2 机器人闭环</div><div class="step-desc">海量视频预训练 + 动作条件预测器，真实机械臂上的"先想后做"</div></div>
+      <div class="pipeline-step"><div class="step-title">① 像素预测的困境</div><div class="step-desc">第 1 课：像素级预测的三宗罪——浪费容量、多模态未来被平均、像素对了≠语义对了</div></div>
+      <div class="pipeline-step"><div class="step-title">② 联合嵌入</div><div class="step-desc">第 2 课：把预测搬进表示空间——双编码器 + 预测器，EMA 目标编码器防崩塌</div></div>
+      <div class="pipeline-step"><div class="step-title">③ I-JEPA</div><div class="step-desc">第 3 课：图像里的表示预测——多块掩码、context encoder、Hiera 骨干</div></div>
+      <div class="pipeline-step"><div class="step-title">④ H-JEPA 世界模型</div><div class="step-desc">第 4 课：分层预测 + 时间抽象 + 成本模块，"脑内预演"式的规划</div></div>
+      <div class="pipeline-step"><div class="step-title">⑤ V-JEPA 2 闭环</div><div class="step-desc">第 5 课：百万小时视频预训练，动作条件模型驱动真实机械臂</div></div>
     </div>
-    <p>把这条线压缩成一句话：<strong>不要预测你无法预测的（像素细节），在抽象空间里预测你真正能预测的（世界的结构与动态），再用这个世界模型去规划行动</strong>。前五课都在回答"JEPA 是什么、怎么工作、走到了哪一步"。</p>
-    <p>这一课换一个位置：站到怀疑者和反对者的立场上。一个值得认真对待的批评，比十句赞美更有信息量。看完这节课你应该能回答三个问题：生成式路线与 JEPA 路线各自押注什么？这场争论现在进行到哪了？未来最可能的结局是什么？</p>
+    <p>这条链条背后有一个一以贯之的主张：<strong>不要在像素空间里预测，要在抽象的表示空间里预测</strong>。但请注意，这只是一个<em>押注</em>，不是一条公理。它是对"什么才是好的预测目标、什么才算理解"的一种立场鲜明的回答——而在这个问题上，AI 领域远未达成共识。</p>
+    <p>2024 至 2026 年间，另一条路线同样高歌猛进：LLM 靠"预测下一个 token"展现出越来越通用的能力，视频扩散模型（如 Sora）能生成以假乱真的动态世界。两条路线各自有坚实的证据、各自的批评者和各自说不清的地方。作为最后一课，我们把 JEPA 放回这场真实的辩论里检验：它对上生成式路线胜在哪里、弱在哪里，以及 LeCun 接下来把宝押在了什么地方。</p>
     <div class="insight-box">
-      <div class="insight-label">本课基调</div>
-      <p>本课会同时呈现两条路线的最强论据（steelman），不做任何一方的传声筒。截至今天，<strong>这场路线之争没有分出胜负</strong>——两边手里都有硬证据，也都有没解决的硬问题。判断力，比站队更重要。</p>
+      <div class="insight-label">本课的问题意识</div>
+      <p>技术路线之争很少有"一方全对"的结局。本课的目标不是让你站队，而是让你<strong>看清两条路线各自押注什么、各自的证据链强在哪一环、又在哪一环还悬着</strong>——这样当未来一两年出现新证据时，你能自己更新判断。</p>
     </div>
   </section>
 
   <section>
     <h2><span class="num">1</span> 两条路线的正面交锋</h2>
-    <p>争论的引爆点是 2024 年 2 月 OpenAI 发布的 Sora。OpenAI 在技术报告中直接把这类视频生成模型称为<em>世界模拟器（world simulators）</em>：一个能把文本变成连贯长视频的模型，难道不正是"理解了世界"的证明吗？LeCun 则多次公开反驳："生成像素并不等同于理解物理因果。"这不是两个人的意气之争，而是对"<strong>智能的核心能力是什么、应该用什么目标去训练它</strong>"的两种根本判断。</p>
-
-    <h3>1.1 生成派的论据：预测下一个 token 可能就够了</h3>
-    <p>生成式路线（Sora、视频扩散模型、LLM 的 token 预测都属于这一阵营）的核心论证，建立在大语言模型的成功之上。GPT 系列的训练目标简单到朴素——<em>预测下一个 token</em>——但当数据和模型规模跨过某个门槛后，涌现出了翻译、编程、推理等没人显式教过的能力。这个事实的冲击力怎么强调都不过分：<strong>一个足够简单、足够通用的预测目标，加上足够的规模，可以"白捡"复杂能力</strong>。</p>
-    <p>顺着这个逻辑推：既然"预测下一个 token"能在语言上涌现智能，那么"预测下一个像素块"（视频扩散、自回归图像模型）为什么不能在视觉上涌现对物理世界的理解？生成派手里的证据不只是推理：</p>
-    <div class="method-cards">
-      <div class="method-card">
-        <h4>规模化已被反复验证</h4>
-        <p>scaling law 在语言、图像、视频上一次次应验：更多的数据 + 更大的模型 + 更多的算力 = 更强的能力。生成式目标通用、可扩展，工程路径清晰。</p>
-      </div>
-      <div class="method-card">
-        <h4>能力已经肉眼可见</h4>
-        <p>Sora 能生成连贯逼真的长视频；DeepMind 的 Genie 3（2025 年 8 月）能从一句话生成可实时探索的交互世界。这些模型显然"学到了"大量物理规律与语义结构。</p>
-      </div>
-      <div class="method-card">
-        <h4>生成 ≈ 压缩 ≈ 理解</h4>
-        <p>能把世界"演"出来，说明模型内部必然编码了世界的结构——压缩视角下的经典论证：想把数据压到极致，就必须发现其中的规律。</p>
-      </div>
-    </div>
-
-    <h3>1.2 JEPA 派的论据：能演出来不等于理解</h3>
-    <p>LeCun 的反驳不是"生成式模型不好用"，而是"生成式目标从根本上瞄错了靶子"。核心论据有四条：</p>
-    <div class="pipeline">
-      <div class="pipeline-step"><div class="step-title">① 容量浪费</div><div class="step-desc">生成模型被迫刻画大量不可预测的细节（树叶纹理、光照噪声），容量花在"描红"而非"理解"上——第 1 课的三宗罪之一</div></div>
-      <div class="pipeline-step"><div class="step-title">② 样本效率差距</div><div class="step-desc">猫和婴儿靠少量观察就学会世界规律；LLM 需要数万亿 token。差距在于有没有<em>世界模型</em>——对世界结构的抽象</div></div>
-      <div class="pipeline-step"><div class="step-title">③ 逼真 ≠ 正确</div><div class="step-desc">Sora 类模型会生成违背物理的片段：物体凭空出现/消失、反重力、液体行为错误——"能演"与"理解因果"并不等价</div></div>
-      <div class="pipeline-step"><div class="step-title">④ 用途错配</div><div class="step-desc">做"先想后做"的智能体，需要的是能用于规划的内部推演，不是像素渲染器——V-JEPA 2 的路线正是在表示空间推演行动后果</div></div>
-    </div>
-    <div class="blockquote">
-      <p>生成式模型学习的是世界的"外观"，而世界模型需要的是世界运行的"规律"。让模型把容量花在像素细节上，就像要求一个学生把课本逐字抄一遍——抄写得再像，也不等于理解了内容。</p>
-      <p class="cite">—— 综合 LeCun 在多篇论文与公开访谈中的立场（转述，非原文引用）</p>
-    </div>
-    <p>值得注意的是第②条论据的分量。人类幼儿看几段视频就建立起"物体会掉落""遮挡后面的东西还在"这类预期，而当前的视频模型需要海量数据才能学到类似的规律。JEPA 派认为，差距的根源不是数据量，而是<em>学习目标</em>：如果目标逼模型记住一切细节，样本效率必然低下；如果目标只要求模型抓住可预测的结构，样本效率才有机会向生物靠拢。</p>
-
-    <h3>1.3 辩论卡：看对方怎么反驳</h3>
-    <p>公允的辩论需要给每条论据配上对手的反驳。点开下面的按钮，看看两边互相拆招的攻防：</p>
+    <p>先摆开双方的阵势。<strong>生成式路线</strong>的版图包括：LLM（GPT 系列、Llama 等，预测下一个 token）、图像生成模型（扩散模型、自回归图像模型）、视频生成模型（Sora 一类的视频扩散模型）。这条路线的战绩有目共睹——大语言模型写代码、做推理、通过各种考试；视频模型生成的片段已经能以假乱真。生成派由此形成一个有力的信念：<em>"预测下一个数据单元"就是通往通用智能的路</em>。背后的论证是"预测即压缩、压缩即智能"：想要准确预测海量数据的下一部分，模型就必须隐式地学到生成这些数据的世界规律；既然 LLM 在文本上验证了这条路，把同样的配方搬到图像、视频、世界交互上，没有理由不成立。</p>
+    <p><strong>JEPA 路线</strong>的反驳由 LeCun 旗帜鲜明地提出，可以归纳为三点。第一，<em>生成像素/token 浪费容量</em>：预测目标里塞满了不可预测的细节（纹理、噪声、措辞的偶然性），模型有限的容量被迫花在"描红"上，而不是理解上。第二，<em>文本是低带宽的世界描述</em>：语言是被人类高度过滤后的符号流，它几乎不包含物理直觉——一个孩子不需要读多少文字就能理解"松手球会掉"，而 LLM 读了万亿 token 仍可能在简单的物理情景上犯错，差距就在于有没有从感知数据里学到<em>世界模型</em>。第三，<em>学习效率不对等</em>：动物和孩子靠少量观察就学会世界的运行规律，而生成式模型动辄需要海量数据，这暗示"预测原始数据"可能不是生物智能采用的学习目标。</p>
+    <p>必须公允地说：<strong>两边都有道理，路线未定</strong>。生成式路线已经交付了真实的能力与产品，规模化路径（更多数据、更多算力、持续回报）也被反复验证；JEPA 的批评直指原理层面，但它的证据链还在补——尤其在"表示质量如何评估"这一环上争议不小（第 3 节详述）。更值得注意的是，两条路线并非完全隔绝：业界的世界模型在生成式框架里越来越多地引入"潜空间预测""动作条件潜变量"等表示预测思想，而 JEPA 阵营内部也在讨论是否需要少量生成能力来辅助表示学习。</p>
     <div class="compare-grid">
       <div class="compare-box">
-        <h4 style="color:var(--accent2)">生成派的主张</h4>
-        <p><strong>押注：</strong>通用的预测目标 + 足够的规模 → 涌现对世界的理解</p>
-        <p><strong>筹码：</strong>LLM 的成功、scaling law、Sora/Genie 3 的产品级效果、成熟的工程与商业生态</p>
-        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💬 JEPA 派怎么反驳</button>
-        <div class="hint-content">"涌现的能力里有多少是真理解、多少是统计模仿？Sora 的物理违例说明'演得像'与'懂得为什么'之间有一道鸿沟。而且这条路的推理成本极高——让智能体每步决策都跑多步去噪迭代去'渲染'一个未来，既慢又没必要。"</div>
+        <h4>生成式阵营的核心论点</h4>
+        <p><strong>赌注：</strong>把数据分布学到足够好，理解与智能会作为副产品出现</p>
+        <p><strong>王牌证据：</strong>LLM 的涌现能力、视频生成的物理一致性飞速进步</p>
+        <p><strong>软肋：</strong>容量浪费、推理昂贵、幻觉与物理错误、依赖海量数据</p>
       </div>
       <div class="compare-box">
-        <h4>JEPA 派的主张</h4>
-        <p><strong>押注：</strong>在抽象空间预测可预测的结构 → 高效的世界模型 → 可规划的智能体</p>
-        <p><strong>筹码：</strong>对失败模式的原理解释（三宗罪）、样本效率的论证、V-JEPA 2 机器人闭环的初步证据</p>
-        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💬 生成派怎么反驳</button>
-        <div class="hint-content">"'抽象掉细节'说得好听，但谁来决定什么算细节？JEPA 的表示可能恰好丢掉下游需要的信息。而且你们至今拿不出语言、推理上的对应成果——LLM 靠'预测下一个 token'做到了你们做不到的事，凭什么说这条路走不通？"</div>
+        <h4>JEPA 阵营的核心论点</h4>
+        <p><strong>赌注：</strong>在抽象空间预测可预测的结构，才能学出真正的世界模型</p>
+        <p><strong>王牌证据：</strong>表示学习的样本效率、V-JEPA 2 的机器人闭环</p>
+        <p><strong>软肋：</strong>评估标准未定、缺少直观的"杀手级演示"、生态不成熟</p>
       </div>
       <div class="compare-box">
-        <h4>还没定的赌局</h4>
-        <p><strong>共同承认：</strong>两边都不否认对方的工程成就；分歧在于"什么目标值得优化"</p>
-        <p><strong>裁决方式：</strong>不是靠宣言，而是靠接下来几年的实验、基准测试和产品——让证据说话</p>
-        <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💬 最可能的结局</button>
-        <div class="hint-content">多数研究者私下预期的结局不是一方消灭另一方，而是<strong>分工融合</strong>：用 JEPA 式目标学出高效的表示与世界模型，需要给人看的输出时再接一个生成式解码器。"预测在抽象空间、渲染在像素空间"的组合已经在若干工作中出现。</div>
+        <h4>裁判席：目前的比分</h4>
+        <p><strong>生成式：</strong>产品与能力落地领先，是当下大多数研究的默认路线</p>
+        <p><strong>JEPA：</strong>原理性批评尚未被驳倒，机器人/控制场景证据在累积</p>
+        <p><strong>判词：</strong>比赛远未结束——两边正在互相吸收对方的思想</p>
       </div>
-    </div>
-    <div class="insight-box">
-      <div class="insight-label">判断提示</div>
-      <p>注意双方论据的<em>类型</em>不同：生成派的论据多是<em>经验证据</em>（做出来了，你看），JEPA 派的论据多是<em>原理分析</em>（这个目标有内在缺陷）。经验派的软肋是"成功不解释原理"，原理派的软肋是"蓝图尚未完全落地"。<strong>把证据类型搞清楚，比记住谁赢了更重要</strong>。</p>
-    </div>
-    <div class="further-reading-inline">
-      <span class="fr-icon">📖</span>
-      <span>想看学界对这场争论的系统梳理？→ <a href="https://arxiv.org/abs/2405.03520" target="_blank" rel="noopener">《Is Sora a World Simulator? A Comprehensive Survey on General World Models and Beyond》</a>（arXiv 综述，逐条分析"视频生成 ≠ 世界模型"的理由与开放挑战）</span>
     </div>
   </section>
 
   <section>
     <h2><span class="num">2</span> 处理不确定性的两种哲学</h2>
-    <p>把镜头拉近到技术层面，两条路线最深刻的分歧在<em>如何面对不确定性</em>。第 1 课已经确认：给定"现在"，"下一刻"往往有多种同样合理的可能（人可能向左走，也可能向右走）。两条路线对此给出了截然不同的哲学。</p>
+    <p>两条路线最深的分歧，落在"如何面对不确定性"上。第 1 课讲过：未来是多模态的，一个人站在路口可能向左也可能向右。<strong>生成式路线的哲学是：显式地把不确定性建模出来</strong>。扩散模型学习的是数据的（隐式）概率分布——训练时不断往数据里加噪再学去噪，推理时从纯噪声出发多步去噪，每一步都是一次采样，于是同一个输入可以采出多个截然不同但都逼真的具体未来；自回归模型同理，逐个 token/像素块采样，随机性来自每一步的随机抽取。这条路的好处非常直观：输出是<em>具体</em>的、可见的、可评估的——一段视频、一张图像，效果惊艳到不需要任何解释。</p>
+    <p>代价也明摆着。第一，<em>计算昂贵</em>：扩散模型生成一帧往往要跑几十步去噪的前向传播，实时应用（机器人控制、自动驾驶）对此非常敏感；第二，<em>容量花在像素分布上</em>：为了生成逼真的毛发、光影、压缩伪影，模型必须精细刻画高维像素分布，而这些刻画对"理解世界"贡献甚微；第三，<em>具体的未来未必是需要的</em>：机器人做决策时不需要知道"树叶下一毫秒的精确形状"，只需要知道"障碍物会不会挡住去路"。</p>
+    <p><strong>JEPA 的哲学是：不去建模不可预测的细节，而是把它们抽象掉</strong>。编码器把输入映射到表示空间时，天然丢弃噪声与不可预测的随机性；预测器只在表示空间里预测<em>可预测的</em>部分。"多模态不确定性"于是被推给了上层：规划器可以在抽象空间里同时保留多个假设（"可能向左、可能向右"两个抽象预测都是清晰的），或者干脆对不确定的维度保持抽象，等拿到新观测再更新——这正是 H-JEPA 那套"分层预测 + 成本模块规划"的用武之地。它输出的不是一幅具体的未来画面，而是一个<em>可用于决策的抽象预期</em>。</p>
+    <p>两种哲学各有取舍，不必急于下结论。粗略地说：<strong>当你需要"一个具体的未来"（内容创作、仿真数据生成、人机交互演示）时，生成式是更自然的工具；当你需要"一个正确的决策"（机器人、自动驾驶、控制）时，抽象预测的性价比更高</strong>。而现实中的系统往往两者都要——这也是为什么两条路线在实践中正在靠近。</p>
+    <table class="compare-table">
+      <tr><th>对比维度</th><th>生成式哲学</th><th>JEPA 哲学</th></tr>
+      <tr><td>对不确定性的态度</td><td>显式建模完整分布，用采样表达多样性</td><td>抽象掉不可预测细节，只预测可预测的表示</td></tr>
+      <tr><td>输出形态</td><td>具体的未来：像素、视频、token 序列</td><td>抽象的预期：表示空间中的预测向量</td></tr>
+      <tr><td>多模态未来的表达</td><td>多次采样得到多个具体样本</td><td>抽象空间里保留多个清晰假设，交给规划器</td></tr>
+      <tr><td>计算开销</td><td>高：扩散多步去噪 / 自回归逐步采样</td><td>低：一次前向得到表示与预测</td></tr>
+      <tr><td>容量去向</td><td>大量用于刻画像素/token 分布</td><td>集中于语义结构与动态规律</td></tr>
+      <tr><td>直观性</td><td>惊艳、可直接展示</td><td>抽象、需要额外解释</td></tr>
+      <tr><td>更擅长的场景</td><td>内容创作、仿真数据、人机交互</td><td>决策、规划、控制、样本效率敏感的场景</td></tr>
+    </table>
+    <div class="insight-box">
+      <div class="insight-label">别把哲学对立当成非此即彼</div>
+      <p>值得注意的细节：扩散模型的"多步去噪"其实也可以发生在<em>潜空间</em>里（潜空间扩散就是这么做的），JEPA 的抽象表示也可以接一个轻量解码器做生成。<strong>"生成还是抽象"与"在哪个空间操作"是两个正交的问题</strong>——很多看似对立的设计，拆开看其实是可组合的模块选择。</p>
+    </div>
+  </section>
 
-    <h3>2.1 生成式哲学：显式建模分布，采样出一个具体未来</h3>
-    <p>扩散模型（Stable Diffusion、Sora 这类视频扩散）不再用 MSE 回归输出"平均"，而是<em>显式建模整个数据分布</em>。它的机制是"多步去噪"：从纯随机噪声出发，模型反复执行"去掉一点噪声、朝'像真实数据'的方向走一小步"，迭代几十上百步后，得到一个<strong>清晰、具体、细节完备的未来</strong>。这个未来只是分布中的一次采样——换个随机种子再跑一遍，会得到另一个同样真实的未来。多采样几次，你就摸到了整个分布的形状。</p>
-    <p>这套哲学的优点是把不确定性处理得"诚实"：不平均、不回避，每种可能都有机会被完整生成。代价也很实在：<strong>分布建模在像素空间，所有细节都被一视同仁地建模</strong>——包括那些不可预测、对任务毫无意义的细节；而且多步迭代的推理成本很高，生成一段视频要跑大量计算。</p>
+  <section>
+    <h2><span class="num">3</span> 评估之争与技术挑战</h2>
+    <p>路线之争最胶着的地方不是架构图，而是<strong>评估</strong>。I-JEPA 及其后继工作评估表示质量的主流方法是<em>线性探测（linear probing）</em>：把预训练好的编码器<em>冻结</em>，只在它输出的特征上训练一个线性分类器，用分类准确率衡量"表示里有多少可用信息"。这套方法论的争议在于：线性可分真的等于理解吗？批评者指出，线性探测测的是"信息是否以线性可读的形式摆在那里"，但真实的下游使用往往会微调整个网络；一个表示可能线性探测分数平平、微调后表现极好，反之亦然。探测器该多强、冻结还是微调、在什么数据上测——每个选择都能改变排行榜的名次，<em>评估协议本身就成了一块战场</em>。</p>
+    <p>第二个挑战是<strong>展示性难题</strong>。生成式模型有天然的传播优势：放一段 Sora 生成的视频，任何人都能看出"像不像"；而 JEPA 不生成图像，它的训练信号是"表示空间里的预测误差"——这个误差下降意味着什么，没有直观的语义。你很难给非专业观众演示"模型对被遮挡区域的表示预测变准了"。这不只是传播问题，也反噬了研究本身：当效果无法直观检验时，研究者更容易在自己选择的指标上自我强化。</p>
+    <p>尽管如此，JEPA 的思想已经在学术圈扩散成一个小生态。<strong>A-JEPA</strong> 把 I-JEPA 的思路搬到了音频频谱图上：用课程式掩码遮住频谱区域，让模型在表示空间预测被遮挡部分，在多个音频理解基准上拿到有竞争力的表示；<strong>MC-JEPA</strong> 把运动（motion）与内容（content）两类特征的学习统一进一个 JEPA 框架，探索让表示同时捕捉"是什么"和"怎么动"；此外还有各种把 JEPA 用于多模态对齐、时序建模的变体。这些工作共同说明：JEPA 不是一个孤立的模型，而是一个<em>可迁移的训练范式</em>。</p>
+    <div class="method-cards">
+      <div class="method-card">
+        <h4>A-JEPA（音频）</h4>
+        <p>在音频频谱图上做掩码表示预测，把 I-JEPA 的配方迁移到听觉模态，验证了范式的跨模态可迁移性。</p>
+      </div>
+      <div class="method-card">
+        <h4>MC-JEPA（运动 + 内容）</h4>
+        <p>在统一框架里同时学习内容特征与运动特征，探索一个表示空间捕捉"是什么"与"怎么动"。</p>
+      </div>
+      <div class="method-card">
+        <h4>DeepMind Genie 系列</h4>
+        <p>生成式世界模型的代表：Genie 3 能根据文本提示实时生成可交互的世界（24 fps、720p、数分钟一致性），路线是"生成"而非"抽象预测"。</p>
+      </div>
+      <div class="method-card">
+        <h4>Wayve GAIA / GAIA-2</h4>
+        <p>面向自动驾驶的视频生成式世界模型，用于合成驾驶场景、训练与安全测试——业界世界模型的另一条生成式战线。</p>
+      </div>
+    </div>
+    <p>把镜头转向业界会看到一个微妙的局面：DeepMind 的 Genie 系列、Wayve 的 GAIA 系列、NVIDIA 的 Cosmos 等主流世界模型<em>大多是生成式的</em>——因为仿真、数据生成、训练评估这些用途恰好需要"具体的未来"。但业界也在悄悄吸收表示预测的思想：潜空间里的预测、动作条件的潜变量模型（V-JEPA 2-AC 正是这一类）、用抽象预测做规划而只在最后一步渲染。两条路线在工程实践中的边界，比论文里的对立模糊得多。</p>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想看看 JEPA 思想怎么跨模态迁移？→ <a href="https://arxiv.org/abs/2311.15830" target="_blank" rel="noopener">《A-JEPA: Joint-Embedding Predictive Architecture Can Listen》</a>（arXiv，把 I-JEPA 的掩码表示预测搬到音频频谱，篇幅短、思路清晰）</span>
+    </div>
+  </section>
 
-    <h3>2.2 JEPA 哲学：把不确定性"抽象掉"，而不是"建模完"</h3>
-    <p>JEPA 的策略是另一条路：<strong>不与不可预测性缠斗，直接把它排除在预测目标之外</strong>。编码器在把输入映射到表示空间时，只保留可预测的结构信息；树叶怎么晃、像素噪声如何抖动这些不可预测的细节在编码阶段就被丢弃了，所以预测器根本不必为它们负责。第 1 课的三宗罪里，"浪费容量"和"被多模态未来坑"就这样被绕开了。</p>
-    <p>对于<em>语义层面也存在</em>的不确定性（人真的可能向左也可能向右），JEPA 式方法有两种处理：其一，用<em>潜变量</em>把多种可能表达出来——给定不同的潜变量取值，预测器输出不同分支的表示（这是 X-JEPA 等工作的思路）；其二，干脆<em>抽象掉不确定的维度</em>，只预测两条分支共享的结构——"人会离开路口"，而不纠缠"往哪走"。要注意诚实的措辞：JEPA 不是"解决了"不确定性，而是<em>重新划分了职责</em>——不确定性要么交给潜变量，要么被抽象掉，预测器只对可预测的抽象负责。</p>
+  <section>
+    <h2><span class="num">4</span> LeCun 的下一步与开放问题</h2>
+    <p>这场辩论不只是论文里的事，也进入了人才与资本的重新配置。2025 年 11 月，Yann LeCun 宣布离开 Meta——他在那里工作了 12 年、创建并领导了 FAIR 实验室，一路把 JEPA 路线从立场论文推到 V-JEPA 2。随后他创办了新公司 <strong>AMI（Advanced Machine Intelligence）</strong>，继续押注世界模型路线，目标是造出"能理解物理世界、拥有持续记忆、并进行推理与规划"的新型 AI 系统。据报道，这家尚未发布产品的公司在融资谈判中获得了约 35 亿美元的估值目标。一位图灵奖得主把自己的声誉押在"JEPA 式世界模型"上，这本身就是对路线之争的一次高调投票。</p>
+    <div class="blockquote">
+      <p>LeCun 反复强调的判断是：当前的 LLM 路线终将遇到天花板，真正自主的智能必须建立在<em>世界模型</em>之上——能预测行动后果、能规划、能从少量观察中学习的内部模拟器。AMI 的成立，就是把这个判断变成一家公司的时间表。</p>
+      <p class="cite">—— 综合 LeCun 公开访谈与 AMI 相关报道的概括（2025 年底）</p>
+    </div>
+    <p>那么，这条路线接下来要回答哪些问题？研究者普遍同意的开放问题至少有五个。<strong>抽象表示从哪来</strong>：JEPA 依赖编码器抽象掉无关细节，但"什么该丢、什么该留"是学出来的——是否需要少量生成/重建能力来辅助表示的形成（比如先能重建、再学会抽象）？<strong>多模态对齐</strong>：视频、音频、文本、动作的表示如何统一进同一个可预测的空间？<strong>长时程规划</strong>：H-JEPA 的分层预测如何跨越几分钟、几小时的时程，而不是只预测下一秒？<strong>评估标准</strong>：在没有公认协议之前，"谁更好"始终说不清；<strong>与 LLM / 扩散模型的融合</strong>：抽象预测负责理解与决策、生成模型负责渲染与沟通的混合架构，会不会才是终局？</p>
+    <div class="method-cards">
+      <div class="method-card">
+        <h4>抽象表示从哪来</h4>
+        <p>"该丢弃什么"是否必须借助生成/重建目标才能学好？还是纯预测目标就足够？</p>
+      </div>
+      <div class="method-card">
+        <h4>多模态对齐</h4>
+        <p>视觉、听觉、语言、动作的表示如何对齐到同一个可预测的抽象空间？</p>
+      </div>
+      <div class="method-card">
+        <h4>长时程规划</h4>
+        <p>分层世界模型如何把"下一秒的预测"组织成"下一步该怎么走"的长程计划？</p>
+      </div>
+      <div class="method-card">
+        <h4>评估标准</h4>
+        <p>超越线性探测：用什么协议衡量"理解"，才能让两条路线被公平比较？</p>
+      </div>
+      <div class="method-card">
+        <h4>与生成式融合</h4>
+        <p>抽象预测管决策、生成模型管渲染，混合架构会是两条路线的和解方案吗？</p>
+      </div>
+    </div>
+    <div class="further-reading-inline">
+      <span class="fr-icon">📖</span>
+      <span>想了解 LeCun 离开 Meta 的一手报道？→ <a href="https://www.cnbc.com/2025/11/19/meta-chief-ai-scientist-yann-lecun-is-leaving-the-company-.html" target="_blank" rel="noopener">《Meta chief AI scientist Yann LeCun is leaving the company》</a>（CNBC，2025 年 11 月，简述其去向与世界模型创业计划）</span>
+    </div>
+  </section>
 
+  <section>
+    <h2><span class="num">5</span> 交互演示：路线押注辩论面板</h2>
+    <p>纸上得来终觉浅。下面这个面板把两个阵营的<strong>论据、代表性证据、风险</strong>分别摆开：点击上方按钮切换阵营，仔细读完两边的牌，再做一次"你会押哪条路线"的选择——选择之后会显示押注该立场时最需要警惕的地方。记住：这里的"押注"不是考试，没有标准答案，只有你能否说清自己为什么这么押。</p>
     <div class="demo-box">
-      <div class="demo-title">交互演示 · 面对多模态未来的三种策略</div>
-      <p style="font-size:14px;color:var(--text-dim);margin-bottom:4px;">小球到达路口后有两种同样可能的走向（上路 / 下路）。分别用"扩散采样""叠加采样看分布""JEPA 表示"（以及 MSE 回归对照）处理这个多模态未来：</p>
-      <canvas id="uncertainty-canvas" width="760" height="300" style="width:100%;height:auto;border-radius:10px;background:var(--surface2);margin-top:10px;"></canvas>
+      <div class="demo-title">交互演示 · 路线押注辩论面板</div>
       <div class="demo-controls">
-        <button class="demo-btn primary" id="btn-sample">🎲 扩散式采样一次</button>
-        <button class="demo-btn" id="btn-dist">叠加 60 次采样 → 分布</button>
-        <button class="demo-btn" id="btn-jepa">JEPA 的抽象表示</button>
-        <button class="demo-btn" id="btn-blur">MSE 回归（对照）</button>
-        <button class="demo-btn" id="btn-reset">重置</button>
+        <button class="demo-btn primary" id="camp-gen">🔥 生成式阵营</button>
+        <button class="demo-btn" id="camp-jepa">🧊 JEPA 阵营</button>
       </div>
-      <div class="demo-caption" id="uncertainty-caption">先点"采样一次"看扩散模型如何给出一个清晰的具体未来；多点几次或直接"叠加 60 次采样"，看分布的真面目；再看 JEPA 如何用一个抽象表示覆盖多种可能。</div>
-    </div>
 
-    <table class="compare-table">
-      <tr><th>对比维度</th><th>MSE 像素回归</th><th>扩散 / 生成式</th><th>JEPA 表示预测</th></tr>
-      <tr><td>输出形态</td><td>一个模糊的"平均未来"</td><td>一个清晰的具体未来（一次采样）</td><td>一个抽象表示（覆盖多种可能）</td></tr>
-      <tr><td>不确定性处理</td><td>被"平均"吞掉</td><td>显式建模分布，逐个采样呈现</td><td>抽象掉 / 交给潜变量，预测器只管可预测的</td></tr>
-      <tr><td>容量去向</td><td>细节 + 语义混在一起</td><td>所有像素细节一视同仁地建模</td><td>集中在可迁移的结构与动态</td></tr>
-      <tr><td>推理成本</td><td>低（一次前向）</td><td>高（多步去噪迭代）</td><td>低到中（一次预测）</td></tr>
-      <tr><td>能否直接给人看</td><td>能，但模糊</td><td>能，且清晰</td><td>不能，需另接解码器</td></tr>
-    </table>
-    <div class="insight-box">
-      <div class="insight-label">一句话分野</div>
-      <p>面对"未来有多种可能"，生成式哲学说：<strong>把每一种可能都完整演出来</strong>；JEPA 哲学说：<strong>演不出来的就别演，把可预测的结构留下来就够了</strong>。哪种更好？取决于你要用模型做什么——<em>渲染给人看，生成式不可替代；推演给智能体用，JEPA 更高效</em>。</p>
+      <div id="camp-gen-panel">
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>核心论据</h4>
+            <p>① "预测下一个 token"已被证明能扩展出通用能力，LLM 就是活的论据；</p>
+            <p>② 生成模型显式学到了数据分布，能产出具体的、可验证的输出；</p>
+            <p>③ 规模化路径清晰：更多数据 + 更多算力，能力持续提升。</p>
+          </div>
+          <div class="compare-box good">
+            <h4>代表性证据</h4>
+            <p>GPT 系列 / Llama 展现出的推理与代码能力；</p>
+            <p>Sora 等视频扩散模型的物理一致性快速进步；</p>
+            <p>扩散模型成为图像生成的事实标准；</p>
+            <p>Genie 3 这类可实时交互的生成式世界。</p>
+          </div>
+          <div class="compare-box bad">
+            <h4>风险</h4>
+            <p>容量浪费在不可预测的细节上；</p>
+            <p>推理昂贵（多步去噪 / 逐步采样）；</p>
+            <p>幻觉与物理错误难根除；</p>
+            <p>依赖海量数据，样本效率远低于动物与孩子。</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="camp-jepa-panel" class="hidden">
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>核心论据</h4>
+            <p>① 预测发生在抽象空间，容量集中于可预测的结构与动态；</p>
+            <p>② 对多模态不确定性天然免疫——不预测无法预测的东西；</p>
+            <p>③ 对标动物/孩子的样本效率，少量观察即可学到世界规律；</p>
+            <p>④ 表示可直接服务于规划与控制，不只是"看懂"。</p>
+          </div>
+          <div class="compare-box good">
+            <h4>代表性证据</h4>
+            <p>I-JEPA / V-JEPA 的线性探测表现强劲；</p>
+            <p>V-JEPA 2 在动作理解（Something-Something v2）与动作预期（Epic-Kitchens-100）上达到当时最优；</p>
+            <p>V-JEPA 2-AC 用不到 62 小时无标注机器人视频训练动作条件模型，零样本部署到真实 Franka 机械臂完成取放。</p>
+          </div>
+          <div class="compare-box bad">
+            <h4>风险</h4>
+            <p>表示质量评估无共识，线性探测争议未决；</p>
+            <p>不生成图像，缺少直观的"杀手级演示"；</p>
+            <p>抽象表示从哪来、如何对齐多模态，尚未完全解决；</p>
+            <p>工具链与生态远不如生成式成熟。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-controls" style="margin-top:18px;">
+        <span style="font-size:13.5px;color:var(--text-dim);align-self:center;">你更押注哪条路线？</span>
+        <button class="demo-btn" id="bet-gen-btn">我押生成式</button>
+        <button class="demo-btn" id="bet-jepa-btn">我押 JEPA</button>
+      </div>
+      <div class="insight-box hidden" id="bet-gen">
+        <div class="insight-label">押生成式 · 请带着这三件事</div>
+        <p>① <strong>别把"生成得像"当成"理解了"的证明</strong>——逼真的输出可能来自对分布的精细描摹，而不是对因果的把握，物理错误的翻车视频就是反例。② <strong>盯住推理成本与数据依赖</strong>——多步采样和海量数据是这条路线持续扩张的隐性账单。③ <strong>留意它正在吸收的表示预测思想</strong>——如果潜空间预测越来越普遍，你押的其实是"生成框架 + 抽象内核"的混合体，纯像素派的版图正在缩小。</p>
+      </div>
+      <div class="insight-box hidden" id="bet-jepa">
+        <div class="insight-label">押 JEPA · 请带着这三件事</div>
+        <p>① <strong>警惕评估指标自我循环</strong>——在线性探测上自证清白是不够的，关注"表示是否真的支撑新任务、新环境"。② <strong>盯住长时程规划这道坎</strong>——预测下一秒的表示和规划下一步的动作之间，还隔着一整个分层世界模型的难题。③ <strong>正视生态与落地的差距</strong>——没有直观演示、没有成熟工具链时，怎么把能力交付给真实用户，是这条路必须回答的工程问题。</p>
+      </div>
+      <div class="demo-caption" id="bet-caption">先切换两个阵营读完双方的牌，再做出你的押注——选完会显示该立场最需要警惕的地方。</div>
     </div>
   </section>
 
   <section>
-    <h2><span class="num">3</span> 与 Diffusion 世界模型对比：各自的战场</h2>
-    <p>把哲学之争落到具体工作上，可以看到两条路线各有各的"战绩"。这里只陈述可查证的事实，把评价留给你自己。</p>
-    <h3>3.1 生成式阵营的战绩</h3>
-    <p>Sora（OpenAI，2024 年 2 月）把"文本生成长视频"推到了产品级，也开启了"视频生成模型是不是世界模拟器"的大讨论。DeepMind 的 Genie 3（2025 年 8 月）更进一步：给一句文本提示，实时生成可以自由走动探索的交互世界（24 帧/秒、720p，一致性可维持数分钟），DeepMind 明确把它定位为"通向世界模拟（world simulation）"的一步。此外，自动驾驶领域的动作条件世界模型（如 Wayve 的 GAIA-1）也在用生成式路线建模"行动 → 未来"。</p>
-    <h3>3.2 JEPA 阵营的战绩</h3>
-    <p>I-JEPA（2023）证明了图像上"预测表示"可行且高效；V-JEPA（2024）把框架扩展到视频；V-JEPA 2（Meta，2025 年 6 月）用上百万小时网络视频预训练出"理解、预测、规划"三合一的视频世界模型，其中 V-JEPA 2-AC 只用<strong>约 62 小时</strong>的机器人数据就训练出动作条件预测器，在真实机械臂上零样本完成"把物体抓到目标位置"这类任务——智能体先在表示空间里推演不同动作的后果（模型预测控制 + 规划），再执行最优动作，正是第 4 课"成本模块 + 世界模型 + 规划"蓝图的第一次完整闭环。论文也坦承局限：精细操作（如精确抓取、插孔）目前还做不到。</p>
-    <table class="compare-table">
-      <tr><th>对比维度</th><th>Diffusion / 生成式世界模型</th><th>JEPA 式世界模型</th></tr>
-      <tr><td>训练目标</td><td>生成/重建原始数据（像素、token）</td><td>在表示空间预测未来表示</td></tr>
-      <tr><td>输出形态</td><td>可直接观看的视频/图像/交互世界</td><td>抽象表示（供下游推演使用）</td></tr>
-      <tr><td>不确定性</td><td>显式建模分布，采样呈现</td><td>抽象掉或交给潜变量</td></tr>
-      <tr><td>推理成本</td><td>高（多步去噪 / 自回归渲染）</td><td>低到中（一次表示预测）</td></tr>
-      <tr><td>当前最强证据</td><td>Sora 的视频质量、Genie 3 的实时交互世界</td><td>V-JEPA 2 的物理理解基准、机器人规划闭环</td></tr>
-      <tr><td>主要短板</td><td>物理违例、推理贵、"逼真"与"理解"脱钩</td><td>不可直接渲染、语言整合未解、精细控制欠缺</td></tr>
-    </table>
-    <p>两边也在互相渗透：动作条件视频扩散在被用来做可控世界模型；JEPA 式工作也在探索给表示接上生成式解码器，让"抽象推演"与"像素渲染"各司其职。把两条路线看成"同一枚硬币的两半"，也许比看成"你死我活"更接近事实。</p>
-  </section>
-
-  <section>
-    <h2><span class="num">4</span> 评估之争：怎么证明模型"理解了世界"？</h2>
-    <p>路线之争背后还藏着一个更基础的争论：<strong>"理解世界"到底怎么测？</strong>只要评测标准说不清楚，任何路线都可以宣称自己赢了。当前存在三类评测，各有各的盲点。</p>
+    <h2><span class="num">✦</span> 课程总结：六课主线与继续学习</h2>
+    <p>回望整个课程，六课构成一条完整的论证链：<em>像素级预测有原理性的三宗罪</em>（第 1 课）→ <em>解法是把预测搬进表示空间</em>，用双编码器 + 预测器 + 防崩塌机制实现（第 2 课）→ <em>I-JEPA 在图像上验证了这个配方</em>（第 3 课）→ <em>H-JEPA 把它扩展成分层世界模型</em>，让"预测"服务于"规划"（第 4 课）→ <em>V-JEPA / V-JEPA 2 走通了视频到机器人的闭环</em>（第 5 课）→ 最后一课把整条路线放回生成式与 JEPA 的真实辩论里审视（本课）。</p>
     <div class="method-cards">
       <div class="method-card">
-        <h4>① 生成质量类</h4>
-        <p>看画质与连贯性：FVD、VBench 等指标 + 人工评测。<strong>盲点：</strong>逼真 ≠ 正确——一段违反物理但每一帧都漂亮的视频，照样拿高分。</p>
+        <h4>第 1 课 · 困境</h4>
+        <p>像素级预测浪费容量、被多模态未来坑、与语义脱钩——预测目标的选择比模型大小更根本。</p>
       </div>
       <div class="method-card">
-        <h4>② 物理直觉 / 理解类</h4>
-        <p>给模型看"不可能事件"（物体凭空消失、球穿墙而过），看它是否像婴儿一样"惊讶"——IntPhys 2 等基准就是这个思路，V-JEPA 2 在这类测试上表现突出。<strong>盲点：</strong>基准可以被"应试"，且只覆盖有限的物理情形。</p>
+        <h4>第 2 课 · 联合嵌入</h4>
+        <p>在表示空间里做预测：编码器抽象掉噪声，EMA 目标编码器防止表示崩塌。</p>
       </div>
       <div class="method-card">
-        <h4>③ 任务闭环类</h4>
-        <p>让模型真的去用世界模型：机器人任务成功率、规划质量、数据效率（V-JEPA 2-AC 的 62 小时）。<strong>盲点：</strong>成绩受控制器、硬件、任务设计影响，测的不只是模型。</p>
+        <h4>第 3 课 · I-JEPA</h4>
+        <p>图像掩码预测的完整实现：context encoder、predictor、多块掩码策略。</p>
+      </div>
+      <div class="method-card">
+        <h4>第 4 课 · H-JEPA</h4>
+        <p>分层世界模型：时间抽象 + 成本模块，把预测组织成"脑内预演"式的规划。</p>
+      </div>
+      <div class="method-card">
+        <h4>第 5 课 · V-JEPA 2</h4>
+        <p>百万小时视频预训练 + 动作条件预测器，零样本驱动真实机械臂——世界模型落地。</p>
+      </div>
+      <div class="method-card">
+        <h4>第 6 课 · 争议与未来</h4>
+        <p>生成式与 JEPA 各有押注与软肋，评估标准未定，LeCun 以 AMI 继续下注。</p>
       </div>
     </div>
-    <p>两边对评测的抱怨正好互补。生成派说：JEPA 的表示没法直接看，用户体验无从评估，"你说你理解了，演一段看看？"JEPA 派说：生成指标测的是"像不像"，不是"对不对"，需要的是<em>反事实测试</em>——"如果刚才是往另一个方向推，会发生什么？"能不能回答这类问题，才区分"记住了统计规律"与"真正理解因果"。</p>
-    <p>目前学界的共识（如果有的话）是：<strong>单一指标都不够，需要组合评测</strong>——生成质量、物理直觉、反事实推理、任务闭环放在一起看。这也是本课程反复出现的教训的又一次回响：你优化什么，就得到什么；你测什么，就有人应试什么。</p>
-    <div class="story-card">
-      <div class="story-label">一个思想实验</div>
-      <p>假设两个模型参加"世界理解考试"。模型 A 生成的视频美轮美奂，但偶尔球会穿墙；模型 B 从不渲染画面，却能准确预测"推这一把之后杯子会掉下桌"，并据此规划出绕开杯子的路径。谁更"理解世界"？</p>
-      <p>答案取决于你问这个问题的目的：做电影特效，A 赢；做家庭服务机器人，B 赢。<strong>评测标准从来不是纯学术问题，它由用途决定</strong>——这也是"评估之争"迟迟没有结论的根本原因。</p>
-    </div>
-  </section>
-
-  <section>
-    <h2><span class="num">5</span> 开放问题与未来：赌局还没开完</h2>
-    <p>无论站哪一边，以下开放问题是双方都要面对的。它们既是 JEPA 路线的未竟之处，也是整个世界模型领域的前沿。</p>
-    <div class="method-cards">
-      <div class="method-card">
-        <h4>语言怎么办</h4>
-        <p>JEPA 的主战场目前在视觉/视频。如何把语言与世界模型统一起来——让抽象表示既能预测物理动态、又能对接推理与指令——LeCun 本人也承认这是未解问题。多模态 JEPA 是活跃的探索方向。</p>
-      </div>
-      <div class="method-card">
-        <h4>层级与长时程</h4>
-        <p>H-JEPA 的分层预测（不同时间尺度上做不同抽象层级的预测）目前主要还是蓝图。如何在多时间尺度上保持预测一致、并让高层规划真正指挥低层动作，仍待更多验证。</p>
-      </div>
-      <div class="method-card">
-        <h4>精细动作与闭环</h4>
-        <p>V-JEPA 2-AC 只演示了桌面机械臂上的粗粒度任务。精细操作、长程任务、干扰恢复、真实家庭环境的鲁棒性，都是横在"实验室演示"与"产品"之间的鸿沟。</p>
-      </div>
-      <div class="method-card">
-        <h4>训练理论与可控性</h4>
-        <p>防崩塌机制（EMA、正则项）目前仍偏经验性；"表示到底抽象掉了什么"缺乏显式控制——它可能恰好丢掉某个下游任务需要的信息。什么时候会丢、怎么补救，理论上还不清楚。</p>
-      </div>
-      <div class="method-card">
-        <h4>评测标准</h4>
-        <p>上一节的问题反过来卡住路线发展：没有公认的"世界理解"考试，路线之争就只能各说各话。设计出干净、难应试、有区分度的基准，本身就是重要贡献。</p>
-      </div>
-      <div class="method-card">
-        <h4>融合可能是终局</h4>
-        <p>"预测在抽象空间、渲染在像素空间"的组合已经出现：JEPA 学表示与世界模型，生成式解码器负责输出给人看；或生成式世界模型当数据引擎，JEPA 表示做规划。"对决"也许会以"分工"收场。</p>
-      </div>
-    </div>
-    <p>还有一个值得记录的动态：<strong>2025 年 11 月，LeCun 宣布离开 Meta，创办一家继续推进 AMI（Advanced Machine Intelligence）研究计划的新公司，把世界模型作为核心押注</strong>（据 CNBC 等媒体报道）。这位路线的旗手把赌注带到了新的场地上——这本身也说明，世界模型之争远没有到"盖棺定论"的时候，它才刚刚进入最有意思的阶段。</p>
+    <h3>三条继续学习的建议</h3>
+    <p><strong>建议一：动手跑通一个 JEPA。</strong>Meta 开源了 I-JEPA / V-JEPA / V-JEPA 2 的代码与预训练权重。找一个你自己的数据集（哪怕很小），加载预训练编码器做一次线性探测、再做一次全量微调，亲手比较两者的差距——这会把"评估之争"从概念变成你的直接经验。</p>
+    <p><strong>建议二：跟踪一手文献，而不只是二手解读。</strong>世界模型是当前变化最快的方向之一：从 arXiv 上 JEPA 与世界模型的新论文，到 DeepMind、Wayve、NVIDIA 的技术博客，再到 AMI 未来的公开动向。读一手材料时带着本课的问题框架——"它在哪里做预测？预测目标是什么？怎么评估？"——三个问题问下来，任何新工作的位置就清楚了。</p>
+    <p><strong>建议三：做一次自己的对照实验。</strong>挑一个真实的小任务（比如视频分类、下一帧预测、简单的控制模拟），分别用生成式方案（MAE / 视频扩散）和表示预测方案（I-JEPA / V-JEPA 风格）各跑一遍，用你自己设计的评估协议（不要只用现成榜单指标）比较它们。路线之争的最终裁判不是任何权威，而是这类扎扎实实的对照证据。</p>
     <div class="insight-box">
-      <div class="insight-label">给学习者的建议</div>
-      <p>如果你要押注自己的时间和精力：<strong>别把"JEPA vs 生成式"当成选边站，把它当成一张能力清单</strong>——表示学习、世界模型、规划、生成建模、评测设计，这些能力在任何一种未来里都用得上。路线会变，基本功不会作废。</p>
+      <div class="insight-label">一句话带走</div>
+      <p>生成式路线说：<strong>"把世界的数据分布学到极致，智能会自己长出来"</strong>；JEPA 路线说：<strong>"先决定什么值得预测，理解才会发生"</strong>。两条路线的胜负未定，但这场辩论已经永久改变了我们提问的方式——从"模型能生成什么"变成"模型预测的是什么空间里的什么东西"。带着这个问题继续前进，你就站在了这场争论的正确一侧：不是站队，而是追问。</p>
     </div>
-  </section>
-
-  <section>
-    <h2><span class="num">✦</span> 课程总结：一张地图带走六课</h2>
-    <p>恭喜走完全部六课。最后用一条逻辑链把整个课程收拢起来：</p>
-    <div class="pipeline">
-      <div class="pipeline-step"><div class="step-title">为什么（第 1 课）</div><div class="step-desc">像素级预测浪费容量、被多模态未来逼出模糊、与语义脱钩 → 需要换预测目标</div></div>
-      <div class="pipeline-step"><div class="step-title">是什么（第 2 课）</div><div class="step-desc">JEPA：双编码器 + 预测器，在表示空间预测，防崩塌机制保底</div></div>
-      <div class="pipeline-step"><div class="step-title">怎么做·图像（第 3 课）</div><div class="step-desc">I-JEPA：掩码块 + context encoder + predictor + Hiera</div></div>
-      <div class="pipeline-step"><div class="step-title">蓝图（第 4 课）</div><div class="step-desc">H-JEPA：分层世界模型 + 成本模块 + 规划 = "先想后做"的智能体</div></div>
-      <div class="pipeline-step"><div class="step-title">证据（第 5 课）</div><div class="step-desc">V-JEPA 2 / V-JEPA 2-AC：视频预训练 → 动作条件预测 → 真实机器人闭环</div></div>
-      <div class="pipeline-step"><div class="step-title">争议（第 6 课）</div><div class="step-desc">生成式 vs JEPA：两种押注、两种不确定性哲学、胜负未定、可能融合</div></div>
-    </div>
-    <div class="insight-box">
-      <div class="insight-label">全课程一句话</div>
-      <p><strong>智能的核心或许不是"把世界演得有多像"，而是"对世界可预测结构的抽象有多准"。</strong>无论最终哪条路线胜出，"在抽象空间里预测可预测之物"这一直觉，已经永久改变了我们设计学习目标的方式——这就是 JEPA 留给你的最重要的东西。</p>
-    </div>
-    <p>课程到这里结束了，但这条路才刚开始。保持两个习惯：看论文时先问"它的预测目标是什么、预测发生在哪个空间"；看到"世界模型"的新闻时先问"它拿什么证明自己理解了世界"。带着这两个问题，你就是这场赌局最好的观察者。</p>
   </section>
 
   <section class="further-reading">
@@ -848,32 +869,32 @@ em { color: var(--accent); font-style: normal; font-weight: 600; }
       <div class="reading-item">
         <div class="reading-title"><a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener">A Path Towards Autonomous Machine Intelligence</a></div>
         <div class="reading-meta">OpenReview · Yann LeCun 立场论文（2022）</div>
-        <div class="reading-desc">JEPA 与 H-JEPA 蓝图的源头文献，看完它就明白 LeCun 押注的完整图景——争议正是围绕这张图景展开的。</div>
-      </div>
-      <div class="reading-item">
-        <div class="reading-title"><a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener">V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning</a></div>
-        <div class="reading-meta">arXiv · Meta FAIR（2025）</div>
-        <div class="reading-desc">JEPA 路线最新、最硬的实验证据：物理直觉基准 + 真实机器人规划闭环，附有对局限（精细操作）的诚实讨论。</div>
-      </div>
-      <div class="reading-item">
-        <div class="reading-title"><a href="https://arxiv.org/abs/2405.03520" target="_blank" rel="noopener">Is Sora a World Simulator? A Comprehensive Survey on General World Models and Beyond</a></div>
-        <div class="reading-meta">arXiv · 综述论文（2024）</div>
-        <div class="reading-desc">系统梳理"视频生成 ≠ 世界模型"的论据与开放挑战（因果推理、物理规律、评测体系），是理解这场争论的最佳第三方视角。</div>
-      </div>
-      <div class="reading-item">
-        <div class="reading-title"><a href="https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/" target="_blank" rel="noopener">Genie 3: A new frontier for world models</a></div>
-        <div class="reading-meta">Google DeepMind 官方博客（2025 年 8 月）</div>
-        <div class="reading-desc">生成式世界模型阵营的旗舰工作，官方对"世界模拟"路线的定位与愿景，和 V-JEPA 2 对照阅读最有收获。</div>
-      </div>
-      <div class="reading-item">
-        <div class="reading-title"><a href="https://www.cnbc.com/2025/11/19/meta-chief-ai-scientist-yann-lecun-is-leaving-the-company-.html" target="_blank" rel="noopener">Meta chief AI scientist Yann LeCun is leaving the company</a></div>
-        <div class="reading-meta">CNBC · 新闻报道（2025 年 11 月）</div>
-        <div class="reading-desc">LeCun 离开 Meta 创办世界模型公司的报道原文，了解这条路线的旗手下一步押注在哪里。</div>
+        <div class="reading-desc">JEPA 与世界模型路线的源头文献，"为什么不该预测像素"的完整论证都在这里，是理解整场辩论的最佳起点。</div>
       </div>
       <div class="reading-item">
         <div class="reading-title"><a href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture（I-JEPA）</a></div>
-        <div class="reading-meta">arXiv · Meta AI Research（2023）</div>
-        <div class="reading-desc">JEPA 路线的第一篇实证论文，想复盘"表示预测到底怎么训练"的细节，回读它最直接。</div>
+        <div class="reading-meta">arXiv · Assran et al., CVPR 2023</div>
+        <div class="reading-desc">JEPA 路线的第一张实验证据，也是"线性探测评估"这套方法论的代表作——评估之争的正反双方都值得精读它。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2404.08471" target="_blank" rel="noopener">Revisiting Feature Prediction for Learning Visual Representations from Video（V-JEPA）</a></div>
+        <div class="reading-meta">arXiv · Bardes et al., 2024</div>
+        <div class="reading-desc">把表示预测扩展到视频的系统性研究，详细讨论了特征预测目标的设计选择，可对照生成式视频模型理解两条路线的差异。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener">V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning</a></div>
+        <div class="reading-meta">arXiv · Meta AI, 2025</div>
+        <div class="reading-desc">JEPA 路线目前最有力的实证：百万小时视频预训练 + 动作条件世界模型驱动真实机器人，含大量消融与基准细节。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://www.about.fb.com/news/2025/06/our-new-model-helps-ai-think-before-it-acts/" target="_blank" rel="noopener">Our New Model Helps AI Think Before it Acts（V-JEPA 2 官方发布）</a></div>
+        <div class="reading-meta">Meta 官方新闻室 · 2025 年 6 月</div>
+        <div class="reading-desc">V-JEPA 2 的官方解读与演示入口，也交代了 Meta/LeCun 一方向"先进机器智能（AMI）"演进的叙事。</div>
+      </div>
+      <div class="reading-item">
+        <div class="reading-title"><a href="https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/" target="_blank" rel="noopener">Genie 3: A new frontier for world models</a></div>
+        <div class="reading-meta">Google DeepMind 官方博客 · 2025</div>
+        <div class="reading-desc">生成式世界模型阵营的代表性成果，与 JEPA 对照阅读，能最直观地感受"生成具体世界"与"抽象预测"两条路线的气质差异。</div>
       </div>
     </div>
   </section>
@@ -882,43 +903,43 @@ em { color: var(--accent); font-style: normal; font-weight: 600; }
     <h2><span class="num">✦</span> 测验</h2>
 
     <div class="quiz" id="quiz1">
-      <div class="quiz-q">1. 生成式路线（Sora、LLM 等）最有力的论据是什么？</div>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 生成式模型从不生成违反物理规律的内容，证明它真正理解了世界</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">B. 生成式模型的推理成本比其他路线都低</button>
-      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">C. "预测下一个 token"这个简单目标在规模化后涌现出翻译、推理等能力，规模化路径被反复验证</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 生成式模型不需要世界模型也能做规划</button>
-      <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！生成派的核心论证建立在 LLM 的成功上：足够简单通用的预测目标 + 足够的规模，可以"白捡"复杂能力。注意 A 恰恰是错的——物理违例正是反方攻击的靶子。</div>
-      <div class="quiz-feedback no" id="quiz1-wrong">❌ 再想想。生成派最强的牌是<strong>经验证据</strong>：LLM 靠"预测下一个 token"涌现出惊人能力、scaling law 反复应验、Sora/Genie 3 拿出了产品级效果。A 与事实相反（生成模型会违反物理），B 也不成立（多步去噪恰恰很贵）。</div>
+      <div class="quiz-q">1. 生成式路线与 JEPA 路线最核心的分歧是什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 模型应该用 Transformer 还是 CNN</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">B. 训练应该用多少数据和算力</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">C. 预测/训练目标应该发生在原始数据空间（像素、token）还是抽象的表示空间</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 模型应该开源还是闭源</button>
+      <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！架构、规模、开源与否都是表层差异，真正的分歧是"预测发生在哪个空间"：生成式在原始数据空间重建/采样，JEPA 在表示空间预测抽象掉细节后的表示。</div>
+      <div class="quiz-feedback no" id="quiz1-wrong">❌ 再想想。两条路线都可以用 Transformer，都在意数据和算力。根本分歧在于<strong>预测目标所在的空间</strong>：生成式预测像素/token 本身，JEPA 预测的是表示。</div>
     </div>
 
     <div class="quiz" id="quiz2">
-      <div class="quiz-q">2. LeCun / JEPA 派对生成式路线的核心批评是什么？</div>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 生成式模型训练不稳定，经常不收敛</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">B. 扩散模型无法处理不确定性</button>
-      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">C. 生成式目标逼模型把容量浪费在不可预测的细节上，"能渲染出来"不等于"理解物理因果"</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 生成式模型需要人工标注数据才能训练</button>
-      <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！三宗罪的延续：容量浪费在细节 + 逼真≠理解 + 样本效率差距。B 恰好说反了——扩散模型正是<em>显式建模</em>分布来处理不确定性的。</div>
-      <div class="quiz-feedback no" id="quiz2-wrong">❌ 再想想。JEPA 派的批评是<strong>原理层面</strong>的：像素级目标让模型浪费容量在噪声、纹理等不可预测的细节上，而且"演得像"与"懂因果"之间有鸿沟（Sora 的物理违例就是证据）。生成式模型恰恰擅长处理不确定性，也不需要人工标注。</div>
+      <div class="quiz-q">2. JEPA 如何处理"未来是多模态的、部分细节不可预测"这一难题？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 用多步去噪采样生成多个具体的未来画面</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">B. 输出所有可能未来的像素平均值</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">C. 把不可预测的细节抽象掉，只预测可预测的表示，把多模态不确定性交给上层的规划/推理处理</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 用更大的模型强行记住所有可能的未来</button>
+      <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！这正是 JEPA 哲学的精髓：不建模无法预测的东西，而是让它在表示空间里消失；多个抽象假设可以并存，交给规划器（如 H-JEPA 的成本模块）去决策。</div>
+      <div class="quiz-feedback no" id="quiz2-wrong">❌ 再想想。A 是扩散模型的做法（生成式哲学），B 是像素回归的失败模式（第 1 课讲过），D 违背了"抽象掉无关细节"的初衷。JEPA 的答案是<strong>抽象掉不确定性，而非建模它</strong>。</div>
     </div>
 
     <div class="quiz" id="quiz3">
-      <div class="quiz-q">3. 关于"处理不确定性的两种哲学"，下列哪个说法是正确的？</div>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 扩散模型输出所有可能未来的"平均"，所以画面总是模糊的</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. JEPA 彻底解决了未来的不确定性问题</button>
-      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. 扩散模型显式建模数据分布、每次采样给出一个清晰的具体未来；JEPA 把不可预测的细节抽象掉，让预测器只对可预测的抽象负责</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 两条路线都用 MSE 直接回归像素，只是网络结构不同</button>
-      <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！这是本课的核心分野：生成式"把每种可能都完整演出来"，JEPA"演不出来的就别演"。B 错在"彻底解决"——JEPA 是重新划分职责（抽象掉或交给潜变量），不是消除不确定性本身。</div>
-      <div class="quiz-feedback no" id="quiz3-wrong">❌ 再看看第 2 节。输出"模糊平均"的是 MSE 回归（不是扩散模型）；扩散模型显式建模分布、采样出清晰未来；JEPA 则把不可预测细节抽象掉。两条路线的机制完全不同。</div>
+      <div class="quiz-q">3. 关于"线性探测（linear probing）评估表示质量"，争议的要点是什么？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 线性探测训练太慢，不适合大规模评测</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">B. 冻结特征上训练线性分类器，测到的"线性可分"不等于真正的语义理解或可迁移能力，评估协议的选择会影响结论</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">C. 线性探测只适用于文本，不适用于图像</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 线性探测已经被证明是最完美的评估方法，没有争议</button>
+      <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！争议在于探测器的强弱、冻结还是微调、在什么数据上测——每个选择都可能改变排名。线性可分是"信息以线性可读形式存在"的证据，但不等价于"理解"。</div>
+      <div class="quiz-feedback no" id="quiz3-wrong">❌ 再想想。线性探测速度快、图像文本都用，所以 A、C 不对；而它恰恰是 JEPA 生态里<strong>争议最大的评估方法</strong>（D 说反了）。关键质疑是：线性可分 ≠ 理解。</div>
     </div>
 
     <div class="quiz" id="quiz4">
-      <div class="quiz-q">4. 以下哪种说法对这场路线之争的描述最公允？</div>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. JEPA 已经全面超越生成式路线，剩下的只是工程问题</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 生成式路线已被 LLM 证明是通往通用智能的唯一道路</button>
-      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">C. 两条路线各有硬证据与硬伤，胜负未定；最终更可能走向分工融合，而评判标准本身（怎么测"世界理解"）还是个开放问题</button>
-      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 这只是概念之争，工程实践中选哪个都一样</button>
-      <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！保持判断力而不是急着站队：生成派有规模化与产品证据，JEPA 派有原理解释与机器人闭环证据；"预测在抽象空间、渲染在像素空间"的融合已经在发生。评测标准之争（第 4 节）正是胜负难判的关键原因。</div>
-      <div class="quiz-feedback no" id="quiz4-wrong">❌ 再想想。A、B 都是站队式断言，与事实不符（两边各有未解的硬问题）；D 走向另一个极端——路线选择直接决定容量分配、推理成本与能力上限，工程上差别巨大。最公允的描述是 C。</div>
+      <div class="quiz-q">4. 2025 年，LeCun 在职业动向上如何体现他对 JEPA/世界模型路线的押注？</div>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 加入 OpenAI，转向全力研发大语言模型</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 宣布退出 AI 研究，回到学术界只做教书</button>
+      <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">C. 离开工作了 12 年的 Meta，创办 AMI（Advanced Machine Intelligence），继续押注世界模型路线</button>
+      <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 把 JEPA 开源后不再参与相关工作</button>
+      <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！2025 年 11 月 LeCun 宣布离开 Meta（他创建并领导 FAIR 达 12 年），随后创办 AMI，目标是基于世界模型造出能理解物理世界、持续记忆、推理规划的新型 AI 系统。</div>
+      <div class="quiz-feedback no" id="quiz4-wrong">❌ 再想想。事实是：LeCun 离开 Meta 并创办了 <strong>AMI（Advanced Machine Intelligence）</strong>，方向正是世界模型——这是一次高调的路线押注，而不是转向 LLM 或退出研究。</div>
     </div>
   </section>
 
@@ -926,56 +947,51 @@ em { color: var(--accent); font-style: normal; font-weight: 600; }
     <h2><span class="num">✦</span> 思考练习</h2>
 
     <div class="exercise-card">
-      <h3>练习 1：钢铁人论证（steelman）</h3>
+      <h3>练习 1：如果你来设计评估协议</h3>
       <div class="exercise-scenario">
-        <p>辩论中最常见的错误是"稻草人"——把对方的论点削弱了再打。这个练习反过来：要求你把每方的论据说到最强。</p>
+        <p>假设你加入了一个新成立的世界模型评测机构，任务是设计一套能让生成式路线和 JEPA 路线被<em>公平比较</em>的评估协议。现有方案（线性探测、生成质量的 FID、下游微调榜单）都被双方批评为"偏心"。</p>
       </div>
       <div class="exercise-question">
-        <p><strong>问题：</strong>分别用 150 字以内，写出 (1) 生成式路线的最强论据、(2) JEPA 路线的最强论据。要求：每条论据写完后，让该路线的支持者本人看了也挑不出毛病（不能出现"他们认为……但这显然不对"这类夹带私货的句式）。</p>
+        <p><strong>问题：</strong>请设计至少三个评估维度（例如：样本效率、长时程一致性、规划成功率、反事实推理……），每个维度说明：测什么、怎么测、为什么生成式和 JEPA 在这个维度上都能被公平打分。最后回答：你的协议里哪个维度最难设计？为什么？</p>
       </div>
       <div class="exercise-hints">
         <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
-        <div class="hint-content">生成派的最强形态："一个足够简单的预测目标 + 规模，已经在语言上涌现出通用能力，且这条路有可复制的工程与商业闭环；视频生成的物理违例是当前规模的暂时现象，而非原理缺陷。" JEPA 派的最强形态："样本效率差距（猫/婴儿 vs 万亿 token）说明目标比规模更根本；像素目标在原理上浪费容量且与语义脱钩；智能体需要的是可推演的内部模型而非渲染器，V-JEPA 2 已用 62 小时机器人数据验证了路径。" 自查标准：删掉任一句，论证链是否塌掉？</div>
+        <div class="hint-content">好协议的关键是"绕过输出形态的差异"：生成式输出像素、JEPA 输出表示，直接比输出不公平。可以把两者都接上<em>同一个下游决策头</em>（比如都冻结后接同一个规划器/分类器），比较决策质量而非重建质量。再想：样本效率（多少数据达到某个性能）天然对 JEPA 有利还是公平？它衡量的到底是什么？最难的通常是"理解/因果"类维度——因为连人类评委都很难就"这算不算理解"达成一致。</div>
       </div>
     </div>
 
     <div class="exercise-card">
-      <h3>练习 2：场景选型——用途决定哲学</h3>
+      <h3>练习 2：辩论演练——给两个阵营各写一段 30 秒发言</h3>
       <div class="exercise-scenario">
-        <p>三个真实场景，各有需求：</p>
-        <div class="exercise-question">
-          <p>甲：短视频平台的 AI 特效生成（用户输入文字，输出可看的视频）；</p>
-          <p>乙：家庭服务机器人（理解"推倒杯子会发生什么"，规划安全动作）；</p>
-          <p>丙：自动驾驶的 corner case 仿真（生成罕见危险场景用来训练与测试）。</p>
-        </div>
+        <p>设想你在一个圆桌论坛上，先被要求代表生成式阵营发言 30 秒，再被要求代表 JEPA 阵营发言 30 秒，最后以个人身份给出判断。</p>
       </div>
       <div class="exercise-question">
-        <p><strong>问题：</strong>为每个场景选择主线技术（生成式世界模型 / JEPA 式世界模型 / 混合），并各写 3 句理由。要求理由必须落到本课的具体论据上（容量分配、不确定性哲学、推理成本、输出形态、证据类型），不能只说"我觉得"。</p>
+        <p><strong>问题：</strong>(1) 分别写两段 80 字以内的发言，要求各含一个对方难以反驳的论点；(2) 写一段自己的判断：你更押注哪条路线？判断依据是"原理"还是"证据"？(3) 自查：有没有把对方的观点写成稻草人（故意简化/丑化）？如果有，改写它。</p>
       </div>
       <div class="exercise-hints">
         <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
-        <div class="hint-content">判断锚点是"输出给谁看、用来做什么"：甲的目标是给人看的画面 → 生成式不可替代（渲染需求）；乙的目标是推演行动后果 → JEPA 的表示空间推演 + 规划更合适（低推理成本、62 小时样本效率证据）；丙既要"场景逼真可渲染"又要"物理正确不误导"，多半是混合方案（生成式出画面，物理约束/JEPA 式表示做一致性检查）。注意检查：你有没有为每个理由都指回本课的具体论据？</div>
+        <div class="hint-content">生成式阵营最难反驳的论点通常是"能力已交付，且规模化持续有效"；JEPA 阵营最难反驳的是"样本效率差距摆在那里，动物不靠万亿 token 学会物理"。写自己的判断时注意区分：<em>原理性理由</em>（如"预测原始数据必然浪费容量"）和<em>经验证据</em>（如"V-JEPA 2-AC 已经能驱动真机"），两者被推翻的方式完全不同——原理性理由需要逻辑反例，经验证据只需要一个更好的实验。</div>
       </div>
     </div>
 
     <div class="exercise-card">
-      <h3>练习 3：设计一个"世界理解"考试</h3>
+      <h3>练习 3：设计一个"生成式 + JEPA"的混合架构</h3>
       <div class="exercise-scenario">
-        <p>第 4 节说过：评测标准说不清，路线之争就各说各话。这个练习让你自己当出题人。</p>
+        <p>第 2 节提到"生成还是抽象"与"在哪个空间操作"是两个正交的问题。开放问题里也提到：两条路线融合的混合架构可能是终局。</p>
       </div>
       <div class="exercise-question">
-        <p><strong>问题：</strong>设计一个能区分"记住了统计规律"和"真正理解因果"的测试。写清楚：(1) 测试任务长什么样（给模型什么、看它输出什么）；(2) 为什么"靠统计"的模型会不及格；(3) 用什么指标打分、如何防止应试。</p>
+        <p><strong>问题：</strong>为一个具体场景（机器人管家 / 自动驾驶 / 游戏 NPC，任选其一）设计一个混合架构：哪些模块用生成式（为什么）、哪些模块用表示预测（为什么）、两者在哪里衔接。用一段话说明：相比纯生成式或纯 JEPA 方案，你的设计各规避了什么代价？</p>
       </div>
       <div class="exercise-hints">
         <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">💡 查看思路提示</button>
-        <div class="hint-content">三个经典思路可参考：① 反事实/干预测试（同一场景，"推左边"与"推右边"各演一次，看预测是否随干预改变而正确改变——统计模仿很难过关）；② 不可能事件（IntPhys 风格：球穿墙、物体凭空消失，看模型是否"惊讶"）；③ 组合泛化（训练里从没出现过的物体 × 动作组合，看能否零样本推理）。防应试的关键：测试分布与训练分布刻意错开，且用干预/反事实而非表面相似度打分。</div>
+        <div class="hint-content">一个常见的混合骨架是："JEPA 式世界模型负责预测与规划（快、抽象、抗不确定性），生成式解码器只在需要给人看/需要合成训练数据时才渲染具体画面（慢但直观）"。衔接点通常设在"规划完成后"或"需要合成训练数据时"。自查两条：① 你的设计里生成模块的输出会不会反过来污染规划？（一般要切断梯度或只做单向渲染）② 你的设计是否真的规避了"多步去噪的延迟"？把每个模块的调用频率数一遍。</div>
       </div>
     </div>
   </section>
 
   <div class="lesson-nav">
-    <a href="../05-v-jepa/lesson.html">← 上一课：V-JEPA 与 V-JEPA 2——视频世界模型走向机器人</a>
-    <a class="nav-disabled">课程完结</a>
+    <a href="../05-v-jepa/lesson.html">← 上一课：V-JEPA 与 V-JEPA 2</a>
+    <a class="nav-disabled">🎉 课程完结</a>
   </div>
 
 </div>
@@ -1020,158 +1036,39 @@ function checkQuiz(btn, quizId) {
 </script>
 
 <script>
-// 多模态未来演示：扩散采样 / 分布 / JEPA 表示 / MSE 回归
+// 路线押注辩论面板：阵营切换 + A/B 偏好选择
 (function() {
-  const canvas = document.getElementById('uncertainty-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  const startX = 60, startY = H / 2;
-  const forkX = W * 0.42;
-  const topY = H * 0.26, botY = H * 0.74, endX = W - 70;
-  let anim = null;
-  let state = { t: 0, branch: null, mode: 'idle', samples: [] };
-
-  function ball(x, y, color, r, blur) {
-    ctx.save();
-    if (blur) { ctx.filter = 'blur(' + blur + 'px)'; }
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.restore();
+  var btnGen = document.getElementById('camp-gen');
+  var btnJepa = document.getElementById('camp-jepa');
+  if (!btnGen || !btnJepa) return;
+  var panelGen = document.getElementById('camp-gen-panel');
+  var panelJepa = document.getElementById('camp-jepa-panel');
+  function showCamp(camp) {
+    panelGen.classList.toggle('hidden', camp !== 'gen');
+    panelJepa.classList.toggle('hidden', camp !== 'jepa');
+    btnGen.classList.toggle('primary', camp === 'gen');
+    btnJepa.classList.toggle('primary', camp === 'jepa');
   }
+  btnGen.onclick = function() { showCamp('gen'); };
+  btnJepa.onclick = function() { showCamp('jepa'); };
+  showCamp('gen');
 
-  function trackPoint(branch, t) {
-    if (t <= 0.42) {
-      return { x: startX + (forkX - startX) * (t / 0.42), y: startY };
-    }
-    const t2 = (t - 0.42) / 0.58;
-    const yEnd = branch === 'top' ? topY : botY;
-    return { x: forkX + (endX - forkX) * t2, y: startY + (yEnd - startY) * t2 };
+  var betGenBtn = document.getElementById('bet-gen-btn');
+  var betJepaBtn = document.getElementById('bet-jepa-btn');
+  var betGen = document.getElementById('bet-gen');
+  var betJepa = document.getElementById('bet-jepa');
+  var betCaption = document.getElementById('bet-caption');
+  function showBet(camp) {
+    betGen.classList.toggle('hidden', camp !== 'gen');
+    betJepa.classList.toggle('hidden', camp !== 'jepa');
+    betGenBtn.classList.toggle('primary', camp === 'gen');
+    betJepaBtn.classList.toggle('primary', camp === 'jepa');
+    betCaption.textContent = camp === 'gen'
+      ? '你押了生成式阵营——上面是押这个立场时最需要警惕的三件事。'
+      : '你押了 JEPA 阵营——上面是押这个立场时最需要警惕的三件事。';
   }
-
-  function drawRoads() {
-    ctx.strokeStyle = '#3a4058';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 8]);
-    ctx.beginPath();
-    ctx.moveTo(startX, startY); ctx.lineTo(forkX, startY);
-    ctx.moveTo(forkX, startY); ctx.lineTo(endX, topY);
-    ctx.moveTo(forkX, startY); ctx.lineTo(endX, botY);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#8b8fa8';
-    ctx.font = '13px sans-serif';
-    ctx.fillText('现在', startX - 18, startY - 18);
-    ctx.fillText('路口', forkX - 14, startY - 18);
-    ctx.fillText('未来 A', endX + 6, topY + 4);
-    ctx.fillText('未来 B', endX + 6, botY + 4);
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    drawRoads();
-    if (state.mode === 'sample' && state.branch) {
-      const p = trackPoint(state.branch, state.t);
-      ball(p.x, p.y, '#6c8cff', 11);
-    } else if (state.mode === 'dist') {
-      state.samples.forEach(function(s) {
-        const p = trackPoint(s.branch, s.t);
-        ball(p.x, p.y, 'rgba(108,140,255,0.4)', 5);
-      });
-      ctx.fillStyle = '#6c8cff';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('60 次采样叠成的分布：两个清晰的分支，而不是中间的模糊团', forkX - 40, startY - 30);
-    } else if (state.mode === 'blur') {
-      const t2 = Math.max(0, (state.t - 0.42) / 0.58);
-      const px = forkX + (endX - forkX) * t2;
-      const py = startY;
-      if (state.t <= 0.42) {
-        const p = trackPoint('top', state.t);
-        ball(p.x, p.y, '#6c8cff', 11, 1);
-      } else {
-        ball(px, py, '#f87171', 14, 7);
-        ctx.fillStyle = '#f87171';
-        ctx.font = '13px sans-serif';
-        ctx.fillText('模糊的平均——哪个未来都不是', px - 110, py - 28);
-      }
-    } else if (state.mode === 'jepa') {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(251,146,60,0.22)';
-      ctx.lineWidth = 64;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(forkX, startY);
-      ctx.lineTo(endX, startY);
-      ctx.stroke();
-      ctx.restore();
-      ball(endX - 40, startY, '#fb923c', 16);
-      ctx.fillStyle = '#fb923c';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('一个抽象表示覆盖两种可能', endX - 210, startY - 46);
-      ctx.fillText('（"往哪走"被抽象掉，只保留"会离开路口"）', endX - 240, startY + 56);
-    }
-  }
-
-  function animate(mode, branch, done) {
-    if (anim) cancelAnimationFrame(anim);
-    state.mode = mode;
-    state.branch = branch;
-    state.t = 0;
-    const t0 = performance.now();
-    const dur = 1600;
-    (function frame(now) {
-      state.t = Math.min(1, (now - t0) / dur);
-      draw();
-      if (state.t < 1) anim = requestAnimationFrame(frame);
-      else if (done) done();
-    })(t0);
-  }
-
-  function randomBranch() { return Math.random() < 0.5 ? 'top' : 'bot'; }
-
-  document.getElementById('btn-sample').onclick = function() {
-    const branch = randomBranch();
-    const t = 0.42 + Math.random() * 0.58;
-    state.samples.push({ branch: branch, t: t });
-    animate('sample', branch, function() {
-      document.getElementById('uncertainty-caption').textContent =
-        '这次采样走了' + (branch === 'top' ? '上路（未来 A）' : '下路（未来 B）') + '——一个清晰、具体的未来。换一个随机种子再采样，会得到另一个同样真实的未来。已累计 ' + state.samples.length + ' 次采样。';
-    });
-    document.getElementById('uncertainty-caption').textContent = '扩散模型正在多步去噪，采样一个具体未来……';
-  };
-  document.getElementById('btn-dist').onclick = function() {
-    while (state.samples.length < 60) {
-      state.samples.push({ branch: randomBranch(), t: 0.42 + Math.random() * 0.58 });
-    }
-    state.mode = 'dist';
-    draw();
-    document.getElementById('uncertainty-caption').textContent =
-      '把 60 次采样叠起来：分布的真面目是"两个清晰的分支"。生成式的哲学——不平均、不回避，每种可能都完整地演一遍。';
-  };
-  document.getElementById('btn-jepa').onclick = function() {
-    if (anim) cancelAnimationFrame(anim);
-    state.mode = 'jepa';
-    draw();
-    document.getElementById('uncertainty-caption').textContent =
-      'JEPA 的做法：一个抽象表示覆盖两种可能——不确定的"往哪走"被抽象掉，只保留两条分支共享的可预测结构。不渲染，但推演够用。';
-  };
-  document.getElementById('btn-blur').onclick = function() {
-    animate('blur', 'top', function() {
-      document.getElementById('uncertainty-caption').textContent =
-        'MSE 像素回归（对照）：把两种可能平均成一团模糊的中间态——第 1 课的"多模态平均"问题，也是生成式路线要绕开的坑。';
-    });
-    document.getElementById('uncertainty-caption').textContent = '像素回归正在输出……';
-  };
-  document.getElementById('btn-reset').onclick = function() {
-    if (anim) cancelAnimationFrame(anim);
-    state = { t: 0, branch: null, mode: 'idle', samples: [] };
-    draw();
-    document.getElementById('uncertainty-caption').textContent =
-      '先点"采样一次"看扩散模型如何给出一个清晰的具体未来；多点几次或直接"叠加 60 次采样"，看分布的真面目；再看 JEPA 如何用一个抽象表示覆盖多种可能。';
-  };
-  draw();
+  betGenBtn.onclick = function() { showBet('gen'); };
+  betJepaBtn.onclick = function() { showBet('jepa'); };
 })();
 </script>
 
