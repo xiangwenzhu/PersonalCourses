@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 14 章 · Softmax：把分数变成一组权重</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>14 · Softmax：把分数变成一组权重</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="demand" data-title="两组数，同一个要求">
+<span class="eyebrow">第 14 章 / 7 步 · 约 30 分钟</span><h2>Softmax：把分数变成一组权重</h2><p class="tldr">上一章的<strong>注意力权重</strong>和第 4 章的<strong>下一个词概率</strong>其实是同一类东西：一组非负数、加起来等于 1。把任意一组分数变成这样的数，就是 <strong>Softmax</strong> 的工作。</p>
+<p>先回忆两个场景。第 13 章里，注意力机制要回答“这句话里每个字该分到多少<strong>注意力</strong>”；第 4 章里，语言模型要回答“下一个词的候选中，每个词有多大概率被<strong>选中</strong>”。两个场景给出的都是“份额”，而份额必须满足同样两个条件：</p>
+<div class="flow"><span>条件一：每个数不小于 0</span><i>→</i><span>条件二：全部加起来正好等于 1</span><i>→</i><span>才配叫「权重」或「概率」</span></div>
+<div class="widget"><div class="widget-title">哪些数有资格当「权重」？</div><p class="lab-caption">点击按钮切换四组数。合格的权重必须<strong>同时</strong>满足：每个数不小于 0，加起来正好等于 1。</p><div class="preset-row"><button class="btn primary" data-set="0">注意力权重</button><button class="btn" data-set="1">下一个词概率</button><button class="btn" data-set="2">总和超过 1</button><button class="btn" data-set="3">出现负数</button></div><div class="lab-result" id="weightSetView"></div><p class="token-detail" id="weightSetNote" aria-live="polite"></p></div>
+<p>前两组数可以顺利通过检查，后两组会立刻“违规”。真实计算中，模型给出的<strong>原始分数</strong>（可以是任意实数，正负都有）并不能直接当权重用——中间必须经过一次<strong>转换</strong>。</p>
+<div class="key">非负 + 总和为 1，是“分份额”这件事的数学写法。Softmax 就是把任意一组分数变成这种权重的转换器。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>用分蛋糕开场：注意力一共 100%，分给句子里的每个字；下一个词的可能性一共 100%，分给候选词。分完不能剩，也不能超。</li><li>让孩子动手检查“加起来是不是 1”，比背定义更有效。可以故意给一组 [0.5, 0.3, 0.4]，问为什么不合格。</li><li>今天的核心问题只有一个：一堆可正可负的分数，怎样变成一组加起来为 1 的份额？</li></ul></details>
+</section>
+<section class="chapter" id="threesteps" data-title="Softmax 三步走">
+<h2>Softmax 三步走</h2><p class="tldr">Softmax 只有三步：把每个分数<strong>指数化</strong>「掰正」成正数、把它们全部加起来当<strong>分母</strong>、每项再<strong>除以分母</strong>。<mark>分数越高，分到的比例越大</mark>。</p>
+<p>为什么需要“掰正”？因为权重不能是负数，而分数里可能有负数。指数（e 的多少次方）有个好脾气：不管输入是什么，输出<strong>永远是正数</strong>。负指数只是变成一个很小的正数，不会消失。</p>
+<div class="formula">权重<sub>i</sub> = e<sup>分数<sub>i</sub></sup> ÷ ( e<sup>分数<sub>1</sub></sup> + e<sup>分数<sub>2</sub></sup> + … )<small>指数化让每一项变正；括号里的总和把一切“归一”；最后每项除以它，份额加起来正好是 1。</small></div>
+<div class="widget"><div class="widget-title">三步走：把 [2, 1, 0] 变成权重</div><p class="lab-caption">三个候选的分数是 2、1、0。点击按钮，一步一步看 Softmax 怎么算。</p><div class="steps" id="softmaxSteps"><div class="step"><strong>第 1 步 · 指数化（掰正）：</strong>把每个分数放到 e 的肩膀上：e<sup>2</sup> ≈ 7.39，e<sup>1</sup> ≈ 2.72，e<sup>0</sup> ≈ 1.00。全是正数；如果分数是负数，也会被掰成很小的正数。</div><div class="step"><strong>第 2 步 · 求和（当分母）：</strong>7.39 + 2.72 + 1.00 ≈ 11.11。这个总和就是接下来要除以的分母。</div><div class="step"><strong>第 3 步 · 归一化（除一除）：</strong>7.39 ÷ 11.11 ≈ 0.665，2.72 ÷ 11.11 ≈ 0.245，1.00 ÷ 11.11 ≈ 0.090。三个权重加起来 = 1.000。</div></div><button class="btn primary" id="stepBtn">下一步：指数化</button> <button class="btn" id="stepReset">重来</button><p class="token-detail" id="stepNote" aria-live="polite"></p></div>
+<p>注意三步的顺序不能乱：先掰正再求和，才有正确的分母；先归一化再指数化，结果就完全不同了。分数 2 的候选拿到了约 66.5% 的权重——<strong>分数最高，权重最大</strong>，这就是“分数越高分到的比例越大”。</p>
+<div class="widget quiz" data-answer="1" data-qid="steps"><p class="q">随堂检查：Softmax 的三步，哪个顺序是对的？</p><button class="opt" data-fb="先除以总和、再指数化，得到的结果完全不同，也保证不了总和为 1。">先除以总和，再把负数掰正</button><button class="opt" data-fb="正确。指数化保证非负，求和得到分母，逐项相除后总和正好是 1。">先指数化「掰正」，再求和当分母，最后每项除以分母</button><button class="opt" data-fb="Softmax 不做排序，也不做平均；它的输出保留分数的高低差别。">先排序，再把权重平均分给每一项</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“掰正、求和、相除”——三步做完，任何分数都变成加起来为 1 的权重。</div>
+</section>
+<section class="chapter" id="amplify" data-title="指数让差距变得更大">
+<h2>指数让差距变得更大</h2><p class="tldr">指数化不只把负数掰正，还会<strong>放大差距</strong>：分数只领先一点点，权重可能领先很多——<strong>富者愈富</strong>。</p>
+<p>看一组具体数字：分数 [3, 2] 只差 1 分，但 e<sup>3</sup> ≈ 20.09，e<sup>2</sup> ≈ 7.39，掰正之后的比例约 2.7 : 1。也就是说，<strong>分数之比是 1.5 : 1，权重之比却变成 2.7 : 1</strong>——差距被指数悄悄拉大了。按下按钮，亲眼看一看：</p>
+<div class="widget"><div class="widget-title">指数拉开差距</div><p class="lab-caption">同一套三步计算，只改分数。重点对比「分数比例」和「权重比例」这两行。</p><div class="preset-row"><button class="btn primary" data-gap="base">原始：[3, 2]</button><button class="btn" data-gap="add">都加 1：[4, 3]</button><button class="btn" data-gap="wide">差距翻倍：[3, 2] → [3, 1]</button></div><div class="lab-result" id="gapView"></div><p class="token-detail" id="gapNote" aria-live="polite"></p></div>
+<p>把 [3, 2] 改成 [4, 3]（两个分数都加 1）会出现一个惊喜：权重<strong>纹丝不动</strong>，还是 73.1% 和 26.9%。因为 Softmax 只关心分数之间的<strong>差距</strong>，不关心绝对高低。此时分数比例从 1.50 缩到 1.33（分数看起来更接近了），权重比例却依然保持 2.72 : 1，相对分数反而<strong>更悬殊</strong>。</p>
+<div class="analogy">像一场抢答赛：你比对手多答对 1 题，奖励不是多 1 分，而是按倍数放大。差距翻倍（[3, 2] → [3, 1]），权重立刻变成 88% 对 12%——领先越多，拿走的份额越夸张。</div>
+<div class="warn">Softmax 只看差距。全体分数加上同一个数，权重一点不变；想让权重更悬殊，必须真正<strong>拉开差距</strong>。另外，指数放大的是“分配”，不代表高权重的那一项就一定正确。</div>
+</section>
+<section class="chapter" id="whyone" data-title="为什么加起来必须是 1">
+<h2>为什么加起来必须是 1</h2><p class="tldr">权重是把 <strong>100% 的注意力</strong>分完，概率是把 <strong>100% 的可能性</strong>分完；和为 1，结果才<strong>可解释、可比较</strong>。</p>
+<p>假如允许总和不为 1，会出现什么混乱？张三说“我分到 60% 的注意力”，李四说“我分到 70%”——加起来 130%，到底谁多？份额一旦失去统一的总量，“多”和“少”就没法比较了。</p>
+<div class="widget"><div class="widget-title">把 100% 分完</div><p class="lab-caption">三个人分 100% 的注意力。先看三种“分法”会出什么问题，再点「一键归一化」。</p><div class="preset-row"><button class="btn primary" data-share="ok">分配合规</button><button class="btn" data-share="over">分太多（Σ = 130%）</button><button class="btn" data-share="under">分太少（Σ = 60%）</button></div><div class="lab-result" id="shareView"></div><button class="btn primary" id="normalizeBtn" style="margin-top:12px">一键归一化（每项 ÷ 总和）</button><p class="token-detail" id="shareNote" aria-live="polite"></p></div>
+<p>“一键归一化”做的事和 Softmax 第 3 步一样：每项除以总和，把总量强行拉回 1。归一化之后，三个好处立刻出现：</p>
+<div class="table-wrap"><table><tr><th>和为 1 带来什么</th><th>具体用处</th></tr><tr><td>可解释</td><td>权重可以直接读成百分比：“这个字拿到 65% 的注意力”</td></tr><tr><td>可比较</td><td>所有项在同一把尺子上，谁多谁少一眼看清</td></tr><tr><td>可抽样</td><td>呼应第 4 章：掷一个 0 到 1 的随机数，看它落在哪一项的区间里，就能按概率选词</td></tr></table></div>
+<div class="key">和为 1 不是装饰，而是“分配”二字的数学表达：总量固定，分完为止。注意力是把注意力分完，概率是把可能性分完。</div>
+<div class="widget quiz" data-answer="2" data-qid="sum-one"><p class="q">随堂检查：Softmax 的结果为什么必须加起来等于 1？</p><button class="opt" data-fb="指数化之后随便怎么除都能算，和为 1 是我们主动要求的结果，不是被迫的。">因为数学上做不到总和不为 1</button><button class="opt" data-fb="和为 1 之后数字反而更规整；关键是“份额”需要统一总量，而不是防溢出。">为了防止数字太大、算不下</button><button class="opt" data-fb="正确。权重和概率都是把 100% 分完；总和为 1，结果才可解释、可比较、可抽样。">因为权重/概率表示把 100% 分完，和为 1 才能解释成份额并互相比较</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“注意力一共 100%，可能性一共 100%。Softmax 就是那个保证分完、不剩不超的分配员。”</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：权重分配器">
+<h2>核心实验：权重分配器</h2><p class="tldr">拖动滑杆给出任意分数（<strong>可正可负</strong>），实时看清三步计算。<strong>无论分数怎么变，最终权重永远加起来等于 1</strong>。</p>
+<p class="lab-caption">下面四个候选的分数由你决定。页面会实时显示：第 1 步的指数化中间值、第 2 步的分母总和、第 3 步的归一化权重，以及最终权重条。</p>
+<div class="widget"><div class="widget-title">权重分配器</div><div class="controls">
+<label>候选 A 的分数 <output id="scoreAVal">2.0</output><input id="scoreA" type="range" min="-5" max="5" step="0.5" value="2"></label>
+<label>候选 B 的分数 <output id="scoreBVal">1.0</output><input id="scoreB" type="range" min="-5" max="5" step="0.5" value="1"></label>
+<label>候选 C 的分数 <output id="scoreCVal">0.0</output><input id="scoreC" type="range" min="-5" max="5" step="0.5" value="0"></label>
+<label>候选 D 的分数 <output id="scoreDVal">-1.0</output><input id="scoreD" type="range" min="-5" max="5" step="0.5" value="-1"></label>
+</div><div class="preset-row"><button class="btn" data-alloc="equal">全都相等</button><button class="btn" data-alloc="negative">含负数</button><button class="btn" data-alloc="steep">非常悬殊</button><button class="btn" data-alloc="reset">复位 [2, 1, 0, -1]</button></div>
+<div class="table-wrap"><table class="compare-table"><tr><th>候选</th><th>分数</th><th>第 1 步：e<sup>分数</sup></th><th>第 3 步：权重</th></tr><tbody id="allocTable"></tbody></table></div>
+<div class="readout" id="allocSteps"></div>
+<div class="meter" id="allocMeter" aria-hidden="true"></div><div class="meter-legend" id="allocLegend"></div>
+<div class="readout" id="allocSum" aria-live="polite"></div></div>
+<p><strong>建议试四件事：</strong></p><ol><li>点“全都相等”，看四个候选是不是各拿 25%。</li><li>把候选 A 往上拉 1 分，看它的权重涨了多少——再拉 1 分，体会“富者愈富”。</li><li>点“含负数”，看负分数怎样被指数掰成很小的正数，而不是被淘汰。</li><li>无论怎么拖，盯住最后的 Σ：它永远是 1.000。</li></ol>
+<div class="key">Σ = 1.000 是 Softmax 的出厂保证。分数定“谁多谁少”，Softmax 定“按什么比例分”，两者分工不同。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先让孩子预测：“把 A 拉高一点，谁会受损？”答案是其他所有项——总量固定，一项多拿，其余必少拿。</li><li>把分数全部拉成一样的数，问“为什么权重平均了？”帮孩子建立“Softmax 只看差距”的直觉。</li><li>指着 Σ = 1.000 强调：不管输入多离谱，输出永远是一组合格的份额。这就是“归一化”的意义。</li></ul></details>
+</section>
+<section class="chapter" id="temperature" data-title="温度：差距的放大与压缩">
+<h2>温度：差距的放大与压缩</h2><p class="tldr">进 Softmax 之前先<strong>除以温度 T</strong>：T 小于 1 把差距放大（更“笃定”），T 大于 1 把差距压小（更“犹豫”）。这呼应第 4 章的抽样，细节留到第 26 章。</p>
+<p>温度借自物理学的比喻。做法很简单：把每个分数都除以 T，再送进 Softmax。除以 0.5 相当于分数翻倍（差距拉大），除以 2 相当于分数减半（差距变小）。下面用固定的分数 [2, 1, 0, -1] 做实验：</p>
+<div class="widget"><div class="widget-title">温度实验</div><p class="lab-caption">拖动温度滑杆，观察同一组分数在不同温度下的权重。下方表格固定对比 T = 0.5 / 1 / 2。</p><div class="controls"><label>温度 T <output id="tempVal">1.0</output><input id="temp" type="range" min="0.2" max="3" step="0.1" value="1"></label></div><div class="meter" id="tempMeter" aria-hidden="true"></div><div class="meter-legend" id="tempLegend"></div><div class="readout" id="tempResult" aria-live="polite"></div><div class="table-wrap"><table class="compare-table"><tr><th>T = 0.5（放大差距）</th><th>T = 1（原始）</th><th>T = 2（压缩差距）</th></tr><tr><td id="t05"></td><td id="t10"></td><td id="t20"></td></tr></table></div><p class="math-note">表中每格依次是四个候选的权重百分比。温度只改差距的“松紧”，不改排名。</p></div>
+<p>温度的影子其实在第 4 章就出现过：抽样时“调低温度、少冒险”说的就是这件事。T 变小，权重集中在高分项，模型更笃定；T 变大，权重趋于平均，模型更犹豫。但注意：<strong>谁的分数最高永远不会因为温度改变</strong>。</p>
+<div class="warn">温度必须大于 0。T 不能是 0 或负数；“更笃定”也不等于“更正确”——权重集中只说明模型更有把握，答案对不对还要看它学到了什么。</div>
+<details class="reveal"><summary>思考题：温度调到很小时，模型就一定答对吗？</summary>不一定。温度低只是把已经最高的分数推得更高，属于“更坚决地选第一名”。如果第一名本身是错的，低温只会让错误更明显。真正的正确率取决于模型的知识和推理，温度只调节表达的确定程度。更多细节在第 26 章展开。</details>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：分数怎样变成权重？</h2><p class="tldr">最后三题，把三步计算、差距放大和温度串起来。答错可以修改，完成条件仍是本章五道选择题<strong>全部作答</strong>。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 把一组分数全部加上同一个数（比如都 +1），Softmax 的权重会怎样？</p><button class="opt" data-fb="分数变大不代表权重变大；Softmax 的输出只由分数之间的差距决定。">权重也全部变大</button><button class="opt" data-fb="正确。Softmax 只看差距：全体加同一个数，指数化后分子分母同比例变化，权重纹丝不动。">权重不变，因为 Softmax 只看分数之间的差距</button><button class="opt" data-fb="大小顺序也不会反过来；加同一个数不改变任何两项之间的差距。">原来领先的反而落后</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 温度 T = 0.5（比 1 小）时，同一组分数的权重会怎样？</p><button class="opt" data-fb="正确。T 小于 1 相当于分数被放大，差距拉大，权重更集中在高分项。">差距被放大，权重更集中在高分项</button><button class="opt" data-fb="这是 T 大于 1 的效果：分数被压缩，权重更平均。">差距被压缩，权重变得更平均</button><button class="opt" data-fb="温度只要不为 1，就会改变差距的松紧程度。">完全没有变化</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-3"><p class="q">3. 关于 Softmax，哪个说法最准确？</p><button class="opt" data-fb="正确。它把任意一组分数（可正可负）变成非负、和为 1 的权重，分数越高分到的比例越大。">它把任意分数变成一组非负、总和为 1 的权重，分数越高权重越大</button><button class="opt" data-fb="把文字切成 Token 是分词器的工作，出现在第 3 章，和 Softmax 无关。">它负责把文字切成 Token</button><button class="opt" data-fb="Softmax 保留分数的高低差别，只有所有分数相等时权重才相等。">它让所有项的权重变得一样大</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：Softmax 把任意一组分数变成非负、和为 1 的权重，只需三步——指数化掰正、求和当分母、逐项相除。指数会放大差距（富者愈富），温度能调节差距的松紧，但 Σ = 1.000 永远成立。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：Query、Key、Value——一次信息检索是怎样完成的？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-13-attention.html">← 上一章：注意力：有选择地查看相关信息</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-15-qkv.html">下一章：Query、Key、Value：一次信息检索 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-14')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-14',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// —— 本章交互实验 ——
+const barColors=['#6366f1','#14b8a6','#f59e0b','#db2777'];
+const sumOf=arr=>arr.reduce((a,b)=>a+b,0);
+const pct=x=>(x*100).toFixed(1)+'%';
+function meterHTML(ws){return '<div class="meter" aria-hidden="true">'+ws.map((w,i)=>'<span style="width:'+(w*100)+'%;background:'+barColors[i]+'"></span>').join('')+'</div><div class="meter-legend">'+ws.map((w,i)=>'<span><i style="background:'+barColors[i]+'"></i>第 '+(i+1)+' 项：'+pct(w)+'</span>').join('')+'</div>'}
+// 第 1 步 · 权重资格检查
+const weightSets=[{label:'注意力权重（第 13 章）',nums:[0.5,0.3,0.2]},{label:'下一个词概率（第 4 章）',nums:[0.7,0.2,0.1]},{label:'总和超过 1',nums:[0.5,0.3,0.4]},{label:'出现了负数',nums:[0.6,-0.1,0.3]}];
+function renderSet(i){const s=weightSets[i],sum=sumOf(s.nums),nonNeg=s.nums.every(n=>n>=0),ok=nonNeg&&Math.abs(sum-1)<1e-9,maxAbs=Math.max(...s.nums.map(Math.abs),1);
+ let verdict;if(ok)verdict='✓ 两个条件都满足，可以当作权重。';else if(!nonNeg)verdict='✗ 不合格：含有负数，份额不能是负的'+(Math.abs(sum-1)<1e-9?'。':'，而且总和也不是 1。');else verdict='✗ 不合格：总和不是 1，份额对不上总量。';
+ $('#weightSetView').innerHTML='<div class="meter" aria-hidden="true">'+s.nums.map((n,j)=>'<span style="width:'+(Math.abs(n)/maxAbs*100)+'%;background:'+barColors[j]+'"></span>').join('')+'</div><div class="meter-legend">'+s.nums.map((n,j)=>'<span><i style="background:'+barColors[j]+'"></i>数值 '+(j+1)+'：'+n.toFixed(1)+'</span>').join('')+'</div><div class="readout'+(ok?'':' over')+'"><div class="big">总和 Σ = <b>'+sum.toFixed(2)+'</b></div>'+verdict+'</div>';
+ $('#weightSetNote').textContent='当前展示：'+s.label+'（共 '+s.nums.length+' 项）。';
+ $$('[data-set]').forEach(b=>{const on=+b.dataset.set===i;b.classList.toggle('primary',on);b.classList.toggle('active',on)})}
+$$('[data-set]').forEach(b=>b.onclick=()=>renderSet(+b.dataset.set));renderSet(0);
+// 第 2 步 · 三步走演示
+let stepShown=0;const stepLabels=['下一步：指数化','下一步：求和','下一步：归一化'];
+function renderSteps(){const steps=$$('.step',$('#softmaxSteps'));steps.forEach((s,i)=>s.classList.toggle('shown',i<stepShown));$('#stepNote').textContent='当前进度：'+stepShown+' / 3 步。'+(stepShown>=3?'三个权重 0.665 + 0.245 + 0.090 加起来正好是 1。':'');$('#stepBtn').textContent=stepShown>=3?'已完成三步 ✓':stepLabels[stepShown];$('#stepBtn').disabled=stepShown>=3}
+$('#stepBtn').onclick=()=>{if(stepShown<3){stepShown++;renderSteps()}};$('#stepReset').onclick=()=>{stepShown=0;renderSteps()};renderSteps();
+// 第 3 步 · 指数拉开差距
+const gapSets={base:{xs:[3,2],note:'分数只差 1，权重却是 2.72 : 1——指数把差距放大了。分数比例 1.50，权重比例 2.72。'},add:{xs:[4,3],note:'两个分数都加 1，权重纹丝不动（还是 73.1% / 26.9%）。分数比例反而从 1.50 缩到 1.33，权重比例却保持 2.72 : 1，相对更加悬殊。Softmax 只看差距，不看绝对高低。'},wide:{xs:[3,1],note:'差距从 1 扩大到 2，权重立刻变成 88.1% / 11.9%（7.39 : 1）——富者愈富：领先越多，拿走的份额越夸张。'}};
+function renderGap(key){const g=gapSets[key],xs=g.xs,es=xs.map(x=>Math.exp(x)),den=sumOf(es),ws=es.map(e=>e/den),scoreRatio=xs[0]/xs[1],weightRatio=ws[0]/ws[1];
+ $('#gapView').innerHTML='<div class="readout"><div class="big">分数 ['+xs[0]+', '+xs[1]+']</div>第 1 步 指数化：'+es.map(e=>e.toFixed(2)).join(' / ')+'<br>第 2 步 求和：'+den.toFixed(2)+'<br>第 3 步 权重：<b>'+pct(ws[0])+'</b> / <b>'+pct(ws[1])+'</b><br>分数比例：'+scoreRatio.toFixed(2)+' : 1　|　<strong>权重比例：'+weightRatio.toFixed(2)+' : 1</strong></div>';
+ $('#gapNote').textContent=g.note;$$('[data-gap]').forEach(b=>{const on=b.dataset.gap===key;b.classList.toggle('primary',on);b.classList.toggle('active',on)})}
+$$('[data-gap]').forEach(b=>b.onclick=()=>renderGap(b.dataset.gap));renderGap('base');
+// 第 4 步 · 把 100% 分完
+const shareSets={ok:{xs:[0.5,0.3,0.2],label:'分配合规'},over:{xs:[0.6,0.4,0.3],label:'分太多'},under:{xs:[0.3,0.2,0.1],label:'分太少'}};
+let shareKey='ok',shareNorm=false;
+function renderShare(){const s=shareSets[shareKey],rawSum=sumOf(s.xs),xs=shareNorm?s.xs.map(v=>v/rawSum):s.xs,sum=sumOf(xs),ok=Math.abs(sum-1)<1e-9,max=Math.max(...xs,0.01);
+ $('#shareView').innerHTML='<div class="meter" aria-hidden="true">'+xs.map((v,i)=>'<span style="width:'+(v/max*100)+'%;background:'+barColors[i]+'"></span>').join('')+'</div><div class="meter-legend">'+xs.map((v,i)=>'<span><i style="background:'+barColors[i]+'"></i>成员 '+'甲乙丙'[i]+'：'+(v*100).toFixed(0)+'%</span>').join('')+'</div><div class="readout'+(ok?'':' over')+'"><div class="big">Σ = <b>'+(sum*100).toFixed(0)+'%</b></div>'+(shareNorm?'归一化后总和正好 100%：每个人的实际份额都变了，但大小顺序不变。':(ok?'这一组本来就可以直接当权重用。':'总量对不上：注意力只有 100%，多分或少分都会让“份额”失去意义。'))+'</div>';
+ $('#shareNote').textContent=(shareNorm?'已归一化：每项都除以原来的总和 '+(rawSum*100).toFixed(0)+'%。':'当前：'+s.label+'，Σ = '+(rawSum*100).toFixed(0)+'%。')+'再点「一键归一化」试试。';
+ $$('[data-share]').forEach(b=>{const on=b.dataset.share===shareKey;b.classList.toggle('primary',on);b.classList.toggle('active',on)})}
+$$('[data-share]').forEach(b=>b.onclick=()=>{shareKey=b.dataset.share;shareNorm=false;renderShare()});
+$('#normalizeBtn').onclick=()=>{shareNorm=true;renderShare()};renderShare();
+// 第 5 步 · 权重分配器
+const allocIds=['scoreA','scoreB','scoreC','scoreD'],allocNames='ABCD';
+function renderAlloc(){const xs=allocIds.map(id=>+$('#'+id).value);allocIds.forEach((id,i)=>$('#'+id+'Val').textContent=xs[i].toFixed(1));
+ const es=xs.map(x=>Math.exp(x)),den=sumOf(es),ws=es.map(e=>e/den),total=sumOf(ws);
+ $('#allocTable').innerHTML=xs.map((x,i)=>'<tr><td>候选 '+allocNames[i]+'</td><td>'+x.toFixed(1)+'</td><td>'+es[i].toFixed(3)+'</td><td>'+(ws[i]*100).toFixed(1)+'%</td></tr>').join('');
+ $('#allocSteps').innerHTML='<b>第 1 步</b> 指数化：e^x 全部变正 → <b>第 2 步</b> 求和：'+es.map(e=>e.toFixed(3)).join(' + ')+' = <b>'+den.toFixed(3)+'</b> → <b>第 3 步</b> 归一化：每项 ÷ '+den.toFixed(3);
+ $('#allocMeter').innerHTML=ws.map((w,i)=>'<span style="width:'+(w*100)+'%;background:'+barColors[i]+'"></span>').join('');
+ $('#allocLegend').innerHTML=ws.map((w,i)=>'<span><i style="background:'+barColors[i]+'"></i>候选 '+allocNames[i]+'：'+pct(w)+'</span>').join('');
+ $('#allocSum').innerHTML='<div class="big">Σ = <b>'+total.toFixed(3)+'</b></div>四个权重加起来永远等于 1——这就是「权重分配器」的出厂保证。'}
+allocIds.forEach(id=>$('#'+id).addEventListener('input',renderAlloc));
+const allocPresets={equal:[2,2,2,2],negative:[2,-1,-2,0],steep:[3,1,0,-2],reset:[2,1,0,-1]};
+$$('[data-alloc]').forEach(b=>b.onclick=()=>{allocPresets[b.dataset.alloc].forEach((v,i)=>$('#'+allocIds[i]).value=v);renderAlloc()});renderAlloc();
+// 第 6 步 · 温度实验
+const tempScores=[2,1,0,-1];
+function softmaxT(xs,t){const es=xs.map(x=>Math.exp(x/t)),den=sumOf(es);return es.map(e=>e/den)}
+function fmtT(t){return softmaxT(tempScores,t).map(w=>(w*100).toFixed(1)+'%').join(' / ')}
+function renderTemp(){const t=+$('#temp').value,ws=softmaxT(tempScores,t);$('#tempVal').textContent=t.toFixed(1);
+ $('#tempMeter').innerHTML=ws.map((w,i)=>'<span style="width:'+(w*100)+'%;background:'+barColors[i]+'"></span>').join('');
+ $('#tempLegend').innerHTML=ws.map((w,i)=>'<span><i style="background:'+barColors[i]+'"></i>分数 '+tempScores[i]+'：'+pct(w)+'</span>').join('');
+ $('#tempResult').innerHTML='<div class="big">T = <b>'+t.toFixed(1)+'</b></div>'+(t<1?'差距被放大，权重更集中在高分项——更「笃定」。':t>1?'差距被压缩，权重更平均——更「犹豫」。':'原始差距。')+' 第一名始终是分数 2 的候选。';
+ $('#t05').textContent=fmtT(0.5);$('#t10').textContent=fmtT(1);$('#t20').textContent=fmtT(2)}
+$('#temp').addEventListener('input',renderTemp);renderTemp();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

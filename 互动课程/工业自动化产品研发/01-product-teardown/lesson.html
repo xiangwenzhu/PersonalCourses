@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一课：产品拆解 —— VAV 控制器到底是什么 · 工业自动化产品研发课</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #f2a25c;
+  --accent2: #a78bfa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.85;
+  font-size: 16px;
+}
+
+/* ---- Hero ---- */
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #161a26 0%, #0f1117 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 16px;
+}
+.hero .subtitle {
+  color: var(--text-dim);
+  font-size: 17px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ---- Settings bar ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+.toggle-wrap.active { color: var(--text); }
+
+/* ---- Container & sections ---- */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { margin: 48px 0; }
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px; height: 38px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: #1a1206;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; }
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+/* ---- Story card ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 20px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.story-card p { margin: 8px 0; }
+
+/* ---- Insight box ---- */
+.insight-box {
+  background: linear-gradient(135deg, rgba(242,162,92,0.12), rgba(167,139,250,0.10));
+  border: 1px solid rgba(242,162,92,0.35);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.insight-box .insight-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ---- Compare grid ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; color: var(--text-dim); margin: 6px 0; }
+.compare-box .verdict {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface2);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---- Pipeline ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: stretch;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+}
+.pipeline-step .step-title { font-weight: 700; font-size: 15px; margin: 4px 0; }
+.pipeline-step .step-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+/* ---- Code block / blockquote ---- */
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: 16px 0;
+  color: #c9d1e8;
+  white-space: pre;
+}
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* ---- Table ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14.5px;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.compare-table td {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: var(--surface2); }
+
+/* ---- Method cards ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card .mc-icon { font-size: 26px; margin-bottom: 8px; }
+.method-card h4 { font-size: 15.5px; margin-bottom: 8px; color: var(--accent); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin: 4px 0; line-height: 1.7; }
+
+/* ---- Module teardown interactive ---- */
+.teardown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.teardown-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.teardown-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.td-module {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.td-module:hover { border-color: var(--accent); transform: translateY(-2px); }
+.td-module.active { border-color: var(--accent); background: rgba(242,162,92,0.14); }
+.td-module .td-icon { font-size: 24px; }
+.td-module .td-name { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+.td-module .td-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.td-detail {
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-height: 130px;
+}
+.td-detail h4 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+.td-detail p { font-size: 14px; color: var(--text-dim); margin: 6px 0; }
+.td-detail .td-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-right: 6px;
+  margin-top: 6px;
+}
+.td-tag.hw { background: rgba(242,162,92,0.18); color: var(--accent); }
+.td-tag.fw { background: rgba(167,139,250,0.18); color: var(--accent2); }
+.td-tag.out { background: rgba(96,165,250,0.18); color: #60a5fa; }
+
+/* ---- Quiz ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.quiz .q-title { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.15); opacity: 1 !important; }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.15); opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); }
+.quiz-feedback.no { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); }
+
+/* ---- Further reading ---- */
+.further-reading { padding: 40px 0 10px; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- Exercise ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; }
+.exercise-scenario { margin: 12px 0; }
+.exercise-question {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+/* ---- Lesson nav ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a, .lesson-nav span {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14.5px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">LESSON 01 · 产品拆解</div>
+  <h1>VAV 控制器到底是什么</h1>
+  <p class="subtitle">以一台真实的 FHC300T001 变风量控制器为样本，从硬件接口到固件功能做一次完整拆解——这是你从软件跨进工业硬件的第一张地图。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+<!-- ============ §1 ============ -->
+<section>
+  <h2><span class="num">1</span> 从一间实验室说起</h2>
+  <div class="story-card">
+    <span class="story-label">场景故事</span>
+    <p>某高校化学实验室里，一位研究员正在通风柜前处理有机溶剂。通风柜的玻璃视窗拉到一半，柜内排风机持续运转，把可能有毒的挥发气体抽走。她没有注意到的是：视窗每升降一厘米，排风量都必须跟着变——风速太低，气体逸出伤人；风速太高，湍流反而把柜内气体卷出来，还白白浪费空调和风机的电。</p>
+    <p>行业标准给出的答案是把通风柜操作口的<em>面风速</em>稳定在 0.5 m/s 左右（偏差不超过 10%）。那么问题来了：<strong>谁在实时感知风速、计算、然后调节风机和风阀？</strong>答案就是本课的主角——VAV 控制器。</p>
+  </div>
+  <p>这台看起来平平无奇的铁盒子，是典型<em>工业自动化产品</em>：一个把「传感 → 计算 → 执行」闭环装进金属外壳、24 小时不间断运行十年的嵌入式系统。它和你平时写的 Web/App 软件最大的不同在于：<strong>它的 bug 不是弹窗报错，而是实验室里的安全风险</strong>。理解这一点，是理解后面所有研发环节的钥匙。</p>
+</section>
+
+<!-- ============ §2 ============ -->
+<section>
+  <h2><span class="num">2</span> VAV 是什么：变风量的世界</h2>
+  <p><em>VAV</em> 是 Variable Air Volume（变风量）的缩写，是楼宇暖通空调（HVAC）领域最常见的末端控制方式之一。它的对立面是 <em>CAV</em>（Constant Air Volume，定风量）：风机永远以固定转速运行，风量恒定。</p>
+  <div class="compare-grid">
+    <div class="compare-box">
+      <h4>定风量 CAV</h4>
+      <p>风机定速运转，风量恒定，需要调节时靠风阀硬节流。</p>
+      <p>结构简单、便宜，但能耗高，且无法应对「视窗开度变化」「房间压差波动」这类动态需求。</p>
+      <div class="verdict">适合：要求不高的普通通风场景</div>
+    </div>
+    <div class="compare-box">
+      <h4>变风量 VAV</h4>
+      <p>控制器实时测量实际风量，与设定值比较，动态调节风阀/风机。</p>
+      <p>节能、精准、可联网管理，但需要传感器 + 控制器 + 执行器 + 算法的完整闭环。</p>
+      <div class="verdict">适合：实验室、洁净室等安全与能耗双重要求的场景</div>
+    </div>
+  </div>
+  <p>在更大的图景里，VAV 控制器属于<em>楼宇自控系统（BAS, Building Automation System）</em>的末端设备。一个典型的楼宇自控系统分三层：</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">管理层</div>
+      <div class="step-title">上位机 / 服务器</div>
+      <div class="step-desc">楼宇管理软件（BMS），集中监控、报警、能耗报表</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">控制层</div>
+      <div class="step-title">网关 · DDC · PLC</div>
+      <div class="step-desc">协议转换、区域级逻辑控制，把末端数据上送管理层</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">现场层</div>
+      <div class="step-title">末端控制器 + 传感器 + 执行器</div>
+      <div class="step-desc">VAV 控制器就在这里：感知、计算、驱动风阀</div>
+    </div>
+  </div>
+  <p>也就是说，这台设备是一个「现场层节点」——它要和上层的网关、PLC、上位机对话，也要和身边的传感器、执行器打交道。<strong>软件系统的「上下游」在这里变成了看得见摸得着的电线和总线。</strong></p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>想先补暖通常识？→ <a href="https://turn2engineering.com/mechanical-engineering/hvac-engineering/variable-air-volume-system" target="_blank" rel="noopener">Variable Air Volume System (VAV): How It Works</a>（Turn2Engineering，图文并茂的 VAV 系统入门，讲清了风阀、风机与压差的关系）</span>
+  </div>
+</section>
+
+<!-- ============ §3 ============ -->
+<section>
+  <h2><span class="num">3</span> 拆开这台控制器：硬件构成</h2>
+  <p>我们拆解的样本是 <em>FHC300T001</em>（Orange-Link 品牌）VAV 控制器：24VDC 供电、功耗 16W、尺寸 172×126×43.6mm、四角 M3 螺钉安装在面板上，工作温度 -25~50°C。下面的板子可以点击——每个模块都标注了它属于硬件、固件，还是可以外包的部分：</p>
+
+  <div class="teardown">
+    <div class="teardown-hint">💡 点击任意模块查看它的详细构成（再次点击其他模块切换）</div>
+    <div class="teardown-board" id="teardown-board">
+      <div class="td-module active" data-key="mcu">
+        <div class="td-icon">🧠</div>
+        <div class="td-name">主控板</div>
+        <div class="td-sub">MCU + 协议栈</div>
+      </div>
+      <div class="td-module" data-key="io">
+        <div class="td-icon">🎚️</div>
+        <div class="td-name">模拟量 I/O</div>
+        <div class="td-sub">AI×3 / AO×2</div>
+      </div>
+      <div class="td-module" data-key="relay">
+        <div class="td-icon">⚡</div>
+        <div class="td-name">继电器输出</div>
+        <div class="td-sub">DO×2</div>
+      </div>
+      <div class="td-module" data-key="dp">
+        <div class="td-icon">🌀</div>
+        <div class="td-name">差压检测</div>
+        <div class="td-sub">内置风量测量</div>
+      </div>
+      <div class="td-module" data-key="comm">
+        <div class="td-icon">🔌</div>
+        <div class="td-name">通信接口</div>
+        <div class="td-sub">网口 / RS485 / 蓝牙</div>
+      </div>
+      <div class="td-module" data-key="power">
+        <div class="td-icon">🔋</div>
+        <div class="td-name">电源与结构</div>
+        <div class="td-sub">24VDC · 外壳端子</div>
+      </div>
+    </div>
+    <div class="td-detail" id="td-detail">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <p>看完这六块，你会发现一个规律：<strong>硬件部分大多是「成熟的通用电路」</strong>——电源、ADC/DAC、继电器、RS485 收发器都有大量现成参考设计和芯片方案；真正让这台设备「值钱」的，是主控板上跑着的固件（PID 串级算法、BACnet 协议栈）和整机的标定（差压 → 风量的换算系数）。这正是后面第 2 课「自研还是外购」讨论的伏笔。</p>
+  <div class="insight-box">
+    <div class="insight-label">核心认知</div>
+    <p>工业控制器的价值分布非常不均匀：<strong>芯片和元器件是买来的，PCB 是工厂造的，外壳是模具厂开的</strong>——产品团队真正独有的资产是<em>固件 + 算法 + 协议 + 标定数据 + 产品定义</em>。软件工程师跨界硬件，最容易低估的就是这台设备里「软件」的分量。</p>
+  </div>
+</section>
+
+<!-- ============ §4 ============ -->
+<section>
+  <h2><span class="num">4</span> I/O：控制器的「眼」和「手」</h2>
+  <p>如果把控制器想象成一个程序，那 I/O 端子就是它的输入输出 API。FHC300T001 的 I/O 规格如下：</p>
+  <table class="compare-table">
+    <tr><th>类型</th><th>数量</th><th>信号规格</th><th>接什么</th></tr>
+    <tr><td><strong>AI 模拟量输入</strong></td><td>3 路</td><td>0~10V（±0.2%）或 4~20mA（±0.2%）</td><td>房间压差传感器、温度传感器等</td></tr>
+    <tr><td><strong>AO 模拟量输出</strong></td><td>2 路</td><td>0~10V 或 4~20mA</td><td>快速执行器（风阀开度指令）</td></tr>
+    <tr><td><strong>DI 数字量输入</strong></td><td>1 路</td><td>干接点，100ms 采样</td><td>被动红外存在传感器（判断房间有没有人）</td></tr>
+    <tr><td><strong>DO 数字量输出</strong></td><td>2 路</td><td>继电器（30VDC/3A，30 次/分）</td><td>DO1 灯光开关、DO2 独立风机开关</td></tr>
+  </table>
+  <h3>0~10V 与 4~20mA：工业界的两种「通用语」</h3>
+  <p>作为软件工程师，你可以这样理解：<code>0~10V</code> 是<em>用电压传数值</em>——0V 是量程下限，10V 是上限，中间线性插值；<code>4~20mA</code> 是<em>用电流传数值</em>，而且故意从 4mA 起步而不是 0mA——因为如果线路断了，电流会掉到 0mA，控制器立刻知道「这是断线故障」，而不是「测量值为零」。<strong>这是一个把故障检测编码进物理层的巧妙设计</strong>，和你在软件里给字段加 <code>null</code> 检查异曲同工。</p>
+  <p>这些模拟信号进入控制器后，经过<em>信号调理电路</em>（滤波、限幅、阻抗匹配），由 ADC（模数转换器）变成数字量；输出时反向经过 DAC → 功放驱动。精度指标「±0.2%」说的就是这条转换链路的系统误差预算。</p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>4~20mA 为什么是行业标准？→ <a href="https://en.wikipedia.org/wiki/Current_loop" target="_blank" rel="noopener">Current loop（Wikipedia）</a>（一篇讲清两线制电流环、断线检测与抗干扰原理的短文）</span>
+  </div>
+</section>
+
+<!-- ============ §5 ============ -->
+<section>
+  <h2><span class="num">5</span> 通信：控制器不是孤岛</h2>
+  <p>一台控制器只管一间实验室；一栋楼里有几十上百台。它们靠<em>工业现场总线</em>组网。FHC300T001 支持的通信方式可以分三类：</p>
+  <div class="method-cards">
+    <div class="method-card">
+      <div class="mc-icon">🌐</div>
+      <h4>BACnet/IP（以太网）</h4>
+      <p>双千兆 RJ45 网口（内置交换机，可手拉手级联），走标准以太网 + UDP。单网最多 32 台，链路 ≤100m（六类线）。</p>
+      <p>BACnet 是楼宇自控的「普通话」，直接对接上位机，无需第三方网关。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🔗</div>
+      <h4>BACnet MS/TP · CANopen</h4>
+      <p>RS485-A/B 总线口（兼容 CAN-H/L 物理接口），MS/TP 每网 8~16 台；CANopen（厂内版本）可达 32 网，需 120Ω 终端电阻。</p>
+      <p>适合老楼改造、点位分散、对成本敏感的场景。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">📱</div>
+      <h4>蓝牙调试（Orange APP）</h4>
+      <p>工程师用安卓 APP 无线调试参数，另有 RS485 调试口做有线备份。</p>
+      <p>这是「运维体验」设计——想象一下站在梯子上给天花板里的设备改参数。</p>
+    </div>
+  </div>
+  <p>和通信配套的还有一类特殊接口：<em>FHP 接口</em>（RJ11），专门接门磁/窗扇传感器（FHP201/FHP204）。当实验室门打开或窗扇开启时，控制器立刻加大排风量防止气体外逸——这是安全联锁逻辑。此外系统里还有 <em>W Sensor</em> 面风速传感器（自研部件，带温度补偿）、被动红外存在传感器、房间压差传感器，共同构成完整的感知层。</p>
+  <p>对软件工程师来说，这些协议可以类比：<strong>BACnet 之于楼宇自控，就像 HTTP/REST 之于 Web</strong>——一套定义了「对象、属性、读写请求」的应用层协议，底下可以跑在不同传输层（IP、MS/TP）上。设备被建模成一组「对象」（Analog Value、Binary Output……），上位机通过读写对象属性来监控和控制。第 4 课我们会拆开它的协议栈实现。</p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>想系统了解 BACnet？→ <a href="https://bacnet.org/wp-content/uploads/sites/4/2022/06/Internetworking-with-BACnet-1.pdf" target="_blank" rel="noopener">《Internetworking with BACnet》</a>（BACnet 官方组织出品的入门 PDF，讲清设备/对象/网络互联模型）</span>
+  </div>
+</section>
+
+<!-- ============ §6 ============ -->
+<section>
+  <h2><span class="num">6</span> 固件在做什么：一个永不停止的控制回路</h2>
+  <p>硬件搭好了舞台，固件才是主角。这台控制器的核心固件逻辑，抽象出来就是这样一个每秒执行多次的闭环：</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">① 采样</div>
+      <div class="step-title">读传感器</div>
+      <div class="step-desc">差压（→换算风量）、面风速、房间压差、门磁/窗扇状态、红外存在</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">② 决策</div>
+      <div class="step-title">PID + 串级控制</div>
+      <div class="step-desc">外环「面风速/压差」定风量目标，内环「风量追踪」调阀门；多台设备按直接求和法分配</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">③ 输出</div>
+      <div class="step-title">驱动执行器</div>
+      <div class="step-desc">AO 输出开度指令给快速执行器，DO 控制灯光/风机，声光报警</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">④ 上报</div>
+      <div class="step-title">对外通信</div>
+      <div class="step-desc">BACnet/CANopen 上送状态、接收设定值；昼夜模式、紧急排风模式切换</div>
+    </div>
+  </div>
+  <p>这里有两个值得咀嚼的细节。第一，<em>串级控制</em>：内环保证「实际风量快速追上目标风量」，外环保证「房间压差/面风速最终达标」——两层 PID 嵌套，抗干扰能力远强于单回路，这是控制工程的经典手法（第 4 课展开）。第二，<em>1 秒内响应</em>：门磁一开，排风量在 1 秒内拉升——这种实时性要求意味着固件必须是裸机或 RTOS 上的 C 代码，而不是 Linux 上的脚本。</p>
+  <div class="code-block">/* 固件主循环的伪代码 —— 每个采样周期执行一次 */
+void control_loop(void) {
+    samples   = read_all_sensors();        /* AI/DI 采样 */
+    flow      = dp_to_flow(samples.dp);    /* 差压 → 风量（含标定系数） */
+    target    = cascade_pid(samples);      /* 串级 PID：压差外环 + 风量内环 */
+    write_ao(AO1, target.actuator);        /* 驱动风阀执行器 */
+    write_do(DO2, target.fan_on);          /* 联动独立风机 */
+    bacnet_publish(samples, target);       /* 对上位机发布状态 */
+    alarm_check(samples);                  /* 面风速超限 → 声光报警 */
+}</div>
+  <p>看到了吗？<strong>这段代码你今天就能看懂——变量、函数调用、控制流，和你写服务端没有本质区别。</strong>区别只在于：它的「数据库」是物理世界，它的「超时告警」是实验室里的声光蜂鸣器。</p>
+</section>
+
+<!-- ============ §7 ============ -->
+<section>
+  <h2><span class="num">7</span> 软件工程师的跨界地图</h2>
+  <p>最后，站在你的职业背景上，把这台设备的技能需求摊开来看：</p>
+  <table class="compare-table">
+    <tr><th>领域</th><th>具体内容</th><th>对软件工程师的难度</th></tr>
+    <tr><td>固件开发</td><td>C 语言、RTOS、驱动、Bootloader/OTA</td><td>⭐⭐ 转型友好，你有编程内功</td></tr>
+    <tr><td>控制算法</td><td>PID、串级控制、风量分配</td><td>⭐⭐ 数学要求可控，有成熟套路</td></tr>
+    <tr><td>通信协议</td><td>BACnet、Modbus、CANopen 协议栈</td><td>⭐⭐ 就是「解析报文 + 状态机」</td></tr>
+    <tr><td>上位机/APP</td><td>调试工具、配置软件、组网管理</td><td>⭐ 纯软件，你的主场</td></tr>
+    <tr><td>硬件电路</td><td>原理图、PCB、信号完整性、EMC</td><td>⭐⭐⭐ 需要系统补课或找硬件合伙人</td></tr>
+    <tr><td>结构与制造</td><td>外壳、模具、SMT、装配、老化测试</td><td>⭐⭐⭐ 门槛在经验与供应链资源</td></tr>
+    <tr><td>认证合规</td><td>EMC、安规、BACnet 一致性认证</td><td>⭐⭐ 流程性知识，可委托测试机构</td></tr>
+  </table>
+  <div class="insight-box">
+    <div class="insight-label">本课要点</div>
+    <p>① VAV 控制器是楼宇自控现场层的闭环节点：<strong>传感 → 计算 → 执行 → 联网</strong>；② 硬件高度模块化、多为通用电路，产品的灵魂在<strong>固件 + 协议 + 标定</strong>；③ 工业信号的通用语是 <strong>0~10V / 4~20mA / 干接点 / 继电器</strong>，4~20mA 把断线检测编码进了物理层；④ 组网靠 <strong>BACnet（IP / MS/TP）、CANopen</strong>，类比 Web 世界的 HTTP；⑤ 对软件工程师而言，固件、协议、控制算法、上位机是「友好的新领域」，硬件电路和制造是「需要合作的领域」。</p>
+  </div>
+</section>
+
+<!-- ============ 延伸阅读 ============ -->
+<section class="further-reading">
+  <h2><span class="num">✦</span> 延伸阅读</h2>
+  <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+  <div class="reading-list">
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://turn2engineering.com/mechanical-engineering/hvac-engineering/variable-air-volume-system" target="_blank" rel="noopener">Variable Air Volume System (VAV): How It Works & Box Types</a>
+      </div>
+      <div class="reading-meta">Turn2Engineering · 图文教程</div>
+      <div class="reading-desc">VAV 系统最好的入门文之一，把风阀、风机、压差与控制信号的关系讲得非常直观。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://media.starduct.online/web/tai-lieu/vav/om/DaoTao_OM_VAV_R6.5_ZH_2026-10-20_r2.pdf" target="_blank" rel="noopener">VAV 末端箱运行与维护培训（中文）</a>
+      </div>
+      <div class="reading-meta">Starduct · 培训手册 PDF</div>
+      <div class="reading-desc">中文资料，含「温度外环 + 风量内环」串级控制回路图，与本课第 6 节直接对应。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://bacnet.org/wp-content/uploads/sites/4/2022/06/Internetworking-with-BACnet-1.pdf" target="_blank" rel="noopener">Internetworking with BACnet: A First Look</a>
+      </div>
+      <div class="reading-meta">BACnet 官方组织 · 入门 PDF</div>
+      <div class="reading-desc">BACnet 协议官方入门读物，理解「设备/对象/属性」模型和网络互联的第一手资料。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://guides.smartbuildingsacademy.com/the-ultimate-guide-to-building-automation-protocols" target="_blank" rel="noopener">The Ultimate Guide to Building Automation Protocols</a>
+      </div>
+      <div class="reading-meta">Smart Buildings Academy · 协议指南</div>
+      <div class="reading-desc">横向对比 BACnet、Modbus、LonWorks 等楼宇协议，帮你建立「协议族谱」。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.chinabuilding.com.cn/book-2557.html" target="_blank" rel="noopener">22K523 化学实验室通风系统设计与安装</a>
+      </div>
+      <div class="reading-meta">中国建筑标准设计研究院 · 国家建筑标准图集</div>
+      <div class="reading-desc">国内实验室通风系统的权威设计图集，含 4 种典型通风系统的控制策略与控制原理图。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://sthjt.jiangsu.gov.cn/module/download/downfile.jsp?filename=24ce6df6f708401e81c137c72203eea4.pdf" target="_blank" rel="noopener">江苏省实验室废气地方标准（排风柜面风速要求）</a>
+      </div>
+      <div class="reading-meta">江苏省生态环境厅 · 地方标准 PDF</div>
+      <div class="reading-desc">了解「面风速 ≥0.4m/s」这类强制指标从哪里来——产品规格书背后其实是法规。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 测验 ============ -->
+<section>
+  <h2><span class="num">✦</span> 课后测验</h2>
+
+  <div class="quiz" id="quiz1">
+    <div class="q-title">1. VAV 控制器最核心的任务是什么？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 运行楼宇管理软件，生成能耗报表</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">B. 实时测量风量并闭环调节风阀/风机，把面风速或压差稳定在设定值</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">C. 把 24V 交流电转换为 220V 直流电</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 替代 PLC 完成整栋楼的逻辑控制</button>
+    <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！VAV 控制器是现场层的闭环节点：采样 → PID 计算 → 驱动执行器，目标是让面风速/压差稳定（如通风柜面风速 0.5m/s）。</div>
+    <div class="quiz-feedback no" id="quiz1-wrong">❌ 不对。A 是管理层软件（BMS）的职责，C 是电源模块的事，D 是控制层网关/PLC 的定位。VAV 控制器的核心是「风量闭环控制」。</div>
+  </div>
+
+  <div class="quiz" id="quiz2">
+    <div class="q-title">2. 4~20mA 电流环信号采用 4mA（而不是 0mA）作为量程下限，最主要的目的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 提高采样精度到 ±0.2%</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">B. 区分「测量值为零」和「线路断开」两种状态，实现断线故障检测</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">C. 降低传输线上的功耗</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 让信号可以同时携带两个变量</button>
+    <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！断线时电流掉到 0mA，落在合法量程（4~20mA）之外，控制器立刻识别为故障——这是把故障检测编码进物理层的经典设计。</div>
+    <div class="quiz-feedback no" id="quiz2-wrong">❌ 不对。精度取决于 ADC 与调理电路；功耗反而比 0mA 起步更高；双变量通常靠数字总线。4mA 起步的真正动机是断线检测（活零点）。</div>
+  </div>
+
+  <div class="quiz" id="quiz3">
+    <div class="q-title">3. FHC300T001 的「内置差压检测」（φ6.5 塔形压力嘴）的作用是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 测量房间温度</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. 检测外壳内部是否有凝露</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. 通过差压换算出风量，让控制器自带风量测量能力，无需外置风量传感器</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 为继电器输出提供过流保护</button>
+    <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！风量与差压的平方根成正比，控制器内置差压检测后可直接换算风量，这是它区别于普通 DDC 控制器的关键卖点（换算需要出厂标定系数）。</div>
+    <div class="quiz-feedback no" id="quiz3-wrong">❌ 不对。温度由温度传感器测量，凝露看湿度，继电器保护靠硬件电路。塔形压力嘴测的是气流差压，用来换算风量。</div>
+  </div>
+
+  <div class="quiz" id="quiz4">
+    <div class="q-title">4. 关于这台控制器的组网能力，下列说法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. BACnet/IP 单网最多挂 32 台，链路不超过 100m</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 所有型号都内置 4G 模块，可直接上云</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">C. CANopen 组网不需要终端电阻</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 调试只能通过上位机软件，没有本地手段</button>
+    <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！双千兆网口手拉手级联、≤32 台、≤100m（六类线）；CANopen 需要 120Ω 终端电阻；调试有蓝牙 APP 和 RS485 调试口。</div>
+    <div class="quiz-feedback no" id="quiz4-wrong">❌ 不对。该产品无 4G；CANopen 总线两端必须接 120Ω 终端电阻；调试支持蓝牙（Orange APP）与 RS485 有线两种方式。</div>
+  </div>
+</section>
+
+<!-- ============ 配套练习 ============ -->
+<section id="code-exercise">
+  <h2><span class="num">✦</span> 思考练习</h2>
+
+  <div class="exercise-card">
+    <h3>练习 1：给产品划模块边界</h3>
+    <div class="exercise-scenario">
+      <p>假设你明天就要立项做一台「实验室通风柜 VAV 控制器」，功能对标 FHC300T001：内置差压风量测量、AI×3/AO×2/DI×1/DO×2、BACnet IP/MS/TP、蓝牙调试 APP、PID 串级控制。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请把它拆成 8~12 个模块（参考第 3 节的六块拆解往下细化），并给每个模块标注三层归属：<strong>① 团队必须自己做的核心资产、② 可以买成熟方案/芯片解决的、③ 应该整体外包给供应商的</strong>。用一句话说明每个归类的理由。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">划界的核心问题：「这个模块是否构成你的差异化竞争力？外部市场是否有成熟的商品化供给？」<br>· 差异化强 + 市场无现成 → 自研（如串级控制算法、风量标定方法）<br>· 无差异化 + 市场成熟 → 买方案（如 24V 电源模块、RS485 收发芯片、蓝牙模块）<br>· 重资产 + 无技术纵深 → 外包（如 PCB 制造、SMT 贴片、外壳模具、EMC 测试）<br>注意「协议栈」这类灰色地带：可以买商用 BACnet 协议栈授权（外购）或基于开源实现自研（自研），取决于你的团队规模与对认证的要求。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 2：安全优先的控制逻辑判断</h3>
+    <div class="exercise-scenario">
+      <div class="blockquote">深夜，实验室无人（红外存在传感器无输出），但门磁传感器检测到房门被打开，同时房间压差传感器显示房间相对走廊为负压（气体可能倒灌）。此时控制器同时收到：昼夜模式（夜间低风量节能设定）生效中；上位机下发的常规排风量设定值。</div>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>如果你是固件负责人，这个瞬间控制器应该怎么动作？请给出你的处理优先级（模式切换、风量目标、报警、通知上位机），并解释为什么「节能」在这种产品里永远排在「安全」后面。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">可以从这几个维度组织答案：① 故障/安全联锁的触发条件（门开 + 负压 = 气体外逸风险）；② 模式仲裁（安全模式应无条件覆盖昼夜节能模式）；③ 执行动作（立即拉大排风、修正压差）；④ 留痕（声光报警 + 事件上报 BACnet，供上位机记录）。<br>更深层的问题：这类「模式仲裁」逻辑放在固件本地还是上位机？（提示：网络断了的时候，谁来保证安全？）</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 3：概念辨析 —— 定风量 vs 变风量</h3>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>某客户想给普通办公楼的卫生间排风也上「VAV 控制器」，预算有限。你会怎么说服他：要么用更便宜的定风量方案，要么解释清楚变风量带来的收益如何覆盖成本？请从<strong>能耗、安全性、初投资、维护成本</strong>四个维度写一段 200 字以内的建议。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">卫生间排风对「面风速精确稳定」没有安全刚需 → 定风量 + 定时开关可能更划算。<br>判断框架：变风量的价值 = 节能收益 + 安全/合规收益。当安全/合规收益趋近于零时，只剩节能收益，需要与增加的传感器、控制器、调试维护成本做对比。<br>反例：如果这个卫生间属于 P3 实验室区域，答案立刻反转——合规是硬约束，不能用钱算。</div>
+    </div>
+  </div>
+</section>
+
+<div class="lesson-nav">
+  <span>← 这是第一课</span>
+  <a href="../02-make-or-buy/lesson.html">下一课：立项与方案设计 →</a>
+</div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var DATA = {
+    mcu: {
+      name: '主控板（MCU + 协议栈）',
+      desc: '整台设备的大脑：一颗工业级 MCU，跑裸机/RTOS 固件，负责采样、PID 串级计算、报警逻辑，并承载 BACnet IP / MS/TP / CANopen 协议栈。数据手册不会写芯片型号——这正是各家中低端控制器拉开差距的地方。',
+      tags: [['固件 · 核心资产', 'fw'], ['协议栈可外购授权', 'out']]
+    },
+    io: {
+      name: '模拟量 I/O 调理（AI×3 / AO×2）',
+      desc: 'AI：0~10V / 4~20mA 输入，带滤波、限幅、阻抗匹配的信号调理电路 + ADC，精度 ±0.2%。AO：DAC + 驱放输出 0~10V / 4~20mA 控制执行器。接房间压差传感器（AI1）、温度等。',
+      tags: [['硬件 · 成熟参考设计', 'hw']]
+    },
+    relay: {
+      name: '继电器数字输出（DO×2）',
+      desc: 'DO1 控制灯光开关、DO2 控制独立风机开关，触点规格 30VDC/3A，动作寿命按 30 次/分设计。继电器驱动是完全商品化的电路，选型关键是触点寿命与负载类型匹配。',
+      tags: [['硬件 · 通用电路', 'hw']]
+    },
+    dp: {
+      name: '内置差压检测（φ6.5 塔形压力嘴）',
+      desc: '这台控制器的招牌设计：自带差压传感，通过风量 = k·√ΔP 换算实际风量，无需外置风量传感器。k 值需要出厂标定——标定数据和工艺是隐性核心资产。配套的 W Sensor 面风速传感器带温度补偿（10~30°C）。',
+      tags: [['标定 · 核心资产', 'fw'], ['传感元件可外购', 'out']]
+    },
+    comm: {
+      name: '通信接口组',
+      desc: '双千兆 RJ45（内置交换机、手拉手级联）、RS485-A/B（兼容 CAN-H/L）、RS485 调试口、RJ11 FHP 门磁/窗扇接口、蓝牙（Orange APP 安卓调试）。物理层器件全部有成熟芯片方案，价值在协议软件与组网体验。',
+      tags: [['硬件 · 成熟方案', 'hw'], ['协议软件 · 核心资产', 'fw']]
+    },
+    power: {
+      name: '电源与结构件',
+      desc: '24VDC ±20% 宽压输入、16W 功耗，含隔离/保护/EMC 滤波；外壳 172×126×43.6mm，开盖四角 M3×16 螺钉安装（面板式，非导轨），-25~50°C、<85%RH 无凝露。电源可用成熟模块，外壳走模具厂。',
+      tags: [['电源可外购模块', 'out'], ['结构外包模具厂', 'out']]
+    }
+  };
+  var board = document.getElementById('teardown-board');
+  var detail = document.getElementById('td-detail');
+  function render(key) {
+    var d = DATA[key];
+    if (!d) return;
+    var tags = d.tags.map(function(t) {
+      return '<span class="td-tag ' + t[1] + '">' + t[0] + '</span>';
+    }).join('');
+    detail.innerHTML = '<h4>' + d.name + '</h4><p>' + d.desc + '</p><div>' + tags + '</div>';
+  }
+  board.addEventListener('click', function(e) {
+    var mod = e.target.closest('.td-module');
+    if (!mod) return;
+    board.querySelectorAll('.td-module').forEach(function(m) { m.classList.remove('active'); });
+    mod.classList.add('active');
+    render(mod.dataset.key);
+  });
+  render('mcu');
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第一课：产品拆解 —— VAV 控制器到底是什么';
+  var COURSE_NAME  = '工业自动化产品研发课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

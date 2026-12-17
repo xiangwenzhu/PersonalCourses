@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 17 章 · 自注意力：一句话内部互相查看</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>17 · 自注意力：一句话内部互相查看</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="review-attn" data-title="先回忆：一个查询查一堆内容">
+<span class="eyebrow">第 17 章 / 7 步 · 约 30 分钟</span><h2>自注意力：一句话内部互相查看</h2><p class="tldr">上一章的注意力是<strong>一个查询查一堆内容</strong>；<strong>自注意力</strong>则让一句话里的<strong>每个词都轮流当一次查询</strong>，把整句话互相看一遍，然后各自更新。</p>
+<p>先把上一章的三个零件找回来：<strong>查询 Q</strong>（我想找什么）、<strong>键 K</strong>（每个内容的标签）、<strong>值 V</strong>（每个内容携带的信息）。查询和每个键比对得到<strong>相关度</strong>，再按相关度把值<strong>加权混合</strong>，就得到了带上下文的新表示。</p>
+<div class="widget"><div class="widget-title">回顾：换一个查询，混合就变样</div><p class="lab-caption">内容是同一组词：小猫 / 怕 / 狗 / 躲着。切换查询，观察加权混合的结果。</p><div class="preset-row"><button class="btn primary" data-rv="它">查询「它」</button><button class="btn" data-rv="怕">查询「怕」</button></div><div class="lab-result"><h4 id="rvTitle"></h4><div id="rvBars"></div><p class="token-detail" id="rvMix" aria-live="polite"></p></div></div>
+<p>在刚才的小实验里，查询是<strong>我们指定</strong>的。如果查询也来自这句话本身呢？也就是说：这句话里的每个词都开口问一句“谁和我有关？”——这就是本章的主角。</p>
+<div class="key">本章只解决一个问题：一句话内部的每个词，怎样互相查看，并据此更新自己的表示？</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>让孩子复述上一章：“查询、键、值”各自是什么？查完之后做了什么？</li><li>提问：“如果全班每个人都把全班看一遍，会发生什么？”为“每个词都查一遍”做铺垫。</li><li>今天不展开矩阵运算细节；目标是说清“互相看 → 各自更新”这条主线。</li></ul></details>
+</section>
+<section class="chapter" id="each-word" data-title="自注意力：每个词都当一次查询">
+<h2>自注意力：每个词都当一次查询</h2><p class="tldr"><strong>自注意力 = 一句话里每个词都轮流当一次查询</strong>，把整句话互相看一遍。n 个词就有 n 次查询、n 份更新。</p>
+<p>前几章是「一个查询查一堆内容」。现在把查询的来源换掉：不再由我们指定，而是<strong>这句话里的每个词自己就是查询</strong>。“小猫”查一遍全句，“因为”查一遍全句，“它”也查一遍全句……被查看的内容同样来自这句话。这就是<strong>自注意力</strong>（self-attention）——“自”指的是<strong>查询和被查的内容都来自同一句话</strong>。</p>
+<p>把每个词的查询结果排成一排，就得到一张 <strong>n×n 的注意力表</strong>：每一行是一个词“看全句”的结果，格子越深表示它越关注那个词。</p>
+<div class="widget"><div class="widget-title">注意力表点灯</div><p class="lab-caption">句子：小猫因为怕狗，所以它一直躲着（8 个词 → 8 行 × 8 列）。行 = 查询，列 = 被看的词。</p><div class="table-wrap" id="attnWrap"></div><div class="id-controls"><button class="btn primary" id="attnLight">让每个词都查一遍</button><button class="btn" id="attnReset">重置</button></div><p class="token-detail" id="attnDetail" aria-live="polite">点击任意格子，看“谁在查谁”。点按钮则让 8 行依次“点灯”。</p></div>
+<div class="widget quiz" data-answer="1" data-qid="self"><p class="q">随堂检查：自注意力的“自”指的是什么？</p><button class="opt" data-fb="自注意力仍然是词与词之间互相查看；“自”不是只看自己。">模型只看自己，不看句子里的其他词</button><button class="opt" data-fb="正确。查询与被查的内容来自同一句话，每个词都轮流当一次查询。">查询与被查的内容来自同一句话，每个词都轮流当查询</button><button class="opt" data-fb="更新恰恰要把其他词的信息混进来；只更新自己就学不到语境了。">每个词只更新自己，不接收别的词的信息</button><div class="feedback"></div></div>
+<div class="analogy">像自习室里每个人抬头把全教室看一遍：谁在看书、谁在讨论、谁和自己要做的事有关，各人记下的重点不同，坐回去时脑子里的印象也就各不相同。边界的提醒是：真实模型的“看”是数值比对，不是真的用眼睛。</div>
+<div class="tip">讲出来：“上一章是一次查询；这一章是一句话里的每个词都查一次，排成一张注意力表。”</div>
+</section>
+<section class="chapter" id="formula" data-title="更新公式：新表示怎么来">
+<h2>更新公式：新表示怎么来</h2><p class="tldr">每个词的更新规则（文字版）：<strong>新表示 = 所有词的 Value 按“我与它们的相关度”加权混合 ＋ 残差</strong>。</p>
+<p>对第 i 个词来说，更新分三步走：先算它和句中每个词的相关度（也就是注意力权重），再拿这排权重把所有词的 Value 混合起来，最后把原来的自己也保留一份加进去。</p>
+<div class="formula">新表示<sub>i</sub> = Σ<sub>j</sub>（注意力权重<sub>i,j</sub> × Value<sub>j</sub>）＋ 残差<small>注意力权重由“查询 i 与键 j 的相关度”归一化得到；残差 = 原来的自己（后面章节细讲）</small></div>
+<div class="widget"><div class="widget-title">更新公式的三个零件</div><div class="steps" id="fSteps"><div class="step shown"><strong>① 算相关度</strong>：拿“我”的查询 Q，去和句中每个词的键 K 比对，得到一排相关度，归一化成注意力权重（加起来等于 1）。</div><div class="step"><strong>② 加权混合 Value</strong>：把所有词的 Value 按这排权重加起来。权重大的贡献多，权重小的只流进一点点。</div><div class="step"><strong>③ 加上残差</strong>：把原来的自己也保留一份加进去，让“我之所以是我”的信息不被完全冲淡。残差的细节留给后面的章节。</div></div><div class="id-controls"><button class="btn" id="fPrev">← 上一零件</button><button class="btn primary" id="fNext">下一零件 →</button></div><p class="token-detail" id="fPos" aria-live="polite"></p></div>
+<p>注意第一步和第二步的分工：<strong>相关度决定“从谁那里拿多少”</strong>，<strong>Value 决定“拿到的到底是什么”</strong>。相关度只是配比，不携带内容本身。</p>
+<div class="warn">公式里的“残差”本章只点到为止：它是“原来的自己”的一份保留。不要把它和加权混合混为一谈——一个是新流入的信息，一个是自带的底子。</div>
+<div class="key">一句话记住更新：按相关度去全句“取货”，把取到的 Value 加权打包，再把自己的旧表示放一份进去。</div>
+</section>
+<section class="chapter" id="example-it" data-title="例句演示：「它」找到了「小猫」">
+<h2>例句演示：「它」找到了「小猫」</h2><p class="tldr">在「小猫因为怕狗，所以它一直躲着」中，<strong>「它」的更新里混进了「小猫」的信息</strong>；从此它的表示中带上了指代对象的线索。</p>
+<p>更新之前，“它”只是一个笼统的代词表示——单独看，谁也不知道它指谁。走完一轮自注意力后，它的新表示按相关度从全句取货：与“小猫”相关度最高，于是“小猫”的 Value 流入得最多。</p>
+<div class="widget"><div class="widget-title">一步步看「它」的更新</div><p class="lab-caption">句子：小猫因为怕狗，所以它一直躲着（第 6 个词是「它」）。权重为教学示意值。</p><div class="steps" id="itSteps"><div class="step shown"><strong>更新前</strong>：「它」是一个笼统的代词表示，孤零零，谁也不指。</div><div class="step"><strong>看相关度</strong>：「它」的查询和全句比对，发现“小猫”与它相关度最高（0.25），“狗”和“一直”次之。</div><div class="step"><strong>加权混合</strong>：新表示 ≈ 65%「它」自己 ＋ 25%「小猫」＋ 3%「一直」＋ 2%「狗」＋ 其他少量。</div><div class="step"><strong>更新后</strong>：字面还是「它」，但它背后的表示里带上了“小猫”——指代对象从此有了线索。</div></div><div class="id-controls"><button class="btn" id="itPrev">← 上一步</button><button class="btn primary" id="itNext">下一步 →</button></div><div class="lab-result"><h4>「它」对每个词的注意力权重</h4><div id="itBars"></div><p class="token-detail" id="itPos" aria-live="polite"></p></div></div>
+<p>重点看清楚一件事：<strong>被改写的不是文字，而是表示</strong>。句子里的字面仍然是“它”，变的是它背后的那一串数值——它们不再是“孤立的代词”，而是“混入了小猫信息的代词”。</p>
+<div class="widget quiz" data-answer="1" data-qid="it"><p class="q">随堂检查：「小猫因为怕狗，所以它一直躲着」中的「它」更新后发生了什么？</p><button class="opt" data-fb="字面虽然没变，但表示变了；自注意力更新的是数值表示。">什么也没发生，因为「它」这个字没有变化</button><button class="opt" data-fb="正确。按相关度加权混合后，「小猫」等词的 Value 流入「它」的表示，指代对象有了线索。">「它」的表示里混入了「小猫」等词的信息，带上了指代对象的线索</button><button class="opt" data-fb="不是替换文字。句子里的字面仍是「它」，变的是背后的表示。">「它」这个词被直接替换成了「小猫」</button><div class="feedback"></div></div>
+<div class="warn">不要把“表示更新”理解成“改写句子”。自注意力改变的是每个词背后的数值，原文一个字都没有变。</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：句子内部互看会">
+<h2>核心实验：句子内部互看会</h2><p class="tldr">点击任意词，看它对整句话的<strong>注意力弧线</strong>与更新后的混合比例；按「全部更新」，一次看完整句的<strong>语境化</strong>前后对比。</p>
+<p>下面的实验里，每个词都可以当一次查询。弧线越粗，表示权重越大；更新后的混合比例就是“新表示里各成分的配比”。建议依次做三件事：</p>
+<ol><li>点「它」或「小猫」，观察弧线的粗细差别，读一读混合描述。</li><li>按「全部更新」，看每个词的更新前 / 更新后，颜色越深表示流入的外部信息越多。</li><li>按「对比『苹果』」，再按「换句子」，体会同一个词在不同句子里的不同更新。</li></ol>
+<div class="widget"><div class="widget-title">句子内部互看会</div><div class="lab">
+<div class="lab-top"><button class="btn primary" id="saNext">换句子 →</button><button class="btn" id="saAll">全部更新</button><button class="btn" id="saApple">对比「苹果」</button><button class="btn" id="saReset">重置</button></div>
+<p class="lab-caption" id="saLabel"></p>
+<div id="saStage" style="position:relative;padding-top:132px"><svg id="saArcs" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:126px;overflow:visible"></svg><div class="token-row" id="saTokens" style="margin:0"></div></div>
+<div class="lab-result"><h4 id="saTitle">点击任意词，让它当一次查询</h4><div class="token-detail" id="saDetail" aria-live="polite">弧线从“当前词”指向它查看的每个词，线条粗细 = 注意力权重。</div></div>
+<div id="saUpdate"></div>
+<div id="saCompare"></div>
+<p class="lab-caption">说明：权重为页面内置的教学示意值，用来表达“相关度决定混合比例”这一机制，不代表任何真实模型的数值。</p>
+</div></div>
+<div class="key">一次自注意力更新 = 每个词对着全句算一排权重，然后按权重把全句的 Value 混进自己的新表示里。一句话里所有词同时完成这件事。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先让孩子预测：“『它』最粗的弧线会指向谁？”再点击验证，说说为什么。</li><li>按「全部更新」后问：“为什么每个词的更新结果都不一样？”引导说出“因为各自的相关度不同”。</li><li>换到「苹果」的两句话，问：“是『苹果』这个词变了，还是句子变了？”强调语境决定混合来源。</li></ul></details>
+</section>
+<section class="chapter" id="matrix" data-title="一次算一排：矩阵一次算完">
+<h2>一次算一排：矩阵一次算完</h2><p class="tldr">所有词的 Q、K、V 各自排成<strong>矩阵</strong>，一次矩阵乘法就得到整张注意力表——这正是 <strong>GPU 高效</strong>的原因（回扣第 7 章）。</p>
+<p>刚才的实验是“一个词一个词地点开看”。真正的计算从不这样排队：把 8 个词的查询排成 8 行、键排成 8 行，一次相乘，8 行的相关度<strong>同时</strong>出来；再做一次加权混合，8 个词的新表示也<strong>同时</strong>出来。</p>
+<div class="widget"><div class="widget-title">逐词循环 vs 一次矩阵乘法</div><div class="two-col"><div><h4 style="margin:0 0 6px">逐词循环</h4><p class="lab-caption">for 每个词：算一次注意力 → 更新。8 个词就要跑 8 轮，每轮都很闲散。</p><button class="btn" id="mxLoop">逐词计算</button><div class="readout" id="mxLoopOut" aria-live="polite">等待开始……</div></div><div><h4 style="margin:0 0 6px">一次矩阵乘法</h4><p class="lab-caption">把所有词的 Q 排成矩阵，一次乘出整张注意力表。</p><button class="btn primary" id="mxMat">一次算完</button><div class="readout" id="mxMatOut" aria-live="polite">等待开始……</div></div></div><p class="math-note">示意对比：循环轮数按“词数”计，实际速度还取决于硬件与实现；这里只表达“可以并行”这一件事。</p></div>
+<p>回扣第 7 章：矩阵乘法里成千上万个小乘加互不依赖，正好塞满 GPU 的成千上万个计算单元。词越多，逐词循环越吃亏，而矩阵乘法依然是<strong>一次</strong>。</p>
+<div class="widget quiz" data-answer="2" data-qid="matrix"><p class="q">随堂检查：为什么自注意力适合用 GPU 一次算完？</p><button class="opt" data-fb="恰恰相反：各行的计算互不依赖，正适合并行，不必一个一个排队。">因为每个词的计算互不相关，只能一个一个慢慢算</button><button class="opt" data-fb="句子长度不固定，几十上百个词也很常见；关键是能并行，而不是句子短。">因为任何句子都不超过 8 个词</button><button class="opt" data-fb="正确。所有词的 Q/K/V 组成矩阵，一次矩阵乘法就得到整张注意力表，这正是 GPU 擅长的。">所有词的 Q/K/V 组成矩阵，一次矩阵乘法就算出整张注意力表</button><div class="feedback"></div></div>
+<div class="analogy">逐词计算像收银台一个一个排队结账；矩阵乘法像把所有商品一次性倒进一台巨型自动结算机。前提还是第 7 章那句话：这些小计算彼此独立，才能同时进行。</div>
+</section>
+<section class="chapter" id="contextual" data-title="语境化：同一个词，不同的更新">
+<h2>语境化：同一个词，不同的更新</h2><p class="tldr">自注意力让词的表示从<strong>孤立</strong>变成<strong>语境化</strong>：同一个「苹果」，在水果句和手机句里的更新结果<strong>完全不同</strong>。</p>
+<p>更新之前，“苹果”只有一份孤立的表示；更新之后，它带上的是<strong>这个句子里的</strong>“苹果”。看看同一个词在两句话里的不同遭遇：</p>
+<div class="table-wrap"><table class="compare-table"><tr><th>对比项</th><th>手机句：苹果发布了新手机，所以它登上热搜</th><th>水果句：我买了苹果，所以它非常甜</th></tr><tr><td>「苹果」权重最高的词</td><td>「发布」「手机」（公司发布产品）</td><td>「甜」「买」（买来吃的水果）</td></tr><tr><td>更新后混入的信息</td><td>发布会、产品、热搜……</td><td>味道、购买、食物……</td></tr><tr><td>更新后的「苹果」</td><td>偏向公司 / 品牌</td><td>偏向水果</td></tr></table></div>
+<p>同一个词、同一份起点表示，只是因为<strong>所在的句子不同、相关度不同、混合来源不同</strong>，更新结果就分道扬镳。这就是“语境化”：词义不再由词本身单独决定，而由它所在的句子共同塑造。上一节实验里的「对比『苹果』」按钮，就是把这张表变成可以动手点的版本。</p>
+<div class="widget quiz" data-answer="2" data-qid="apple"><p class="q">1. 「苹果」在水果句和手机句里更新结果不同，最合理的解释是？</p><button class="opt" data-fb="同一个词的起点表示可以相同；更新结果不同是因为混入的内容不同，不是换了词表。">模型为「苹果」准备了两个词表编号，看句子临时挑一个</button><button class="opt" data-fb="权重由查询与内容的相关度算出，随语境变化，不是写死的。">权重是编好的固定值，和句子无关</button><button class="opt" data-fb="正确。相关度随语境变化，加权混合的来源不同，所以更新后的表示不同。">相关度随语境变化，加权混合的来源不同，所以更新结果不同</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review"><p class="q">2. 关于自注意力的更新公式，哪个说法最准确？</p><button class="opt" data-fb="正确。文字版公式就是：新表示 = 所有词的 Value 按相关度加权混合 ＋ 残差。">新表示 = 所有词的 Value 按相关度加权混合，再加上残差</button><button class="opt" data-fb="是按权重混合全句，不是只取权重最高的那一个。">新表示 = 直接换成相关度最高的那个词的 Value</button><button class="opt" data-fb="更新会混入其他词的信息，还要加上残差保留自己，不是原样不动。">新表示 = 原来的自己，什么也不加</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：自注意力让一句话里的每个词都当一次查询，按相关度把全句的 Value 加权混合进自己的新表示（再加残差）。所有词的计算排成矩阵，一次算完；更新后的词不再是孤立的，而是语境化的。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：多头注意力——同时从多个角度观察。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>家长讲解提示 · 复盘 5 分钟</summary><ul><li>让孩子用一句话说出“更新公式”：按相关度混合全句的 Value，再加残差。</li><li>问：“为什么一句话里每个词更新后都不一样？”答案落在“各自的相关度不同”。</li><li>用「苹果」的两句话收尾：同一个词，语境不同，更新结果不同——这就是模型理解语境的机制雏形。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-16-attention-math.html">← 上一章：手算一次注意力</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-18-multi-head.html">下一章：多头注意力：同时从多个角度观察 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-17')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-17',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 第 17 章交互实验 =====
+function escapeHTML(s){const m={'&':'\x26amp;','<':'\x26lt;','>':'\x26gt;','"':'\x26quot;',"'":'\x26#39;'};return String(s).replace(/[&<>"']/g,c=>m[c])}
+function pct(x){return Math.round(x*100)+'%'}
+// 教学示意数据：每个句子的注意力权重矩阵（行=查询，列=被看的词），每行加起来等于 1。
+const saSentences=[
+ {label:'小猫句',text:'小猫因为怕狗，所以它一直躲着',words:['小猫','因为','怕','狗','所以','它','一直','躲着'],focus:5,w:[
+  [0.55,0.05,0.10,0.10,0.02,0.08,0.03,0.07],
+  [0.15,0.35,0.15,0.15,0.10,0.03,0.02,0.05],
+  [0.22,0.05,0.42,0.20,0.02,0.02,0.03,0.04],
+  [0.20,0.03,0.18,0.50,0.02,0.02,0.02,0.03],
+  [0.10,0.15,0.08,0.08,0.38,0.10,0.04,0.07],
+  [0.25,0.01,0.01,0.02,0.01,0.65,0.03,0.02],
+  [0.10,0.05,0.08,0.06,0.06,0.12,0.42,0.11],
+  [0.22,0.04,0.12,0.18,0.03,0.10,0.06,0.25]]},
+ {label:'手机句',text:'苹果发布了新手机，所以它登上热搜',words:['苹果','发布','新','手机','所以','它','登上','热搜'],focus:0,w:[
+  [0.55,0.15,0.02,0.18,0.02,0.04,0.02,0.02],
+  [0.25,0.45,0.05,0.10,0.02,0.03,0.05,0.05],
+  [0.10,0.10,0.35,0.30,0.02,0.02,0.05,0.06],
+  [0.22,0.15,0.08,0.42,0.02,0.03,0.03,0.05],
+  [0.10,0.12,0.05,0.10,0.38,0.10,0.08,0.07],
+  [0.35,0.05,0.01,0.12,0.02,0.40,0.03,0.02],
+  [0.10,0.05,0.02,0.08,0.05,0.15,0.38,0.17],
+  [0.12,0.06,0.02,0.08,0.03,0.10,0.19,0.40]]},
+ {label:'水果句',text:'我买了苹果，所以它非常甜',words:['我','买','了','苹果','所以','它','非常','甜'],focus:3,w:[
+  [0.55,0.15,0.05,0.12,0.02,0.03,0.02,0.06],
+  [0.25,0.42,0.06,0.15,0.02,0.02,0.02,0.06],
+  [0.12,0.18,0.35,0.15,0.05,0.05,0.04,0.06],
+  [0.12,0.12,0.03,0.42,0.02,0.06,0.05,0.18],
+  [0.10,0.12,0.05,0.12,0.36,0.10,0.05,0.10],
+  [0.06,0.04,0.01,0.35,0.02,0.42,0.03,0.07],
+  [0.06,0.05,0.03,0.12,0.05,0.12,0.38,0.19],
+  [0.10,0.08,0.02,0.22,0.03,0.15,0.15,0.25]]}
+];
+function barsHTML(words,weights){return words.map((w,j)=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:56px;text-align:right;font-size:13px;flex-shrink:0">'+escapeHTML(w)+'</span><span class="meter" style="flex:1;height:13px;margin:0"><span style="width:'+(weights[j]*100)+'%;background:var(--primary);border-radius:6px"></span></span><span style="width:44px;font-size:12px;color:var(--muted);flex-shrink:0">'+pct(weights[j])+'</span></div>').join('')}
+function mixText(s,i){return s.w[i].map((v,j)=>({v,j})).sort((a,b)=>b.v-a.v).slice(0,4).map(o=>pct(o.v)+'「'+s.words[o.j]+'」'+(o.j===i?'（自己）':'')).join(' ＋ ')}
+// —— 第 1 步：回顾加权混合 ——
+const rvData={'它':{w:[0.55,0.15,0.15,0.15],note:'查询「它」时，“小猫”的相关度最高，混合结果里小猫味最浓。'},'怕':{w:[0.30,0.35,0.25,0.10],note:'查询「怕」时，与“怕”自己和“小猫”都有关，混合结果随之改变。'}},rvWords=['小猫','怕','狗','躲着'];
+function renderRV(k){const d=rvData[k];$('#rvTitle').textContent='查询「'+k+'」的加权混合';$('#rvBars').innerHTML=barsHTML(rvWords,d.w);$('#rvMix').textContent=d.note+' 加权混合后的新表示 ≈ '+d.w.map((v,j)=>pct(v)+'「'+rvWords[j]+'」').join(' ＋ ')+'。'}
+$$('[data-rv]').forEach(b=>b.onclick=()=>{$$('[data-rv]').forEach(x=>x.classList.toggle('primary',x===b));renderRV(b.dataset.rv)});renderRV('它');
+// —— 第 2 步：注意力表 ——
+const attnS=saSentences[0];let attnLit=false;
+function attnTableHTML(){let h='<table><tr><th>查询 ↓ / 被看 →</th>'+attnS.words.map(w=>'<th>'+escapeHTML(w)+'</th>').join('')+'</tr>';attnS.words.forEach((w,i)=>{h+='<tr data-row="'+i+'" style="opacity:'+(attnLit?1:0.18)+'"><th>'+escapeHTML(w)+'</th>'+attnS.w[i].map((v,j)=>'<td class="attn-cell" data-i="'+i+'" data-j="'+j+'" style="cursor:pointer;background:rgba(99,102,241,'+(0.06+v*0.85).toFixed(2)+')">'+v.toFixed(2)+'</td>').join('')+'</tr>'});return h+'</table>'}
+function renderAttn(){$('#attnWrap').innerHTML=attnTableHTML()}
+renderAttn();
+$('#attnWrap').addEventListener('click',e=>{const c=e.target.closest('.attn-cell');if(!c)return;const i=+c.dataset.i,j=+c.dataset.j,v=attnS.w[i][j];$('#attnDetail').textContent='「'+attnS.words[i]+'」查「'+attnS.words[j]+'」：注意力权重 '+v.toFixed(2)+'。'+(i===j?'对角线是“看自己”，通常权重不小。':(v>=0.15?'相关度较高，更新时会流入不少信息。':'相关度不高，更新时只流进一点点。'))});
+$('#attnLight').onclick=()=>{attnLit=true;renderAttn();const rows=$$('#attnWrap tr[data-row]');rows.forEach(r=>r.style.opacity='0.18');rows.forEach((r,k)=>setTimeout(()=>{r.style.opacity='1';if(k===rows.length-1)$('#attnDetail').textContent='8 行全部点亮：每个词都查完了整句话，这就是自注意力。'},k*280))};
+$('#attnReset').onclick=()=>{attnLit=false;renderAttn();$('#attnDetail').textContent='点击任意格子，看“谁在查谁”。点按钮则让 8 行依次“点灯”。'};
+// —— 通用分步器（第 3、4 步共用） ——
+function makeStepper(stepsId,posId,prevId,nextId){const steps=$$('#'+stepsId+' .step');let i=0;const render=()=>{steps.forEach((s,j)=>s.classList.toggle('shown',j===i));$('#'+posId).textContent='第 '+(i+1)+' / '+steps.length+' 步';$('#'+prevId).disabled=i===0;$('#'+nextId).disabled=i===steps.length-1};$('#'+prevId).onclick=()=>{if(i>0){i--;render()}};$('#'+nextId).onclick=()=>{if(i<steps.length-1){i++;render()}};render()}
+makeStepper('fSteps','fPos','fPrev','fNext');
+makeStepper('itSteps','itPos','itPrev','itNext');
+$('#itBars').innerHTML=barsHTML(saSentences[0].words,saSentences[0].w[5]);
+// —— 第 5 步：句子内部互看会 ——
+let saCur=0,saSel=-1,saAll=false;
+function drawArcs(){const svg=$('#saArcs'),stage=$('#saStage'),row=$('#saTokens');svg.innerHTML='';if(saSel<0||saAll)return;const sr=stage.getBoundingClientRect(),rr=row.getBoundingClientRect();if(!rr.width)return;const y=rr.top-sr.top+6,els=$$('.sa-token',row),s=saSentences[saCur];const xs=els.map(e=>{const r=e.getBoundingClientRect();return r.left-sr.left+r.width/2});const x1=xs[saSel];els.forEach((e,j)=>{const w=s.w[saSel][j];if(w<0.005&&j!==saSel)return;const x2=xs[j];let d;if(j===saSel){d='M '+(x1-16)+','+y+' C '+(x1-30)+','+(y-46)+' '+(x1+30)+','+(y-46)+' '+(x1+16)+','+y}else{const mid=(x1+x2)/2,curve=Math.min(Math.abs(x2-x1)*0.55,110)+34;d='M '+x1+','+y+' Q '+mid+','+(y-curve)+' '+x2+','+y}const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('fill','none');p.style.stroke='var(--primary)';p.style.strokeWidth=(1.5+w*16)+'px';p.style.opacity=String(Math.min(1,0.25+w*1.3));svg.appendChild(p)})}
+function renderSADetail(){const box=$('#saDetail'),s=saSentences[saCur];if(saSel<0){$('#saTitle').textContent='点击任意词，让它当一次查询';box.textContent='弧线从“当前词”指向它查看的每个词，线条粗细 = 注意力权重。';return}const self=s.w[saSel][saSel];$('#saTitle').textContent='「'+s.words[saSel]+'」查看整句话，然后更新自己';box.innerHTML='新表示 ≈ '+mixText(s,saSel)+'。<br>其中 <b>'+pct(1-self)+'</b> 是从其他词流进来的信息，<b>'+pct(self)+'</b> 来自它自己（残差另计）。'+(saSel===s.focus?'<br>注意：更新后，这个词的表示里带上了指代 / 语境对象的信息。':'')}
+function renderSAUpdate(){const box=$('#saUpdate');if(!saAll){box.innerHTML='';return}const s=saSentences[saCur];box.innerHTML='<div class="table-wrap"><table class="compare-table"><tr><th>词</th><th>更新前（孤立）</th><th>更新后（语境化）</th><th>外部信息流入</th></tr>'+s.words.map((w,i)=>{const ext=1-s.w[i][i];return '<tr><td>'+escapeHTML(w)+'</td><td>只有「'+escapeHTML(w)+'」自己</td><td>'+mixText(s,i)+'</td><td style="padding:0"><div style="position:relative;padding:9px 11px"><div style="position:absolute;inset:0;background:var(--primary);opacity:'+(0.1+ext*0.75).toFixed(2)+'"></div><div style="position:relative">'+Math.round(ext*100)+'%</div></div></td></tr>'}).join('')+'</table></div><p class="lab-caption">颜色越深，表示更新时流入的外部信息越多。每个词的“更新后”都不一样——这就是整句话的语境化。</p>'}
+function renderSA(){const s=saSentences[saCur];$('#saLabel').textContent='当前句子（'+s.label+'）：'+s.text;$('#saTokens').innerHTML=s.words.map((w,i)=>'<button type="button" class="token token-select sa-token'+(i===saSel?' selected':'')+'" data-i="'+i+'"><span class="position">'+(i+1)+'</span>'+escapeHTML(w)+'</button>').join('');$$('.sa-token').forEach(b=>b.onclick=()=>{saSel=+b.dataset.i;saAll=false;$('#saAll').textContent='全部更新';renderSA()});renderSADetail();renderSAUpdate();drawArcs()}
+function appleCompareHTML(){const col=(s,i)=>'<div class="lab-result"><h4>'+s.label+'：'+escapeHTML(s.text)+'</h4>'+barsHTML(s.words,s.w[i])+'<p class="token-detail">「苹果」更新后 ≈ '+mixText(s,i)+'</p></div>';return '<h4 style="margin:12px 0 4px">同一个「苹果」，两种更新</h4><div class="two-col">'+col(saSentences[1],0)+col(saSentences[2],3)+'</div><p class="lab-caption">权重分布和更新结果完全不同：一个偏向公司 / 品牌，一个偏向水果。这就是语境化。</p>'}
+$('#saNext').onclick=()=>{saCur=(saCur+1)%saSentences.length;saSel=saSentences[saCur].focus;saAll=false;$('#saAll').textContent='全部更新';$('#saCompare').innerHTML='';renderSA()};
+$('#saAll').onclick=()=>{saAll=!saAll;$('#saAll').textContent=saAll?'收起更新表':'全部更新';if(saAll)saSel=-1;renderSA()};
+$('#saApple').onclick=()=>{saCur=1;saSel=0;saAll=false;$('#saAll').textContent='全部更新';$('#saCompare').innerHTML=appleCompareHTML();renderSA()};
+$('#saReset').onclick=()=>{saCur=0;saSel=-1;saAll=false;$('#saAll').textContent='全部更新';$('#saCompare').innerHTML='';renderSA()};
+renderSA();
+addEventListener('resize',drawArcs);['#prevBtn','#nextBtn'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(drawArcs,80)));
+// —— 第 6 步：逐词循环 vs 矩阵 ——
+let mxRunning=false;
+$('#mxLoop').onclick=()=>{if(mxRunning)return;mxRunning=true;$('#mxLoop').disabled=true;let k=0;const tick=()=>{k++;$('#mxLoopOut').innerHTML='第 <b>'+k+' / 8</b> 轮：算第 '+k+' 个词的注意力……'+(k<8?'':'<div class="big">共 <b>8 轮</b></div><span class="math-note">轮与轮之间只能等待，GPU 大部分单元闲着。</span>');if(k<8)setTimeout(tick,420);else{mxRunning=false;$('#mxLoop').disabled=false}};tick()};
+$('#mxMat').onclick=()=>{$('#mxMatOut').innerHTML='<div class="big">1 次矩阵乘法</div><b>8 行</b>的注意力权重一次全部算完 ✓<br><span class="math-note">查询矩阵 × 键矩阵 → 整张注意力表，正是 GPU 擅长的大规模并行小计算。</span>'};
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>
+
+</main></div>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 26 章 · 温度、Top-k、Top-p 与逐词生成</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>26 · 温度、Top-k、Top-p 与逐词生成</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="dice" data-title="掷骰子之前：模型给的是什么？">
+<span class="eyebrow">第 26 章 / 7 步 · 约 30 分钟</span><h2>掷骰子之前：模型给的是一张“倾向清单”</h2><p class="tldr">模型每走一步，交出来的不是“唯一的下一个词”，而是所有候选词的<strong>概率分布</strong>；但真正写进句子里的只有一个词。<mark>怎么从分布里“抽”出这一个词，直接决定了文风</mark>。</p>
+<p>先回忆一下前面的接龙：已经写了“今天”，轮到模型补下一个词。它不是从口袋里掏出一个标准答案，而是给<strong>每一个候选词打了一个“出线概率”</strong>。比如这样一个虚构的教学例子：</p>
+<div class="table-wrap"><table><tr><th>候选词</th><th>天气</th><th>明天</th><th>昨晚</th><th>从来</th></tr><tr><td>概率</td><td>45%</td><td>25%</td><td>18%</td><td>12%</td></tr></table></div>
+<p>请注意：这四个词<strong>都有机会</strong>，只是机会大小不同。接下来必须做一个决定——到底写哪个？<strong>每次只写概率最高的</strong>，句子会越来越像复读机，翻来覆去那几句；<strong>完全不管概率、闭着眼睛乱抓</strong>，抓出来的句子前言不搭后语，纯属胡说八道。</p>
+<div class="analogy">你去一家奶茶店，被问“今天喝什么”。店员心里有张倾向清单：招牌奶茶 45%、柠檬茶 25%、咖啡 18%、奇怪的香菜汁 12%。如果每天都点招牌，很稳定但有点无聊；如果闭眼在菜单上乱戳，很可能喝到香菜汁。<strong>“怎么选”本身就是一种可以设计的策略</strong>。</div>
+<p>从分布里选出唯一一个词的规则，在工程上叫 <mark>解码策略（decoding）</mark>。本章要认识的就是这个策略上最常用的几个旋钮：<strong>温度、Top-k、Top-p</strong>。它们不改变模型学过的知识，只改变“选词时的火候与规矩”。</p>
+<div class="key">模型开口前给的是“一整张倾向清单”，开口后只说一个词。清单是模型算出来的，而“从清单里挑哪一个”，是我们能调的。</div>
+<details class="parent"><summary>给家长：开场 5 分钟可以聊什么</summary><ul><li>和孩子一起看上面那张概率表，问：“如果只看一次，能确定它会选哪个词吗？”答案是不能，只能说“天气的可能性大一些”。</li><li>可以用家里的日常选择打比方：晚饭吃什么，其实也有一张“心里的概率表”，只是没人写出来。</li><li>今天不追求记住术语，先建立一个直觉：<strong>模型输出是“有倾向的随机”，不是背课文</strong>。</li></ul></details>
+</section>
+<section class="chapter" id="greedy" data-title="贪心 vs 采样：稳定与多样的两难">
+<h2>贪心 vs 采样：稳定但无聊，多样但可能离谱</h2><p class="tldr">总挑概率最大的词叫<strong>贪心解码</strong>：稳定、可复现，但容易单调复读；<strong>按概率抽样</strong>更自然多样，代价是偶尔抽到离谱的词。</p>
+<h3>贪心：每一步都走最宽的那条路</h3>
+<p>贪心解码的规则简单粗暴：<mark>每一步都选概率最高的那个词</mark>。同一个问题问一百遍，只要前面的字一样，它就永远给出同一个开头。做数学、做翻译这类“标准答案”任务时，这非常让人放心。</p>
+<p>但它有两个毛病。第一是<strong>无聊</strong>：写故事时永远写最顺口、最大路货的句子，读起来像白开水。第二是<strong>复读</strong>：一旦句子走进“谢谢你的谢谢你的谢谢你……”这样的循环，贪心会看到“谢谢”之后最像的词还是“你的”，于是一路重复下去，自己走不出来。还有一个更深的毛病：<mark>每一步最优，不等于整句最优</mark>——那个排第二的词，可能让后面三步写得更漂亮，贪心永远看不到这一点。</p>
+<h3>采样：按概率掷骰子</h3>
+<p>采样的规则同样简单：<strong>把概率当成“中奖机会”来抽</strong>。45% 的词大约抽十次中四五次，12% 的词十次里也能中一两次。好处是句子有了呼吸感和惊喜：同一个开头能长出不一样的下文，也自然避开了“一旦循环就永远循环”的死结。</p>
+<p>代价也要看清：<mark>概率 95% 的词，也有 5% 的机会落空</mark>。抽十次总有一次左右会轮到冷门词，句子偶尔会突然跑偏、冒出莫名其妙的说法。</p>
+<div class="table-wrap"><table class="compare-table"><tr><th>对比</th><th>贪心解码</th><th>按概率采样</th></tr><tr><td>稳定性</td><td>同一输入永远同一输出</td><td>每次可能不一样</td></tr><tr><td>文风</td><td>保守、单调、易复读</td><td>多样、自然、有惊喜</td></tr><tr><td>风险</td><td>陷入循环出不来</td><td>偶尔抽到离谱的词</td></tr><tr><td>适合</td><td>计算、事实、翻译</td><td>写作、聊天、头脑风暴</td></tr></table></div>
+<div class="widget quiz" data-answer="1" data-qid="greedy"><p class="q">随堂检查：关于“贪心解码”（每步都选概率最大的词），哪个说法最准确？</p><button class="opt" data-fb="贪心永远走同一条路，同一输入只会写出同一句话；有创意的多样性来自“抽样”，不是贪心。">它每次都会写出不一样的句子，很有创意</button><button class="opt" data-fb="正确。贪心稳定、可复现，但容易重复单调；而且“每步最优”并不保证整句最优。">它稳定可复现，但容易单调、复读，且“每步最优”不等于整句最优</button><button class="opt" data-fb="贪心照样会重复。一旦走进“谢谢你的谢谢你的……”这样的循环，它每步都选中循环里的下一个词，反而更难跳出来。">它绝不会重复，只是偶尔会写错字</button><div class="feedback"></div></div>
+<div class="warn">不要把贪心理解成“能选出最好的句子”。它选的是<strong>每一步的局部最优</strong>；写文章是长跑，一步领先不代表全程领先。</div>
+</section>
+<section class="chapter" id="temperature" data-title="温度：把分数加热或冷却">
+<h2>温度：把分数“加热”还是“冷却”</h2><p class="tldr"><strong>温度</strong>在分数变成概率之前先把它们除一下：<mark>温度低→差距放大→更笃定；温度高→差距缩小→更随性</mark>。只给直觉，不用背公式。</p>
+<p>模型内部其实是先给每个候选一个“喜好分”，再用 Softmax 把分数换算成概率（和前面章节一样：一串分数 → 一串加起来等于 100% 的概率）。温度就是在这中间插一步：<strong>先把分数除以温度 T，再做换算</strong>。</p>
+<div class="formula">调整后分数 = 原始分数 ÷ 温度 T<small>温度 T = 1：原样；T < 1：冷却，差距被放大；T > 1：加热，差距被缩小。这是教学直觉，真实实现只做这一件事：除以 T。</small></div>
+<p>用上面的数字感受一下。原本“天气 45%、明天 25%、昨晚 18%、从来 12%”，把温度调到 <strong>0.5</strong>，分数整体被“放大”后再归一，分布会变得更尖：大约变成 65%、20%、10%、5%——<strong>强者更强，弱者几乎没有机会</strong>。反过来把温度调到 <strong>1.5</strong>，分布被“摊平”：大约变成 38%、26%、21%、16%——<strong>冷门词的机会明显变大</strong>。</p>
+<div class="analogy">温度像炒菜的火候。小火慢炖（低温），味道稳定、每次出锅都一个样，但也容易千篇一律；大火爆炒（高温），香气奔放、每盘都有惊喜，可稍不留神就炒糊。糖水也一样：温度像加水稀释，水越多（温度越高），甜和不甜的差别越尝不出来，选哪杯都无所谓了。</div>
+<div class="tip">讲出来：“温度不是让模型变得更聪明或更笨，知识一点没变，变的只是它的<strong>胆量</strong>——低温它只敢说最有把握的话，高温它连冷门选项都愿意试试。”</div>
+<div class="widget quiz" data-answer="2" data-qid="temperature"><p class="q">随堂检查：把温度从 1.0 调低到 0.2，模型的输出会怎样变化？</p><button class="opt" data-fb="恰恰相反。温度升高才会更发散、更多样；低温是把候选之间的差距放大。">变得更有创意、更多样</button><button class="opt" data-fb="温度只影响“怎么从分布里选词”，不会给模型增加任何新知识。">模型学到的知识变多了</button><button class="opt" data-fb="正确。低温放大分数差距，输出更确定、更保守，接近总选最高分的那个词。">更笃定、更保守，接近总选最高分的词</button><div class="feedback"></div></div>
+<div class="warn">温度调到接近 0，就几乎退化成贪心解码，前面说的复读、单调问题会原样回来。<strong>不是越低越“安全”</strong>，低温只是换了一种风险：无聊和卡壳。</div>
+</section>
+<section class="chapter" id="topk" data-title="Top-k：只让前 k 名参赛">
+<h2>Top-k：只让前 k 名参赛</h2><p class="tldr"><strong>Top-k</strong> 把候选限定为概率最高的 k 个词，其余的连参赛资格都没有；<mark>k = 3 就是“只考虑三个最靠谱的候选”</mark>。</p>
+<p>前面看到，采样唯一的麻烦是偶尔抽到太离谱的词。一个很自然的补救：<strong>先把最不靠谱的一批直接淘汰</strong>。规则是：把所有候选按概率排队，只留<strong>前 k 名</strong>进入“可以被抽中”的池子，池子里再按概率抽；池子外的词，无论多想被写出来，这一轮都不可能。</p>
+<div class="analogy">选秀节目只放前 3 名晋级：不管第 4 名和第 3 名只差 0.1 分，还是第 100 名差了十万八千里，<strong>名额就是名额</strong>。k=1 时只剩冠军，这就是贪心；k 放大到整个词表，就是完全自由的随机。</div>
+<p>还是那组数字：“天气 45%、明天 25%、昨晚 18%、从来 12%”。设 <strong>k = 2</strong>，就只在“天气 / 明天”里抽，“昨晚”和“从来”这一轮直接出局。设 k = 4，四个词都留在池子里，等于没限制。</p>
+<div class="widget quiz" data-answer="0" data-qid="topk"><p class="q">随堂检查：Top-k 设成 3，意味着什么？</p><button class="opt" data-fb="正确。每一步只保留概率最高的 3 个候选词进入可抽取的池子，其余先淘汰。">每一步只在概率最高的 3 个候选词里抽</button><button class="opt" data-fb="Top-k 限制的是“一轮里参赛的候选数量”，不是某个词能被用几次。">每个词在整篇回答里最多只能出现 3 次</button><button class="opt" data-fb="Top-k 是每一步的规则，和回答的总长度没有关系。">整篇回答只用 3 个词写成</button><div class="feedback"></div></div>
+<div class="warn">Top-k 的盲区在于<strong>名额是固定的</strong>：如果第 2、3 名和第 1 名差得非常远，k=3 还是会把它们放进来；如果前几名咬得很紧，k=3 又可能切得太狠。不管分布是尖是平，它都只留 3 个。</div>
+</section>
+<section class="chapter" id="topp" data-title="Top-p：圈出靠谱度 90% 的圈子">
+<h2>Top-p（核采样）：圈出“靠谱度 90%”的圈子</h2><p class="tldr"><strong>Top-p</strong> 把候选按概率从高到低排队，<mark>累加到 p 就停</mark>：p = 0.9 就是圈出“合计靠谱度 90%”的最小圈子，只在圈内抽。</p>
+<p>Top-k 的问题是名额不会看情况变通。Top-p 换了个思路：<strong>名额不固定，靠谱度固定</strong>。做法是把候选从高到低排队，一个接一个地把概率<strong>加起来</strong>，加到累计达到 p 为止，这些词组成“核（nucleus）”，只在核内抽样。</p>
+<p>还用那组数字演示 p = 0.9：天气 45%（累计 45%）→ 明天 25%（累计 70%）→ 昨晚 18%（累计 88%，还不够）→ 从来 12%（累计 100%，过线）。所以<mark>四个词都进了圈子</mark>。如果改成 p = 0.7，加到“明天”就够 70% 了，圈子只有两个词。<strong>分布越尖，圈子越小；分布越平，圈子越大</strong>——这正是它比 Top-k 聪明的地方：模型很笃定时自动收紧，模型拿不准时自动放宽。</p>
+<div class="analogy">Top-k 是“固定邀请前 3 名”；Top-p 是“把达到 90% 可靠度的这位子圈出来”。考试估分也像这样：与其固定只考虑“最可能的 3 个答案”，不如把“加起来把握九成”的那些答案都算作认真考虑的范围。</div>
+<div class="widget"><div class="widget-title">采样实验室：三个旋钮一起拧</div><p class="lab-caption">四个候选词的概率是固定的教学数字。拖动滑块看调整后的概率条与“可抽候选池”，再点按钮抽样验证。温度、Top-k、Top-p 三者叠加时：<strong>先按温度调整概率，再按 Top-k 和 Top-p 圈池子，最后只在池内抽</strong>。</p><div class="lab">
+<div class="controls">
+<label>温度 T（0.2 冷却 ~ 2.0 加热）<output id="tempVal">1.0</output><input id="tempSlider" type="range" min="0.2" max="2" step="0.1" value="1"></label>
+<label>Top-k（只留前 k 名）<output id="kVal">3</output><input id="kSlider" type="range" min="1" max="4" step="1" value="3"></label>
+<label>Top-p（累计靠谱度）<output id="pVal">0.90</output><input id="pSlider" type="range" min="0.5" max="1" step="0.05" value="0.9"></label>
+</div>
+<div class="lab-result"><h4>温度调整后的概率与候选池</h4><div id="poolRows" aria-live="polite"></div></div>
+<div class="readout" id="poolReadout" aria-live="polite"></div>
+<div class="preset-row"><button class="btn primary" id="draw10Btn">抽 10 次</button><button class="btn" id="resetTallyBtn">清空统计</button></div>
+<div class="lab-stats" id="tallyRow"><span>还没有抽过：点“抽 10 次”看看命中次数是否接近概率。</span></div>
+</div></div>
+<p><strong>建议试四件事：</strong></p><ol><li>把温度从 0.2 一路拉到 2.0，盯住“从来”的条：它是怎么从几乎没有机会变成经常被抽中的？</li><li>温度回到 1.0，把 k 调到 1：池里只剩一个词——这就是贪心。</li><li>把 p 调到 0.5：“天气”自己只有 45%，差一点才够 50%——看看池子实际留下了几个词。</li><li>连点几次“抽 10 次”，比较命中次数和概率条是否大致对得上——<strong>概率是长期的频率，不是每次的保证</strong>。</li></ol>
+<div class="widget quiz" data-answer="1" data-qid="topp"><p class="q">随堂检查：Top-p（核采样）设成 0.9，正确的理解是？</p><button class="opt" data-fb="被抽中的词概率可以很低，只要它落在“累计靠谱度 90%”的圈子里。">每个词必须自己达到 90% 概率，才允许被抽中</button><button class="opt" data-fb="正确。按概率从高到低累加，累计达到 0.9 的最小候选集合就是“核”，抽样只在核内进行。">把候选按概率排队，圈出累计概率达到 90% 的最小集合，只在这个圈子里抽</button><button class="opt" data-fb="剩下的 10% 不是“乱选”的额度，而是被挡在圈外的那部分概率质量。">有 10% 的概率完全随机乱选一个词</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“Top-k 定名额，Top-p 定靠谱度。实际使用时经常两个一起开——先用 Top-k 剪掉长尾，再用 Top-p 圈出核心，最后才掷骰子。”</div>
+</section>
+<section class="chapter" id="pipeline" data-title="逐词生成全流程串讲">
+<h2>逐词生成全流程：从骰子到句子</h2><p class="tldr">每生成一个词的完整流水线：<mark>前缀 → 概率分布 → 温度调整 → Top-k/p 截断 → 抽一个 → 拼回去 → 重复</mark>，直到出现结束符或达到长度上限。</p>
+<p>把本章所有零件装起来。假设要接着“今天”往下写，模型每生成一个词，都要完整走一遍下面这条流水线：</p>
+<div class="flow"><span>已有前缀</span><i>→</i><span>算出概率分布</span><i>→</i><span>温度调整</span><i>→</i><span>Top-k / Top-p 截断</span><i>→</i><span>掷骰子抽一个</span><i>→</i><span>拼回句子</span></div>
+<p>抽到的词被<strong>拼到前缀末尾</strong>，前缀变长了一点点；然后一切重来——模型根据新的前缀重新算一遍分布，再调温度、再截断、再抽。<strong>一个词、一个词地滚出来</strong>，滚上几十次，一段话就长好了。回头读觉得整段很连贯，是因为每一步的分布都是在“前面已经写了什么”的条件下重新算的。</p>
+<div class="analogy">像回转寿司的传送带：每一轮传送带上的碟子（候选词）和它们被拿走的几率（概率）都由“桌上已经吃了什么”重新决定；你每次只拿一碟，吃完桌面变了，下一轮传送带也跟着变。</div>
+<h3>什么时候停？</h3>
+<p>总不能无限写下去。常见的停止条件有三种：<strong>抽到专门的“结束符”</strong>（模型觉得话说完了）、<strong>达到长度上限</strong>（产品规定的最多多少个词）、以及应用层主动叫停。有的系统还会在句子完成后再做一轮检查，但那是产品逻辑，不是骰子的事。</p>
+<div class="widget"><div class="widget-title">逐词生成全流程</div><p class="lab-caption">沿用上方实验的温度 / k / p 设置。下面是一条五步的流水线动画：每按一次按钮，就完整走一遍“分布 → 截断 → 掷骰子 → 拼接”。五个候选组都能拼成通顺的句子，看看随机会拼出哪一句。</p><div class="lab">
+<div class="token-row" id="pipeSentence" aria-live="polite"></div>
+<div class="lab-result"><h4>当前这一步的概率分布与候选池</h4><div id="pipeDist"></div></div>
+<div class="readout" id="pipeLog" aria-live="polite">按下面的按钮开始：模型会一步一步“掷骰子”补全句子。</div>
+<div class="preset-row"><button class="btn primary" id="pipeNextBtn">抽下一个词</button><button class="btn" id="pipeAutoBtn">连抽 5 个，一次生成</button><button class="btn" id="pipeResetBtn">重来</button></div>
+</div></div>
+<p>多点几次“重来”，同一个前缀会长出不同的句子——这就是采样带来的多样性。把温度调到 0.2 再试，你会发现句子开始“永远长成同一副样子”，因为分布太尖，骰子几乎没得可摇。</p>
+<div class="key">大模型的“说话”是逐词滚动出来的：每一步都重新看前文、重新算分布、重新抽一个词。所谓的“文风”，很大程度上就是这一套抽样规则共同塑造的。</div>
+</section>
+<section class="chapter" id="tuning" data-title="边界、调参经验与综合小测">
+<h2>边界、调参经验与综合小测</h2><p class="tldr">还有几个开关一笔带过；调参有经验区间：<mark>创作用高温度，事实问答用低温度</mark>——但没有万能值，要亲手试。</p>
+<p>先给两个本章不展开、但你应该知道名字的邻居。<strong>重复惩罚</strong>：已经用过的词适当降一点分，专治贪心和低温下的复读。<strong>结构化解码 / JSON 约束</strong>：给候选池加“语法护栏”，比如要求输出必须是合法的 JSON，池子里只留下能让括号配对的词。<strong>它们都是对候选池的额外加工</strong>，思想和 Top-k/p 一脉相承。</p>
+<h3>调参经验：不同任务的“火候”</h3>
+<div class="table-wrap"><table><tr><th>场景</th><th>温度参考</th><th>为什么</th></tr><tr><td>写诗、写故事、头脑风暴</td><td>0.8 ~ 1.2（偏高）</td><td>需要惊喜和多样，偶尔的“出格”可能是灵感</td></tr><tr><td>日常聊天、写邮件</td><td>0.6 ~ 0.9（中等）</td><td>要自然，但不能太飘</td></tr><tr><td>翻译、摘要</td><td>0.2 ~ 0.5（偏低）</td><td>忠于原文比花样重要</td></tr><tr><td>事实问答、数学计算</td><td>0 ~ 0.3（很低）</td><td>对错分明，不需要惊喜</td></tr></table></div>
+<div class="warn">上表只是<strong>经验区间，不是刻度盘的说明书</strong>。同一温度在不同模型、不同产品上效果可以差很多；做严肃用途时，重要的输出要靠“多问几次 + 核对来源”来兜底，而不是指望把参数调到完美。</div>
+<div class="widget quiz" data-answer="2" data-qid="tuning"><p class="q">随堂检查：同一个模型，写科幻小说和查历史年份，火候该怎么选？</p><button class="opt" data-fb="事实类任务调高温度，会平白引入错误风险；惊喜对查年份毫无帮助。">两者都调到最高，答案更丰富</button><button class="opt" data-fb="温度接近 0 等于贪心，写出来的故事会单调、易复读，反而不像创作。">两者都调到 0，最保险</button><button class="opt" data-fb="正确。创作吃的是多样性，用较高温度；事实问答吃的是准确，用较低温度。">创作用较高温度，事实问答用较低温度</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：模型给分布，解码规则选词。贪心求稳，采样求活；温度调胆量，Top-k 定名额，Top-p 定靠谱度。三者一起，决定了同一句前缀会长出什么样的话。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：指令微调、偏好对齐与安全——会接龙为什么不等于会帮忙？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：怎么和孩子聊“随机”与“火候”</summary><ul><li>把温度类比成“说话前的胆量”，把 Top-k / Top-p 类比成“先筛掉不靠谱的选项”。孩子能复述这两个比喻，本章的核心就到位了。</li><li>可以和孩子做个小实验：让每个人用“今天”开头说五句话，规定一次必须选“第一顺位的话”，一次可以随便挑——对比两组句子的无聊程度和跑题程度。</li><li>提醒一句价值观：随机性带来惊喜，但<strong>查资料、做计算时要“低温”</strong>。工具的火候要配合事情的性质，这一点对人做选择也一样成立。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-25-gpu.html">← 上一章：为什么大模型需要这么多 GPU？</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-27-alignment.html">下一章：指令微调、偏好对齐与安全 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-26')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-26',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 采样实验室 & 逐词生成：教学用解码逻辑 =====
+const baseWords=[{w:'今天',p:0.45},{w:'明天',p:0.25},{w:'昨晚',p:0.18},{w:'从来',p:0.12}];
+const barColors=['#6366f1','#0d9488','#d97706','#db2777'];
+function adjustTemp(list,T){const q=list.map(x=>Math.pow(x.p,1/T));const s=q.reduce((a,b)=>a+b,0);return list.map((x,i)=>({w:x.w,p:q[i]/s}))}
+function decodePool(list,T,k,p){const adj=adjustTemp(list,T);const order=[...adj.keys()].sort((a,b)=>adj[b].p-adj[a].p);let cum=0,m=order.length;for(let j=0;j<order.length;j++){cum+=adj[order[j]].p;if(cum>=p){m=j+1;break}}const size=Math.min(k,m),inPool=new Set(order.slice(0,size));const pool=adj.filter((x,i)=>inPool.has(i));const total=pool.reduce((a,b)=>a+b.p,0);return {adj,pool:pool.map(x=>({w:x.w,p:x.p/total})),inPool,topPM:m}}
+function pickFrom(pool){const roll=Math.random();let r=roll;for(const x of pool){r-=x.p;if(r<0)return {w:x.w,roll}}return {w:pool[pool.length-1].w,roll}}
+function barRow(item,color,inPool,note){return '<div style="display:flex;align-items:center;gap:10px;margin:7px 0'+(inPool?'':';opacity:.42')+'"><span style="width:52px;font-weight:600">'+item.w+'</span><div style="flex:1;height:20px;background:var(--border);border-radius:5px;overflow:hidden"><span style="display:block;height:100%;width:'+(item.p*100).toFixed(1)+'%;background:'+(inPool?color:'#9ca3af')+'"></span></div><span style="width:132px;font-size:12.5px;color:var(--muted)">'+(item.p*100).toFixed(1)+'%'+note+'</span></div>'}
+function currentSettings(){return {T:+$('#tempSlider').value,k:+$('#kSlider').value,p:+$('#pSlider').value}}
+function renderPool(){const {T,k,p}=currentSettings();$('#tempVal').textContent=T.toFixed(1);$('#kVal').textContent=k;$('#pVal').textContent=p.toFixed(2);const r=decodePool(baseWords,T,k,p);const poolSet=new Set(r.pool.map(x=>x.w));$('#poolRows').innerHTML=r.adj.map((x,i)=>barRow(x,barColors[i],poolSet.has(x.w),poolSet.has(x.w)?' · 在候选池':' · 已淘汰')).join('');$('#poolReadout').innerHTML='<b>候选池：</b>'+r.pool.map(x=>x.w+' '+(x.p*100).toFixed(0)+'%').join(' · ')+'<br><span class="math-note">Top-k='+k+' 只留前 '+k+' 名；Top-p='+p.toFixed(2)+' 需要累加到前 '+r.topPM+' 名才够'+(Math.min(k,r.topPM)===r.pool.length?'，取交集后剩 '+r.pool.length+' 个':'')+'。池内概率已重新归一。</span>'}
+const tally={'今天':0,'明天':0,'昨晚':0,'从来':0};let tallyN=0;
+function renderTally(){if(tallyN===0){$('#tallyRow').innerHTML='<span>还没有抽过：点“抽 10 次”看看命中次数是否接近概率。</span>';return}$('#tallyRow').innerHTML='<span>共抽 <b>'+tallyN+'</b> 次</span>'+baseWords.map(x=>'<span>'+x.w+' <b>'+tally[x.w]+'</b> 次（'+(tally[x.w]/tallyN*100).toFixed(0)+'%）</span>').join('')}
+$('#tempSlider').addEventListener('input',renderPool);$('#kSlider').addEventListener('input',renderPool);$('#pSlider').addEventListener('input',renderPool);
+$('#draw10Btn').onclick=()=>{const r=decodePool(baseWords,currentSettings().T,currentSettings().k,currentSettings().p);for(let n=0;n<10;n++){tally[pickFrom(r.pool).w]++}tallyN+=10;renderTally()};
+$('#resetTallyBtn').onclick=()=>{baseWords.forEach(x=>tally[x.w]=0);tallyN=0;renderTally()};
+renderPool();renderTally();
+// ===== 逐词生成全流程 =====
+const genSteps=[
+ {pre:'今天',cands:[['天气',0.5],['心情',0.3],['晚上',0.2]]},
+ {pre:'',cands:[['很',0.5],['真',0.3],['特别',0.2]]},
+ {pre:'',cands:[['好',0.5],['不错',0.3],['舒服',0.2]]},
+ {pre:'，我们',cands:[['出去',0.45],['打算',0.35],['准备',0.2]]},
+ {pre:'',cands:[['走走',0.5],['聚聚',0.3],['碰面',0.2]]}
+];
+let picked=[],genDone=false;
+function stepList(step){return step.cands.map(c=>({w:c[0],p:c[1]}))}
+function renderSentence(){let html='<span>'+genSteps[0].pre+'</span>';genSteps.forEach((s,i)=>{if(i===3)html+='<span>'+s.pre+'</span>';if(picked[i])html+='<mark>'+picked[i]+'</mark>';else html+='<span style="color:var(--muted)">▢</span>'});html+=genDone?'<span>。</span>':'<span style="color:var(--muted)">▢▢</span>';$('#pipeSentence').innerHTML=html}
+function renderPipeDist(){if(genDone){$('#pipeDist').innerHTML='<p class="sample-note" style="margin:0">句子已完成，没有下一步。点“重来”重新开始。</p>';return}const step=genSteps[picked.length],list=stepList(step),{T,k,p}=currentSettings(),r=decodePool(list,T,k,p),poolSet=new Set(r.pool.map(x=>x.w));$('#pipeDist').innerHTML=r.adj.map((x,i)=>barRow(x,barColors[i],poolSet.has(x.w),poolSet.has(x.w)?' · 在候选池':' · 已淘汰')).join('')}
+function pipeDraw(){if(genDone)return false;const step=genSteps[picked.length],list=stepList(step),{T,k,p}=currentSettings(),r=decodePool(list,T,k,p),roll=pickFrom(r.pool),chosen=roll.w;picked.push(chosen);genDone=picked.length>=genSteps.length;renderSentence();renderPipeDist();$('#pipeLog').innerHTML='第 <b>'+(picked.length)+'</b> 步：算分布 → 温度 '+T.toFixed(1)+' → 池子 {'+r.pool.map(x=>x.w).join('、')+'} → 掷出 <b>'+roll.roll.toFixed(2)+'</b> → 选中「<b>'+chosen+'</b>」'+(genDone?'。<b>已达到预设长度，停止生成</b>（真实系统也可能在抽到结束符时停）。':'，拼回句子，进入下一步。');return true}
+$('#pipeNextBtn').onclick=()=>pipeDraw();
+$('#pipeAutoBtn').onclick=()=>{let guard=0;while(pipeDraw()&&guard++<10){}if(!genDone)$('#pipeLog').innerHTML='句子已完成生成。';};
+$('#pipeResetBtn').onclick=()=>{picked=[];genDone=false;renderSentence();renderPipeDist();$('#pipeLog').innerHTML='按下面的按钮开始：模型会一步一步“掷骰子”补全句子。'};
+renderSentence();renderPipeDist();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

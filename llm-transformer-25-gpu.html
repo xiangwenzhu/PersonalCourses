@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 25 章 · 为什么大模型需要这么多 GPU？</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>25 · 为什么大模型需要这么多 GPU？</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="intro" data-title="引入：算几道数学题，为什么费几千块 GPU？">
+<span class="eyebrow">第 25 章 / 7 步 · 约 30 分钟</span><h2>为什么大模型需要这么多 GPU？</h2><p class="tldr">训练一个大模型，动辄要用<mark>成千上万块 GPU</mark>跑上几个月，硬件和电费加起来可能是几千万美元。它做的明明只是“预测下一个词”，为什么这么费机器？答案是两笔账：<strong>算力账</strong>（要做的乘法多到惊人）和 <strong>显存账</strong>（要同时摆在手边的东西多到惊人）。</p>
+<p>新闻里常说：某公司为了训练新模型，采购了几万块 GPU，建起专门的数据中心；训练一次要连续跑几个月，花掉几千万甚至上亿美元。你可能会想：大模型做的不就是“接龙”吗——给一段文字，预测下一个词？这算的是数学题，又不是搬砖，怎么会这么贵？</p>
+<p>回想前面几章：一个 Transformer 里有<strong>注意力</strong>、有<strong>矩阵乘法</strong>、有一层层堆叠的网络。模型越大，<mark>参数</mark>（那些可以调节的数字）越多；训练时它要把海量文本<strong>从头到尾读很多遍</strong>。这就像一所学校让几万名学生把一本厚书读几十遍，而且每读一个字都要做几道乘法题。听起来不难，但<mark>乘起来就巨大</mark>。</p>
+<div class="key">这一章不讲任何新算法，只算两笔账：一次训练要做多少<strong>运算</strong>（算力账），训练时要往显卡的“桌面”上摆多少<strong>数字</strong>（显存账）。两笔账都大到一块卡算不完、也装不下——这就是 GPU 集群存在的原因。</div>
+<div class="analogy">把训练大模型想成一场超大规模的期末复习：全校几万学生（参数），人手一本千页厚书（训练数据），每读一页都要做几道乘法，还要分组核对答案、统一修改错题本。复习一轮就要几个月——而这还只是“一轮”，训练往往要过很多轮。</div>
+<p>接下来先算第一笔账：运算量。你只需要会乘法和科学计数法，就能看懂大模型为什么贵。</p>
+<details class="parent"><summary>给家长：开场 3 分钟，先建立“贵”的直觉</summary><ul>
+<li>可以先和孩子聊新闻：训练一次模型的钱，大约能买多少辆汽车、多少套房？不求精确，先让孩子对“几千万美元”有体感。</li>
+<li>告诉孩子：今天这一章全是“算账”，不需要新的数学工具。会乘法、会看 10 的几次方，就能看懂大模型为什么贵。</li>
+<li>如果孩子问“为什么不干脆用更多电脑分摊”——很好，这正是本章第 3、4 步要回答的问题。</li>
+</ul></details>
+</section>
+<section class="chapter" id="flops" data-title="算力账：参数量 × 数据量，乘一乘就巨大">
+<h2>算力账：参数量 × 数据量，乘一乘就巨大</h2><p class="tldr">一次训练的总运算量，大约等于 <mark>6 × 参数量 × 训练 Token 数</mark>。这两个数都很大，一相乘就大到需要认真对待。几十亿参数 × 万亿级 Token，结果是 10 的二十几次方次运算。</p>
+<p>上一章你在浏览器里训练了一个迷你模型，几秒钟就跑完了。为什么换成真模型就要几个月？因为规模差了几十个数量级。先把两个关键数字摆出来：</p>
+<ul>
+<li><strong>参数量 N</strong>：模型里可以调节的数字一共有多少个。上一章的迷你模型可能只有几百个；真实大模型是<mark>几十亿</mark>甚至几千亿。你可以把它想成“模型的脑容量刻度”。</li>
+<li><strong>训练 Token 数 D</strong>：训练中模型“读过”的文字总量，按 Token 计。真实大模型动辄<mark>上万亿</mark>（10¹² 级别）Token，相当于把整个互联网级别的文本读很多遍。</li>
+</ul>
+<p>训练的过程，说到底是把每个参数反复微调。粗略地说：每见到一个 Token，每个参数平均要参与大约 <strong>6 次</strong>运算（一次前向预测、一次反向调整，加起来差不多这个量级）。于是：</p>
+<div class="formula">一次训练的运算量 ≈ 6 × N × D<small>N = 参数量，D = 训练 Token 数。系数 6 只是量级估算，不同架构会略有出入。</small></div>
+<p>代入具体数字感受一下：一个 <strong>70 亿</strong>参数的模型，读 <strong>1 万亿</strong> Token：6 × 7×10⁹ × 10¹² ≈ <mark>4 × 10²²</mark> 次运算——也就是 4 后面跟着 22 个 0。这个数字没有任何技巧可言，就是<mark>两个大数相乘</mark>的结果。</p>
+<div class="analogy">每个参数每“见到”一个词，平均要做大约 6 道小乘法。几十亿个“学生”（参数）× 上万亿个“词”（Token）× 6 道题 = 一道没人能手算完的总账。贵，就贵在这个乘法上。</div>
+<div class="widget"><div class="widget-title">算力账本</div><p class="lab-caption">拖动两个滑块，改变模型大小和训练数据量，实时看总运算量和“要算多久”。</p><div class="controls">
+<label>参数量 N <output id="flopsNVal">70 亿</output><input id="flopsN" type="range" min="8" max="11" step="0.05" value="9.85"></label>
+<label>训练 Token 数 D <output id="flopsDVal">1 万亿</output><input id="flopsD" type="range" min="9" max="13" step="0.05" value="12"></label>
+</div><div class="readout" id="flopsResult" aria-live="polite"></div>
+<p class="math-note">估算规则：总运算量 ≈ 6 × N × D；“计算器年数”按每秒算 1 次、一年 365 天计；GPU 估算按 1000 块卡、每卡每秒 100 万亿次有效运算、全天开机。所有数字取整，只为建立量级直觉。</p></div>
+<div class="widget quiz" data-answer="1" data-qid="flops"><p class="q">随堂检查：一次大模型训练的总运算量，最接近下面哪个说法？</p><button class="opt" data-fb="参数量和数据量是相乘关系，不是相加。只有乘起来才会变得巨大。">参数量 + 训练 Token 数，加起来就是运算量</button><button class="opt" data-fb="正确。大约是 6 × 参数量 × Token 数，量级主要由这两个大数的乘积决定。">约 6 × 参数量 × 训练 Token 数，两个大数相乘</button><button class="opt" data-fb="数据量同样关键：同一个模型，读十倍的 Token，运算量大约也翻十倍。">只和参数量有关，跟读多少数据无关</button><div class="feedback"></div></div>
+<div class="key">训练账的主体就是 <strong>参数量 × 数据量</strong>。想省算力，无非三条路：模型小一点、数据精一点（而不是多而杂）、要么就上更多算力把时间缩短。</div>
+<div class="warn">6ND 只是量级估算。真实的运算量还和序列长度、注意力的具体实现、是否用“重算换显存”等工程技巧有关。本页所有数字都取整，只为让你对“大”有感觉，不能用来预测真实账单。</div>
+</section>
+<section class="chapter" id="memory" data-title="显存账：一张桌子放不下，就分给很多张">
+<h2>显存账：一张桌子放不下，就分给很多张</h2><p class="tldr">训练时，显卡的“桌面”（显存）上要同时摆四样东西：<mark>参数、梯度、优化器状态、激活值</mark>。一个 70 亿参数的模型，这几样轻松超过 100 GB——而一块专业显卡的显存通常只有几十 GB。</p>
+<p>先说清楚<strong>显存</strong>是什么。每块显卡都自带一小块超高速的“桌面”，容量按 GB 计（专业卡常见的有 24 GB、40 GB、80 GB）。<strong>所有正在参与计算的数字，都必须摆在这张桌面上</strong>——摆在别处（比如内存、硬盘）就来不及算。桌面就那么大，摆不下就是摆不下，程序会直接报“显存溢出”。</p>
+<p>那训练时桌面上要摆什么？四笔账，一个都不能少：</p>
+<div class="table-wrap"><table><tr><th>要放的东西</th><th>是什么</th><th>大致占多少（混合精度 + Adam）</th></tr>
+<tr><td><strong>参数</strong></td><td>模型本身的全部数字</td><td>每个参数约 2 字节</td></tr>
+<tr><td><strong>梯度</strong></td><td>每个参数的“批改意见”：该往哪个方向调、调多少</td><td>每个参数约 2 字节</td></tr>
+<tr><td><strong>优化器状态</strong></td><td>优化器（如 Adam）的动量、方差等“错题本记录”</td><td>每个参数约 8 字节甚至更多</td></tr>
+<tr><td><strong>激活值</strong></td><td>每一层算出的中间结果，反向传播时还要用</td><td>随批大小和句子长度增长</td></tr></table></div>
+<p>算一算：70 亿参数 × 每个约 12 字节以上 ≈ <mark>80 GB 以上</mark>，还没算激活值。也就是说，<strong>光是“模型和它的行李”，就超过了一整块 80 GB 的卡</strong>。这还没开始算呢，桌子已经放不下了。</p>
+<div class="analogy">一张桌子放不下，就分给很多张桌子：把模型切成几段，每张卡只负责自己那一段的参数、梯度和记录。就像搬家时一个房间塞不下家具，就分给几个房间放——代价是搬运工（卡与卡之间的通信）要来回跑。</div>
+<div class="widget"><div class="widget-title">显存分配器</div><p class="lab-caption">拖动滑块，给参数、梯度、优化器状态和激活值“分配”显存占用，再选一块卡的容量，看看什么时候爆显存、需要几张卡。</p><div class="controls">
+<label>参数（模型本身的数字）<output id="memParamVal">14 GB</output><input id="memParam" type="range" min="0" max="200" step="2" value="14"></label>
+<label>梯度（每份参数的批改意见）<output id="memGradVal">14 GB</output><input id="memGrad" type="range" min="0" max="200" step="2" value="14"></label>
+<label>优化器状态（动量、方差等记录）<output id="memOptimVal">56 GB</output><input id="memOptim" type="range" min="0" max="200" step="2" value="56"></label>
+<label>激活值（每层的中间结果）<output id="memActVal">20 GB</output><input id="memAct" type="range" min="0" max="200" step="2" value="20"></label>
+<label>一块卡的显存 <output id="cardGBVal">80 GB</output><input id="cardGB" type="range" min="8" max="80" step="8" value="80"></label>
+</div><div class="meter" id="memMeter" aria-hidden="true"><span style="background:#6366f1"></span><span style="background:#14b8a6"></span><span style="background:#f59e0b"></span><span style="background:#a855f7"></span></div>
+<div class="meter-legend"><span><i style="background:#6366f1"></i>参数</span><span><i style="background:#14b8a6"></i>梯度</span><span><i style="background:#f59e0b"></i>优化器状态</span><span><i style="background:#a855f7"></i>激活值</span></div>
+<div class="readout" id="memResult" aria-live="polite"></div>
+<p class="math-note">真实训练里这四项不是随便定的：参数 ≈ N×2 字节、梯度 ≈ N×2 字节、优化器 ≈ N×8 字节（混合精度 Adam），激活值随批大小和序列长度增长。滑块让你直接感受“四项合计 vs 一张卡”的关系。</p></div>
+<div class="key">显存装不下，是大模型必须多卡的<strong>第一个硬理由</strong>：不只是“算不完”，而是<strong>根本摆不下</strong>。于是必须把模型或数据切开，放到很多块卡上。</div>
+<div class="warn">混合精度、激活重计算、CPU 卸载、量化等技术都像是“把行李压缩打包”，能省出不少空间，但它们压缩的是行李本身，不改变“账目要分四笔”这个事实。</div>
+</section>
+<section class="chapter" id="parallel" data-title="并行与通信：多张桌子怎么分工？">
+<h2>并行与通信：多张桌子怎么分工？</h2><p class="tldr">多块卡一起干活有三种直觉：<mark>数据并行</mark>（几组学生同时刷题）、<mark>流水线并行</mark>（一层放一张卡，像工厂分工序）、<mark>张量并行</mark>（把一道大乘法拆开算）。卡越多，互相“对答案”的通信成本也越高。</p>
+<p>既然一块卡算不完也装不下，那就叫很多块卡来帮忙。怎么分工？工程上有三种主要思路，每一种都有生活中的对应：</p>
+<h3>数据并行：几组学生同时刷题</h3>
+<p>每张卡都拿着一份<strong>完整的模型</strong>，但看<strong>不同的数据</strong>。就像几组学生做不同的练习题，做完之后<mark>对答案</mark>：把各自算出的梯度（批改意见）汇总平均，统一改一次错题本，然后各组继续刷下一批题。这种方式最常用，因为实现简单、扩展性好。</p>
+<h3>流水线并行 / 模型并行：工厂的流水线</h3>
+<p>模型是一层层的网络，那就<strong>把层切开</strong>：第 1 张卡负责第 1~10 层，第 2 张卡负责第 11~20 层……数据像传送带上的零件，从第一站流到最后一站。这像工厂分工序——每个工人只精通自己那一段。缺点是：传送带（卡间传数据）本身要花时间，而且不同站的速度要配平，不然有人干等。</p>
+<h3>张量并行：几个学生合做一道超长乘法</h3>
+<p>连<strong>一次矩阵乘法</strong>本身都可以拆开：把大矩阵切成几块，几张卡各算自己那一角，最后拼回结果。就像一道几百位的超长乘法，几个学生各算一段再合并。它的切分粒度最细，对卡间通信的要求也最高。</p>
+<div class="table-wrap"><table><tr><th>并行方式</th><th>类比</th><th>关键开销</th></tr>
+<tr><td>数据并行</td><td>几组学生同时刷不同的题，最后对答案</td><td>每轮都要同步梯度（对答案）</td></tr>
+<tr><td>流水线 / 模型并行</td><td>工厂流水线，一层放一张卡</td><td>传送带传数据、各站速度要配平</td></tr>
+<tr><td>张量并行</td><td>几个人合做一道超长乘法</td><td>切得最细，通信最频繁</td></tr></table></div>
+<p>注意“对答案”这三个字：<mark>卡与卡之间必须互相通信</mark>，交换梯度、参数或中间结果。通信走的是卡间的高速连接（如 NVLink、高速网络），但它比卡内计算慢。<strong>卡越多，通信占比越高</strong>——有时候加卡并不会等比例变快，就是因为时间花在了“对答案”上。实际训练会把通信和计算“打掩护”：一边算下一批，一边传上一批的答案。</p>
+<div class="widget quiz" data-answer="2" data-qid="parallel"><p class="q">随堂检查：数据并行训练中，各张卡为什么要定期互相“对答案”？</p><button class="opt" data-fb="卡之间交换的不是考试答案，而是梯度与参数的更新信息。">为了让每张卡上的模型不要长得太像</button><button class="opt" data-fb="显存问题靠切分模型、减小批大小等解决；“对答案”说的是梯度同步。">为了让显存变大一点</button><button class="opt" data-fb="正确。各卡看的是不同数据，算出的梯度要平均同步，所有卡上的模型才能朝一致的方向更新。">因为各卡看不同数据，算出的梯度需要同步平均，模型才能一起进步</button><div class="feedback"></div></div>
+<div class="key">多卡不是简单地“复制粘贴”。<strong>切分</strong>（谁管什么）和<strong>通信</strong>（怎么对答案）是 GPU 集群的两门核心手艺；通信往往是新的瓶颈。</div>
+<div class="tip">讲出来：“数据并行是分题刷题后对答案；流水线并行是分工序；张量并行是一道大题拆着做。卡越多，对答案的时间越不能忽略。”</div>
+</section>
+<section class="chapter" id="gpu" data-title="为什么是 GPU：几个教授 vs 几千个小学生">
+<h2>为什么是 GPU：几个教授 vs 几千个小学生</h2><p class="tldr">训练的主体计算是<strong>矩阵乘法</strong>——海量一模一样、彼此独立的小乘加。CPU 像几个全能教授，GPU 像几千个小学生排排坐算口算。面对人海战术式的题目，小学生队赢。</p>
+<p>为什么是 GPU（显卡）而不是 CPU（普通处理器）？先看训练时到底在算什么。<strong>矩阵乘法</strong>，说白了就是把一大堆数排成表格，反复做<mark>乘一下、加一下</mark>的小动作。这种任务有三个特点：</p>
+<ul>
+<li><strong>数量巨大</strong>：一次训练要做 10 的二十几次方次这种小动作；</li>
+<li><strong>彼此独立</strong>：这一格的乘加算完就完了，不依赖下一格算出什么；</li>
+<li><strong>规则完全相同</strong>：每一格都是同样的“乘加乘加”，没有任何花样。</li>
+</ul>
+<p>再看两种芯片的性格：</p>
+<div class="table-wrap"><table><tr><th></th><th>CPU（中央处理器）</th><th>GPU（图形处理器）</th></tr>
+<tr><td>核心数量</td><td>几个到几十个</td><td>几千个小核心</td></tr>
+<tr><td>单个核心</td><td>很强，擅长复杂逻辑、前后依赖的任务</td><td>较弱，只会做简单重复的计算</td></tr>
+<tr><td>擅长的事</td><td>跑操作系统、调度、判断分支</td><td>海量同构小任务齐头并进</td></tr></table></div>
+<div class="analogy">CPU 是几位<strong>教授</strong>：什么难题都能处理，但人数少；GPU 是<strong>几千个小学生</strong>排排坐：每个人只会 100 以内加减乘除，但架不住人多。让全班做“23×47”这种口算题一百万道，小学生队几分钟刷完，教授们却要算到天黑。矩阵乘法恰好就是这种题。</div>
+<p>当然，GPU 也不能包办一切。数据的读取、批次的调度、各种复杂判断，仍然需要 CPU 这几位“教授”来指挥；小学生只能埋头算题，看不懂复杂的说明书。</p>
+<div class="warn">GPU 不是“更快的 CPU”。如果任务前后依赖、分支复杂（比如操作系统、文字处理），几千个小核心反而帮不上忙。选 GPU，是因为<mark>训练的主体恰好是海量同构的小乘加</mark>。</div>
+<div class="tip">讲出来：“矩阵乘法是海量一模一样的口算题。CPU 是几个教授，GPU 是几千个小学生——人海战术正合适。但教授还得负责发卷子、管纪律。”</div>
+</section>
+<section class="chapter" id="inference" data-title="推理的账：每生成一个词都要再算一遍">
+<h2>推理的账：每生成一个词都要再算一遍</h2><p class="tldr">训练贵，<strong>使用</strong>（叫作“推理”）也烧算力：模型每生成一个词，都要把上下文重新过一遍网络。用户越多、回答越长，需要的算力就越多——这就是聊天机器人背后也有一大片 GPU 的原因。</p>
+<p>模型训完了，总该一劳永逸了吧？并没有。<strong>训练一次，推理无数次</strong>。你每次向聊天机器人提问，背后都有显卡在连夜加班。</p>
+<p>回忆逐词生成的过程：模型每输出一个词，都要<mark>跑一遍前向计算</mark>——把目前的全部上下文（你的提问 + 已经生成的词）过一遍几十层的网络，算出下一个词的概率分布，选出一个词，再重复。生成第 200 个词时，前面 199 个词的信息都得参与计算。</p>
+<p>这里有几个工程上省时省力的关键词，各用一句话带过：</p>
+<ul>
+<li><strong>KV cache</strong>：把前面每个词已经算过的“中间结果”缓存下来，下一个词就不用全部重算——像写长文时把前文的提要放在手边；</li>
+<li><strong>量化</strong>：把数字从 16 位压缩到 8 位甚至 4 位来存放，显存和带宽都省了；</li>
+<li><strong>蒸馏</strong>：让大模型当老师教出一个小模型，学生答得快、成本低，多数场景够用。</li>
+</ul>
+<p>成本有两个直观指标：<strong>首字延迟</strong>（你按下回车后要等多久才蹦出第一个字）和<strong>生成速度</strong>（每秒吐几个词）。一个人用感觉还行，<mark>一百万人同时用</mark>，就需要一大片 GPU 全天候待命——推理的总账单常常超过训练。</p>
+<div class="analogy">训练是研发菜谱：一次性投入巨大；推理是餐厅每天做菜：单份便宜，但顾客多了，厨房（GPU 集群）就得一直开火。餐厅赚不赚钱，看的往往是每天的出餐成本。</div>
+<div class="key">大模型的一生都在花算力：<strong>训练</strong>是把参数调好的一次性巨款，<strong>推理</strong>是每天都要付的水电费。工程上所有省算力的技巧，都是在给这两笔账打折。</div>
+<div class="warn">推理成本和用户体验直接挂钩：省得太狠（比如量化位数太低、缓存策略太激进），回答质量和速度可能受损。“又快又好又便宜”永远要权衡。</div>
+</section>
+<section class="chapter" id="review" data-title="边界与综合小测：算力的代价">
+<h2>边界与综合小测：算力的代价</h2><p class="tldr">最后三题，把算力账、显存账、并行和推理串起来。同时请记住：算力不是凭空来的——它消耗电力、水和硬件资源。“更大、更快”是有代价的。</p>
+<p>算完两笔账，还要看清边界。训练一次大模型的耗电量可达<mark>数百万度电</mark>，对应可观的碳排放；数据中心降温还要消耗大量水。这不是要吓唬谁，而是说：<strong>“把模型做大”不是免费的午餐</strong>。这也正是为什么小而精的模型、量化、蒸馏、更好的数据筛选值得研究——用更少的算力办同样的事，本身就是重要的技术。</p>
+<div class="widget quiz" data-answer="0" data-qid="review-1"><p class="q">1. 训练时，显卡的显存（那张“桌面”）上通常要放哪些东西？</p><button class="opt" data-fb="正确。参数、梯度、优化器状态、激活值四样都要摆在显存里，缺一不可。">参数、梯度、优化器状态和中间激活值，四样都要放</button><button class="opt" data-fb="梯度和优化器状态同样要留在显存里参与每一步更新，只放参数是不够的。">只放参数就行，梯度和优化器状态放在内存里</button><button class="opt" data-fb="训练数据是分批读入的；显存里长期占用的是参数、梯度、优化器状态和激活值。">只放训练数据，其他都不用放</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-2"><p class="q">2. 为什么训练大模型主要用 GPU 而不是 CPU？</p><button class="opt" data-fb="恰恰相反：GPU 的单个核心比 CPU 弱得多，赢在核心数量多。">GPU 的单个核心比 CPU 强得多</button><button class="opt" data-fb="正确。矩阵乘法是海量同构的小乘加，GPU 的几千个小核心齐头并进，人海战术正合适。">训练主体是海量同构的小乘加，GPU 靠几千个小核心“人海战术”取胜</button><button class="opt" data-fb="CPU 当然能做乘法，只是核心少，面对天量同构小任务时速度比不过 GPU。">因为 CPU 不能做乘法</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 关于“推理”（使用模型生成回答），哪个说法更稳妥？</p><button class="opt" data-fb="训练完之后，每次生成回答仍然要跑前向计算，照样花算力。">训练完之后，生成回答就完全不花算力了</button><button class="opt" data-fb="KV cache、量化、蒸馏等技术正是为了省掉大量重复计算和显存占用。">生成每个词都要把历史全部重算，KV cache 等技术也省不了任何计算</button><button class="opt" data-fb="正确。每生成一个词都要过一遍网络；KV cache 省重复计算、量化省空间、蒸馏用小模型省成本。">每生成一个词都要跑一遍前向计算；KV cache、量化、蒸馏是为了省时间和显存</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：训练贵在 <strong>6 × 参数量 × 数据量</strong> 这个乘法，卡多在 <strong>显存装不下 + 一张卡算不完</strong>；多卡靠数据并行、流水线并行、张量并行分工，还要付“对答案”的通信成本；GPU 的几千个小核心正合矩阵乘法的胃口；而推理每生成一个词也要算，成本随用户数增长。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：温度、Top-k、Top-p 与逐词生成——输出是怎样被一个个选出来的？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：怎样陪孩子把这一章聊透</summary><ul>
+<li>核心只有两笔账：运算量（参数量 × 数据量）和显存（四样东西要摆在桌面上）。能复述这两笔账，本章目标就达到了。</li>
+<li>可以用家里的例子打比方：显存像书桌桌面，CPU/GPU 像几位大人和一群小孩分工；并行像几个孩子分工作业后互相核对。</li>
+<li>如果孩子有兴趣，可以一起查一条真实新闻（某公司采购多少块 GPU、训练一次花多少钱），用本章的两笔账去“对号入座”，比背公式有用得多。</li>
+<li>顺势聊一点点边界：大模型的能耗与环保问题，引导孩子理解技术选择总是伴随代价与权衡。</li>
+</ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-24-train-mini.html">← 上一章：在浏览器里训练一个迷你模型</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-26-sampling.html">下一章：温度、Top-k、Top-p 与逐词生成 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-25')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-25',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ── 交互实验①：算力账本 ──
+function fmtSci(x){if(!(x>0))return '0';const e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e);return m.toFixed(1)+' × 10<sup>'+e+'</sup>'}
+function fmtCN(x){if(x>=1e12)return (x/1e12).toFixed(1)+' 万亿';if(x>=1e8)return (x/1e8).toFixed(1)+' 亿';if(x>=1e4)return (x/1e4).toFixed(1)+' 万';return Math.round(x).toString()}
+function fmtDur(days){if(days<1)return (days*24).toFixed(1)+' 小时';if(days<60)return days.toFixed(1)+' 天';if(days<365)return (days/30).toFixed(1)+' 个月';return (days/365).toFixed(1)+' 年'}
+function renderFlops(){const N=Math.pow(10,+$('#flopsN').value),D=Math.pow(10,+$('#flopsD').value);$('#flopsNVal').textContent=fmtCN(N);$('#flopsDVal').textContent=fmtCN(D);const flops=6*N*D,calcYears=flops/3.156e7,gpuDays=flops/(1e14*1000*86400);$('#flopsResult').innerHTML='<div class="big">总运算量 ≈ <b>'+fmtSci(flops)+'</b> 次</div>N = '+fmtCN(N)+'，D = '+fmtCN(D)+'，代入 6 × N × D。<br>每秒算 1 次的计算器，要算 <b>'+fmtSci(calcYears)+'</b> 年（宇宙年龄约 1.4 × 10<sup>10</sup> 年）。<br>换 1000 块 GPU（每卡每秒 100 万亿次有效运算）：需要 <b>'+fmtDur(gpuDays)+'</b>。'}
+$('#flopsN').addEventListener('input',renderFlops);$('#flopsD').addEventListener('input',renderFlops);renderFlops();
+// ── 交互实验②：显存分配器 ──
+const memIds=['memParam','memGrad','memOptim','memAct'];
+function renderMem(){const vals=memIds.map(id=>+$('#'+id).value);memIds.forEach(id=>$('#'+id+'Val').textContent=$('#'+id).value+' GB');const card=+$('#cardGB').value;$('#cardGBVal').textContent=card+' GB';const total=vals.reduce((a,b)=>a+b,0),scale=Math.max(card,total,1);$$('#memMeter span').forEach((el,i)=>el.style.width=vals[i]/scale*100+'%');const ro=$('#memResult');ro.classList.toggle('over',total>card);ro.innerHTML='<div class="big">四项合计 <b>'+total+' GB</b>，一块卡 '+card+' GB</div>'+(total<=card?'放得下，还剩 <b>'+(card-total)+' GB</b>。':'<b>爆显存！</b>超出 <b>'+(total-card)+' GB</b>。一块卡装不下，至少需要 <b>'+Math.ceil(total/card)+'</b> 张卡——把参数、梯度等切开分摊到多张卡上。')}
+memIds.forEach(id=>$('#'+id).addEventListener('input',renderMem));$('#cardGB').addEventListener('input',renderMem);renderMem();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

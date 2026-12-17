@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 23 章 · 交叉熵与反向传播</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>23 · 交叉熵与反向传播</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="review-loss" data-title="复习：损失函数是给预测打的分">
+<span class="eyebrow">第 23 章 / 7 步 · 约 30 分钟</span><h2>复习：损失函数是给预测打的分</h2><p class="tldr">损失函数把<mark>“预测和正确答案差多少”</mark>变成<mark>一个分数</mark>。分数越低越好，训练的全部目标就是想办法让这个分数降下去。</p>
+<p>先回到第 9 章。模型做文字接龙时，每一步都会给出一个概率表：下一个字是“猫”的概率 0.6，“狗”的概率 0.2，“车”的概率 0.05……然后真实语料告诉我们正确答案是“猫”。那么问题来了：<strong>这一次预测，到底算好还是不好？好多少？不好多少？</strong></p>
+<p>光靠人眼是没法回答的。我们需要一台“打分机”：输入是<mark>模型的概率表 + 正确答案</mark>，输出是<mark>一个数字</mark>。这个数字就叫<strong>损失</strong>（loss）。预测得越准，损失越小；预测得越离谱，损失越大。</p>
+<div class="analogy">损失函数像老师批改卷子的得分表：不是笼统地写个“差”，而是给出具体的扣分。扣分标准越合理，学生（模型）越知道往哪里努力。训练模型，就像学生看着扣分标准反复刷题，目标是让扣分越来越少。</div>
+<p>你可能会问：为什么非要一个数字？原因很朴素——<strong>只有变成数字，才能比较大小，才能说“往哪个方向改会更好”</strong>。就像下山要知道哪边低，模型要变好，也必须先把“好坏”翻译成一个可以测量的量。这就是损失函数在整条训练流水线里的第一个岗位。</p>
+<div class="key">损失函数 = 给模型表现打的分。训练 = 想尽一切办法把这个分数压低。没有损失函数，模型就不知道自己错在哪、该往哪改。</div>
+<div class="widget quiz" data-answer="1" data-qid="loss"><p class="q">随堂检查：损失函数在训练中的角色，最贴近下面哪一种？</p><button class="opt" data-fb="损失函数是打分器，不是记忆库；它衡量的是这一次预测离答案有多远。">把训练数据背下来的记忆清单</button><button class="opt" data-fb="正确。损失把“预测和答案的差距”变成一个可比较的数字，训练就是想办法让这个数字变小。">一把尺子：量出预测和正确答案差多少，给出一个分数</button><button class="opt" data-fb="生成文字是模型本身做的事；损失函数只负责在背后给它的表现打分。">负责一个字一个字地生成文章</button><div class="feedback"></div></div>
+<details class="parent"><summary>给家长：开场 3 分钟怎么聊</summary><ul><li>拿一次孩子的考试卷举例：扣分标准其实就是“损失函数”。问：“如果没有扣分、只有‘优/良/差’，你能知道该怎么改进吗？”</li><li>强调一个观念：先把“好坏”变成数字，才能谈“进步”。这个思想在后面每一章都会用到。</li><li>今天不需要任何公式推导，只需要建立“打分—改进”的直觉。</li></ul></details>
+</section>
+<section class="chapter" id="cross-entropy" data-title="交叉熵：模型有多“惊讶”？">
+<h2>交叉熵：模型有多“惊讶”？</h2><p class="tldr"><strong>交叉熵是一种“惊讶度”损失：</strong>模型给正确答案的概率越高，就越不惊讶，罚分越少；概率越低，罚分越接近无穷大。</p>
+<p>“惊讶”是日常里就有的感觉。听到“太阳从东边升起”，你毫无波澜，因为这句话在你心里概率接近 1；听到“明天考试取消”，你大吃一惊，因为在你心里这件事原本概率很低。<mark>越觉得不可能的事发生了，你越惊讶。</mark>交叉熵就是把这种“惊讶”变成罚分。</p>
+<p>做法简单得出奇：模型给正确答案的概率记作 <strong>p</strong>，罚分就是 <strong>-log(p)</strong>——也就是“惊讶度”。我们不推导这个公式（推导要等更专业的课程），只看它画出来的曲线长什么样：</p>
+<div class="formula">罚分 = −log(p)<small>p = 模型给正确答案的概率。p 越接近 1，罚分越接近 0；p 越接近 0，罚分越接近无穷大。本页实验用以 2 为底的对数（单位叫“比特”），换成别的底只是换算单位，曲线形状不变。</small></div>
+<div class="widget"><div class="widget-title">惊讶度计算器</div><p class="lab-caption">拖动滑块，改变“模型给正确答案的概率 p”，看罚分和曲线上的点一起移动。</p><div class="controls"><label>模型给正确答案的概率 p <output id="cePVal">0.50</output><input id="ceP" type="range" min="1" max="999" step="1" value="500"></label></div>
+<svg id="ceCurve" viewBox="0 0 420 240" role="img" aria-label="惊讶度罚分曲线" style="width:100%;max-width:460px;display:block;margin:6px auto"></svg>
+<div class="readout" id="ceResult" aria-live="polite"></div></div>
+<p>亲手拖过一遍，两个事实就刻进脑子里了：<strong>一，当 p 接近 1，罚分趋近 0</strong>——答得胸有成竹，几乎不扣分；<strong>二，当 p 接近 0，罚分暴涨</strong>——越“押错宝”越罚得狠，而且不是线性地罚，是往无穷大冲。</p>
+<div class="key">交叉熵的直觉：把“惊讶”当罚分。给正确答案的概率越高越不惊讶，罚分越少；反之罚分暴涨。训练就是在教模型“别对正确答案大惊小怪”。</div>
+<div class="tip">讲出来：“模型给正确答案的概率是 0.9，几乎不惊讶，罚分接近 0；只有 0.01？大吃一惊，罚分飙到天上。训练就是把这种惊讶一点点磨掉。”</div>
+<div class="widget quiz" data-answer="2" data-qid="ce"><p class="q">随堂检查：用交叉熵打分时，什么时候罚分接近 0？</p><button class="opt" data-fb="p 接近 0 意味着模型觉得正确答案几乎不可能——这正是罚分暴涨的时候。">模型给正确答案的概率接近 0 的时候</button><button class="opt" data-fb="罚分看的是正确答案的概率，不是其他答案的排名。就算错误答案排第一，只要正确答案概率不低，罚分也未必高。">模型把某个错误答案排在第一名的时候</button><button class="opt" data-fb="正确。p 接近 1 表示模型胸有成竹，几乎不惊讶，罚分趋近 0。">模型给正确答案的概率接近 1 的时候</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="why-not-mse" data-title="为什么不用均方误差？">
+<h2>为什么不用均方误差？</h2><p class="tldr">均方误差衡量“数字差多少”，交叉熵衡量“押错宝有多离谱”。对分类和接龙这类任务，<mark>交叉熵对押错宝惩罚更狠、更合理</mark>。</p>
+<p>第 9 章提过另一种打分方式：<strong>均方误差</strong>——把预测和答案看成两个数字，算差值再平方。预测 0.9、答案 1，罚 (0.9−1)² = 0.01；预测 0.01、答案 1，罚 (0.01−1)² ≈ 0.98。听起来也挺合理？问题出在“罚的力度”上。</p>
+<p>注意看：均方误差的罚分<mark>最多也就到 1 左右就“顶住了”</mark>。一个把正确答案押到 0.01 的模型（几乎断言“绝不可能”），和一个押到 0.2 的模型，在均方误差眼里差距不大。而交叉熵不这么客气：p = 0.2 罚 2.3 比特，p = 0.01 罚 6.6 比特，p = 0.001 罚 10 比特——<strong>越离谱罚得越狠，而且狠得多</strong>。</p>
+<div class="table-wrap"><table><tr><th>模型给正确答案的概率</th><th>均方误差 (1−p)²</th><th>交叉熵 −log₂(p)</th></tr><tr><td>0.9（有点把握）</td><td>0.01</td><td>0.15 比特</td></tr><tr><td>0.2（不太看好）</td><td>0.64</td><td>2.32 比特</td></tr><tr><td>0.01（几乎断言不可能）</td><td>0.98</td><td>6.64 比特</td></tr><tr><td>0.001（极度自信地押错）</td><td>≈ 0.98（不再怎么涨）</td><td>9.97 比特（继续涨）</td></tr></table></div>
+<p>这正是分类和接龙任务想要的态度：模型输出的是<strong>概率</strong>，评价的是<strong>“押注”押得离不离谱</strong>。押错宝就该被重罚——不但罚，还要罚到让你“肉疼”，这样梯度才有强烈的信号说“快改”。一句话直觉：<mark>对“押错宝”惩罚更狠更合理。</mark></p>
+<div class="analogy">均方误差像用体重秤评价射箭选手——能反映一点偏差，但量程有限，脱靶再远也就“到头了”。交叉熵像按“偏离靶心的程度”分级重罚：脱靶越离谱，扣分越狠，选手越知道这一箭错得有多要命。</div>
+<div class="warn">这不是说均方误差没用。预测房价、明天气温这类<strong>连续数字</strong>时，它是常用的好选择。选哪种损失函数，看任务是什么：接龙、分类选交叉熵，回归连续值常选均方误差。</div>
+</section>
+<section class="chapter" id="backprop" data-title="反向传播：流水线上的追责">
+<h2>反向传播：流水线上的追责</h2><p class="tldr">输出错了，就<mark>从后往前逐层追问“你贡献了多少错误”</mark>，算出每个权重该往哪个方向调、调多少。这套追责方法叫<strong>反向传播</strong>。</p>
+<p>有了损失，我们知道了“错得有多离谱”。但模型里有几亿个权重（还记得第 8 章的神经网络吗），到底<strong>该怪谁</strong>？把权重 w₁₇ 调大一点，损失会升还是降？调多少合适？一个个去试，试到宇宙毁灭也试不完。</p>
+<p>反向传播的思路非常像<strong>工厂流水线追责</strong>。一件产品最终不合格，厂长不会把整条流水线的工人都骂一遍，而是从最后一道工序开始倒着查：包装工序贡献了多少问题？装配工序呢？来料工序呢？每道工序按“它对最终不合格的贡献”领一份责任。<mark>责任查清了，整改的方向和力度也就清楚了。</mark></p>
+<div class="analogy">又好比考试失分归因：最后考了 80 分，丢的 20 分不能笼统地说“都怪没学好”。第 3 题丢 8 分是概念不清，第 5 题丢 7 分是计算失误，作文丢 5 分是跑题。把失分拆开归因到每个环节，才知道复习该往哪使劲。反向传播就是给神经网络做的“失分归因”。</div>
+<p>数学家给这套追责起了个更正式的名字，用的工具叫“链式法则”。我们下一节只讲它的直觉。这里先记住反向传播的<strong>输出物</strong>：每一个权重都拿到一个属于自己的数字，叫<strong>梯度</strong>——它同时回答两个问题：<mark>这个权重该往哪个方向调（正还是负），以及该调多少（绝对值大小）。</mark></p>
+<div class="key">反向传播 = 从输出往输入逐层追责，算出每个权重的梯度。它不直接改进模型，它只是把“每个权重的责任书”写清楚，交给下一步去执行。</div>
+<div class="widget"><div class="widget-title">反向传播追责链</div><p class="lab-caption">一个 2 层小网络（数值模拟，不真实训练）：输入 x₁、x₂ → 隐藏 h₁、h₂ → 输出 y。正确答案是 1，模型只给出 0.66，错了。点“回传责任”，看误差怎样一层层分摊到每根连线（权重）上。线越粗、百分比越高，责任越大。</p>
+<div class="lab"><svg id="bpNet" viewBox="0 0 480 250" role="img" aria-label="小网络的反向传播追责示意" style="width:100%;max-width:520px;display:block;margin:6px auto"></svg>
+<div class="id-controls"><button class="btn primary" id="bpNext">回传责任 →</button><button class="btn" id="bpReset">重来</button></div>
+<div class="readout" id="bpResult" aria-live="polite"></div></div></div>
+<p>看到这里，追责链里最重要的两个直觉已经出来了：<strong>输出层的权重责任最直接</strong>——它离错误最近；<strong>隐藏层的权重责任是被“拆分”出来的</strong>——误差按连线的影响力分摊回去，越往里的权重，责任经过的“转手”越多。</p>
+<div class="tip">讲出来：“反向传播不改任何权重，它只负责算出每个权重的‘责任书’（梯度）。真正动手改权重，是下一步的事。”</div>
+<div class="widget quiz" data-answer="0" data-qid="bp"><p class="q">随堂检查：反向传播算出来的“梯度”，最准确的含义是什么？</p><button class="opt" data-fb="正确。梯度就是每个权重的责任书：方向（该调大还是调小）+ 幅度（该调多少）。">每个权重对这次错误应负的责任：该往哪个方向调、大概调多少</button><button class="opt" data-fb="反向传播不决定训练何时停止；它只负责把误差归因到每个权重上。">告诉我们要训练多少轮才停</button><button class="opt" data-fb="把文字变成 Token 是分词器的工作，和反向传播无关。">把文字切分成 Token 的规则</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="chain-rule" data-title="链式法则：责任连乘着往回传">
+<h2>链式法则：责任连乘着往回传</h2><p class="tldr">链式法则只说一件事：<mark>上游的责任 = 下游的责任 × 这条连线的影响力</mark>。责任是“连乘”着一路往回传的。</p>
+<p>再看一眼刚才的追责链。误差 0.34 到了输出层，先分给两根连线；分到隐藏节点后，又按各自的连线继续往回分。每一次“转手”，都要乘上一个系数——<strong>这条连线的影响力</strong>（也就是那个权重的大小，专业上还要乘上一层“本地放大率”）。所以最里面那个权重拿到的责任，是一长串乘法的结果：</p>
+<div class="formula">上游责任 = 下游责任 × 连线影响力<small>专业名字叫链式法则。它不是新知识，只是把“责任按影响力分摊、一层层往回乘”这件事写成了公式。本章不推导，只要直觉。</small></div>
+<div class="analogy">像 4×100 米接力赛掉棒丢金：责任要往回追。最后一棒起跑慢，负直接责任；但第三棒传棒偏了，责任 = “掉棒的后果”×“你这次传棒对下一棒的影响”。传得越离谱、影响越大，分到的责任越多。一环扣一环，“连乘”着往前找。</div>
+<p>为什么这个直觉重要？因为它解释了深层网络的一个大麻烦。既然责任是<mark>连乘</mark>着传的，那么<strong>每经过一层，都要乘上一个系数</strong>。几十上百层乘下来，会发生两种尴尬：系数都小于 1，乘着乘着责任趋近于 0——最前面的层几乎分不到责任，学不到东西；系数都大于 1，乘着乘着责任爆炸式增长——训练开始剧烈震荡。这正是下一节要谈的边界问题。</p>
+<div class="key">链式法则 = 责任连乘着往回传。离输出越远的权重，责任经过的乘法越多——这就是深层网络训练困难的根源。</div>
+<div class="warn">别把“连乘”想成缺点或 bug，它是数学上正确的分摊方式。问题只出在深度太大、乘法太多时数值会走极端。工程上的对策我们后面章节会见到（比如让信号抄近道的“残差连接”）。</div>
+<div class="tip">讲出来：“每一层只做一次小乘法，但 100 层乘起来就可能变成 0.000…1 或者几万。责任传得太小叫梯度消失，传得太大叫梯度爆炸。”</div>
+</section>
+<section class="chapter" id="train-loop" data-title="完整训练循环：把一切串起来">
+<h2>完整训练循环：把一切串起来</h2><p class="tldr">一次完整的训练是：<mark>接龙预测 → 交叉熵算损失 → 反向传播算梯度 → 沿梯度反方向微调权重</mark>（学习率控制步子大小）→ 对下一批文字重复，亿万次。</p>
+<p>到这里，拼图齐了。让我们把整条流水线完整走一遍。模型拿到一段真实文字，比如“今天天气真”：</p>
+<div class="flow"><span>① 接龙预测</span><i>→</i><span>② 交叉熵算损失</span><i>→</i><span>③ 反向传播算梯度</span><i>→</i><span>④ 沿梯度反方向调权重</span><i>→</i><span>⑤ 回到 ①</span></div>
+<p><strong>① 预测：</strong>模型对下一个字给出概率表，比如“好”0.3、“不”0.25、“错”0.1……<strong>② 打分：</strong>真实语料的下一个字是“好”，交叉熵按 p = 0.3 给出罚分。<strong>③ 追责：</strong>反向传播从损失出发，倒着算出每个权重的梯度。<strong>④ 整改：</strong>每个权重沿梯度<mark>相反的方向</mark>挪一小步——梯度说“往这边调损失会变大”，那我们就往反方向调，让损失变小。</p>
+<p>第 ④ 步里藏着一个老朋友：<strong>学习率</strong>。第 10 章讲梯度下降时我们下过山——梯度指明“哪边是下坡”，学习率决定<mark>每一步迈多大</mark>。步子太小，下山慢得让人绝望；步子太大，一脚跨过谷底在对面山坡上反复横跳。训练大模型时，学习率往往还要配合“预热”“衰减”等调度策略，让步子先小、中间大、最后再收小。</p>
+<p><strong>⑤ 重复：</strong>换下一段文字，再来一遍。一次调整只看一段文字，难免偏颇；但亿万段文字、亿万次微调叠起来，权重们就慢慢学会了“接龙时该给哪些字高概率”。第 22 章说的预训练，本质上就是把这个循环跑了<mark>极其极其极其多</mark>次。</p>
+<div class="key">完整训练循环：预测 → 交叉熵算损失 → 反向传播算梯度 → 沿梯度反方向微调权重（学习率定步子）→ 重复亿万次。大模型的“学习”，就是这台永动机转出来的。</div>
+<div class="analogy">像蒙眼下山：看不见全貌，只能用脚感知身边的坡度（梯度），每次朝下坡方向挪一小步（学习率），挪亿万步后总能接近谷底（损失很低）。反向传播是“用脚测坡度”，交叉熵是“海拔仪”。</div>
+<div class="widget quiz" data-answer="2" data-qid="loop"><p class="q">随堂检查：一次完整的训练循环，顺序是怎样的？</p><button class="opt" data-fb="顺序反了。梯度是反向传播算出来的，而反向传播需要先有损失；没有损失就无从追责。">先调权重，再算梯度，最后才算损失</button><button class="opt" data-fb="反向传播算出的是梯度（责任书），调权重是随后沿梯度反方向做的，不是同一步。">反向传播直接把权重改成正确值，不需要再调整</button><button class="opt" data-fb="正确。预测得先有，才能和答案比较出损失；有损失才能反向传播算梯度；拿到梯度才谈得上沿反方向微调。">预测 → 交叉熵算损失 → 反向传播算梯度 → 沿梯度反方向微调权重</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="edges" data-title="边界、小结与下一站">
+<h2>边界、小结与下一站</h2><p class="tldr">连乘的责任在深网里会“消失”或“爆炸”；现代训练用聪明的下山工具（如 <strong>Adam</strong>）和网络设计来缓解。知道边界，才算真懂。</p>
+<p>第 5 节埋的伏笔在这里收：既然责任是连乘着往回传，层数一多就会出事。<strong>梯度消失</strong>——每层系数都小于 1，乘到最前面时责任小到近似 0，前面的权重几乎不动，深网“白深了”；<strong>梯度爆炸</strong>——系数都大于 1，责任越乘越大，权重被改得乱跳，损失剧烈震荡甚至变成 NaN。这两个词你只需要混个眼熟：<mark>它们是深度学习工程师的日常对手。</mark></p>
+<div class="warn">边界要划清：反向传播本身没有错，错的是“又深又长的连乘”在数值上的脾气。对策（残差连接、归一化、小心初始化、梯度裁剪……）都是围绕这一点做文章，我们留到进阶章节再会。</div>
+<p>还有个名字值得混个眼熟：<strong>Adam</strong>。它是“优化器”，也就是下山时用的具体走路策略。普通的梯度下降给所有权重一个统一的步子；Adam 则像一个有经验的登山者——<strong>给每个权重单独调步子</strong>：坡一直陡的方向步子稳一点，坡一直平的方向步子大一点。大模型训练基本都用它或它的变体。一句话就够：Adam = 会自动调节步子大小的梯度下降。</p>
+<div class="widget quiz" data-answer="1" data-qid="edge"><p class="q">随堂检查：关于“梯度消失”，哪个说法最合适？</p><button class="opt" data-fb="消失的是“梯度的数值”，不是网络里的数据。网络照样能前向算出结果。">指训练数据被删掉了，模型忘了之前学的内容</button><button class="opt" data-fb="正确。责任连乘着往回传，层数多、系数小于 1 时，前面层分到的梯度趋近 0，几乎学不到东西。">深层网络里责任连乘变小，前面的权重分到的梯度趋近 0，几乎无法更新</button><button class="opt" data-fb="学习率太大对应的是“步子过猛”，和梯度消失是两回事。">指学习率太大，权重一步跨过谷底</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：交叉熵用“惊讶度”给预测打分（−log(p)，押错宝罚得狠）；反向传播用链式法则把误差连乘着往回追责，算出每个权重的梯度；训练循环沿梯度反方向微调权重并重复亿万次。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：在浏览器里训练一个迷你模型——亲眼看损失下降！</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：怎么和孩子把这章讲透</summary><ul><li>核心只有两个比喻，务必让孩子自己复述：<strong>损失函数 = 打分标准（惊讶度）</strong>，<strong>反向传播 = 流水线追责（失分归因）</strong>。</li><li>可以在餐桌上玩“惊讶度”游戏：说一句话，让孩子报“你觉得这事的概率”，再对照 −log(p) 曲线说说为什么“越不可能越惊讶”。</li><li>追责游戏：假设一次考试丢了 10 分，请孩子把这 10 分归因到几个环节，并说明“哪个环节责任最大、为什么”。这就是链式法则的雏形。</li><li>如果孩子问公式怎么来的，如实说“这是大学微积分的内容，现在的目标是先建立直觉，直觉比公式更保值”。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-22-pretraining.html">← 上一章：预训练：海量文字上的接龙练习</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-24-train-mini.html">下一章：在浏览器里训练一个迷你模型 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-23')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-23',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ── 交互实验①：惊讶度计算器（-log 曲线 + 可拖动的点） ──
+const ceSvg=$('#ceCurve');
+function renderCe(){
+ const p=+$('#ceP').value/1000,loss=-Math.log(p)/Math.LN2;
+ $('#cePVal').textContent=p.toFixed(3);
+ const X=p2=>34+p2*366,Y=l=>202-Math.min(l,10)/10*176;
+ let path='';
+ for(let i=0;i<=200;i++){const pp=0.01+i*(0.99/200),ll=-Math.log(pp)/Math.LN2;path+=(i?'L':'M')+X(pp).toFixed(1)+' '+Y(ll).toFixed(1)}
+ const cx=X(p),cy=Y(loss),capped=loss>10;
+ ceSvg.innerHTML=
+  '<line x1="34" y1="202" x2="400" y2="202" stroke="currentColor" stroke-width="1" opacity=".55"/>'+
+  '<line x1="34" y1="26" x2="34" y2="202" stroke="currentColor" stroke-width="1" opacity=".55"/>'+
+  '<line x1="217" y1="26" x2="217" y2="202" stroke="currentColor" stroke-width="1" opacity=".2" stroke-dasharray="4 5"/>'+
+  '<path d="'+path+'" fill="none" stroke="var(--primary)" stroke-width="2.5"/>'+
+  '<line x1="'+cx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="202" stroke="var(--bad)" stroke-dasharray="4 4" stroke-width="1.2"/>'+
+  '<line x1="34" y1="'+cy.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+cy.toFixed(1)+'" stroke="var(--bad)" stroke-dasharray="4 4" stroke-width="1.2"/>'+
+  '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="7" fill="var(--bad)"/>'+
+  '<text x="404" y="216" font-size="12" fill="currentColor" text-anchor="end" opacity=".7">p=1</text>'+
+  '<text x="34" y="216" font-size="12" fill="currentColor" opacity=".7">p=0</text>'+
+  '<text x="217" y="216" font-size="12" fill="currentColor" text-anchor="middle" opacity=".7">p=0.5</text>'+
+  '<text x="40" y="34" font-size="12" fill="currentColor" opacity=".7">罚分(比特)</text>';
+ let feel;
+ if(p>=0.9)feel='几乎不惊讶，罚分趋近 0——模型胸有成竹。';
+ else if(p>=0.5)feel='有点小意外，罚分还很温和。';
+ else if(p>=0.1)feel='明显押错了方向，罚分开始显著抬升。';
+ else feel='严重押错宝！罚分暴涨——交叉熵对这种“极度自信地犯错”罚得最狠。';
+ $('#ceResult').innerHTML='<div class="big">p = <b>'+p.toFixed(3)+'</b>，罚分 = −log₂(p) = <b>'+loss.toFixed(2)+' 比特</b>'+(capped?'（超过 10，图上已到顶）':'')+'</div>'+feel;
+}
+$('#ceP').addEventListener('input',renderCe);renderCe();
+// ── 交互实验②：反向传播追责链（数值模拟的小网络） ──
+const bpX=[1.0,0.5],bpW1=[[0.6,-0.2],[0.4,0.7]],bpW2=[0.9,-0.4],bpTarget=1;
+function bpCompute(){
+ const h=[0,1].map(j=>bpX[0]*bpW1[0][j]+bpX[1]*bpW1[1][j]);
+ const y=h[0]*bpW2[0]+h[1]*bpW2[1],err=bpTarget-y;
+ const rOut=h.map(hj=>Math.abs(hj*err));
+ const d=bpW2.map(wj=>err*wj);
+ const rHid=[[Math.abs(bpX[0]*d[0]),Math.abs(bpX[0]*d[1])],[Math.abs(bpX[1]*d[0]),Math.abs(bpX[1]*d[1])]];
+ return{h,y,err,rOut,d,rHid};
+}
+const bp=bpCompute();let bpStep=0;
+const bpNodes={x0:{x:72,y:78,label:'x₁ = 1.0'},x1:{x:72,y:178,label:'x₂ = 0.5'},h0:{x:238,y:78,label:'h₁ = '+bp.h[0].toFixed(2)},h1:{x:238,y:178,label:'h₂ = '+bp.h[1].toFixed(2)},y:{x:404,y:128,label:'y = '+bp.y.toFixed(2)}};
+const bpEdges=[
+ {a:'x0',b:'h0',w:bpW1[0][0],r:bp.rHid[0][0],layer:1,name:'w(x₁→h₁)'},
+ {a:'x1',b:'h0',w:bpW1[1][0],r:bp.rHid[1][0],layer:1,name:'w(x₂→h₁)'},
+ {a:'x0',b:'h1',w:bpW1[0][1],r:bp.rHid[0][1],layer:1,name:'w(x₁→h₂)'},
+ {a:'x1',b:'h1',w:bpW1[1][1],r:bp.rHid[1][1],layer:1,name:'w(x₂→h₂)'},
+ {a:'h0',b:'y',w:bpW2[0],r:bp.rOut[0],layer:2,name:'w(h₁→y)'},
+ {a:'h1',b:'y',w:bpW2[1],r:bp.rOut[1],layer:2,name:'w(h₂→y)'}
+];
+function pct(v,total){return total>0?Math.round(v/total*100):0}
+function renderBp(){
+ const svg=$('#bpNet');
+ const show2=bpStep>=1,show1=bpStep>=2;
+ const tot2=bp.rOut[0]+bp.rOut[1],tot1=bp.rHid[0][0]+bp.rHid[0][1]+bp.rHid[1][0]+bp.rHid[1][1];
+ let out='<defs><marker id="bpArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="var(--primary)"/></marker></defs>';
+ bpEdges.forEach((e,i)=>{
+  const A=bpNodes[e.a],B=bpNodes[e.b],on=(e.layer===2&&show2)||(e.layer===1&&show1);
+  const total=e.layer===2?tot2:tot1,p=pct(e.r,total);
+  const wdt=on?(1.2+e.r/total*9):1.2,op=on?(0.45+e.r/total*0.55):0.3;
+  out+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="'+(on?'var(--bad)':'var(--primary)')+'" stroke-width="'+wdt.toFixed(1)+'" opacity="'+op.toFixed(2)+'" marker-end="url(#bpArrow)"/>';
+  if(on)out+='<text x="'+((A.x+B.x)/2)+'" y="'+((A.y+B.y)/2-6)+'" font-size="12" font-weight="700" fill="var(--bad)" text-anchor="middle">'+p+'%</text>';
+ });
+ Object.keys(bpNodes).forEach(k=>{const n=bpNodes[k];
+  out+='<rect x="'+(n.x-42)+'" y="'+(n.y-19)+'" width="84" height="38" rx="9" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>'+
+   '<text x="'+n.x+'" y="'+(n.y+5)+'" font-size="13" text-anchor="middle" fill="var(--text)">'+n.label+'</text>'});
+ out+='<text x="72" y="30" font-size="12" fill="currentColor" opacity=".65" text-anchor="middle">输入层</text>'+
+  '<text x="238" y="30" font-size="12" fill="currentColor" opacity=".65" text-anchor="middle">隐藏层</text>'+
+  '<text x="404" y="30" font-size="12" fill="currentColor" opacity=".65" text-anchor="middle">输出层</text>';
+ svg.innerHTML=out;
+ const msgs=[
+  '<div class="big">输出 y = <b>'+bp.y.toFixed(2)+'</b>，正确答案 = 1，误差 = <b>'+bp.err.toFixed(2)+'</b></div>追责开始：这个错误，两条通往输出的连线各占多少？点“回传责任”。',
+  '<div class="big">第一站 · 输出层权重：<b>w(h₁→y) 责任 '+pct(bp.rOut[0],tot2)+'%</b>，<b>w(h₂→y) 责任 '+pct(bp.rOut[1],tot2)+'%</b></div>h₁ 的激活值大（0.80），所以它到输出的连线责任更大。继续回传，误差会按连线影响力拆分到隐藏层。',
+  '<div class="big">第二站 · 隐藏层权重：责任已分摊到 4 条连线</div>这就是链式法则：责任 = 下游责任 × 连线影响力，<b>连乘着</b>往回传。h₂ 方向的权重因为连线影响力带负号，责任方向也跟着翻转——“该往哪调”也一起算出来了。',
+  '<div class="big">追责结束 ✓</div>6 个权重都拿到了自己的“责任书”：方向 + 幅度（梯度）。下一步只需沿梯度反方向微调它们——这正是训练循环的第 ④ 步。'
+ ];
+ $('#bpResult').innerHTML=msgs[bpStep];
+ $('#bpNext').disabled=bpStep>=3;
+ $('#bpNext').textContent=bpStep>=3?'追责完成 ✓':'回传责任 →';
+}
+$('#bpNext').onclick=()=>{if(bpStep<3){bpStep++;renderBp()}};
+$('#bpReset').onclick=()=>{bpStep=0;renderBp()};
+renderBp();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

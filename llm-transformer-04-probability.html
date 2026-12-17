@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 4 章 · 模型不是在背唯一答案</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>04 · 模型不是在背唯一答案</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：同一句话，好几种接法">
+<span class="eyebrow">第 4 章 / 7 步 · 约 30 分钟</span><h2>模型不是在背唯一答案</h2><p class="tldr">模型每次输出的不是唯一答案，而是<strong>下一个词的概率分布</strong>：好几个候选词排成一排，各有一个概率。同一句话可以有多种通顺的接法。</p>
+<p>上一章我们看清了文字怎样变成 Token。回到第 2 章的文字接龙：模型每次吐出一个词。但你想过没有——接“今天天气很”，为什么这次接“晴朗”，下次可能接“不错”？如果模型是在<strong>背答案</strong>，它应该每次都背出同一个词才对。先来观察一件事。</p>
+<div class="widget"><div class="widget-title">“他打开门，”后面能接什么？</div><p>下面几种接法都通顺。点按钮，一种一种看。</p><div class="sample" id="endingSample"></div><button class="btn primary" id="nextEnding" style="margin-top:12px">换一种接法</button><p class="sample-note" id="endingNote" aria-live="polite"></p></div>
+<p>读书时你也做过同样的事：看到上文，脑子里会浮现出<strong>好几个</strong>可能的下文，有的顺口，有的少见。模型每一步面对的，就是这样一组带“顺口程度”的候选。</p>
+<div class="key">本章只解决一个问题：模型每一步到底输出了什么？答案是“一组候选词，各带一个概率”，而不是写在某本书里的标准答案。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>请孩子说出“今天天气很”后面自己想到的三个词，写在纸上。家里人给出的答案往往互不相同，这很正常。</li><li>接着问：“如果给每个词的‘可能性’打分，谁该得高分？”引出“可能性有大有小”。</li><li>今天不碰任何公式；先建立“模型交出的是一组可能性”这个直觉。</li></ul></details>
+</section>
+<section class="chapter" id="dist" data-title="概率分布：候选词与可能性">
+<h2>概率分布：候选词与可能性</h2><p class="tldr">把候选词和它们的概率画成<strong>一排柱子</strong>，就是模型这一步看到的“概率分布”。所有候选的概率加起来等于 100%。</p>
+<p>“概率”就是<strong>可能性的大小</strong>。概率 30% 的词，大约每 5 次里出现 1 次；概率 2% 的词，大约每 50 次才轮到一次。概率不是“对错分”，而是“出现机会多少”。</p>
+<div class="formula">概率分布：每个候选词一个概率<small>所有候选词的概率加起来等于 100%。概率越大，越常被接上；但小概率并不是零。</small></div>
+<div class="widget"><div class="widget-title">给“下一个词”的可能性打分</div><p class="lab-caption">切换三种上文，观察候选词和概率怎样变化。数字为教学示例，不是任何真实模型的输出。</p><div class="tabs" id="distTabs" role="tablist" aria-label="上文选择"><button class="btn primary active" data-ctx="weather" role="tab" aria-selected="true">今天天气很…</button><button class="btn" data-ctx="door" role="tab" aria-selected="false">他打开门，…</button><button class="btn" data-ctx="problem" role="tab" aria-selected="false">这道题很…</button></div><div id="distBars" aria-live="polite"></div><p class="token-detail" id="distPreview">点击任意一行，看看把这个词接上去是什么样子。</p><p class="math-note" id="distSum"></p></div>
+<div class="table-wrap"><table><tr><th>概率高的词</th><th>概率低的词</th></tr><tr><td>更符合习惯，接上后句子更“顺”</td><td>少见、意外，可能很新颖，也可能出错</td></tr><tr><td>抽样时更常被抽中</td><td>抽样时偶尔被抽中</td></tr></table></div>
+<div class="warn">概率是模型根据<strong>它见过的语言模式</strong>算出来的可能性大小，不是任何官方标准答案。换一个模型，同一上文的分布也可能不一样。</div>
+<div class="widget quiz" data-answer="1" data-qid="dist"><p class="q">随堂检查：大语言模型每生成一个词时，真正输出的是什么？</p><button class="opt" data-fb="没有写在书里的“标准答案”。同一上文可以有很多通顺接法。">一个固定的标准答案，只能接某一个词</button><button class="opt" data-fb="正确。所有候选词各有一个概率，组成“下一个词的概率分布”，再从里面选出一个。">一组候选词的“下一个词概率分布”，每个候选各有概率</button><button class="opt" data-fb="抽样确实带随机性，但它是按概率抽签，和上文紧密相关，并不是乱选。">一个和上文无关、纯乱选的词</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“模型每一步交出的不是答案，而是一张‘候选词 + 概率’的名单。”</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：接龙抽签器">
+<h2>核心实验：接龙抽签器</h2><p class="tldr">「抽一次」按概率<strong>抽签</strong>填词，一句话接龙 3 轮长到底；打开「只选最高分」，句子永远一模一样。点几次「抽 100 次」，各词出现的比例会<strong>向概率靠近</strong>。</p>
+<p class="lab-caption">以下是页面自制的<strong>教学抽签器</strong>：上文固定为“今天天气很”，概率是编造的示例数字。它不是 ChatGPT 或任何真实模型的输出。</p>
+<div class="widget"><div class="widget-title">接龙抽签器</div><div class="lab">
+<div class="sample" id="labSentence" aria-live="polite"></div>
+<p class="token-detail" id="labRound"></p>
+<div class="lab-top" style="margin-top:12px"><button class="btn primary" id="drawBtn">抽一次</button><button class="btn" id="draw100Btn">抽 100 次</button><button class="btn" id="labReset">重置</button><label style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="greedyChk">只选最高分（贪心）</label></div>
+<div class="two-col"><div><h4 style="font-size:14px;margin:4px 0 8px">当前这一轮的候选词</h4><div id="labBars"></div></div><div><h4 style="font-size:14px;margin:4px 0 8px">「抽 100 次」统计</h4><div id="labStatsChart"></div><p class="token-detail" id="labStatsNote"></p></div></div>
+</div></div>
+<p><strong>建议试四件事：</strong></p><ol><li>点「抽一次」，看三个词怎样一个一个抽出来，句子从头长到尾。</li><li>打开「只选最高分」，再抽几次——句子是不是永远一模一样？</li><li>关掉开关，多抽几次，感受句子的变化从哪来。</li><li>连点几次「抽 100 次」，看柱状图：抽得越多，各词的比例越靠近概率。</li></ol>
+<div class="key">随机性来自“按概率抽签”这一步：模型负责算概率，抽中哪一个由抽签决定。抽签让同样的开头能长出不一样的句子。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>和孩子轮流按「抽一次」，把抽到的句子读出来，比比谁的句子更通顺、更意外。</li><li>问：“抽 1,000 次的话，‘晴朗’大概会出现多少次？”练习用概率做估算（约 300 次）。</li><li>点明：句子会变，是因为每次重新抽签，而不是模型“今天心情好”。</li></ul></details>
+</section>
+<section class="chapter" id="sampling" data-title="抽签：随机性从哪里来">
+<h2>抽签：随机性从哪里来</h2><p class="tldr"><strong>抽样（sampling）</strong>就像按概率抽签：概率高的词更常被抽中，但低概率的词也有机会。这就是模型“每次不一样”的来源。</p>
+<p>把抽样想成一个抽签箱：箱里放 100 个球，谁的概率是多少，就给谁多少个球。“晴朗”有 30 个球，它就有约 30% 的机会被抽中。你来抽抽看：</p>
+<div class="widget"><div class="widget-title">抽签箱：100 个球，按概率分颜色</div><div class="lab"><p class="lab-caption">沿用“今天天气很…”的 8 个候选词。每个球是一次机会，颜色代表词。</p><div id="ballGrid" style="display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:380px;margin:12px 0"></div><div id="ballLegend"></div><div class="lab-top" style="margin-top:12px"><button class="btn primary" id="ballDraw">抽一个球</button><button class="btn" id="ballReset">清空计数</button></div><p class="lab-result" id="ballResult" aria-live="polite">点击“抽一个球”，试试手气。</p><p class="token-detail" id="ballCounts"></p></div></div>
+<p>抽一次看不出规律，抽几百次就能看出：<mark>出现的次数比例，会向概率靠近</mark>。而低概率的词永远不会“绝对不出现”——这正是意外、新颖和错误的共同来源。</p>
+<div class="flow"><span>上文</span><i>→</i><span>预测下一个词的概率</span><i>→</i><span>按概率抽一个</span><i>→</i><span>接上，继续预测</span></div>
+<p>这就是第 2 章的<strong>生成循环</strong>：预测→抽一个→接着预测。每一轮都重新算概率、重新抽签，于是一句话可以长出许多版本。</p>
+<div class="analogy">抽签箱里的球：给“晴朗”30 个球、“不错”22 个球……抽签时人人有机会，只是机会不均等。类比的边界是：真实模型的箱子里有几万个候选词，而且每次预测完都要按新的概率重新发一轮球。</div>
+<div class="warn">低概率 ≠ 不可能。一个概率 2% 的词，抽 50 次大约就轮到它一次。看到模型偶尔蹦出奇怪的词，先想到“抽签抽到了小概率”，再判断它合不合适。</div>
+</section>
+<section class="chapter" id="creative" data-title="创意与胡说：低概率词的两面">
+<h2>创意与胡说：低概率词的两面</h2><p class="tldr">低概率的词被抽中时，可能带来<strong>新颖的表达</strong>，也可能变成<strong>胡说</strong>——区别不在概率大小，而在它放在这里<strong>合不合适</strong>。</p>
+<p>同样是一个不太常见的词，放进合适的句子里叫创意，放进不合适的句子里就出错。填一填下面这个空格：</p>
+<div class="widget"><div class="widget-title">同一个空格，三种填法</div><div class="tabs" id="moodTabs" role="tablist" aria-label="填法选择"><button class="btn primary active" data-mood="high" role="tab" aria-selected="true">高概率</button><button class="btn" data-mood="good" role="tab" aria-selected="false">低概率但合适</button><button class="btn" data-mood="bad" role="tab" aria-selected="false">低概率且不合适</button></div><div class="sample" id="moodSample"></div><p class="sample-note" id="moodNote" aria-live="polite"></p></div>
+<p>为什么会这样？因为模型给的是<strong>语言模式里的可能性</strong>，它并不保证抽中的词在事实上、逻辑上都对。概率高，只说明“这样的接法在语言里常见”。</p>
+<div class="warn">创意不是“越怪越好”。低概率词像辣椒：放对了提味，放多了毁菜。判断标准始终是——它在<strong>这个上文</strong>里合适吗？</div>
+<div class="key">有一个旋钮可以控制抽签的“大胆程度”，叫作<strong>温度</strong>：温度低时更爱选高概率词（保守、稳定），温度高时低概率词更容易被抽中（多样、冒险）。第 26 章会专门讲它。</div>
+<details class="reveal"><summary>思考题：如果永远只选最高概率的词，会写出什么样的文章？</summary>会很通顺、很安全，但也会重复、平淡、缺少惊喜。下一个小测里的“贪心”说的就是它。</details>
+<div class="widget quiz" data-answer="2" data-qid="sample"><p class="q">随堂检查：一个概率只有 2% 的词，在抽样时会怎样？</p><button class="opt" data-fb="2% 不是 0%。低概率的词依然有机会被抽中。">永远不会被抽中</button><button class="opt" data-fb="抽样按概率进行，机会并不均等：30% 的词会比 2% 的词常见得多。">和概率 30% 的词一样常被抽中</button><button class="opt" data-fb="正确。概率 2% 大约就是每 50 次出现 1 次：少见，但真实存在。">偶尔被抽中；抽很多次时大约每 50 次出现 1 次</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="myth" data-title="不是查表：模型给的是可能性">
+<h2>不是查表：模型给的是可能性</h2><p class="tldr">模型不是在一张大表里查唯一答案；它给出的是<strong>它见过的语言模式里的可能性</strong>。所以上文一换，候选和概率就跟着变。</p>
+<p>“大模型就是把网上所有句子背下来，提问就查表”——这是最常见的误区。如果真是查表机器，同一个开头永远只吐同一个回答。可我们刚刚看到：同样的开头，能长出好多句通顺的话。</p>
+<div class="widget"><div class="widget-title">换一个开头，分布就变</div><div class="lab"><label for="mythCtx" style="font-size:14px;font-weight:600">选择上文：</label><select id="mythCtx"><option value="weather">今天天气很…</option><option value="door">他打开门，…</option><option value="problem">这道题很…</option></select><div id="mythBars" style="margin-top:10px" aria-live="polite"></div><p class="token-detail" id="mythNote"></p></div></div>
+<p>真正的机制是：模型根据上文，<strong>重新计算</strong>每个候选词的概率。上文变，概率就变；这一步抽中哪个，句子就变。这就是为什么同一个问题问两次，回答常常不完全一样。</p>
+<div class="key">模型学到的是语言的<strong>模式和搭配</strong>：什么样的上文之后，什么样的词常见。它输出的是可能性，不是唯一答案，也不是检索到的原文。</div>
+<div class="tip">讲出来：“模型不是背答案的机器，而是‘算可能性 + 抽签’的机器。”可以追问：那它为什么会说得像真的一样？——因为像真的，正是语言模式里概率高的接法。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：可能性、抽签与创造力</h2><p class="tldr">最后三题，把概率、抽样和“背答案”的误区串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 「只选最高分」（贪心）和「按概率抽样」的差别是什么？</p><button class="opt" data-fb="贪心每次都拿最高分，反而最保守；变化来自抽样。">贪心更有创意，因为拿的是最高分</button><button class="opt" data-fb="正确。贪心每轮都选概率最高的词，句子固定；抽样按概率抽签，句子才有变化。">贪心每次都选同一个最高分词，句子不变；抽样让句子有变化</button><button class="opt" data-fb="两者选出的句子并不总是一样：只有碰巧抽中最高分时才相同。">两者完全一样，只是名字不同</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 一个低概率的词被抽中后，为什么有时是创意、有时是胡说？</p><button class="opt" data-fb="正确。合适就是新颖的表达，不合适就变成出错；概率大小本身不决定好坏。">取决于它放在这个上文里合不合适：合适就新颖，不合适就出错</button><button class="opt" data-fb="低概率的词被用得恰到好处时，正是创意的来源。">低概率的词永远都是错的</button><button class="opt" data-fb="不合适就是胡说，与概率高低无关。">低概率的词永远更有创意</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 说“大模型在背答案”，错在哪里？</p><button class="opt" data-fb="模型不是把所有句子原样背下来再照抄；它学到的是语言的模式。">没错，模型就是把网上的句子背下来照抄</button><button class="opt" data-fb="模型确实从大量语言材料里学过模式；错的是“查表唯一答案”这个说法。">错了，模型根本没见过任何语言材料</button><button class="opt" data-fb="正确。模型算出的是它见过的语言模式里的可能性，再按概率抽一个，而不是查表给唯一答案。">模型给出的是语言模式里的可能性，不是查表得到的唯一答案</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：模型每一步输出的是<strong>下一个词的概率分布</strong>；抽样按概率抽签，随机性由此而来。低概率词被抽中时可能惊艳也可能出错，而模型给的是可能性，不是背下来的唯一答案。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：把东西表示成数字：向量——模型怎样“认识”一个词？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-03-tokenization.html">← 上一章：计算机怎样阅读文字？</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-05-vectors.html">下一章：把东西表示成数字：向量 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-4')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-4',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 本章交互实验：概率、抽样与接龙 =====
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&'+'amp;','<':'&'+'lt;','>':'&'+'gt;','"':'&'+'quot;',"'":'&'+'#39;'}[c]))}
+const CAND={
+ weather:{prefix:'今天天气很',words:[['晴朗',30],['不错',22],['热',15],['舒服',12],['潮湿',8],['凉爽',7],['闷',4],['怪',2]]},
+ door:{prefix:'他打开门，',words:[['灯亮着',28],['没有人',24],['一只猫蹿了出来',18],['饭菜香飘了出来',14],['电话响了',8],['桌上放着一封信',6],['风灌了进来',2]]},
+ problem:{prefix:'这道题很',words:[['难',32],['有意思',24],['简单',16],['绕',12],['奇怪',8],['长',5],['坑人',3]]}
+};
+function probRow(w,p,opt={}){
+ const style='display:grid;grid-template-columns:7em 1fr 3.6em;gap:9px;align-items:center;width:100%;margin:6px 0;font-size:14px;text-align:left'+(opt.clickable?';cursor:pointer':'')+(opt.highlight?';outline:2px solid var(--primary);outline-offset:1px':'');
+ return '<div class="'+(opt.clickable?'token-select':'')+'"'+(opt.clickable?' data-word="'+escapeHTML(w)+'" role="button" tabindex="0"':'')+' style="'+style+'"><span>'+escapeHTML(w)+'</span><span style="height:15px;border-radius:5px;background:var(--border);overflow:hidden"><span style="display:block;height:100%;width:'+p+'%;background:'+(opt.highlight?'var(--ok)':'var(--primary)')+'"></span></span><span style="font-size:12.5px;color:var(--muted);text-align:right">'+p+'%</span></div>';
+}
+// 步骤 1：多种接法
+const endings=['屋里灯亮着。','一只猫蹿了出去。','走廊里空无一人。','饭菜的香味飘了出来。'];let endingIdx=0;
+function showEnding(){$('#endingSample').innerHTML='他打开门，<b style="color:var(--primary)">'+escapeHTML(endings[endingIdx])+'</b>';$('#endingNote').textContent='第 '+(endingIdx+1)+' / '+endings.length+' 种接法：都通顺。模型每一步面对的正是这样一组候选。'}
+$('#nextEnding').onclick=()=>{endingIdx=(endingIdx+1)%endings.length;showEnding()};showEnding();
+// 步骤 2：概率分布
+function renderDist(key){const d=CAND[key];$('#distBars').innerHTML=d.words.map(([w,p])=>probRow(w,p,{clickable:true})).join('');const sum=d.words.reduce((a,x)=>a+x[1],0);$('#distSum').textContent='当前上文的候选词概率合计 '+sum+'%。柱子越长，这个词越常被接上。';}
+$('#distTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ctx]');if(!b)return;$$('[data-ctx]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.classList.toggle('primary',on);x.setAttribute('aria-selected',String(on))});renderDist(b.dataset.ctx);$('#distPreview').textContent='点击任意一行，看看把这个词接上去是什么样子。'});
+$('#distBars').addEventListener('click',e=>{const row=e.target.closest('[data-word]');if(!row)return;const key=$('[data-ctx].active').dataset.ctx,d=CAND[key];$('#distPreview').textContent='接上“'+row.dataset.word+'”：'+d.prefix+row.dataset.word+'… —— 通顺的一种可能。'});
+renderDist('weather');
+// 步骤 3：接龙抽签器
+const rounds=[
+ {pre:'今天天气很',words:CAND.weather.words},
+ {pre:'，我们',words:[['一起',30],['正好',22],['决定',18],['想',14],['打算',10],['不如',6]]},
+ {pre:'去',words:[['公园',25],['爬山',20],['散步',16],['海边',14],['学校',10],['图书馆',8],['商场',5],['运动场',2]]}
+];
+function pickWord(words,greedy){if(greedy)return words.reduce((a,b)=>b[1]>a[1]?b:a);const r=Math.random()*100;let acc=0;for(const w of words){acc+=w[1];if(r<acc)return w}return words[words.length-1]}
+let labPicked=[],labBusy=false,labTimer=null,labCounts={},labTotal=0;
+function renderLab(){
+ const n=rounds.length,done=labPicked.length>=n;let html='';
+ rounds.forEach((r,i)=>{html+=escapeHTML(r.pre);html+=i<labPicked.length?'<b style="color:var(--primary)">'+escapeHTML(labPicked[i])+'</b>':'<span style="color:var(--muted)">＿＿</span>'});html+='。';
+ $('#labSentence').innerHTML=html;
+ const ri=Math.min(labPicked.length,n-1);
+ $('#labRound').textContent=done?'接龙完成：一共抽了 '+n+' 轮。换“只选最高分”再抽，比比句子。':'第 '+(ri+1)+' / '+n+' 轮 · 上文：'+rounds.slice(0,ri).map((r,j)=>r.pre+labPicked[j]).join('')+rounds[ri].pre+'＿';
+ const last=done?labPicked[ri]:null;
+ $('#labBars').innerHTML=rounds[ri].words.map(([w,p])=>probRow(w,p,{highlight:w===last})).join('');
+ $('#drawBtn').textContent=done?'再抽一句':'抽一次';
+}
+function renderLabStats(){
+ if(!labTotal){$('#labStatsChart').innerHTML='<p style="color:var(--muted);font-size:14px;margin:0">还没有统计数据。</p>';$('#labStatsNote').textContent='点击「抽 100 次」，看看每个词出现的次数。';return}
+ const greedy=$('#greedyChk').checked,max=Math.max(...rounds[0].words.map(([w])=>labCounts[w]||0),1);
+ $('#labStatsChart').innerHTML=rounds[0].words.map(([w,p])=>{const c=labCounts[w]||0,obs=Math.round(c/labTotal*100);
+  return '<div style="display:grid;grid-template-columns:4.2em 1fr;gap:8px;align-items:center;margin:5px 0;font-size:12.5px"><span>'+escapeHTML(w)+'</span><span><span style="display:block;height:13px;border-radius:4px;width:'+(c/max*100)+'%;background:var(--primary);min-width:2px"></span><span style="color:var(--muted)">'+c+' 次（'+obs+'%）· 理论 '+p+'%</span></span></div>'}).join('');
+ $('#labStatsNote').textContent=greedy?'「只选最高分」打开时，100 次全是同一个词——句子永远不变。':'已累计 '+labTotal+' 次抽样。抽得越多，各词的比例越靠近概率。';
+}
+function drawOnce(){
+ if(labBusy)return;
+ if(labPicked.length>=rounds.length){labPicked=[];renderLab()}
+ labBusy=true;
+ const step=()=>{
+  const i=labPicked.length;if(i>=rounds.length){labBusy=false;return}
+  const w=pickWord(rounds[i].words,$('#greedyChk').checked);labPicked.push(w[0]);renderLab();
+  if(labPicked.length<rounds.length)labTimer=setTimeout(step,850);else labBusy=false;
+ };
+ step();
+}
+$('#drawBtn').onclick=drawOnce;
+$('#draw100Btn').onclick=()=>{if(labBusy)return;const greedy=$('#greedyChk').checked;labPicked=[];for(let k=0;k<100;k++){const w=pickWord(rounds[0].words,greedy);labCounts[w[0]]=(labCounts[w[0]]||0)+1;labTotal++}renderLab();renderLabStats()};
+$('#labReset').onclick=()=>{clearTimeout(labTimer);labBusy=false;labPicked=[];labCounts={};labTotal=0;renderLab();renderLabStats()};
+$('#greedyChk').addEventListener('change',renderLabStats);
+renderLab();renderLabStats();
+// 步骤 4：抽签箱
+const ballColors=['#6366f1','#0d9488','#d97706','#db2777','#7c3aed','#0284c7','#65a30d','#dc2626'];
+const balls=[];rounds[0].words.forEach(([w,p],i)=>{for(let k=0;k<p;k++)balls.push({w,i})});
+$('#ballGrid').innerHTML=balls.map((b,idx)=>'<div class="ball" data-idx="'+idx+'" style="aspect-ratio:1;border-radius:50%;background:'+ballColors[b.i]+'"></div>').join('');
+$('#ballLegend').innerHTML=rounds[0].words.map(([w,p],i)=>'<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 12px 3px 0;font-size:13px"><i style="width:10px;height:10px;border-radius:50%;background:'+ballColors[i]+';display:inline-block"></i>'+escapeHTML(w)+' '+p+'%</span>').join('');
+let ballCounts={},ballTotal=0;
+function renderBallCounts(){
+ $('#ballCounts').textContent=ballTotal?'已抽 '+ballTotal+' 个球：'+rounds[0].words.map(([w])=>w+' '+(ballCounts[w]||0)+' 次').join('、')+'。':'计数已清空。';
+}
+$('#ballDraw').onclick=()=>{
+ const idx=Math.floor(Math.random()*balls.length),b=balls[idx];
+ $$('.ball').forEach(el=>{el.style.boxShadow='';el.style.transform=''});
+ const el=$('.ball[data-idx="'+idx+'"]');el.style.boxShadow='0 0 0 3px var(--text)';el.style.transform='scale(1.3)';
+ ballCounts[b.w]=(ballCounts[b.w]||0)+1;ballTotal++;
+ const p=rounds[0].words.find(x=>x[0]===b.w)[1];
+ $('#ballResult').innerHTML='抽中：<b>'+escapeHTML(b.w)+'</b> —— 100 个球里有 '+p+' 个是它，所以它约有 '+p+'% 的机会。';
+ renderBallCounts();
+};
+$('#ballReset').onclick=()=>{ballCounts={};ballTotal=0;$$('.ball').forEach(el=>{el.style.boxShadow='';el.style.transform=''});$('#ballResult').textContent='计数已清空，再来抽几个试试。';renderBallCounts()};
+renderBallCounts();
+// 步骤 5：低概率词的两面
+const moods={high:{fill:'很快',cm:'最常见的接法：通顺，但平淡，读完就忘。'},good:{fill:'像一阵风',cm:'概率不算高，但放在句子里很贴切——这就是“创意”。'},bad:{fill:'像一台冰箱',cm:'同样是低概率，却和“跑”搭不上——这就是“胡说”。'}};
+function showMood(key){const d=moods[key];$('#moodSample').innerHTML='他跑得<b style="color:var(--primary)">'+escapeHTML(d.fill)+'</b>。';$('#moodNote').textContent=d.cm;$$('[data-mood]').forEach(x=>{const on=x.dataset.mood===key;x.classList.toggle('active',on);x.classList.toggle('primary',on);x.setAttribute('aria-selected',String(on))})}
+$('#moodTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(b)showMood(b.dataset.mood)});showMood('high');
+// 步骤 6：换上文，分布就变
+function renderMyth(){const d=CAND[$('#mythCtx').value];$('#mythBars').innerHTML=d.words.map(([w,p])=>probRow(w,p)).join('');$('#mythNote').textContent='上文“'+d.prefix+'”→ 候选词和概率立刻换了一批。查表机器只会吐同一个答案，模型却会重新算可能性。'}
+$('#mythCtx').addEventListener('change',renderMyth);renderMyth();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

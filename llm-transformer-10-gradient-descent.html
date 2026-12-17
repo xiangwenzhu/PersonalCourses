@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 10 章 · 梯度下降：蒙着眼走下山</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>10 · 梯度下降：蒙着眼走下山</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先想象：损失是一座什么样的山？">
+<span class="eyebrow">第 10 章 / 7 步 · 约 30 分钟</span><h2>梯度下降：蒙着眼走下山</h2><p class="tldr">损失函数像一片<strong>山谷地形</strong>：我们想到谷底，却看不见全貌，只能摸出<strong>脚下坡有多陡、朝哪边</strong>——这就是导数。</p>
+<p>上一章我们学会了给答案“打错分”：<strong>损失</strong>越小，模型答得越好。如果把所有可能的参数排成一片地形，<strong>损失就是海拔</strong>，那么“训练模型”就变成一个很具体的问题：<mark>怎样从山坡上走到谷底？</mark></p>
+<p>难点在于，我们是<strong>蒙着眼</strong>的：没有无人机、没有地图，看不见整座山长什么样。唯一能做的，是用手摸一摸脚下：坡陡不陡？朝哪边下坡？</p>
+<div class="key">本章只解决一个问题：看不见全貌时，怎样利用“脚下坡度”一步一步走到谷底？这就是几乎所有神经网络都在用的训练算法——梯度下降。</div>
+<div class="widget"><div class="widget-title">山上的三个位置</div><p>点击按钮，把“你”放到山上不同位置，看看能摸到什么信息。</p><div class="preset-row"><button class="btn" data-spot="up">陡坡上</button><button class="btn" data-spot="side">半山腰</button><button class="btn" data-spot="down">谷底</button></div><canvas id="spotCanvas" width="640" height="230" style="width:100%;max-width:640px"></canvas><p class="sample-note" id="spotNote" aria-live="polite">选一个位置试试：注意你只能“感觉”到脚下那一点。</p></div>
+<div class="analogy">想象蒙着眼下山：你唯一的信息是脚底板的感觉。鞋底往哪边斜、斜多少，就告诉你该往哪边迈步、迈多大。数学家把这种“脚下感觉”叫作导数。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>先让孩子回忆上一章：损失是“错了多少”的分数。今天把“分数高低”想成“海拔高低”。</li><li>强调“蒙眼”这个设定：不是偷懒，而是真实训练时没有人知道损失的全貌，只有当前位置的信息可以算出来。</li><li>今天不引入公式符号，先建立“坡度 → 方向 → 步长”的直觉。</li></ul></details>
+</section>
+<section class="chapter" id="slope" data-title="导数：脚下坡有多陡、朝哪边？">
+<h2>导数：脚下坡有多陡、朝哪边？</h2><p class="tldr"><strong>导数就是“脚下坡度”</strong>：它的正负告诉你往哪边是下坡，绝对值告诉你坡有多陡。</p>
+<p>数学家给“脚底板的感觉”起了个名字：<strong>导数</strong>。站在某个位置，导数就是一个普通的数字，两种信息合在一起：</p>
+<div class="table-wrap"><table><tr><th>导数的样子</th><th>脚下感觉</th><th>该往哪挪</th></tr><tr><td>正数（比如 +2.4）</td><td>朝右是上坡</td><td>向左（负方向）挪，损失会变小</td></tr><tr><td>负数（比如 −1.1）</td><td>朝右是下坡</td><td>向右（正方向）挪，损失会变小</td></tr><tr><td>接近 0</td><td>脚下很平</td><td>接近谷底（也可能是平地，后面会讲）</td></tr></table></div>
+<p>记住这个口诀：<mark>导数是正的就往左走，导数是负的就往右走</mark>——总之，朝着“损失变小”的方向挪。</p>
+<div class="widget"><div class="widget-title">脚下坡度探针</div><p>拖动滑杆沿着曲线移动，观察虚线（脚下切线）的倾斜程度和导数值。</p><div class="controls"><label>你的位置 x <output id="probeXVal">1.20</output><input id="probeX" type="range" min="-280" max="280" step="1" value="120"></label></div><canvas id="probeCanvas" width="640" height="250" style="width:100%;max-width:640px"></canvas><div class="readout" id="probeReadout" aria-live="polite"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="deriv"><p class="q">随堂检查：在梯度下降里，导数的作用是什么？</p><button class="opt" data-fb="导数不是损失本身的大小，而是损失在当前位置“变化得有多快”。">告诉我们当前损失一共有多少分</button><button class="opt" data-fb="正确。导数把“往哪边下坡”和“坡有多陡”打包成一个数字，是挪步子的依据。">描述脚下坡的方向和陡峭程度，决定往哪挪、挪多少</button><button class="opt" data-fb="导数的正负号本身就表示方向；只说“陡不陡”丢掉了一半信息。">只说明坡陡不陡，不包含方向信息</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“导数是正的往左走，是负的往右走，接近零就快到了。”一句话能复述，说明直觉已经建立。</div>
+</section>
+<section class="chapter" id="rule" data-title="梯度下降规则：朝损失变小挪一小步">
+<h2>梯度下降规则：朝损失变小的方向挪一小步</h2><p class="tldr"><strong>梯度下降的规则只有一句话：朝损失变小的方向挪一小步，然后重复。</strong>导数是“往哪挪、挪多少”的依据。</p>
+<p>规则写成一行公式就是：</p>
+<div class="formula">新位置 = 旧位置 − 步长 × 导数<small>“− 减号”正是关键：导数为正时向左挪，导数为负时向右挪，总是朝着损失变小的方向。</small></div>
+<p>这里的“步长”有个正式名字，叫<strong>学习率</strong>，下一节专门研究它。先看看一次完整的“下山”是什么样：</p>
+<div class="widget"><div class="widget-title">四小步走一遍</div><p>以“损失 = 0.5 × x²”这座最简单的山为例，起点 x = 2.00，学习率 0.35。点按钮，一步一步看。</p><div class="steps" id="ruleSteps"><div class="step">第 1 小步 · <strong>看位置</strong>：现在站在 x = 2.00，损失 = 0.5 × 2.00² = 2.00。</div><div class="step">第 2 小步 · <strong>摸脚下</strong>：导数 = 2.00。是正数，说明朝右在上坡，应该向左挪。</div><div class="step">第 3 小步 · <strong>挪一小步</strong>：x = 2.00 − 0.35 × 2.00 = 1.30。</div><div class="step">第 4 小步 · <strong>检查收获</strong>：新损失 = 0.5 × 1.30² = 0.85，比 2.00 小多了！回到第 1 小步，继续。</div></div><div class="preset-row"><button class="btn primary" id="ruleNext">走一小步</button><button class="btn" id="ruleReset">重来</button></div><p class="sample-note" id="ruleNote" aria-live="polite">还没开始。每一轮都是这四小步的循环。</p></div>
+<div class="flow"><span>站在当前位置</span><i>→</i><span>算出损失</span><i>→</i><span>摸出导数</span><i>→</i><span>更新位置</span><i>→</i><span>重复</span></div>
+<div class="key">“训练”就是这个循环跑几万、几十万次：算损失 → 算导数 → 更新参数 → 再算损失……直到损失不再明显下降。</div>
+<div class="analogy">每一轮循环像下山时的“一眨眼”：感觉坡度、挪一小步、站稳再感觉。没有人一步跳到谷底，全靠小步重复。</div>
+<details class="parent"><summary>家长讲解提示 · 规则 5 分钟</summary><ul><li>带孩子口算一遍四小步：2.00 → 1.30，损失 2.00 → 0.85。重点是“每一步都变小了一点”。</li><li>提醒“减号”的含义：导数说上坡在右边，我们就往左边走。方向永远和坡度“反着来”。</li><li>问：为什么每一步都要重新摸一次脚下？（因为挪动之后坡度变了。）</li></ul></details>
+</section>
+<section class="chapter" id="lrb" data-title="学习率：步长太大太小都不行">
+<h2>学习率：步长太大太小都不行</h2><p class="tldr"><strong>学习率就是每次迈步的步长</strong>：太小走得慢，太大跨过谷底来回弹跳，甚至飞出山谷。</p>
+<p>同样的山、同样的起点，只改学习率，结果天差地别：</p>
+<div class="table-wrap"><table><tr><th>学习率</th><th>走起来什么样</th><th>结局</th></tr><tr><td>太小（比如 0.06）</td><td>每步只挪一点点，损失下降很慢</td><td>方向没错，但等不起</td></tr><tr><td>刚好（比如 0.35）</td><td>稳步接近谷底，越走越慢也越走越准</td><td>顺利到达</td></tr><tr><td>太大（比如 2.4）</td><td>一步跨过谷底，越走越远，来回弹跳</td><td>震荡甚至发散</td></tr></table></div>
+<div class="widget"><div class="widget-title">三档步长赛跑</div><p class="lab-caption">同一座单谷山、同一个起点 x = 2.6，各走最多 15 步。点按钮对比轨迹（灰点是脚印）。</p><div class="preset-row"><button class="btn" data-race="small">太小：0.06</button><button class="btn" data-race="good">刚好：0.35</button><button class="btn" data-race="big">太大：2.4</button></div><canvas id="raceCanvas" width="640" height="220" style="width:100%;max-width:640px"></canvas><div class="readout" id="raceReadout" aria-live="polite">先猜一猜：哪一档会飞出画面？再点按钮验证。</div></div>
+<div class="widget quiz" data-answer="2" data-qid="lr"><p class="q">随堂检查：学习率调得太大，最可能发生什么？</p><button class="opt" data-fb="学习率太小才会这样。太大的问题不是慢，而是“过头”。">训练变慢，但结果一定更准</button><button class="opt" data-fb="导数只决定方向；步子迈多大是学习率说了算。太大并不会让导数消失。">导数会自动变小，把步子拉回来</button><button class="opt" data-fb="正确。一步跨过谷底，落点比出发点还高，于是左右来回弹，严重时越弹越远。">在谷底两侧来回弹跳，甚至越弹越远、彻底跑飞</button><div class="feedback"></div></div>
+<div class="warn">学习率像炒菜的火候：没有“越大越好”，只有“合不合适”。实际训练中它是最常被调整的旋钮之一，但本页只建立直觉，不展开调参方法。</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：蒙眼下山">
+<h2>核心实验：蒙眼下山</h2><p class="tldr">亲手操作梯度下降：点「走一步」，圆点就按<strong>脚下切线的斜率</strong>向下挪一小步并留下脚印；换学习率、换地形，看损失曲线怎么下降。</p>
+<p class="lab-caption">这是页面自制的<strong>教学演示</strong>：横轴是唯一的参数 x，纵轴是损失。真实训练有几百万个参数，无法画成一张图，但“按脚下斜率挪小步”的规则完全一样。</p>
+<div class="widget"><div class="widget-title">蒙眼下山实验室</div><div class="lab">
+<div class="lab-top"><button class="btn primary" id="gdStep">走一步</button><button class="btn" id="gdAuto">自动下山（20 步）</button><button class="btn" id="gdReset">重置</button><button class="btn" id="gdTerrain">换一座山</button></div>
+<div class="controls"><label>学习率（步长）<output id="gdLrVal">0.35</output><input id="gdLr" type="range" min="2" max="260" step="1" value="35"></label></div>
+<div class="preset-row"><button class="btn" data-lr="6">太小 0.06</button><button class="btn" data-lr="35">刚好 0.35</button><button class="btn" data-lr="240">太大 2.4</button></div>
+<div class="lab-result"><h4 id="gdTerrainName">地形 1 / 3 · 单谷：只有一次机会</h4><canvas id="gdCanvas" width="640" height="300" style="width:100%;max-width:640px"></canvas></div>
+<div class="lab-stats"><span><b id="gdStepCount">0</b>步</span><span>位置 x = <b id="gdPos">2.40</b></span><span>损失 = <b id="gdLoss">2.88</b></span></div>
+<div class="lab-result"><h4>损失下降曲线（每走一步记录一次）</h4><canvas id="lossCanvas" width="640" height="150" style="width:100%;max-width:640px"></canvas></div>
+<div class="readout" id="gdStatus" aria-live="polite">准备好了。点「走一步」感受脚下斜率怎样变成移动。</div>
+</div></div>
+<p><strong>建议试四件事：</strong></p><ol><li>把学习率设成 0.06，点「自动下山」，注意 20 步走了多远、损失降了多少。</li><li>设成 0.35 再来一次，比较损失曲线的陡峭程度。</li><li>设成 2.4，看看圆点怎样跨过谷底、来回弹跳甚至飞出画面。</li><li>点「换一座山」到双谷地形，从右边出发，看看你会停在哪个谷。</li></ol>
+<div class="key">梯度下降不保证“最好”，只保证“每一步都朝损失更小的方向挪一点”。走多快、走到哪，由地形和学习率共同决定。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先让孩子预测：“学习率 0.06 和 0.35，谁先到谷底？”再点「自动下山」验证。</li><li>看到 2.4 弹飞时别只当笑话：追问“为什么跨过谷底会更高？”（落点的损失比出发点还大）。</li><li>让孩子念出损失曲线：“每一步的损失都在下降。”这句话就是“训练有效”的直观含义。</li></ul></details>
+</section>
+<section class="chapter" id="traps" data-title="山谷不止一个：局部最低与平台">
+<h2>山谷不止一个：局部最低与平台</h2><p class="tldr">真实的损失地形比一维下山复杂：可能有<strong>多个山谷</strong>、走得动的<strong>平台</strong>；真正的高维地形甚至画不出来。</p>
+<p>刚才的双谷地形里有一个扎心的事实：<mark>蒙着眼的人，不知道自己到的是“最低的谷”还是“旁边的谷”</mark>。脚下很平、走不动了，只说明到了某个谷底，不一定是最深的那个。</p>
+<div class="widget"><div class="widget-title">预测一下：你会停在哪个谷？</div><p>双谷地形有左右两个谷，左边更深。点击出发点，看看脚印停在哪里。</p><div class="preset-row"><button class="btn" data-pred="farleft">从最左边出发</button><button class="btn" data-pred="mid">从中间偏右出发</button><button class="btn" data-pred="farright">从最右边出发</button></div><canvas id="trapCanvas" width="640" height="230" style="width:100%;max-width:640px"></canvas><div class="feedback" id="trapFeedback" aria-live="polite"></div></div>
+<p>还有一种麻烦：<strong>平台</strong>——坡度几乎为零的一段平地。摸脚下感觉“很平”，就以为到了谷底，其实只是走得慢。上一节实验里那座“平台”地形，就是 20 步几乎挪不动的样子。</p>
+<div class="warn">点到为止：真实的神经网络有几百万个参数，“下山”发生在几百万维的空间里，还有别的坑（比如山脊、鞍点）。今天的地形只是帮助建立直觉的地图，不是真实训练的全貌。</div>
+<div class="key">把三章串起来：<strong>损失给地形</strong>（上一章），<strong>梯度给方向</strong>（本章），<strong>网络参数是我们站的位置</strong>（第 8 章）。“训练”= 反复下山，直到损失小到满意。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：蒙着眼怎样走到谷底？</h2><p class="tldr">最后三题，把导数、学习率和“训练”串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="0" data-qid="review-1"><p class="q">1. 梯度下降中，导数（梯度）到底给了我们什么？</p><button class="opt" data-fb="正确。导数把方向和陡峭程度合成一个数字，于是规则“朝损失变小挪一小步”可以真的执行。">脚下坡的方向和陡峭程度，用来决定往哪挪、挪多少</button><button class="opt" data-fb="损失函数给的是“地形”（错得多离谱）；给方向的是导数。两个角色分工不同。">整座山的完整地图，让我们能直接看到谷底</button><button class="opt" data-fb="导数与“答案对不对”无关，它只描述当前位置损失变化的快慢。">对答案正确与否的最终判决</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-2"><p class="q">2. 训练时损失在两个值之间来回跳、不见下降，最可能是什么问题？</p><button class="opt" data-fb="步子太小的问题是“慢”，损失还是会缓慢下降，不会来回跳。">学习率太小，步子不够</button><button class="opt" data-fb="这是中途状态，不是原因；要解释“来回跳”本身。">模型已经到谷底，正常现象</button><button class="opt" data-fb="正确。步长过大就会跨过谷底，落点比出发点还高，于是左右震荡，严重时发散。">学习率太大，步子跨过谷底来回弹跳</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-3"><p class="q">3. 关于“训练神经网络”，哪种理解最贴近本章？</p><button class="opt" data-fb="训练不是人手工指定参数，而是让梯度下降自己一步步挪。">由人把参数逐一设定到最优点</button><button class="opt" data-fb="正确。损失给地形、梯度给方向、参数是位置；训练就是反复下山，让损失一点点变小。">反复计算损失与梯度并更新参数，像蒙着眼反复下山，直到损失足够小</button><button class="opt" data-fb="梯度下降是每一步都计算的算法，不是靠运气乱撞；只是它不保证走到“最深的谷”。">随机乱试参数，碰巧撞到一个好结果</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：损失是地形，导数（梯度）是脚下坡度，学习率是步长。训练 = 梯度下降：朝损失变小的方向挪一小步，重复几万次，直到走到低处。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：词向量——把词语放进意义地图。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-09-loss.html">← 上一章：模型怎样知道自己错了？</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-11-embeddings.html">下一章：词向量：把词语放进意义地图 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-10')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-10',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ==== 本章交互实验 ====
+const $cv=id=>$('#'+id);
+const cvar=n=>getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';
+function plot(id,f,xMin,xMax,yMin,yMax){const c=$cv(id),g=c.getContext('2d'),W=c.width,H=c.height,pad=28;const mx=x=>pad+(x-xMin)/(xMax-xMin)*(W-2*pad),my=y=>H-pad-(y-yMin)/(yMax-yMin)*(H-2*pad);g.clearRect(0,0,W,H);g.strokeStyle=cvar('--border');g.lineWidth=1;g.beginPath();g.moveTo(pad,my(0));g.lineTo(W-pad,my(0));g.moveTo(mx(0),pad);g.lineTo(mx(0),H-pad);g.stroke();g.strokeStyle='#6366f1';g.lineWidth=3;g.beginPath();for(let i=0;i<=220;i++){const x=xMin+(xMax-xMin)*i/220,y=f(x);i?g.lineTo(mx(x),my(y)):g.moveTo(mx(x),my(y))}g.stroke();return{g,mx,my}}
+function dot(p,x,y,r){p.g.fillStyle='#f59e0b';p.g.beginPath();p.g.arc(p.mx(x),p.my(y),r||8,0,Math.PI*2);p.g.fill()}
+function tangent(p,x,f,d){p.g.strokeStyle='#ef4444';p.g.setLineDash([6,5]);p.g.lineWidth=2;p.g.beginPath();const a=0.7;p.g.moveTo(p.mx(x-a),p.my(f(x)-a*d));p.g.lineTo(p.mx(x+a),p.my(f(x)+a*d));p.g.stroke();p.g.setLineDash([])}
+// 1) 山上的三个位置
+const pf=x=>0.5*x*x,pd=x=>x;
+const spotNote={up:'x = 2.40：脚下很陡（导数 = 2.40）。坡陡时要格外小心步子。',side:'x = 1.10：坡度适中（导数 = 1.10），稳步向下就行。',down:'x = 0.00：脚下是平的（导数 ≈ 0）。这里就是谷底。'};
+function drawSpot(kind){const x={up:2.4,side:1.1,down:0}[kind];const p=plot('spotCanvas',pf,-2.8,2.8,-0.3,4.4);tangent(p,x,pf,pd(x));dot(p,x,pf(x));$('#spotNote').textContent=spotNote[kind]||'选一个位置试试：注意你只能“感觉”到脚下那一点。'}
+$$('[data-spot]').forEach(b=>b.onclick=()=>drawSpot(b.dataset.spot));drawSpot('side');
+// 2) 脚下坡度探针
+function renderProbe(){const x=(+$('#probeX').value)/100;$('#probeXVal').textContent=x.toFixed(2);const p=plot('probeCanvas',pf,-2.8,2.8,-0.3,4.4);tangent(p,x,pf,pd(x));dot(p,x,pf(x));const d=pd(x),dir=d>0.05?'导数为正 → 朝右在上坡 → 应该向左走。':d<-0.05?'导数为负 → 朝右在下坡 → 应该向右走。':'脚下接近平 → 已经接近谷底。';$('#probeReadout').innerHTML='位置 x = <b>'+x.toFixed(2)+'</b>，损失 = <b>'+pf(x).toFixed(2)+'</b>，导数 = <b>'+d.toFixed(2)+'</b>。'+dir}
+$('#probeX').addEventListener('input',renderProbe);renderProbe();
+// 3) 四小步演示
+let ruleIdx=0;const ruleEls=$$('#ruleSteps .step');
+$('#ruleNext').onclick=()=>{if(ruleIdx<ruleEls.length){ruleEls[ruleIdx].classList.add('shown');ruleIdx++}$('#ruleNote').textContent=ruleIdx>=ruleEls.length?'一轮走完：损失 2.00 → 0.85。再点「走一小步」，看看循环的力量。':'继续点，看看下一小步做什么。'};
+$('#ruleReset').onclick=()=>{ruleIdx=0;ruleEls.forEach(s=>s.classList.remove('shown'));$('#ruleNote').textContent='重来了。每一轮都是这四小步的循环。'};
+// 4) 三档步长赛跑
+$$('[data-race]').forEach(b=>b.onclick=()=>{const lr={small:0.06,good:0.35,big:2.4}[b.dataset.race];let x=2.6;const trail=[x];let msg='';for(let i=0;i<15;i++){x-=lr*x;trail.push(x);if(Math.abs(x)>3.2){msg='只走了 '+(i+1)+' 步就飞出了画面——步子太大，跨过谷底越弹越远！';break}}const p=plot('raceCanvas',pf,-3.4,3.4,-0.3,4.4);trail.forEach(v=>{if(Math.abs(v)<=3.4){p.g.fillStyle=cvar('--muted');p.g.beginPath();p.g.arc(p.mx(v),p.my(pf(v)),3,0,Math.PI*2);p.g.fill()}});if(Math.abs(x)<=3.4)dot(p,x,pf(x));$('#raceReadout').innerHTML=msg||'15 步后到 x = '+x.toFixed(2)+'，损失 = '+pf(x).toFixed(2)+'。'+(lr===0.06?'方向对，就是慢。':'顺利接近谷底。')});
+// 5) 核心实验：蒙眼下山
+const terrains=[
+ {name:'单谷：只有一次机会',f:x=>0.5*x*x,d:x=>x},
+ {name:'双谷：先到的不一定是最低',f:x=>0.06*x**4-0.42*x*x+0.08*x+1.05,d:x=>0.24*x**3-0.84*x+0.08},
+ {name:'平台：坡很缓，走得很慢',f:x=>0.05*x*x-0.02*x+0.5,d:x=>0.10*x-0.02}
+];
+const gd={t:0,x:2.4,lr:0.35,steps:0,trail:[],losses:[],timer:null,diverged:false};
+function drawGd(){const t=terrains[gd.t];let lo=Infinity,hi=-Infinity;for(let i=0;i<=120;i++){const y=t.f(-3.2+6.4*i/120);lo=Math.min(lo,y);hi=Math.max(hi,y)}const span=hi-lo||1;const p=plot('gdCanvas',t.f,-3.2,3.2,lo-0.18*span,hi+0.18*span);p.g.fillStyle=cvar('--muted');gd.trail.forEach(v=>{p.g.beginPath();p.g.arc(p.mx(v),p.my(t.f(v)),3.5,0,Math.PI*2);p.g.fill()});if(Math.abs(gd.x)<=3.2){tangent(p,gd.x,t.f,t.d(gd.x));dot(p,gd.x,t.f(gd.x),9)}}
+function drawLoss(){const c=$cv('lossCanvas'),g=c.getContext('2d'),W=c.width,H=c.height,pad=28;g.clearRect(0,0,W,H);const arr=gd.losses;if(arr.length<1){g.fillStyle=cvar('--muted');g.font='14px sans-serif';g.fillText('还没有数据：先走一步。',pad,H/2);return}const maxL=Math.max(...arr,0.001),n=arr.length;g.strokeStyle=cvar('--border');g.lineWidth=1;g.beginPath();g.moveTo(pad,pad);g.lineTo(pad,H-pad);g.lineTo(W-pad,H-pad);g.stroke();g.strokeStyle='#0d9488';g.lineWidth=2.5;g.beginPath();arr.forEach((v,i)=>{const x=pad+(n<2?0:i/(n-1))*(W-2*pad),y=H-pad-v/maxL*(H-2*pad);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.fillStyle=cvar('--muted');g.font='12px sans-serif';g.fillText('损失 '+maxL.toFixed(2),pad,pad-8);g.fillText('第 '+(n-1)+' 步',W-pad-52,H-pad+18)}
+function updateGd(){const t=terrains[gd.t];$('#gdStepCount').textContent=gd.steps;$('#gdPos').textContent=gd.x.toFixed(2);$('#gdLoss').textContent=t.f(gd.x).toFixed(3);$('#gdTerrainName').textContent='地形 '+(gd.t+1)+' / 3 · '+t.name;drawGd();drawLoss();const d=t.d(gd.x);$('#gdStatus').innerHTML=gd.diverged?'<b>飞出画面了！</b>学习率太大，一步跨过谷底、越弹越远。点「重置」再来一次。':gd.steps===0?'准备好了。点「走一步」感受脚下斜率怎样变成移动。':Math.abs(d)<0.015?'脚下已经很平了：接近谷底。当前损失 = <b>'+t.f(gd.x).toFixed(3)+'</b>。':'第 '+gd.steps+' 步：脚下导数 = '+d.toFixed(2)+(d>0?'（正 → 向左挪）':'（负 → 向右挪）')+'，损失降到 '+t.f(gd.x).toFixed(3)+'。'}
+function stopAuto(){if(gd.timer){clearInterval(gd.timer);gd.timer=null}$$('.lab .btn').forEach(b=>b.disabled=false)}
+function gdOneStep(){const t=terrains[gd.t];gd.x-=gd.lr*t.d(gd.x);gd.steps++;gd.trail.push(gd.x);gd.losses.push(t.f(gd.x));if(Math.abs(gd.x)>3.2)gd.diverged=true;updateGd()}
+$('#gdStep').onclick=()=>{if(!gd.diverged)gdOneStep()};
+$('#gdAuto').onclick=()=>{if(gd.timer){stopAuto();return}if(gd.diverged)$('#gdReset').click();$$('.lab .btn').forEach(b=>b.disabled=true);let left=20;gd.timer=setInterval(()=>{gdOneStep();if(--left<=0||gd.diverged)stopAuto()},280)};
+$('#gdReset').onclick=()=>{stopAuto();gd.x=2.4;gd.steps=0;gd.trail=[];gd.losses=[terrains[gd.t].f(2.4)];gd.diverged=false;updateGd()};
+$('#gdTerrain').onclick=()=>{gd.t=(gd.t+1)%terrains.length;$('#gdReset').click()};
+$('#gdLr').addEventListener('input',()=>{gd.lr=(+$('#gdLr').value)/100;$('#gdLrVal').textContent=gd.lr.toFixed(2)});
+$$('[data-lr]').forEach(b=>b.onclick=()=>{$('#gdLr').value=b.dataset.lr;gd.lr=(+b.dataset.lr)/100;$('#gdLrVal').textContent=gd.lr.toFixed(2)});
+$('#gdReset').click();
+// 6) 局部最低预测
+$$('[data-pred]').forEach(b=>b.onclick=()=>{let x={farleft:-2.6,mid:0.8,farright:2.9}[b.dataset.pred];const trail=[x];for(let i=0;i<20;i++){x-=0.3*terrains[1].d(x);trail.push(x);if(Math.abs(x)>3.2)break}const p=plot('trapCanvas',terrains[1].f,-3.2,3.2,-0.35,3.5);p.g.fillStyle=cvar('--muted');trail.forEach(v=>{p.g.beginPath();p.g.arc(p.mx(v),p.my(terrains[1].f(v)),3.5,0,Math.PI*2);p.g.fill()});dot(p,x,terrains[1].f(x));const fb=$('#trapFeedback');const global=x<-0.5;fb.className='feedback show '+(global?'ok':'bad');fb.textContent=(global?'✓ 你停在左边的谷（x ≈ '+x.toFixed(2)+'）——这是更深的谷。':'再想想 · 你停在右边的谷（x ≈ '+x.toFixed(2)+'）——脚下很平，但它不是最低点，这就是“局部最低”。')+'蒙着眼的人感觉不到另一个谷的存在。'});
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>
+
+</style>
+</head>

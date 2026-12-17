@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第四课：固件与协议 —— 软件工程师的主场 · 工业自动化产品研发课</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #a78bfa;
+  --accent2: #a78bfa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.85;
+  font-size: 16px;
+}
+
+/* ---- Hero ---- */
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #161a26 0%, #0f1117 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 16px;
+}
+.hero .subtitle {
+  color: var(--text-dim);
+  font-size: 17px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ---- Settings bar ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+.toggle-wrap.active { color: var(--text); }
+
+/* ---- Container & sections ---- */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { margin: 48px 0; }
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px; height: 38px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: #1a1206;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; }
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+/* ---- Story card ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 20px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.story-card p { margin: 8px 0; }
+
+/* ---- Insight box ---- */
+.insight-box {
+  background: linear-gradient(135deg, rgba(167,139,250,0.14), rgba(167,139,250,0.06));
+  border: 1px solid rgba(167,139,250,0.35);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.insight-box .insight-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ---- Compare grid ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; color: var(--text-dim); margin: 6px 0; }
+.compare-box .verdict {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface2);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---- Pipeline ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: stretch;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+}
+.pipeline-step .step-title { font-weight: 700; font-size: 15px; margin: 4px 0; }
+.pipeline-step .step-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+/* ---- Code block / blockquote ---- */
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: 16px 0;
+  color: #c9d1e8;
+  white-space: pre;
+}
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* ---- Table ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14.5px;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.compare-table td {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: var(--surface2); }
+
+/* ---- Method cards ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card .mc-icon { font-size: 26px; margin-bottom: 8px; }
+.method-card h4 { font-size: 15.5px; margin-bottom: 8px; color: var(--accent); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin: 4px 0; line-height: 1.7; }
+
+/* ---- Module teardown interactive ---- */
+.teardown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.teardown-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.teardown-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.td-module {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.td-module:hover { border-color: var(--accent); transform: translateY(-2px); }
+.td-module.active { border-color: var(--accent); background: rgba(167,139,250,0.14); }
+.td-module .td-icon { font-size: 24px; }
+.td-module .td-name { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+.td-module .td-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.td-detail {
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-height: 130px;
+}
+.td-detail h4 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+.td-detail p { font-size: 14px; color: var(--text-dim); margin: 6px 0; }
+.td-detail .td-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-right: 6px;
+  margin-top: 6px;
+}
+.td-tag.hw { background: rgba(167,139,250,0.18); color: var(--accent); }
+.td-tag.fw { background: rgba(167,139,250,0.18); color: var(--accent2); }
+.td-tag.out { background: rgba(96,165,250,0.18); color: #60a5fa; }
+
+/* ---- Quiz ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.quiz .q-title { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.15); opacity: 1 !important; }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.15); opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); }
+.quiz-feedback.no { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); }
+
+/* ---- Further reading ---- */
+.further-reading { padding: 40px 0 10px; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- Exercise ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; }
+.exercise-scenario { margin: 12px 0; }
+.exercise-question {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+/* ---- Lesson nav ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a, .lesson-nav span {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14.5px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+/* ---- PID Simulator（本课新增组件） ---- */
+.pid-sim {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.pid-sim .sim-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; line-height: 1.7; }
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin-bottom: 14px;
+}
+.sim-slider { flex: 1 1 180px; min-width: 150px; }
+.sim-slider label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sim-slider label b { color: var(--accent); font-weight: 800; font-size: 14px; }
+.sim-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  background: transparent;
+}
+.sim-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.sim-btn {
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.sim-btn:hover { border-color: var(--accent); }
+.sim-btn.active { background: var(--accent); border-color: var(--accent); color: #1a1206; font-weight: 700; }
+#pid-canvas {
+  width: 100%;
+  height: 340px;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.sim-metrics { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.sim-metric { flex: 1 1 130px; background: var(--surface2); border-radius: 8px; padding: 10px 12px; }
+.sim-metric .m-label { font-size: 11.5px; color: var(--text-dim); letter-spacing: 1px; }
+.sim-metric .m-value { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+.sim-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12.5px; color: var(--text-dim); }
+.sim-legend .lg { display: flex; align-items: center; gap: 6px; }
+.sim-legend .sw { width: 18px; height: 0; border-top: 3px solid; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">LESSON 04 · 固件与协议</div>
+  <h1>固件与协议 —— 软件工程师的主场</h1>
+  <p class="subtitle">硬件板子已经点亮，现在轮到你上场：任务怎么划分、PID 怎么写进 C 代码、BACnet 凭什么叫「楼宇界的 HTTP」、断电的瞬间固件如何自救——这一课的内容，写服务端的人会觉得亲切得出奇。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+<!-- ============ §0 快速回顾 ============ -->
+<section>
+  <h2><span class="num">0</span> 快速回顾：软件接管这块板子</h2>
+  <p>上一课结束时，你的桌面上摆着一块刚贴片完成的板子：24V 电源稳稳输出 3.3V，MCU 能跑起「点灯」程序，ADC 读进来的差压信号在串口助手里跳动，RS485 收发器也通了。硬件的舞台搭好了，接下来所有让它「变成产品」的工作——采样滤波、PID 闭环、协议栈、报警联锁、升级维护——全部落在固件上。</p>
+  <p>还记得第 1 课那句结论吗？<strong>芯片和 PCB 是买来的，产品的灵魂是固件 + 协议 + 标定</strong>。这一课就是把这三样东西逐一打开。你会看到：固件架构无非是「调度 + 状态机」，PID 无非是「三行算术 + 一些工程技巧」，BACnet 无非是「一套对象模型 + 报文解析」，Bootloader 无非是「一个小心设计的 if-else」。<em>这一课的每一个概念，都直接落在你既有的技能射程之内</em>——这正是把它排在课程中段的原因：用一场主场胜利，稳住跨界的心态。</p>
+</section>
+
+<!-- ============ §1 ============ -->
+<section>
+  <h2><span class="num">1</span> 固件架构：裸机还是 RTOS</h2>
+  <p>写下第一行真正的产品代码之前，先做一个架构决策：<em>裸机 superloop 还是上 RTOS？</em>这个问题在 Web 世界里约等于「用单线程事件循环还是上线程池」，答案取决于任务有多少、时序约束有多硬。</p>
+
+  <h3>裸机 superloop：一个 while(1) 走天下</h3>
+  <p>最简单的固件结构是一个无限循环加一个定时器中断：定时器每 10ms 置一个标志位，主循环看到标志就做一次「采样 → 滤波 → PID → 输出 → 通信处理」，做完回去睡觉。它的优点是<em>行为完全可预测</em>——没有任务切换、没有优先级反转、没有动态内存，最坏执行时间（WCET）可以直接量出来；调试手段朴素有效：一个断点停下整个世界。VAV 控制器这种任务数量有限（四五个）、时序规整（统一节拍）的产品，裸机完全够用，大量出货的低端 DDC 控制器至今仍是 superloop。</p>
+  <p>它的死穴也很明确：<strong>任何一个环节卡住，整个系统一起卡住</strong>。BACnet 栈里一个等待超时的重传逻辑，可能拖慢 1 秒的安全联锁；想加蓝牙调试、文件日志、OTA 这类「耗时不确定」的功能时，主循环的时序预算被啃得千疮百孔。此外中断嵌套、标志位传递这类「手动挡」写法，代码量一大就容易出竞态——你在服务端踩过的并发坑这里一个不少，只是换成了「主循环 vs 中断」。</p>
+
+  <h3>RTOS：把并发交给调度器</h3>
+  <p>RTOS 把系统切成若干<em>任务（thread/task）</em>，每个任务有自己的栈和优先级，由调度器按优先级抢占执行；任务之间用信号量、消息队列、事件组通信。FreeRTOS（亚马逊维护、MIT 许可、生态最大、芯片厂商支持最广）和 RT-Thread（国产开源、中文文档与社区极好、自带丰富组件：FinSH 命令行、文件系统、网络协议栈、设备框架）是国内工业控制器最常见的两个选择。对软件工程师，这套概念迁移成本极低：任务 ≈ 线程，信号量 ≈ 互斥锁/条件变量，消息队列 ≈ 阻塞队列。</p>
+
+  <table class="compare-table">
+    <tr><th>方案</th><th>编程模型</th><th>优点</th><th>缺点</th><th>典型场景</th></tr>
+    <tr>
+      <td><strong>裸机 superloop</strong></td>
+      <td>主循环 + 定时器中断标志</td>
+      <td>零调度开销、行为可预测、Flash/RAM 占用最小、调试直观</td>
+      <td>任务多时时序难维护；一处阻塞全局受损；并发全靠手工约定</td>
+      <td>功能固定的中小型控制器（低端 DDC、采集模块）</td>
+    </tr>
+    <tr>
+      <td><strong>FreeRTOS</strong></td>
+      <td>多任务 + 优先级抢占 + 队列</td>
+      <td>生态最大、芯片 BSP 普遍适配、资料与人才最多、MIT 许可</td>
+      <td>组件需自行整合（文件系统、网络另配）；内存管理方案要自己选</td>
+      <td>需要联网、OTA、多协议并存的现代控制器</td>
+    </tr>
+    <tr>
+      <td><strong>RT-Thread</strong></td>
+      <td>多任务 + 设备框架 + 丰富组件</td>
+      <td>中文文档/社区好，内置 FinSH 调试、文件系统、网络、OTA 框架，开发效率高</td>
+      <td>组件多则 ROM 占用更大；深度裁剪有学习成本；海外市场相对小众</td>
+      <td>国内自研产品、需要快速迭代的物联网型控制器</td>
+    </tr>
+  </table>
+
+  <h3>任务怎么划分：按「节拍 + 优先级」切</h3>
+  <p>无论选哪个，任务划分的思路通用。<strong>采样任务</strong>最高频（100Hz~1kHz）：读 ADC、滑动平均/一阶滤波、把结果写进「最新值信箱」；<strong>控制任务</strong>按控制节拍运行（VAV 常用 1 秒，阀门动作慢，没必要更快）：取最新采样、跑 PID、写 AO；<strong>通信任务</strong>事件驱动：BACnet/Modbus 报文到达、解析、更新对象、应答；<strong>报警任务</strong>最高优先级：面风速超限、传感器断线这类安全事件必须插队；<strong>看门狗任务</strong>反而最低优先级——这个反直觉设计后面细说。任务之间耦合越松越好：共享数据只经过「最新值信箱」或消息队列，<em>绝不允许两个任务直接改同一个全局结构体</em>。</p>
+
+  <h3>中断与实时性：「1 秒响应」到底意味着什么</h3>
+  <p>需求文档里那句「门磁打开后 1 秒内排风量提升到紧急设定」，拆开是完整的时序预算：传感器去抖 20~50ms + 采样滤波窗口 100~200ms + 控制计算约 1ms + 模式仲裁 10ms + 执行器机械行程（快速执行器全行程 1~2 秒，但前 10% 行程就带来可观风量变化）。<strong>软件要保证的是「计算与决策延迟 ≪ 机械时间」</strong>，所以固件侧的响应预算通常定在 50ms 以内，把时间留给机械。中断服务程序（ISR）的纪律和你写高吞吐服务端回调一样：<em>ISR 里只搬数据、置标志，绝不做解析和计算</em>——长逻辑放任务里做，否则一个串口收包中断就可能砸穿安全联锁的时序。</p>
+
+  <h3>看门狗与故障安全：阀门该开还是该关？</h3>
+  <p>嵌入式世界的「兜底 try-catch」是<em>看门狗定时器（WDT）</em>：固件必须定期喂狗，一旦跑飞没喂，硬件强制复位整机。工程上的正确姿势不是每个任务各自喂，而是每个任务周期性「报活」，由一个低优先级的监督任务确认所有心跳都在，才喂一次狗——这样任何任务死了都会被看门狗拉下水，而不是被其他任务的喂狗动作掩盖。</p>
+
+  <div class="story-card">
+    <span class="story-label">现场故事</span>
+    <p>某实验室项目的控制器在凌晨两点被看门狗复位过三次。复位本身无感（几十毫秒），但复位后 PID 输出归零、风阀瞬间回到弹簧位，房间负压抽了半分钟才恢复——值班人员第二天发现门都推不开。根因是一个通信任务里的死循环；但真正的产品缺陷是：<strong>复位后的默认输出没有按「安全侧」预置</strong>。</p>
+    <p>修复有三层：把风阀的安全默认位（大开）写进参数区，Bootloader 阶段就先预置输出再启动应用；PID 输出做变化率限幅，无论什么原因都不允许瞬时跳变；复位事件写进黑匣子日志并上报 BACnet，让运维能看到「昨晚它重启过」。</p>
+  </div>
+
+  <p>这就是 <em>fail-safe（故障安全）</em> 思维：<strong>「传感器失效、程序跑飞时，执行器停在哪里」不是技术问题，是工艺问题</strong>。实验室排风阀的失效安全位是「开」（宁可多排风费电，不可让有害气体滞留）；热水加热阀的失效安全位是「关」（宁可冷，不可烫坏设备或伤人）。写固件之前，先拿这个问题去问暖通工程师：「这个阀断电、断线、失控时，应该开、关还是保持？」——答案要进规格书、进代码常量、进测试用例。配套的输入侧故障诊断包括：4~20mA 活零点判断断线、超量程判断传感器损坏、变化率限幅判断毛刺漂移、关键信号三取中。<em>工业固件里可能有 30% 的代码不是在做「正常功能」，而是在做「异常时不出事」。</em></p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>想快速上手 RTOS？→ <a href="https://wap.freertos.org/Documentation/01-FreeRTOS-quick-start/01-Beginners-guide/02-Quick-start-guide" target="_blank" rel="noopener">FreeRTOS Kernel Quick Start Guide</a>（官方入门：从创建任务到点亮第一个多任务程序）</span>
+  </div>
+</section>
+
+<!-- ============ §2 ============ -->
+<section>
+  <h2><span class="num">2</span> PID 控制：从公式到代码</h2>
+  <p>控制算法听起来高冷，但 PID 的直觉可以用一个生活场景讲透：<strong>调淋浴水温</strong>。阀门往热区拧一点，水温慢慢爬升——你脑子里其实一直在算三笔账：</p>
+  <div class="method-cards">
+    <div class="method-card">
+      <div class="mc-icon">🎯</div>
+      <h4>P · 比例：差多少补多少</h4>
+      <p>水温比目标低 5 度，就多拧一点热阀；低 10 度，拧更多。P 决定响应的「劲头」。</p>
+      <p>但只用 P 会留下稳态误差：阀门开度必须靠误差维持，误差为零输出就归零——系统会停在「差一点点」的地方。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">📈</div>
+      <h4>I · 积分：把旧账记下来</h4>
+      <p>发现水温迟迟不到目标（误差一直存在），积分项就一点点把阀门再开大，直到误差被彻底磨平。</p>
+      <p>代价是「记性太好」：误差积累过头就会冲过目标值，造成超调与振荡。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🧊</div>
+      <h4>D · 微分：看趋势提前收手</h4>
+      <p>感觉水温正快速逼近目标，就提前往回收阀，防止冲过头。D 提供阻尼。</p>
+      <p>代价是对噪声敏感：传感器毛刺会被放大，所以实际工程几乎都给 D 加低通滤波。</p>
+    </div>
+  </div>
+  <p>把三者写成公式：<code>u(t) = Kp·( e(t) + (1/Ti)·∫e(τ)dτ + Td·de(t)/dt )</code>，其中 <code>e(t) = 设定值 − 测量值</code>，<code>u</code> 是控制器输出（阀门开度指令）。嵌入式系统是离散采样的，写成差分形式就是你即将看到的代码。</p>
+
+  <h3>位置式 vs 增量式：两种写法，两种脾气</h3>
+  <p><em>位置式 PID</em> 直接计算「这一拍阀门应该开在百分之多少」，输出绝对位置，需要维护积分累加器，也就必须处理<em>积分饱和（integral windup）</em>：当输出被限幅（阀门已全开）而误差还在，积分器还在闷头累加，等误差反向后要先「还债」才能回缩，表现就是大幅超调、迟迟不退。对策有三招：积分限幅（给积分项设上下界）、条件积分（输出饱和时暂停积分）、输出限幅反算积分（back-calculation）。</p>
+  <p><em>增量式 PID</em> 只计算「这一拍比上一拍多调多少」（Δu），把累加交给执行器本身（阀门开度本来就是历史累积的结果）。它有三个工程优点：只用保存最近三次误差，内存极小；切换手动/自动时无扰动（手动时就是不累加 Δu）；限幅只需对 Δu 限幅，天然不易积分饱和。所以国内大量仪表和控制器的代码里都有它的身影：</p>
+  <div class="code-block">/* 增量式 PID —— 输出的是"这次比上次多调多少"，C 语言 30 行搞定 */
+typedef struct {
+    float kp, ki, kd;
+    float err[3];            /* err[0]=e(k), err[1]=e(k-1), err[2]=e(k-2) */
+} IncPID;
+
+float inc_pid_update(IncPID *p, float setpoint, float measured)
+{
+    p->err[2] = p->err[1];
+    p->err[1] = p->err[0];
+    p->err[0] = setpoint - measured;
+
+    float du = p->kp * (p->err[0] - p->err[1])                  /* 比例 */
+             + p->ki * p->err[0]                                 /* 积分 */
+             + p->kd * (p->err[0] - 2.0f*p->err[1] + p->err[2]); /* 微分 */
+    return du;   /* 调用方累加到开度：out += du; 再做限幅与变化率限幅 */
+}
+
+/* 控制节拍里的调用（1 秒一次） */
+void control_task(void)
+{
+    float flow  = dp_to_flow(read_adc(AI_DP));     /* 标定系数换算风量 */
+    float du    = inc_pid_update(&pid_flow, target_flow, flow);
+    valve_pos  += du;
+    valve_pos   = clampf(valve_pos, 0.0f, 100.0f);   /* 硬限幅 */
+    valve_pos   = rate_limit(valve_pos);             /* 每拍最多变 5% */
+    write_ao(AO1, valve_pos);
+}</div>
+  <p>注意末尾两行：<strong>限幅与变化率限幅不是「可选优化」，而是安全设计</strong>。限幅保护执行器不被指令顶坏；变化率限幅保证无论参数多离谱、模式怎么切换，阀门都不会瞬时跳变引起风道压力冲击——还记得上一节「复位后阀门归零」的故事吗？变化率限幅就是它的解药之一。</p>
+
+  <h3>调参：试凑法与 Ziegler–Nichols</h3>
+  <p>教科书里的最优控制在这里基本用不上，现场真正用两套办法。<em>试凑法</em>：先只留 P，从小往大加，直到响应够快且振荡可接受；再加 I 消除稳态误差，I 从大往小调（Ti 越大积分越弱）；最后加一点点 D 压超调，记住「D 是盐，不是主菜」。<em>Ziegler–Nichols 临界比例法</em>：关掉 I 和 D，逐渐增大 Kp 直到系统出现等幅振荡，记下<em>临界增益 Ku</em> 与<em>振荡周期 Tu</em>，查经验表（P：Kp=0.5Ku；PI：Kp=0.45Ku、Ti=0.83Tu；PID：Kp=0.6Ku、Ti=0.5Tu、Td=0.125Tu）。ZN 给的是「能用的起点」而非终点，工程上还要留 20~30% 的稳定裕量，因为现场对象会漂：滤网积灰、阀门磨损、风管被装修队改过，都会让对象增益与时间常数变化。</p>
+
+  <h3>动手：PID 交互模拟器</h3>
+  <p>下面的模拟器用 Canvas 实时仿真一个<em>一阶惯性对象</em>（可以理解为「风量/面风速」：开度加大后风量不会瞬间到位，而是按时间常数爬升）。拖动滑杆调整 <strong>Kp、Ki、Kd</strong> 与<strong>设定值</strong>，观察阶跃响应曲线、超调量与稳定时间；灰色虚线是设定值，紫色实线是响应，蓝色点线是控制器输出（阀门开度）。建议的实验：① Ki、Kd 归零只调 Kp——观察稳态误差；② 加上 Ki——误差消失但可能超调；③ 再加 Kd——超调被压下去；④ 把 Kp 拉到 8——看振荡怎么发生；⑤ 点「注入扰动」看恢复过程，然后打开<strong>串级模式</strong>再扰动一次，对比恢复速度。</p>
+
+  <div class="pid-sim">
+    <div class="sim-hint">🎛️ 拖动滑杆即时重新仿真（共 20 秒仿真时间，2 倍速播放）。仿真对象链：阀门（0.5s 惯性）→ 风量（0.6s 惯性）→ 面风速（3s 大惯性）；第 10~13 秒有一个「风管阻力突增 35%」的负载扰动（红色阴影区）。</div>
+    <div class="sim-controls">
+      <div class="sim-slider">
+        <label><span>Kp 比例增益</span><b id="sim-kp-val">2.0</b></label>
+        <input type="range" id="sim-kp" min="0" max="8" step="0.1" value="2">
+      </div>
+      <div class="sim-slider">
+        <label><span>Ki 积分增益</span><b id="sim-ki-val">0.60</b></label>
+        <input type="range" id="sim-ki" min="0" max="3" step="0.05" value="0.6">
+      </div>
+      <div class="sim-slider">
+        <label><span>Kd 微分增益</span><b id="sim-kd-val">0.50</b></label>
+        <input type="range" id="sim-kd" min="0" max="3" step="0.05" value="0.5">
+      </div>
+      <div class="sim-slider">
+        <label><span>设定值（%）</span><b id="sim-sp-val">60</b></label>
+        <input type="range" id="sim-sp" min="30" max="90" step="1" value="60">
+      </div>
+    </div>
+    <div class="sim-actions">
+      <button class="sim-btn" id="sim-cascade">🔁 串级 PID：关</button>
+      <button class="sim-btn" id="sim-disturb">⚡ 注入扰动</button>
+      <button class="sim-btn" id="sim-reset">↺ 重新仿真</button>
+    </div>
+    <canvas id="pid-canvas"></canvas>
+    <div class="sim-metrics">
+      <div class="sim-metric"><div class="m-label">超调量</div><div class="m-value" id="sim-overshoot">--</div></div>
+      <div class="sim-metric"><div class="m-label">稳定时间 ±2%</div><div class="m-value" id="sim-settle">--</div></div>
+      <div class="sim-metric"><div class="m-label">稳态误差</div><div class="m-value" id="sim-ess">--</div></div>
+      <div class="sim-metric"><div class="m-label">当前模式</div><div class="m-value" id="sim-mode">单级 PID</div></div>
+    </div>
+    <div class="sim-legend">
+      <div class="lg"><span class="sw" style="border-color:#8b8fa8;border-top-style:dashed"></span>设定值</div>
+      <div class="lg"><span class="sw" style="border-color:#a78bfa"></span>响应曲线（风量/面风速）</div>
+      <div class="lg"><span class="sw" style="border-color:rgba(96,165,250,0.8);border-top-style:dotted"></span>控制器输出 u（阀门开度）</div>
+      <div class="lg"><span class="sw" style="border-color:rgba(248,113,113,0.8)"></span>扰动时段</div>
+    </div>
+  </div>
+
+  <p>玩熟模拟器后你会发现一个反直觉的结论：<strong>参数不是越大越好，「快、稳、准」三者永远在互相让步</strong>。Kp 大则响应快但易振荡；Ki 消误差但攒超调；Kd 压超调但放大噪声。工业现场的调参目标不是教科书最优，而是「在对象参数漂移 ±30% 的情况下依然稳定」——这就是为什么工程上更愿意用串级结构「拆小对象」，而不是硬调一个大回路。</p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>想要一份软件工程师友好型 PID 教材？→ <a href="https://docs.wpilib.org/pt/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html" target="_blank" rel="noopener">Introduction to PID（WPILib 文档）</a>（用代码视角讲 P/I/D 的作用、组合与调参，可与上面的模拟器实验对照）</span>
+  </div>
+</section>
+
+<!-- ============ §3 ============ -->
+<section>
+  <h2><span class="num">3</span> 串级控制：VAV 的真正核心</h2>
+  <p>单回路 PID 有一个结构性弱点：<em>扰动进入的位置离测量点太远</em>。以通风柜为例，你控制的最终目标是「面风速 0.5 m/s」，但真正被操纵的是阀门；中间还串着风机静压波动、管道阻力变化、相邻通风柜抢风等一系列扰动。等这些扰动穿过层层惯性、最终反映到面风速上，已过去好几秒——PID 再努力也是在「事后擦屁股」。</p>
+
+  <h3>外环 + 内环：把大对象拆成小对象</h3>
+  <p>串级控制的思路是加一个<em>中间变量</em>，把控制拆成两层。<strong>内环（副回路）</strong>负责「风量追踪」：外环给出风量目标，内环快速把实际风量顶上去——风量测量（差压换算）响应快、对象惯性小，内环可以把阀门非线性、静压波动、管路阻力这些快扰动全部消化掉。<strong>外环（主回路）</strong>负责「面风速/房间压差达标」：面对一阶大惯性对象，跑得慢、调得柔，只处理内环覆盖不了的慢扰动（门窗开关、人员进出）。</p>
+  <div class="compare-grid">
+    <div class="compare-box">
+      <h4>单级 PID</h4>
+      <p>面风速误差 → PID → 阀门。结构简单、参数少。</p>
+      <p>扰动（风管阻力、静压变化）要等它反映到面风速才被纠正，恢复慢；阀门非线性直接暴露在回路里，调参困难。</p>
+      <div class="verdict">适合：对象简单、扰动少、成本极其敏感的场合</div>
+    </div>
+    <div class="compare-box">
+      <h4>串级 PID（外环面风速 + 内环风量）</h4>
+      <p>外环输出风量目标，内环保证风量秒级追踪，再驱动阀门。</p>
+      <p>快扰动在内环就被消化，外环只管慢过程；对执行器非线性、增益漂移的鲁棒性显著更好。</p>
+      <div class="verdict">适合：实验室通风、洁净室等安全与精度双要求场合（VAV 的标准做法）</div>
+    </div>
+  </div>
+  <p>上一节模拟器里那个「串级 PID」开关演示的就是这件事：打开串级后，同样大小的「风管阻力突增」扰动，恢复时间明显缩短——因为内环在风量这个中间层就把它摁住了。<strong>抗扰性变强的代价是参数变成两套、调试难度上升</strong>，这又是一次工程权衡。</p>
+
+  <h3>多机联动：直接求和法</h3>
+  <p>一间实验室往往有多个通风柜共用一台排风机。如果各自为战，你加大风量、我加大风量，风机静压被拉崩，谁也追不上目标。<em>直接求和法（Summing）</em>的做法很像微服务里的聚合器：每台 VAV 控制器把「我需要多少风量」求和后上送排风机变频器，风机按总需求调速，各末端再用内环保证自己分到的风量准确。这个方案响应快、无控制权之争，是实验室通风的主流工程做法——而它在固件里只是<strong>一个累加器 + 一条通信报文</strong>，是不是又眼熟了？</p>
+
+  <h3>模式状态机：switch-case 是你的好朋友</h3>
+  <p>昼夜节能、有人无人、正常/紧急——VAV 控制器的模式切换，用软件工程师最熟悉的<em>状态机</em>来写再自然不过。关键是把<em>优先级</em>想清楚：<strong>紧急（安全） > 手动 > 自动（舒适） > 节能（夜间）</strong>，低优先级模式不允许覆盖高优先级模式的输出。</p>
+  <div class="code-block">typedef enum { MODE_DAY, MODE_NIGHT, MODE_EMERGENCY } run_mode_t;
+
+run_mode_t mode = MODE_DAY;
+
+void mode_arbitrate(const sensor_t *s, const bnet_cmd_t *cmd)
+{
+    /* 仲裁顺序即优先级：安全联锁无条件覆盖一切节能逻辑 */
+    if (s->face_vel_low || (s->door_open && s->room_negative))
+        mode = MODE_EMERGENCY;
+    else if (cmd->night_schedule && s->no_occupancy)
+        mode = MODE_NIGHT;
+    else
+        mode = MODE_DAY;
+}
+
+void mode_apply(run_mode_t m)
+{
+    switch (m) {
+    case MODE_DAY:
+        flow_setpoint = ramp_to(600.0f);   /* 正常排风 600 m3/h，斜坡过渡 */
+        break;
+    case MODE_NIGHT:
+        flow_setpoint = ramp_to(200.0f);   /* 夜间节能 200 m3/h */
+        break;
+    case MODE_EMERGENCY:
+        flow_setpoint = ramp_to(900.0f);   /* 紧急排风拉满 */
+        alarm_on();
+        bnet_event_report(m);              /* 事件上报，上位机留痕 */
+        break;
+    }
+}</div>
+  <p>三个工程细节值得注意。第一，<em>设定值用斜坡（ramp）而不是阶跃</em>：模式切换瞬间直接跳设定值，PID 会看到巨大误差并猛打阀门，风道里就是一声闷响；给设定值加每秒 10% 的爬坡，机械系统才跟得上。第二，<em>模式切换要防抖</em>：门磁抖一下就进紧急模式、又立刻退出，会引发反复报警——进入条件要严、退出条件要缓（比如连续 30 秒正常才退出紧急）。第三，<em>仲裁逻辑必须放在控制器本地</em>，不能依赖上位机下发：网络断了的时候，谁来保证实验室的安全？答案必须是「这台控制器自己」。</p>
+</section>
+
+<!-- ============ §4 ============ -->
+<section>
+  <h2><span class="num">4</span> 工业协议栈：BACnet 与 Modbus</h2>
+  <p>控制器不是孤岛。第 1 课说过，<strong>BACnet 之于楼宇自控，就像 HTTP/REST 之于 Web</strong>。这一节把这句话拆成可以写代码的细节。</p>
+
+  <h3>BACnet：面向对象的「楼宇资源模型」</h3>
+  <p>BACnet（Building Automation and Control Networks，ASHRAE 135 / ISO 16484-5）的核心不是报文格式，而是一套<em>对象模型</em>：每台设备（Device）是对象容器，装着若干<em>对象（Object）</em>——Analog Input（模拟输入，如差压传感器）、Analog Value（模拟设定值，如风量目标）、Binary Output（数字输出，如继电器）、Schedule（时间表）、Notification（报警事件）。每个对象有一组<em>属性（Property）</em>：Present_Value（当前值）、Units（单位）、Status_Flags（状态标志）、Object_Name（可读名称）。对 Web 工程师，这个映射几乎 1:1：</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">BACnet</div>
+      <div class="step-title">Device</div>
+      <div class="step-desc">一台控制器 = 一个资源根；Object_List 列出全部对象，Vendor/Model 标识厂商型号</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">≈ REST</div>
+      <div class="step-title">Object</div>
+      <div class="step-desc">analogValue,5（AV5）＝一路模拟量；对象标识符全网唯一，像资源 ID</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">≈ REST</div>
+      <div class="step-title">Property</div>
+      <div class="step-desc">Present_Value / Units / Status_Flags，像资源的字段</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">≈ REST</div>
+      <div class="step-title">Service</div>
+      <div class="step-desc">ReadProperty≈GET、WriteProperty≈PUT、Who-Is/I-Am≈服务发现、COV≈订阅推送</div>
+    </div>
+  </div>
+  <p>注意 <code>Status_Flags</code> 这个属性：<strong>它把「这个值现在可信吗」编码进了数据模型</strong>——in-alarm、fault、overridden、out-of-service 四个标志位，让上位机能区分「测量值为零」和「传感器坏了」。这与 4~20mA 的活零点是同一个设计哲学，只是从物理层搬到了应用层。对软件工程师，实现 BACnet 设备端 = <em>建一张对象表 + 写一个「按（对象类型，实例号，属性 ID）读写这张表」的请求分发器 + 挂到传输层</em>，本质就是路由 + 数据存取。</p>
+
+  <h3>传输层：MS/TP 令牌环 vs BACnet/IP</h3>
+  <p>同一套对象模型，可以跑在两种传输上。<em>BACnet/IP</em> 走以太网 + UDP（默认端口 47808），广播受限时靠 BBMD（广播管理设备）转发，适合新楼、大系统、直连上位机。<em>BACnet MS/TP</em> 跑在 RS485 半双工总线上，是一套<em>令牌环</em>：主站们按 MAC 地址顺序传递令牌，<strong>拿到令牌的才能发报文</strong>，非主站只能应答——实时性取决于「令牌轮转一圈多快」，单网设备数通常限制在 8~32 台。可以把 MS/TP 理解为「确定性调度的共享总线」，与以太网 CSMA/CD 的「先听后发、碰撞重传」是两种世界观。</p>
+  <p>底层还有个软件工程师会喜欢的名词：<em>LwIP</em>——轻量级开源 TCP/IP 协议栈，常驻各类 MCU 的 SDK。BACnet/IP 与 Modbus TCP 都可以「骑」在它上面跑，你的移植工作多半是「把协议栈的网络接口适配到 LwIP 的 socket API」——和当年把某个库适配到新平台没有本质区别。</p>
+
+  <h3>Modbus RTU：把寄存器读写说到位</h3>
+  <p>如果说 BACnet 是「REST + 资源模型」，那 Modbus 就是「RPC + 内存映射」。设备被建模成四张扁平的表：<em>线圈</em>（可读写位）、<em>离散输入</em>（只读位）、<em>保持寄存器</em>（可读写 16 位）、<em>输入寄存器</em>（只读 16 位）。主站发一帧请求，从站回一帧响应——请求里只有「从站地址 + 功能码 + 起始地址 + 数量」。以读两个保持寄存器为例：</p>
+  <div class="code-block">/* 主站请求：读 1 号从站，从 0x0010 起的 2 个保持寄存器 */
+请求帧（HEX）: 01 03 00 10 00 02 C5 CE
+               │  │  └───┘ └───┘ └───┘
+               │  │   起始地址  数量    CRC16（低字节在前）
+               │  功能码 03 = 读保持寄存器
+               从站地址
+
+/* 从站正常响应：两个寄存器值 = 0x002A(42)、0x001B(27) */
+响应帧（HEX）: 01 03 04 00 2A 00 1B E5 C5
+               │  │  │  └────────┘ └───┘
+               │  │  字节数   两个寄存器的值    CRC16
+               │  功能码
+               从站地址
+
+/* 异常响应：功能码最高位置 1，异常码 02 = 非法数据地址 */
+异常帧（HEX）: 01 83 02 C1 F1
+
+/* CRC16/Modbus：多项式 0xA001（反转 0x8005），初值 0xFFFF，低字节先发 */
+uint16_t crc16_modbus(const uint8_t *buf, uint16_t len)
+{
+    uint16_t crc = 0xFFFF;
+    while (len--) {
+        crc ^= *buf++;
+        for (int i = 0; i < 8; i++)
+            crc = (crc & 1) ? (crc >> 1) ^ 0xA001 : (crc >> 1);
+    }
+    return crc;   /* 发送时按 低字节、高字节 顺序追加到帧尾 */
+}</div>
+  <p>解析 Modbus RTU 报文就是<em>「帧间隔 3.5 字节时间定帧界 + 累加校验 + 状态机拼帧」</em>——一个典型的串口协议状态机，你写过的每一个「按分隔符切包」的网络程序都用过同一套思路。现场经验值：波特率 9600 时 3.5 字符时间约 4ms，用定时器超时判帧界；CRC 错误不回任何报文（让主站超时重试），地址不符直接丢弃。</p>
+
+  <h3>两种模型的正面交锋</h3>
+  <div class="compare-grid">
+    <div class="compare-box">
+      <h4>BACnet 对象模型</h4>
+      <p>语义丰富：对象自带类型、单位、状态标志、优先级数组（多来源写入仲裁）、COV 订阅。</p>
+      <p>自描述：上位机读 Object_List 就知道设备有什么能力，不需要「点表」。</p>
+      <div class="verdict">代价：栈大、认证贵（BTL）、实现复杂；适合作为产品的「正式语言」</div>
+    </div>
+    <div class="compare-box">
+      <h4>Modbus 寄存器模型</h4>
+      <p>扁平寄存器表：实现极简，一个状态机 + 一张地址映射表就是完整从站。</p>
+      <p>无语义：寄存器 40012 是什么全靠 Excel 点表约定；单位、精度、故障状态都要自己编码。</p>
+      <div class="verdict">优点：几乎人人能接、调试工具遍地；适合做「通用方言」与产线调试口</div>
+    </div>
+  </div>
+  <p>成熟的产品通常<strong>两者都要</strong>：BACnet 作为与楼宇上位机对话的「普通话」，Modbus 作为与第三方设备、PLC、调试工具互通的「方言」。两者共享同一份内部数据源，协议层只做「翻译」——这份内部数据源就是第 1 课说过的对象/寄存器映射表，是固件架构里最值得先设计好的东西。</p>
+
+  <h3>CANopen 与协议栈的来源</h3>
+  <p><em>CANopen</em> 是跑在 CAN 总线上的应用层协议：设备能力用<em>对象字典</em>（0x1000 起的索引表）描述，过程数据用 PDO（高优先级、无应答、周期发）传输，配置用 SDO（请求-应答）传输，网络管理有 NMT 状态机与心跳机制。它在电梯、运动控制、工程机械里是主流；在楼宇领域多见于厂商私有联动（比如多台 VAV 与风机变频器的厂内通信）。</p>
+  <p>最后是绕不开的商业问题：<strong>协议栈从哪来？</strong>三条路：① <em>开源</em>——BACnet 的开源 C 实现（原 SourceForge 的 bacnet-stack 项目）、FreeModbus、LwIP 上的 Modbus TCP，免费但认证责任自负；② <em>商用授权</em>——如 Chipkin 等提供的 BACnet/Modbus 商业栈与 BTL 认证支持，按产品付费但省下 1~2 人年和认证风险；③ <em>自研/深度定制</em>——在开源基础上改出私有对象与诊断能力。决策要素只有三个：要不要过 BTL 一致性认证（要过，商用栈的预认证价值巨大）、团队的人年预算、协议层是否需要差异化。对软件工程师，这条决策链和「用开源库还是买商业组件」完全同构。</p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>想把 BACnet 对象模型一次搞懂？→ <a href="https://bacnet.org/wp-content/uploads/sites/4/2022/06/The-Language-of-BACnet-1.pdf" target="_blank" rel="noopener">《The Language of BACnet — Objects, Properties and Services》</a>（BACnet 官方组织 PDF，用一张对象表讲清全部标准对象与属性）</span>
+  </div>
+</section>
+
+<!-- ============ §5 ============ -->
+<section>
+  <h2><span class="num">5</span> Bootloader、OTA 与现场调试</h2>
+  <p>产品出货只是开始：<strong>它要在 100 根天花板风管旁边活十年，而你不可能每次都爬上去插调试器</strong>。可升级性与可观测性，是工业产品与「玩具级固件」的分水岭。</p>
+
+  <h3>双区升级：断电了怎么办</h3>
+  <p>最经典的方案是 <em>A/B 双区（dual-bank）</em>：Flash 划成 Bootloader + App0 + App1 + 参数区。升级时把新固件写进<em>非活动区</em>，整包校验 CRC/签名通过后，把「启动标志」切换到新区再重启；Bootloader 按启动标志跳转。整个方案要经得起的最恶劣工况是：<em>写到一半断电</em>。解法是让「切换启动标志」成为唯一的原子操作——标志位写在独立 EEPROM 或 Flash 末页，双份写入加 CRC；断电发生在任何其他时刻，系统都停留在旧固件上，最多是「这次升级没成功，重来」。</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">① 下发</div>
+      <div class="step-title">传输固件包</div>
+      <div class="step-desc">蓝牙/网络分包传输，逐包校验，支持断点续传</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">② 校验</div>
+      <div class="step-title">整包验签</div>
+      <div class="step-desc">SHA/CRC 校验完整性，签名防刷错版本或被篡改的包</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">③ 落盘</div>
+      <div class="step-title">写入非活动区</div>
+      <div class="step-desc">写到一半断电也无妨：旧固件原封不动，重新升级即可</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">④ 切换</div>
+      <div class="step-title">原子切换启动标志</div>
+      <div class="step-desc">唯一的关键写操作，双份备份 + CRC，切完重启</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">⑤ 试运行</div>
+      <div class="step-title">自检 + 回滚</div>
+      <div class="step-desc">新固件自检失败或窗口期内未确认，自动回滚旧区</div>
+    </div>
+  </div>
+  <p><em>回滚</em>是双区的免费赠品：新固件起来后先做自检（参数区完整、传感器在量程内、通信栈能应答），连续稳定运行若干分钟或被上位机「确认」后，才把启动标志固化；否则下次上电自动回旧区。与之配套的还有三条纪律：<strong>固件版本语义化</strong>（主版本.次版本.硬件版本+构建号，Bootloader 拒绝刷入硬件版本不匹配的包）；<strong>参数区与固件分离</strong>（升级不丢标定系数，参数区有自己的版本迁移函数）；<strong>防降级策略</strong>（生产环境允许维修降级、现场禁止，靠版本号区间白名单控制）。</p>
+
+  <h3>日志与黑匣子：给设备装上「飞行记录仪」</h3>
+  <p>现场故障最折磨人的特性是「复现不了」：客户说上周三夜里报警过一次，你拿回来一切正常。解法是把<em>黑匣子</em>做进固件：一个环形缓冲区周期性写入关键变量快照（模式、设定值、测量值、输出、报警标志），掉电前把最后 N 条事件固化到 Flash 日志区；每次复位、看门狗、参数修改、升级都记一条事件。实现成本极低——一个 <code>log_entry</code> 结构体加环形索引加 CRC——但直接决定售后成本：<strong>没有黑匣子的设备，售后靠猜；有黑匣子的设备，售后靠读</strong>。配合 BACnet 的趋势记录（Trend Log 对象）与事件上报（Notification），运维在上位机就能完成 80% 的远程诊断。</p>
+
+  <h3>Orange APP 蓝牙调试：把运维体验当产品功能</h3>
+  <p>第 1 课出现过的「蓝牙 + Orange APP」值得单独说，因为它示范了一种产品思维：<em>工程师本人是产品的用户</em>。想象一下现场：设备装在 3 米高的天花板里，工程师站在人字梯上，一手扶梯一手拿着笔记本改参数——这个姿势决定了「无线 + 手机」不是炫技，是刚需。于是调试体验被当成正式功能来设计：蓝牙免拆盖调参、参数模板保存与批量复制（10 台设备 5 分钟配完）、改动自动留痕（谁在什么时候改了什么）、危险参数二次确认、以及 RS485 有线调试口作为无线失效时的兜底。这套东西的工程实现无非是「一个 BLE GATT 服务 + 一张参数表 + 权限校验」，但它在投标和运维口碑上的分量，常常超过一个新算法。</p>
+  <p>顺带说清边界：<strong>蓝牙调试口是攻击面</strong>。工业产品至少要做「配置修改需要现场物理确认（面板按键）+ 修改留痕 + 出厂默认关闭调试口」，涉及安全联锁的参数（如最小排风量）必须有硬下限保护，任何通信写入都不允许突破——这又是「30% 的代码在做异常时不出事」的实例。</p>
+</section>
+
+<!-- ============ §6 ============ -->
+<section>
+  <h2><span class="num">6</span> 本课要点</h2>
+  <p>从 superloop 到 OTA，这一课走完了固件的全部主干。回头看，每一块都是你熟悉的工程思想换了套硬件外衣：调度是并发模型的选择，PID 是三行算术加工程技巧，串级是「拆小对象降低复杂度」，BACnet/Modbus 是接口设计，双区升级是幂等部署，黑匣子是可观测性，fail-safe 是故障隔离。</p>
+  <div class="insight-box">
+    <div class="insight-label">本课要点</div>
+    <p>① 固件架构先定「裸机 superloop 还是 RTOS」：任务按<strong>采样 / 控制 / 通信 / 报警 / 看门狗</strong>划分，ISR 只搬数据；「1 秒响应」= 软件延迟 ≪ 机械时间。② PID 写成<strong>增量式</strong>最省心，但<strong>限幅 + 变化率限幅 + 抗积分饱和</strong>是安全设计不是优化；调参记住「快、稳、准互相让步」。③ VAV 的核心是<strong>串级控制</strong>（外环面风速/压差 + 内环风量），快扰动内环消化；多机分配用<strong>直接求和法</strong>；模式切换用<strong>状态机</strong>，优先级：紧急 > 手动 > 自动 > 节能。④ <strong>BACnet = 对象模型（Device/Object/Property，类比 REST）</strong>，Modbus = 寄存器映射 + CRC16 帧；协议栈可开源、可买授权，取决于 BTL 认证与人年预算。⑤ <strong>fail-safe 是工艺问题</strong>：先问「阀断电该开还是该关」再写代码；升级靠 A/B 双区 + 原子启动标志 + 自动回滚；售后靠黑匣子日志。</p>
+  </div>
+</section>
+
+<!-- ============ 延伸阅读 ============ -->
+<section class="further-reading">
+  <h2><span class="num">✦</span> 延伸阅读</h2>
+  <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+  <div class="reading-list">
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://docs.wpilib.org/pt/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html" target="_blank" rel="noopener">Introduction to PID（WPILib 官方文档）</a>
+      </div>
+      <div class="reading-meta">FIRST Robotics · 交互式文档</div>
+      <div class="reading-desc">从代码视角讲透 P/I/D 三项的作用与组合，配套的调参章节可以和本课的 PID 模拟器实验互相印证。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://live.ocw.mit.edu/courses/16-06-principles-of-automatic-control-fall-2012/d534f7b9322ae4439af5f23889ea074c_MIT16_06F12_Lecture_10.pdf" target="_blank" rel="noopener">MIT 16.06 Lecture 10: Derivative Control（PDF）</a>
+      </div>
+      <div class="reading-meta">MIT OpenCourseWare · 讲义</div>
+      <div class="reading-desc">想理解「D 项为什么能加阻尼、为什么怕噪声」，这份控制原理讲义用特征方程给出了严格答案，数学友好。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://bacnet.org/wp-content/uploads/sites/4/2022/06/The-Language-of-BACnet-1.pdf" target="_blank" rel="noopener">The Language of BACnet — Objects, Properties and Services</a>
+      </div>
+      <div class="reading-meta">BACnet 官方组织 · 入门 PDF</div>
+      <div class="reading-desc">BACnet 对象模型的第一手权威读物，一张标准对象表讲清 Device/Object/Property 与服务的关系。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://docs.chipkin.com/articles/bacnet-object-types-properties-reference/" target="_blank" rel="noopener">BACnet Object Types & Properties Reference</a>
+      </div>
+      <div class="reading-meta">Chipkin · 协议参考手册</div>
+      <div class="reading-desc">商用协议栈厂商维护的对象/属性速查表，实现 BACnet 设备端时对照着建对象表非常顺手。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://wap.freertos.org/Documentation/01-FreeRTOS-quick-start/01-Beginners-guide/02-Quick-start-guide" target="_blank" rel="noopener">FreeRTOS Kernel Quick Start Guide</a>
+      </div>
+      <div class="reading-meta">FreeRTOS 官方 · 入门指南</div>
+      <div class="reading-desc">从创建任务到点亮第一个多任务程序，是软件工程师上手 RTOS 最短的路径。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="http://download.rt-thread.org/download/manual/rtthread_manual.zh.pdf" target="_blank" rel="noopener">RT-Thread 编程指南（中文 PDF）</a>
+      </div>
+      <div class="reading-meta">RT-Thread 官方 · 中文手册</div>
+      <div class="reading-desc">国产 RTOS 的官方中文文档：线程调度、IPC、设备框架讲得系统，适合打算用 RT-Thread 做产品的团队。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 课后测验 ============ -->
+<section>
+  <h2><span class="num">✦</span> 课后测验</h2>
+
+  <div class="quiz" id="quiz1">
+    <div class="q-title">1. 关于 PID 三项的作用，下列说法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 比例项负责消除稳态误差，积分项负责加快响应速度</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">B. 比例项决定响应劲头但会留下稳态误差；积分项消除稳态误差但可能引起超调；微分项提供阻尼、压超调但对噪声敏感</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">C. 微分项越大越好，可以完全替代积分项</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 只要 Ki 足够大，系统就一定又快又稳</button>
+    <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！P 是「差多少补多少」，靠误差维持输出所以有稳态误差；I 把历史误差累加进来磨平误差，但「记性太好」会冲过头；D 看趋势提前收手提供阻尼，却会放大传感器噪声（工程上要加滤波）。</div>
+    <div class="quiz-feedback no" id="quiz1-wrong">❌ 不对。消除稳态误差是积分项的职责，加快响应主要是比例项；微分项是「盐」不是主菜，且对噪声敏感；Ki 过大会直接导致振荡。回忆一下「调水温」的三笔账。</div>
+  </div>
+
+  <div class="quiz" id="quiz2">
+    <div class="q-title">2. VAV 控制器采用「外环面风速 + 内环风量」的串级 PID，最主要的动机是什么？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 为了少写代码，两个 PID 比一个 PID 简单</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">B. 为了可以不用调参，串级结构自动最优</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">C. 让风量内环快速消化阀门非线性、静压波动等快扰动，外环只需处理慢扰动，抗扰性和鲁棒性显著提升</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 因为 BACnet 协议要求必须有两个控制回路</button>
+    <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！串级的本质是「把大对象拆成小对象」：内环管快过程（风量追踪），把执行器非线性和快扰动挡在外面；外环管慢过程（面风速/压差达标）。代价是参数变两套、调试更复杂。</div>
+    <div class="quiz-feedback no" id="quiz2-wrong">❌ 不对。串级反而更复杂（两套参数、两个回路要协调）；它也不是自动最优，仍需调参；更与 BACnet 协议无关。核心动机是抗扰：让快扰动在内环就被纠正。</div>
+  </div>
+
+  <div class="quiz" id="quiz3">
+    <div class="q-title">3. BACnet 的「对象模型」与 Modbus 的「寄存器模型」相比，最大的区别是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. BACnet 快得多，Modbus 只能跑 9600 波特率</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. Modbus 可以传模拟量，BACnet 只能传开关量</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. BACnet 对象自带类型、单位、状态标志等语义，设备自描述（读 Object_List 即知能力）；Modbus 是扁平寄存器表，语义靠点表约定</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 两者本质相同，只是名字不一样</button>
+    <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！BACnet 像 REST：Device/Object/Property/Service，还有 Status_Flags 区分「值为零」与「传感器坏了」；Modbus 像内存映射 RPC，实现极简但无语义，寄存器含义全靠 Excel 点表。成熟产品通常两个都支持。</div>
+    <div class="quiz-feedback no" id="quiz3-wrong">❌ 不对。速度与传输介质无关于数据模型；两者都能传模拟量（BACnet 用 Analog 对象，Modbus 用保持寄存器）；它们的数据模型哲学差异很大——自描述的语义模型 vs 扁平的地址映射。</div>
+  </div>
+
+  <div class="quiz" id="quiz4">
+    <div class="q-title">4. 关于 fail-safe（故障安全）设计，下列做法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 统一规定所有阀门失效时回到 50% 开度，方便记忆</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 传感器失效时冻结输出不变，等运维来看</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">C. 失效安全位由工艺决定（排风阀失效开、加热阀失效关），并落实为代码常量 + 默认预置 + 变化率限幅 + 故障诊断与留痕</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 只要加了看门狗，fail-safe 就不用单独设计了</button>
+    <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！「阀断电该开还是该关」是工艺问题不是技术问题：实验室排风阀失效要开（防有害气体滞留），加热阀失效要关（防过热）。落地手段包括：Bootloader 阶段预置安全默认位、4~20mA 活零点/超量程诊断、变化率限幅、黑匣子留痕。</div>
+    <div class="quiz-feedback no" id="quiz4-wrong">❌ 不对。50% 是拍脑袋；冻结输出在传感器已坏时等于「带着错误数据继续控制」；看门狗只解决「程序跑飞」，解决不了「数据错了但程序还在跑」——后者要靠输入诊断与安全默认值。</div>
+  </div>
+</section>
+
+<!-- ============ 配套练习 ============ -->
+<section id="code-exercise">
+  <h2><span class="num">✦</span> 思考练习</h2>
+
+  <div class="exercise-card">
+    <h3>练习 1：概念辨析 —— 积分项为什么「既必要又危险」</h3>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请用自己的话回答两问：① 为什么只有比例项的系统会留下稳态误差（提示：想一想「误差为零时输出还剩多少」）？② 为什么同一个积分项在消除稳态误差的同时会带来超调甚至振荡？顺带解释「积分饱和」是怎么发生的，以及增量式 PID 为什么天然不易积分饱和。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">① 比例项输出 u = Kp·e：要维持一个非零的阀门开度（对抗负载、阻力），就必须有非零的误差存在——系统会「停在差一点点的地方」。<br>② 积分项是历史误差的累加：误差消失后积分值仍然很大（它记的是旧账），系统继续朝同一方向推，于是冲过设定值；反向误差又开始累加……就是振荡。积分饱和更进一步：输出被限幅后积分还在涨，回缩时要先「还债」。<br>增量式只输出 Δu、不做长期累加，执行器位置本身就是「积分」，且限幅作用在 Δu 上，所以不易饱和。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 2：手算一拍增量式 PID</h3>
+    <div class="exercise-scenario">
+      <div class="blockquote">某风量内环用增量式 PID：Kp = 2.0，Ki = 0.5，Kd = 1.0（已折算到每拍）。最近三拍的误差分别是 e(k) = 10、e(k-1) = 12、e(k-2) = 15（单位：m³/h），当前阀门开度 40%。</div>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>① 按增量式公式 Δu = Kp·(e(k)−e(k−1)) + Ki·e(k) + Kd·(e(k)−2e(k−1)+e(k−2)) 算出本拍的 Δu；② 写出本拍输出的阀门开度；③ 如果计算出的开度是 103%，代码里应该怎么处理？这种处理和「积分饱和」有什么关系？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">① Δu = 2.0×(10−12) + 0.5×10 + 1.0×(10−2×12+15) = −4 + 5 + 1 = 2.0，本拍应多开 2%。<br>② 阀门开度 = 40 + 2 = 42%。<br>③ 硬限幅到 100%，并且「多出来的 3%」不能再累积到任何状态里（增量式直接丢弃即可；若是位置式，就要回退积分项或冻结积分）。这正是抗积分饱和的核心：让控制器知道「执行器已经到头了」。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 3：设计题 —— 给这台控制器定 fail-safe 规则</h3>
+    <div class="exercise-scenario">
+      <p>假设你的 VAV 控制器上有这些执行器与传感器：排风风阀（AO 驱动快速执行器）、送风风阀（AO）、独立风机开关（DO2）、灯光开关（DO1）、差压传感器（AI1，4~20mA）、面风速传感器（W Sensor）、门磁/窗扇（DI）、房间压差传感器（AI2）。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请为每个执行器写一条「失效安全位」规则（断电/断线/程序复位时停在哪里、为什么），并设计一套传感器故障判定规则（至少覆盖：断线、超量程、卡死不变、突变毛刺）。最后回答：这些规则应该在 Bootloader、控制任务还是上位机里生效？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">执行器：排风阀 → 失效开（安全侧：宁可多排风不可积毒）；送风阀 → 失效关或维持最小新风（看防冻要求）；独立风机 → 失效开（配合排风）；灯光 → 失效关（节能无安全影响）。<br>传感器判定：断线 = 4~20mA 掉出活零点；超量程 = 低于 3.6mA 或高于 21mA；卡死 = 长时间（如 10 分钟）方差为零且其他相关信号在变；毛刺 = 单拍变化率超限 → 限幅 + 剔除。<br>生效层次：安全默认位在 Bootloader 上电阶段就要预置（不能等应用起跑）；故障判定与降级在控制器本地的控制任务里；上位机只做记录与人机确认——网络断了安全不能断。</div>
+    </div>
+  </div>
+</section>
+
+<div class="lesson-nav">
+  <a href="../03-hardware-dev/lesson.html">← 上一课：硬件研发</a>
+  <a href="../05-testing-certification/lesson.html">下一课：测试认证 →</a>
+</div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var canvas = document.getElementById('pid-canvas');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+
+  var ACCENT = '#a78bfa';
+  try {
+    var cv = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    if (cv) ACCENT = cv;
+  } catch (e) {}
+
+  var SIM_T = 20, SPEED = 2, DT = 0.01, V0 = 20;
+
+  var el = {
+    kp: document.getElementById('sim-kp'),
+    ki: document.getElementById('sim-ki'),
+    kd: document.getElementById('sim-kd'),
+    sp: document.getElementById('sim-sp'),
+    kpVal: document.getElementById('sim-kp-val'),
+    kiVal: document.getElementById('sim-ki-val'),
+    kdVal: document.getElementById('sim-kd-val'),
+    spVal: document.getElementById('sim-sp-val'),
+    cascade: document.getElementById('sim-cascade'),
+    disturb: document.getElementById('sim-disturb'),
+    reset: document.getElementById('sim-reset'),
+    overshoot: document.getElementById('sim-overshoot'),
+    settle: document.getElementById('sim-settle'),
+    ess: document.getElementById('sim-ess'),
+    mode: document.getElementById('sim-mode')
+  };
+  if (!el.kp || !el.ki || !el.kd || !el.sp) return;
+
+  var cascadeOn = false;
+  var params = {};
+  var state = null;
+
+  function readParams() {
+    params.kp = parseFloat(el.kp.value);
+    params.ki = parseFloat(el.ki.value);
+    params.kd = parseFloat(el.kd.value);
+    params.sp = parseFloat(el.sp.value);
+    el.kpVal.textContent = params.kp.toFixed(1);
+    el.kiVal.textContent = params.ki.toFixed(2);
+    el.kdVal.textContent = params.kd.toFixed(2);
+    el.spVal.textContent = params.sp.toFixed(0);
+  }
+
+  function newPid() { return { i: 0, prev: V0, dFilt: 0 }; }
+
+  function pidStep(pid, sp, meas, dt, kp, ki, kd, lo, hi) {
+    var e = sp - meas;
+    var d = -(meas - pid.prev) / dt;
+    pid.prev = meas;
+    pid.dFilt += (dt / (dt + 0.2)) * (d - pid.dFilt);
+    pid.i += e * dt;
+    var u = kp * e + ki * pid.i + kd * pid.dFilt;
+    if (u > hi) { pid.i -= e * dt; u = hi; }
+    else if (u < lo) { pid.i -= e * dt; u = lo; }
+    return u;
+  }
+
+  function reset() {
+    state = {
+      t: 0, v: V0, f: V0, x: V0,
+      pidO: newPid(), pidI: newPid(),
+      hist: [], pulses: [], maxV: V0
+    };
+    el.mode.textContent = cascadeOn ? '串级 PID' : '单级 PID';
+    updateMetrics();
+    draw();
+  }
+
+  function lossAt(t) {
+    var loss = 1;
+    if (t >= 10 && t < 13) loss *= 0.65;
+    for (var i = 0; i < state.pulses.length; i++) {
+      var p = state.pulses[i];
+      if (t >= p && t < p + 2) loss *= 0.6;
+    }
+    return loss;
+  }
+
+  function step(dt) {
+    var s = state;
+    s.t += dt;
+    var loss = lossAt(s.t);
+    var u;
+    if (cascadeOn) {
+      var fSp = pidStep(s.pidO, params.sp, s.v, dt, params.kp, params.ki, params.kd, 0, 115);
+      u = pidStep(s.pidI, fSp, s.f, dt, 3, 6, 0.15, 0, 100);
+    } else {
+      u = pidStep(s.pidO, params.sp, s.v, dt, params.kp, params.ki, params.kd, 0, 100);
+    }
+    s.x += (dt / 0.5) * (u - s.x);
+    s.f += (dt / 0.6) * (s.x * loss - s.f);
+    s.v += (dt / 3.0) * (s.f - s.v);
+    if (s.v > s.maxV) s.maxV = s.v;
+    s.hist.push(s.t, s.v, u);
+  }
+
+  function updateMetrics() {
+    var s = state;
+    var sp = params.sp;
+    var stepSize = sp - V0;
+    var denom = Math.abs(stepSize) > 1 ? Math.abs(stepSize) : 1;
+    var over = stepSize > 0 ? Math.max(0, (s.maxV - sp) / denom * 100) : 0;
+    el.overshoot.textContent = over.toFixed(1) + '%';
+
+    var band = 0.02 * denom;
+    var lastOut = -1;
+    for (var i = 0; i < s.hist.length; i += 3) {
+      if (Math.abs(s.hist[i + 1] - sp) > band) lastOut = s.hist[i];
+    }
+    if (s.t >= SIM_T - 0.02) {
+      el.settle.textContent = (lastOut < 0) ? '0.0 s'
+        : (lastOut >= SIM_T - 0.1 ? '未稳定' : (lastOut + DT).toFixed(1) + ' s');
+    } else {
+      el.settle.textContent = '仿真中…';
+    }
+    el.ess.textContent = (s.v - sp >= 0 ? '+' : '') + (s.v - sp).toFixed(2);
+  }
+
+  function draw() {
+    if (!state) return;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+    var ml = 44, mr = 14, mt = 16, mb = 32;
+    var pw = w - ml - mr, ph = h - mt - mb;
+    function X(t) { return ml + (t / SIM_T) * pw; }
+    function Y(val) { return mt + (1 - val / 100) * ph; }
+
+    ctx.fillStyle = 'rgba(248,113,113,0.07)';
+    ctx.fillRect(X(10), mt, X(13) - X(10), ph);
+    for (var pi = 0; pi < state.pulses.length; pi++) {
+      ctx.fillRect(X(state.pulses[pi]), mt, X(state.pulses[pi] + 2) - X(state.pulses[pi]), ph);
+    }
+
+    ctx.strokeStyle = 'rgba(46,51,71,0.9)';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#8b8fa8';
+    ctx.font = '11px sans-serif';
+    for (var val = 0; val <= 100; val += 25) {
+      var y = Y(val);
+      ctx.beginPath(); ctx.moveTo(ml, y); ctx.lineTo(ml + pw, y); ctx.stroke();
+      ctx.fillText(String(val), 10, y + 4);
+    }
+    for (var t = 0; t <= SIM_T; t += 2) {
+      var x = X(t);
+      ctx.beginPath(); ctx.moveTo(x, mt); ctx.lineTo(x, mt + ph); ctx.stroke();
+      if (t % 4 === 0) ctx.fillText(t + 's', x - 8, mt + ph + 18);
+    }
+
+    ctx.strokeStyle = '#8b8fa8';
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ml, Y(params.sp)); ctx.lineTo(ml + pw, Y(params.sp)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    function drawHist(offset) {
+      ctx.beginPath();
+      for (var i = 0; i < state.hist.length; i += 3) {
+        var xx = X(state.hist[i]);
+        var yy = Y(Math.max(0, Math.min(100, state.hist[i + offset])));
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(96,165,250,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([2, 3]);
+    drawHist(2);
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 2.5;
+    drawHist(1);
+  }
+
+  var lastTs = 0;
+  function frame(ts) {
+    if (!lastTs) lastTs = ts;
+    var dtReal = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    if (state.t < SIM_T) {
+      var remaining = dtReal * SPEED;
+      while (remaining > 0 && state.t < SIM_T) {
+        step(Math.min(DT, remaining));
+        remaining -= DT;
+      }
+      updateMetrics();
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function onParamInput() { readParams(); reset(); }
+  el.kp.addEventListener('input', onParamInput);
+  el.ki.addEventListener('input', onParamInput);
+  el.kd.addEventListener('input', onParamInput);
+  el.sp.addEventListener('input', onParamInput);
+
+  el.cascade.addEventListener('click', function() {
+    cascadeOn = !cascadeOn;
+    el.cascade.classList.toggle('active', cascadeOn);
+    el.cascade.textContent = '🔁 串级 PID：' + (cascadeOn ? '开' : '关');
+    reset();
+  });
+  el.disturb.addEventListener('click', function() {
+    state.pulses.push(Math.min(state.t + 0.1, SIM_T - 2.2));
+    if (state.t >= SIM_T) { state.t = SIM_T - 0.01; }
+  });
+  if (el.reset) el.reset.addEventListener('click', reset);
+  window.addEventListener('resize', draw);
+
+  readParams();
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第四课：固件与协议 —— 软件工程师的主场';
+  var COURSE_NAME  = '工业自动化产品研发课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

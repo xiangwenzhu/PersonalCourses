@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第三课：硬件研发 —— 原理图、PCB 与打样 · 工业自动化产品研发课</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #7dd3a0;
+  --accent2: #a78bfa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.85;
+  font-size: 16px;
+}
+
+/* ---- Hero ---- */
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #161a26 0%, #0f1117 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 16px;
+}
+.hero .subtitle {
+  color: var(--text-dim);
+  font-size: 17px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ---- Settings bar ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+.toggle-wrap.active { color: var(--text); }
+
+/* ---- Container & sections ---- */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { margin: 48px 0; }
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px; height: 38px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: #1a1206;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; }
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+/* ---- Story card ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 20px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.story-card p { margin: 8px 0; }
+
+/* ---- Insight box ---- */
+.insight-box {
+  background: linear-gradient(135deg, rgba(125,211,160,0.12), rgba(167,139,250,0.10));
+  border: 1px solid rgba(125,211,160,0.35);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.insight-box .insight-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ---- Compare grid ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; color: var(--text-dim); margin: 6px 0; }
+.compare-box .verdict {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface2);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---- Pipeline ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: stretch;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+}
+.pipeline-step .step-title { font-weight: 700; font-size: 15px; margin: 4px 0; }
+.pipeline-step .step-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+/* ---- Code block / blockquote ---- */
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: 16px 0;
+  color: #c9d1e8;
+  white-space: pre;
+}
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* ---- Table ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14.5px;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.compare-table td {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: var(--surface2); }
+
+/* ---- Method cards ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card .mc-icon { font-size: 26px; margin-bottom: 8px; }
+.method-card h4 { font-size: 15.5px; margin-bottom: 8px; color: var(--accent); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin: 4px 0; line-height: 1.7; }
+
+/* ---- Module teardown interactive ---- */
+.teardown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.teardown-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.teardown-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.td-module {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.td-module:hover { border-color: var(--accent); transform: translateY(-2px); }
+.td-module.active { border-color: var(--accent); background: rgba(125,211,160,0.14); }
+.td-module .td-icon { font-size: 24px; }
+.td-module .td-name { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+.td-module .td-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.td-detail {
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-height: 130px;
+}
+.td-detail h4 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+.td-detail p { font-size: 14px; color: var(--text-dim); margin: 6px 0; }
+.td-detail .td-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-right: 6px;
+  margin-top: 6px;
+}
+.td-tag.hw { background: rgba(125,211,160,0.18); color: var(--accent); }
+.td-tag.fw { background: rgba(167,139,250,0.18); color: var(--accent2); }
+.td-tag.out { background: rgba(96,165,250,0.18); color: #60a5fa; }
+
+/* ---- Quiz ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.quiz .q-title { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.15); opacity: 1 !important; }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.15); opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); }
+.quiz-feedback.no { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); }
+
+/* ---- Further reading ---- */
+.further-reading { padding: 40px 0 10px; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- Exercise ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; }
+.exercise-scenario { margin: 12px 0; }
+.exercise-question {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+/* ---- Lesson nav ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a, .lesson-nav span {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14.5px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+/* ---- 本课新增：打样成本估算器 & bring-up 步进检查清单 ---- */
+.estimator, .bringup {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.est-hint, .bringup-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.est-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.est-field label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.est-field input, .est-field select {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.est-field input:focus, .est-field select:focus { border-color: var(--accent); }
+.est-btn {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #0c1f16;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: filter 0.15s;
+}
+.est-btn:hover { filter: brightness(1.08); }
+.est-result {
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.est-result .est-total { color: var(--accent); font-weight: 700; font-size: 16px; }
+.est-note { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+
+/* ---- bring-up 步进检查清单 ---- */
+.bu-progress {
+  height: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+.bu-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.bu-pct { font-size: 12.5px; color: var(--text-dim); margin-bottom: 12px; }
+.bu-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 8px 0;
+  transition: all 0.18s;
+}
+.bu-step.done { border-color: var(--accent); background: rgba(125,211,160,0.10); }
+.bu-step .bu-icon { font-size: 18px; flex-shrink: 0; line-height: 1.5; }
+.bu-step .bu-body { flex: 1; }
+.bu-step .bu-title { font-weight: 700; font-size: 14.5px; }
+.bu-step .bu-desc { font-size: 12.5px; color: var(--text-dim); line-height: 1.7; }
+.bu-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.bu-btn:hover { border-color: var(--accent); }
+.bu-step.done .bu-btn { background: var(--accent); color: #0c1f16; border-color: var(--accent); font-weight: 700; }
+.bu-tip {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">LESSON 03 · 硬件研发</div>
+  <h1>硬件研发 —— 原理图、PCB 与打样</h1>
+  <p class="subtitle">从「电路的源代码」到第一块焊好的板子：原理图怎么画、PCB 怎么摆、BOM 怎么管、打样怎么下单、板子回来怎么点亮——给软件工程师的硬件研发全流程实操地图。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+<!-- ============ §0 ============ -->
+<section>
+  <h2><span class="num">0</span> 快速回顾：上一课画下的那条线</h2>
+  <p>在第 2 课「立项与方案设计」里，我们完成了 Make or Buy 决策，给这台 VAV 控制器画下了自研与外包的边界：<strong>固件、控制算法、标定方法、协议软件</strong>是必须攥在手里的核心资产；<strong>电源模块、RS485 收发、蓝牙模块、以太网 PHY</strong> 这类成熟电路直接选用商品化芯片方案，抄厂商参考设计；<strong>PCB 制造、SMT 贴片、外壳开模、EMC 测试</strong>则交给供应链去做。芯片选型也已落定——MCU 选一颗工业级 32 位单片机，模拟采集用一颗 16 位 ADC 加精密基准，通信口用现成的 RS485 收发器加网络变压器方案。</p>
+  <p>但这些决定此刻还停留在文档里。本课的任务只有一句话：<strong>把上一课的「方案」变成一套可以下单生产的工程文件，再变成手里那块能上电、能跑、能测的板子</strong>。这条路线是：原理图（电路的源代码）→ PCB Layout（可制造的物理实现）→ BOM（物料清单）→ 打样与 SMT（工厂把它造出来）→ bring-up（第一次点亮与调试）。对软件工程师来说它非常像：写代码 → 编译构建 → 依赖清单 → CI 产线出包 → 上线验证。接下来我们一环一环拆开看。</p>
+</section>
+
+<!-- ============ §1 ============ -->
+<section>
+  <h2><span class="num">1</span> 原理图设计：电路的「源代码」</h2>
+  <p>先把类比钉牢：<em>原理图（Schematic）是源代码，PCB 是编译产物，Gerber 是交给工厂的「二进制」</em>。但硬件和软件有一个残酷的不对称——软件改一行代码，重新编译只要几分钟；硬件改一个网络，可能意味着重画板、重新打样、再等一周、再花几百元，如果板子已经贴好件了还要拆件报废。<strong>所以硬件研发有一条铁律：把错误消灭在原理图阶段，越早越便宜。</strong>原理图评审，就是硬件世界里的 code review。</p>
+
+  <h3>功能框图先行：先写「系统设计文档」</h3>
+  <p>不要一上来就打开 EDA 放元器件。第一步是画<em>功能框图</em>：把整机拆成几个框——电源树、MCU 最小系统、模拟量采集、通信接口、继电器输出、保护与 EMC——框与框之间用箭头连出电压、电流、信号流向，并在每个框里标注关键指标（每路电源的电压和最大电流、每路采集的精度和量程、每个通信口的速率和隔离要求）。</p>
+  <p>对软件工程师来说这就是系统架构图：<strong>电源树是「部署拓扑」，通信接口是「对外 API」，每个框里标注的指标就是「接口契约」</strong>。框图先行的好处和架构文档一样：它逼你在画任何一颗电阻之前想清楚「谁给谁供电、谁和谁通信、出问题时谁保护谁」。以 FHC300T001 这类产品为例，框图大致是：24V 宽压输入 → 电源保护与滤波 → DC-DC/LDO 得到 5V 与 3.3V → MCU（晶振、复位、SWD）→ 三路 AI 调理进 ADC、两路 AO 输出、一路 DI、两路继电器 DO → RS485/以太网/蓝牙通信 → 各对外端子的 ESD 与过流保护。</p>
+
+  <h3>参考设计：芯片厂已经替你踩过坑</h3>
+  <p>每颗芯片的数据手册（datasheet）末尾几乎都有 <em>Typical Application Circuit</em>（典型应用电路），厂商还会配套卖评估板（EVM）和应用笔记（Application Note）。这些是硬件工程师最重要的第一手资料。<strong>抄参考设计不丢人，丢人的是抄错了还不知道为什么</strong>——比如 MCU 的去耦电容为什么要 100nF 且紧贴电源脚、RS485 收发器的 A/B 线上为什么要加 TVS 和共模电感、DC-DC 的电感为什么有饱和电流要求。看懂参考设计里每一颗外围元件「为什么存在」，比自己发明一个电路重要得多。</p>
+  <p>对你熟悉的软件世界来说，参考设计就像官方 SDK 的示例工程：它默认把启动、配置、保护这些「脏活」做对了，你只需要替换业务逻辑。STM32 的最小系统（晶振 + 复位 + BOOT + SWD + 去耦）、MAX3485/THVD14xx 的 485 典型电路、TPS5430/TPS62160 的电源电路、ADS1220 的采集电路——这些都是可以逐字落到你原理图上的「官方示例」。</p>
+
+  <h3>以 FHC300T001 六模块为例：原理图分块</h3>
+  <p>原理图不是一张大图，而是像代码一样<em>分模块组织</em>：每个模块一张子图（Sheet），用「离图端口」互相连接。我们把第 1 课拆解过的六个模块落到原理图上，重点看这五块：</p>
+  <div class="compare-grid">
+    <div class="compare-box">
+      <h4>① 电源块（24V 入口）</h4>
+      <p>24VDC ±20% 宽压输入 → 自恢复保险丝 → 防反接（P-MOS 或二极管）→ TVS 浪涌抑制 → π 型滤波；再经 DC-DC 降到 5V（供运放、继电器线圈），经 LDO 或 DC-DC 得到 3.3V（供 MCU、ADC）。</p>
+      <div class="verdict">要点：画出电源树，标注每路电压、最大电流、纹波要求</div>
+    </div>
+    <div class="compare-box">
+      <h4>② MCU 最小系统</h4>
+      <p>主控芯片 + 8MHz 主晶振（可选 32.768kHz 做 RTC）+ 复位电路 + BOOT 引脚下拉 + SWD 调试口 + 每个电源脚一颗 100nF 去耦电容 + 一颗状态指示灯。</p>
+      <div class="verdict">类比：这是 main 函数与启动脚本，缺一样都跑不起来</div>
+    </div>
+    <div class="compare-box">
+      <h4>③ RS485 通信块</h4>
+      <p>收发器芯片 + A/B 线上的 TVS 管 + 120Ω 终端电阻（用跳线或 0Ω 电阻选择装不装）+ 共模电感；要求高时加数字隔离芯片与隔离电源。网口则是 PHY + 网络变压器 + ESD 阵列。</p>
+      <div class="verdict">要点：终端电阻、A/B 定义、共地——485 三大翻车点全在原理图埋伏笔</div>
+    </div>
+    <div class="compare-box">
+      <h4>④ ADC 调理块</h4>
+      <p>0~10V 输入 → 分压电阻 → RC 低通滤波 → 高输入阻抗运放缓冲 → ADC；4~20mA 输入 → 250Ω 采样电阻转成 1~5V → 同样滤波进 ADC；输入端加钳位二极管防过压，ADC 用精密低温漂基准源。</p>
+      <div class="verdict">要点：±0.2% 的精度预算决定了电阻要用 0.1% 精度、基准要低温漂</div>
+    </div>
+    <div class="compare-box">
+      <h4>⑤ 继电器输出块</h4>
+      <p>MCU GPIO → 三极管或 MOS 驱动 → 线圈两端并续流二极管（断电瞬间吸收反向电动势）→ 继电器触点 → 输出端子；触点侧视负载类型加 RC 吸收或 MOV，保护感性负载下的拉弧。</p>
+      <div class="verdict">要点：驱动侧和触点侧是两个世界，中间靠继电器的绝缘隔离</div>
+    </div>
+  </div>
+  <p>把原理图按这样分块还有一个隐性收益：<strong>它天然对应上一课的「自研/外购」边界</strong>。电源块、485 块几乎是照抄参考设计的「外购方案」，你可以把评审精力省下来；而 ADC 调理块决定了测量精度、继电器块关系到现场安全，这两块要盯得最紧。</p>
+
+  <h3>原理图评审：硬件的 code review</h3>
+  <p>画完之后按这张清单过一遍，最好再找第二双眼睛看：① 跑一遍<em>电气规则检查（ERC）</em>，零错误零悬空引脚；② 每个网络都有可读的网络标号（Net Label）——<code>ADC_AI1</code>、<code>RS485_A</code>、<code>+3V3</code>，就像给函数起名字，别让 <code>NetR12_2</code> 这种自动名字出现在关键信号上；③ 电源树表完整：每路电压、最大电流、纹波；④ 对每个对外端子问一句「<strong>接反了、短路了、被静电打一下，会怎样？</strong>」——保护器件缺没缺；⑤ 可测试性：关键网络引出测试点（TP），让示波器钩子有地方挂；⑥ 封装核对：原理图符号的引脚定义与 datasheet 逐脚对一遍（Pin 1 方向、散热焊盘、隐蔽引脚）。</p>
+</section>
+
+<!-- ============ §2 ============ -->
+<section>
+  <h2><span class="num">2</span> PCB Layout 与 BOM：从图纸到可制造</h2>
+  <p>原理图定了「谁连谁」，<em>PCB（Printed Circuit Board）</em>要回答的是「铜箔怎么走」——把逻辑连接变成一层层真实的铜线、焊盘和过孔。Layout 有两个并列的目标：<strong>电气性能</strong>（信号不被污染、电源不跌落、EMC 过得了）和<strong>可制造性</strong>（工厂做得出来、贴片机贴得了、返修撬得动）。对软件工程师，你可以把 Layout 理解成「性能优化 + 部署约束」：既要算得对，还得在真实机器上跑得动。</p>
+
+  <h3>叠层：板子是分层的「千层糕」</h3>
+  <p>最简单的是<em>单面板</em>（铜箔只有一面，玩具和简单电源用）和<em>双面板</em>（两面铜箔，过孔相连，打样最便宜）；进阶是<em>四层板</em>：顶层走信号、中间两层做完整地平面和电源平面、底层走信号。对 VAV 控制器这种带精密模拟采样的产品，四层板的地平面能显著改善 EMC 和采样噪声，代价是打样价格大约翻倍（仍在几百元以内）。板厚常规 1.6mm、铜厚 1oz（35μm），大电流路径可以局部加厚铜或开窗堆锡。</p>
+  <p>「过孔」（Via）是层与层之间的电梯：钻孔镀铜，把不同层的走线连起来。软件人可以这么记：<strong>走线是函数调用，过孔是跨层的 IPC，地平面是共享内存</strong>——共享内存被切碎的时候，谁都不好过。</p>
+
+  <h3>模拟地为什么要分开：电流回家的路</h3>
+  <p>这是硬件入门最著名的一问。先建立一个关键直觉：<em>「地」不是原理图上那个三横线符号，而是电流回家的路</em>。任何电流从电源流出，最终都要流回电源，返回电流在地平面上会沿着「信号走线正下方」的路径流回（走这条路径电感最小）。数字芯片每次开关都会在纳秒级瞬间拉出一大股脉冲电流，这股电流流过地平面上的一点点铜箔电阻和电感时，会在那一点产生一个小小的电压毛刺——叫<em>地弹</em>。如果你的模拟采样电路恰好和数字电路共用这一段地阻抗，毛刺就会被 ADC 当成「测量值」读走。</p>
+  <div class="insight-box">
+    <div class="insight-label">核心认知</div>
+    <p>软件类比：把 CI 构建机和生产数据库部署在同一台机器上，构建高峰一来，数据库的延迟抖动就上来了——<strong>问题不在数据库，在「共享了不该共享的资源」</strong>。模拟地与数字地分开布局、在一点汇接（或用磁珠连接），本质就是给精密采样「独立机房」；同时要保证地平面完整、不被走线切割成迷宫，否则返回电流绕远路，等于自己制造了一个发射天线。记住：原理图上地连在一起是对的，Layout 上分区是必须的——<em>「地」的学问一半在图纸，一半在铜箔</em>。</p>
+  </div>
+
+  <h3>布局布线的几条军规</h3>
+  <p>① <strong>先放「不能动」的</strong>：连接器、安装孔、大芯片、外壳限高区——它们的位置由结构决定，先钉死；② <strong>按信号流向摆块</strong>：电源从一个角落进来，一路流过 DC-DC、MCU、采集、输出，别让信号在板上「回头路」；③ <strong>晶振贴近 MCU</strong>，走线短而粗、下方包地，别从晶振底下穿别的信号；④ <strong>去耦电容紧贴电源脚</strong>，先过电容再进芯片；⑤ 大电流走线加宽（经验值：1A 电流约需 1mm 宽的 1oz 铜箔），电源主干道别用细线；⑥ 模拟走线短、粗、远离数字信号和晶振，485 差分对尽量等长并排；⑦ 丝印上打<em>版本号和日期</em>——它就是硬件的 git tag，没有它，半年后桌上五块长得一样的板子会逼疯你。</p>
+
+  <h3>BOM 管理：硬件的「依赖清单」</h3>
+  <p><em>BOM（Bill of Materials，物料清单）</em>就是硬件的 <code>package.json</code> + lockfile：每一行是一颗物料的「依赖」，写清它的规格、来源和版本。一份能下单的 BOM 至少要含这些字段：<strong>内部料号</strong>（你自己编码，如 <code>R0603-10K-1%</code>）、<strong>厂商与厂商料号（MPN）</strong>、封装、关键参数、单板用量、供应商与参考单价、<strong>生命周期状态</strong>、<strong>替代料</strong>。一段典型的 BOM 长这样：</p>
+  <div class="code-block"># 内部料号, 描述, 封装, MPN, 用量, 供应商, 生命周期, 替代料
+R0603-10K-1%,  电阻 10kΩ 1%,   0603,  YAGEO RC0603FR-0710KL, 12, 立创商城, Active,  国巨/厚声同规格
+C0402-100N-50V, 电容 100nF X7R, 0402,  MURATA GRM155R71C104KA88, 18, 立创商城, Active,  三星 CL05B104KO5NNNC
+U-MCU-STM32,   MCU 32位 64KB,  LQFP48, ST STM32F103C8T6,     1, 代理/立创, Active,  GD32F103C8T6(需验证)
+U-RS485,       RS485 收发器,   SOP8,  TI MAX3485ESA+,        2, 立创商城, Active,  THVD1451DR
+U-REF-2V5,     基准源 2.5V,    SOT23-5, ADI ADR125AUJZ,       1, 代理,     NRND,   REF3025IDBZR(改版换)
+K-RELAY-24V,   继电器 24V 3A,  欧姆龙 G2R-1-E 24VDC,        2, 立创商城, Active,  宏发 HF46F-24</div>
+  <p>注意最后两列：<em>生命周期</em>（Active 正常量产 / NRND 不推荐新设计 / EOL 停产）就像依赖包的维护状态——一颗 NRND 的料进了 BOM，一年后可能就是「查无此料」；<em>替代料</em>是你的容灾预案，关键物料至少备一颗经过验证的替代，缺货涨价时不至于停线。软件的依赖升级要跑回归测试，硬件换料同样要跑一轮电气验证——<strong>「参数一样」不等于「可以直接换」</strong>（封装、温度特性、驱动能力都可能不同）。</p>
+
+  <h3>DFM：替工厂着想，就是替自己省钱</h3>
+  <p><em>DFM（Design for Manufacturability，可制造性设计）</em>是在设计阶段就满足工厂的工艺能力：线宽线距不小于工厂常规能力（比如 6/6mil）、过孔孔径别太小（0.3/0.6mm 是经济规格）、阻焊桥宽度足够（不然绿油桥会断）、元件之间留够贴片吸嘴的间距、极性元件丝印清晰、板边留工艺边和 Mark 点（贴片机的定位靶标）、拼板设计方便分板。提交订单前跑一遍工厂的 DFM 检查工具（嘉立创的 DFM 客户端就很好用），把「做不出来」的问题在下单前拦住。<strong>每次 DFM 报错都值得你看懂原因</strong>——它就是免费的硬件制造课。</p>
+</section>
+
+<!-- ============ §3 ============ -->
+<section>
+  <h2><span class="num">3</span> EDA 工具怎么选：手段，不是门槛</h2>
+  <p>画原理图和 PCB 的软件叫 <em>EDA 工具</em>（Electronic Design Automation）。很多软件工程师在这里卡住：「我该学哪个？」先给你吃定心丸：<strong>EDA 只是编辑器，真正值钱的是你对电路本身的理解</strong>——就像语言可以换，数据结构与算法不变。选型看四个维度：价格、元件库与供应链打通程度、协作与文件管理方式、行业通用性（外包交接、招人）。</p>
+  <table class="compare-table">
+    <tr><th>工具</th><th>价格</th><th>生态与供应链</th><th>上手与协作</th><th>适合谁</th></tr>
+    <tr>
+      <td><strong>嘉立创EDA（立创EDA）</strong></td>
+      <td>免费</td>
+      <td>元件库直连立创商城，一键下单 PCB/SMT，内置 DFM 检查，BOM 可直接转采购</td>
+      <td>浏览器即开即用，全中文，上手最快；云端存储带版本历史；可导出标准 Gerber/BOM/CPL</td>
+      <td>个人、学生、小团队快速打样验证——<em>软件工程师第一块板的首选</em></td>
+    </tr>
+    <tr>
+      <td><strong>立创EDA 专业版</strong></td>
+      <td>免费</td>
+      <td>同上，且支持更复杂的多层板、规则约束</td>
+      <td>桌面客户端，快捷键与操作习惯向行业工具靠拢，多人协作与团队库更强</td>
+      <td>用惯标准版后需要更强设计能力、又不想换生态的团队</td>
+    </tr>
+    <tr>
+      <td><strong>Altium Designer</strong></td>
+      <td>商业收费（订阅制，数千元/年量级）</td>
+      <td>行业事实标准，大量元件厂商提供 Altium 库；复杂约束、阻抗计算、多层设计成熟</td>
+      <td>学习曲线陡；文件是行业通用语，外包/代工厂交接无障碍</td>
+      <td>要量产、要和外包硬件工程师/方案公司对接的公司团队</td>
+    </tr>
+    <tr>
+      <td><strong>KiCad</strong></td>
+      <td>开源免费，跨平台</td>
+      <td>社区活跃，功能迭代很快；库需自己打理或用社区库；导出制造文件无压力</td>
+      <td>文件全在本地，天然适合进 git 做版本管理；界面和习惯需适应</td>
+      <td>预算为零、喜欢开源、愿意折腾的工程师</td>
+    </tr>
+  </table>
+  <p>给你一个务实的路径：<strong>先用嘉立创 EDA 或 KiCad 把第一块板打出来</strong>，遇到真需求（复杂约束、量产协作、外包交接）再迁移到 Altium。工具之间几乎总能通过 Gerber/BOM/CPL 这套中立格式互相交接——这就好比源码用什么语言写都行，最后都编译成可执行文件。判断「要不要换工具」的标准不是功能表，而是「它有没有在真实项目里拖慢我」。</p>
+  <p>还有一个软件人必须补的习惯：<em>硬件的版本管理</em>。硬件没有 <code>git diff</code> 那么舒服，所以要用纪律补：每次发板给一个明确版本号（如 <code>hw-v0.3-20261217</code>），源文件、导出的 Gerber、BOM、贴片坐标全部打包归档，文件名带版本；改版必须写变更记录（「R12 10k→4.7k，修正 ADC 量程」），就像写 commit message。<strong>半年后你要能回答「现在装在现场的板子是哪个版本、和上一版差在哪」</strong>——做不到这一点的团队，量产时一定会在售后上付出学费。</p>
+</section>
+
+<!-- ============ §4 ============ -->
+<section>
+  <h2><span class="num">4</span> 打样与 SMT：把设计变成实物</h2>
+  <p>设计阶段的产出物，是一份交给工厂的「制造文件包」——三件套缺一不可：<strong>Gerber（光绘文件，做 PCB 用）、BOM（物料清单，采购元件用）、CPL/坐标文件（贴片位置，SMT 用）</strong>。对软件工程师，它们可以理解成：Gerber 是「构建产物」，BOM 是「依赖清单」，CPL 是「部署清单」——每颗元件落在板子的哪个坐标、旋转多少度、贴正面还是反面。</p>
+
+  <h3>Gerber：PCB 的「二进制」长什么样</h3>
+  <p>Gerber 是一种 2D 矢量光绘格式（RS-274X），板厂拿它逐层曝光做出铜箔、阻焊、丝印。一套典型的制造文件包里长这样：</p>
+  <div class="code-block">board-v0.3-20261217.zip
+├── F_Cu.gtl      顶层铜箔（走线、焊盘）
+├── B_Cu.gbl      底层铜箔
+├── F_Mask.gts    顶层阻焊（绿油开窗，露出焊盘）
+├── B_Mask.gbs    底层阻焊
+├── F_Silk.gto    顶层丝印（元件位号、版本号 hw-v0.3）
+├── B_Silk.gbo    底层丝印
+├── Edge_Cuts.gm1 板框（外形铣切路径）
+├── Paste.gtp     顶层钢网（SMT 印锡膏用）
+└── Drill.drl     钻孔文件（Excellon 格式：过孔、插件孔）
+
+bom.csv           物料清单（给采购和贴片厂核料）
+cpl.csv           贴片坐标（给贴片机：位号/X/Y/旋转/面别）</div>
+  <p>看不懂每层没关系，记住两点：<strong>每层一个文件、板框和钻孔不能缺</strong>；下单时让系统自动解析一遍，看看预览图和你的设计对不对得上。预览里发现焊盘少了一层、板框扭曲、孔位错位，就是导出层设置漏了或单位错了——这是新手最常见、也最容易拦住的错误。</p>
+
+  <h3>下单流程：像电商一样打样</h3>
+  <p>国内打样已经高度电商化，流程大致是：上传 Gerber ZIP → 系统解析出尺寸层数 → 选参数（层数、板厚 1.6mm、铜厚 1oz、阻焊颜色、焊盘喷锡或沉金、数量 5/10 片）→ 系统跑 DFM 审核 → 付款 → <strong>24~48 小时出货</strong>。要做贴片（SMT）就在 PCB 订单基础上追加：上传 BOM + CPL，系统把 BOM 与元件库比对（工厂基础库/扩展库里有货的料最快最便宜，缺料会提示你自供或换料），选钢网（标准钢网常免费，纳米钢网 +200 元量级）和工艺（无铅），勾上首件检验——工厂先贴首件给你确认，再批量生产。全程网上看订单状态，比很多软件外包的进度透明得多。</p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>下单参数怎么填？→ <a href="https://docs.lceda.cn/cn/PCB/Order-PCB/index.html" target="_blank" rel="noopener">元件/PCB下单流程（嘉立创 EDA 官方文档）</a>（从 EDA 导出到提交订单的完整步骤，含参数图解）</span>
+  </div>
+
+  <h3>费用与交期：先建立量级感</h3>
+  <p>打样便宜得让软件人惊讶：5 片 10×10cm 以内的双层板通常<strong>几十元</strong>（促销期常见 5 元甚至免费券），四层板百元量级；SMT 按<strong>工程费（50 元起）+ 焊点数 × 单价</strong>计，每个焊点几分钱量级，元器件按商城价另算；交期 PCB 24~48 小时，SMT 再加 1~3 天。<strong>一周之内拿到贴好件的板子，在中国是常态</strong>。下面的估算器帮你建立量级感——填入你的板子参数试试：</p>
+
+  <div class="estimator">
+    <div class="est-hint">💡 打样成本估算器：输入板子尺寸、数量、贴片点数与层数，估算「打样 + SMT」的费用区间（量级参考，实际以官网报价为准）</div>
+    <div class="est-grid">
+      <div class="est-field">
+        <label for="est-len">板长（cm）</label>
+        <input type="number" id="est-len" value="12" min="1" max="60" step="0.5">
+      </div>
+      <div class="est-field">
+        <label for="est-wid">板宽（cm）</label>
+        <input type="number" id="est-wid" value="8" min="1" max="60" step="0.5">
+      </div>
+      <div class="est-field">
+        <label for="est-layers">层数</label>
+        <select id="est-layers">
+          <option value="2">双层</option>
+          <option value="4">四层</option>
+          <option value="6">六层</option>
+        </select>
+      </div>
+      <div class="est-field">
+        <label for="est-points">贴片焊点数（单板）</label>
+        <input type="number" id="est-points" value="280" min="0" max="20000" step="10">
+      </div>
+      <div class="est-field">
+        <label for="est-qty">数量（片）</label>
+        <input type="number" id="est-qty" value="10" min="1" max="2000" step="1">
+      </div>
+      <div class="est-field">
+        <label for="est-smt">工艺</label>
+        <select id="est-smt">
+          <option value="smt">PCB + SMT 贴片</option>
+          <option value="pcb">只做 PCB（自己手焊）</option>
+        </select>
+      </div>
+      <div class="est-field">
+        <label for="est-stencil">钢网</label>
+        <select id="est-stencil">
+          <option value="std">标准钢网（常免费）</option>
+          <option value="nano">纳米钢网（+200 元）</option>
+          <option value="none">不需要</option>
+        </select>
+      </div>
+    </div>
+    <button class="est-btn" id="est-calc">估算费用</button>
+    <div class="est-result" id="est-result">填写参数后点击「估算费用」。</div>
+    <div class="est-note">说明：本估算器按「5 片一批」打样价、工程费 50 元起、焊点几分钱量级的行业量级粗算，不含元器件采购费与运费、税费；促销券、加急费、特殊工艺（沉金、半孔、阻抗）会让价格变化，下单前以官网实时报价为准。</div>
+  </div>
+
+  <h3>手焊还是 SMT：打样阶段的取舍</h3>
+  <p>第一批板子只有几片时，你可以自己焊：<em>0805/0603 阻容、SOT-23、SOP 封装</em>用恒温烙铁 + 助焊剂 + 吸锡带就能搞定，配个放大镜或手机显微镜看焊点；但 <em>QFN、BGA、0402 以下</em>的手焊是一场灾难——引脚在芯片肚子底下，肉眼看不见虚焊。判断标准很简单：<strong>点数少、封装大 → 手焊当天就能验证；点数多、封装小 → 交给 SMT，省下的时间比省下的钱值钱</strong>。手焊工具一次投入几百元（烙铁、风枪、耗材），是硬件工程师最值的自用投资。</p>
+
+  <h3>首件检验：SMT 也会出错</h3>
+  <p>贴片厂不是保险箱：错料、极性反、偏移、连锡、虚焊都真实发生。收到贴好的板子，先做<em>首件检验（FAI）</em>：对照 BOM 抽查关键料的丝印与方向（二极管、电解电容、IC 的 Pin 1 标记），放大镜看有没有连锡和虚焊，确认贴片数量与版本号。发现批量性问题要在批量生产前叫停——这和你在 CI 里「先跑金丝雀再全量」是一个道理。</p>
+</section>
+
+<!-- ============ §5 ============ -->
+<section>
+  <h2><span class="num">5</span> 硬件测试与 bring-up：第一次点亮</h2>
+  <p>板子回来的那一刻，是硬件研发最紧张的时刻。软件崩了可以回滚部署，<em>硬件「崩」了就是冒烟、发烫、拆件报废</em>。<strong>bring-up（首次点亮）是一套流程化的排雷</strong>，纪律比运气重要。先听一个真实剧本：</p>
+  <div class="story-card">
+    <span class="story-label">场景故事</span>
+    <p>一位软件工程师第一次独立打板，快递一到就激动地把 24V 电源接上——板子「啪」了一声，电源芯片顶部鼓了一个包，万用表量出 3.3V 轨变成了 0.4V。复盘发现两个问题叠加：原理图里防反接 P-MOS 的源极和漏极画反了，保护形同虚设；DC-DC 输入端的滤波电容耐压只选了 16V，24V 浪涌一来直接击穿。更可惜的是：这两个问题在原理图评审阶段都可能被一句「输入端保护器件逐个核对过吗」拦住。</p>
+    <p>第二次打样，他学乖了：<strong>先用可调限流电源上电</strong>，电流限制在 100mA，电压从 0 慢慢往上调，眼睛盯着电流表——再出问题时，烧的只是一颗保险丝，而不是一块板子。这就是 bring-up 纪律的价值。</p>
+  </div>
+
+  <h3>仪器清单：预算量级先心里有数</h3>
+  <p>硬件调试是「用仪器换确定性」。基本盘四件套（万用表、可调直流电源、示波器、电子负载）加起来 <strong>3~8 千元</strong>能配齐，够一个人把第一块板完整调通：</p>
+  <table class="compare-table">
+    <tr><th>仪器</th><th>预算量级</th><th>干什么用</th><th>优先级</th></tr>
+    <tr><td><strong>万用表</strong></td><td>200~500 元</td><td>量电压、通断、阻抗、二极管压降——bring-up 使用频率最高</td><td>⭐ 必买</td></tr>
+    <tr><td><strong>可调直流电源</strong></td><td>500~1500 元</td><td>替代现场 24V 供电，<em>带限流</em>是核心——它就是你的「断路器」</td><td>⭐ 必买</td></tr>
+    <tr><td><strong>示波器</strong></td><td>入门 1~2 千，4 通道 100MHz 约 2~5 千</td><td>看纹波、晶振波形、串口时序、继电器动作瞬间的电源跌落</td><td>⭐ 必买（可稍后）</td></tr>
+    <tr><td><strong>电子负载</strong></td><td>几百~1 千</td><td>给电源做带载测试：满载时电压掉不掉、纹波大不大</td><td>⭐⭐ 建议</td></tr>
+    <tr><td><strong>信号发生器</strong></td><td>几百~2 千</td><td>模拟传感器输入（0~10V、4~20mA），不接真表就能验证采集链路</td><td>⭐⭐ 建议</td></tr>
+    <tr><td><strong>逻辑分析仪</strong></td><td>百元级 USB</td><td>抓串口、RS485 时序，便宜够用</td><td>⭐⭐ 建议</td></tr>
+    <tr><td><strong>热像仪/热电偶</strong></td><td>手机外接几百元起</td><td>找短路发热点，「哪颗芯片在发烧」一目了然</td><td>可选</td></tr>
+  </table>
+
+  <h3>上电顺序：把冒烟测试做成清单</h3>
+  <p>「冒烟测试（smoke test）」这个词就来自硬件：第一次通电，看看会不会冒烟。把它流程化之后，其实一点也不玄——<strong>先看、再量、后通电，一次只推进一步</strong>。下面的清单就是一次完整的 bring-up 顺序，点开每一步看看它在做什么：</p>
+
+  <div class="bringup">
+    <div class="bringup-hint">💡 硬件 bring-up 步进检查清单：逐步点击「确认完成」推进（演示用，真实调试请按顺序做完一步再做下一步）</div>
+    <div class="bu-progress"><div class="bu-bar" id="bu-bar"></div></div>
+    <div class="bu-pct" id="bu-pct">0 / 6 步完成</div>
+    <div id="bu-steps">
+      <div class="bu-step" data-step="0">
+        <div class="bu-icon">🔍</div>
+        <div class="bu-body">
+          <div class="bu-title">① 目检与短路检查（不上电）</div>
+          <div class="bu-desc">对照 BOM 核对元件位号、极性、Pin 1 方向；万用表蜂鸣档量各电源轨对地——读数接近 0Ω 就是有短路，先修再通电。</div>
+        </div>
+        <button class="bu-btn">确认完成</button>
+      </div>
+      <div class="bu-step" data-step="1">
+        <div class="bu-icon">🔋</div>
+        <div class="bu-body">
+          <div class="bu-title">② 限流上电，盯住电流表</div>
+          <div class="bu-desc">可调电源电压设额定 24V，电流限流从 100mA 起步；通电瞬间看电流是否在预期静态电流附近。电流顶到限流值 = 有短路或软启动失败，立即断电。</div>
+        </div>
+        <button class="bu-btn">确认完成</button>
+      </div>
+      <div class="bu-step" data-step="2">
+        <div class="bu-icon">⚡</div>
+        <div class="bu-body">
+          <div class="bu-title">③ 测电源轨：电压与纹波</div>
+          <div class="bu-desc">万用表量 24V/5V/3.3V 各轨直流电压是否在 ±3% 内；示波器看纹波（DC-DC 典型几十 mV 以内）；摸一遍芯片温度，无异常发热。</div>
+        </div>
+        <button class="bu-btn">确认完成</button>
+      </div>
+      <div class="bu-step" data-step="3">
+        <div class="bu-icon">🧠</div>
+        <div class="bu-body">
+          <div class="bu-title">④ 烧录固件：先点灯</div>
+          <div class="bu-desc">SWD 连接调试器，读芯片 ID、擦写 Flash，跑一个「点灯 + 串口打印」的最小固件——验证 MCU、时钟配置、调试口全通。</div>
+        </div>
+        <button class="bu-btn">确认完成</button>
+      </div>
+      <div class="bu-step" data-step="4">
+        <div class="bu-icon">📶</div>
+        <div class="bu-body">
+          <div class="bu-title">⑤ 测时钟与复位</div>
+          <div class="bu-desc">示波器探晶振脚看是否起振、频率对不对；看复位脚上电后是否保持高电平；BOOT 引脚电平符合预期（否则会跑进 ISP 模式）。</div>
+        </div>
+        <button class="bu-btn">确认完成</button>
+      </div>
+      <div class="bu-step" data-step="5">
+        <div class="bu-icon">🎚️</div>
+        <div class="bu-body">
+          <div class="bu-title">⑥ 逐个点亮外设，再联调老化</div>
+          <div class="bu-desc">LED → 串口收发 → ADC 读基准电压 → 信号发生器模拟 0~10V/4~20mA 输入 → RS485 收发回环 → 继电器吸合（带负载看电源跌落）→ 整机连续运行 24~72 小时老化。</div>
+        </div>
+        <button class="bu-btn">确认完成</button>
+      </div>
+    </div>
+    <div class="bu-tip" id="bu-tip">当前提示：从第 ① 步开始。bring-up 的口诀——先看、再量、后通电，一次只推进一步。</div>
+  </div>
+
+  <h3>常见翻车现场：现象、原因、排查</h3>
+  <p>把最常见的硬件翻车整理成表，你会发现自己排查第一块板时，一半时间都在和它们打交道：</p>
+  <table class="compare-table">
+    <tr><th>现象</th><th>常见原因</th><th>排查动作</th></tr>
+    <tr><td>上电即限流 / 电源芯片发烫</td><td>电源反接、输入电容耐压不足、焊接短路</td><td>断电测输入阻抗；热像仪找发热点；核对防反接电路方向</td></tr>
+    <tr><td>MCU 不跑、烧录器连不上</td><td>虚焊（QFN 中间焊盘）、BOOT 脚电平不对、晶振不起振</td><td>热风枪补焊；量 BOOT/复位电平；示波器看晶振波形</td></tr>
+    <tr><td>RS485 不通或误码多</td><td>A/B 接反、终端电阻缺失、收发器方向脚接错、共地缺失</td><td>示波器看 A/B 差分波形；加 120Ω 终端；先做短距回环测试</td></tr>
+    <tr><td>ADC 读数跳动大、不稳</td><td>地平面被切割、模拟数字混布、基准不稳、滤波不足</td><td>短接输入看底噪；查 Layout 分区；加 RC 滤波与缓冲</td></tr>
+    <tr><td>继电器一吸合 MCU 就复位</td><td>线圈电流造成电源跌落、续流二极管缺失、地弹</td><td>示波器盯 3.3V 看吸合瞬间；加大储能电容；检查驱动电路</td></tr>
+    <tr><td>某个 IO 偶尔误动作</td><td>悬空引脚、EMI 耦合、上拉/下拉缺失</td><td>未用引脚按手册处理；关键信号加上下拉；查走线串扰</td></tr>
+  </table>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>第一次上电的详细流程？→ <a href="https://jlcpcb.com/help/article/pcba-first-power-on-troubleshooting" target="_blank" rel="noopener">PCBA Initial Power-On Troubleshooting Guide</a>（JLCPCB 官方帮助：限流上电、电源轨检查、分步排查）</span>
+  </div>
+</section>
+
+<!-- ============ §6 ============ -->
+<section>
+  <h2><span class="num">6</span> 谁在帮你造硬件：中国供应链地图</h2>
+  <p>把整条制造管线摆出来，你会看到每一环都有人专门干这个：</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">① 设计</div>
+      <div class="step-title">原理图 + PCB + BOM</div>
+      <div class="step-desc">你，或外包硬件工程师 / 方案公司；产出制造文件包与源文件</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">② 打样</div>
+      <div class="step-title">PCB 工厂</div>
+      <div class="step-desc">嘉立创等板厂按 Gerber 造出光板，24~48 小时出货</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">③ 贴片</div>
+      <div class="step-title">SMT 产线</div>
+      <div class="step-desc">按 BOM 备料、按 CPL 贴件，首件确认后批量</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">④ 测试</div>
+      <div class="step-title">bring-up + 老化</div>
+      <div class="step-desc">你和你的仪器；测试合格才有资格进整机装配</div>
+    </div>
+  </div>
+  <p>做硬件最反直觉的一课是：<strong>在中国，「造出来」从来不难，难的是「定义对、设计对、测得准」</strong>。深圳和东莞的产业带让这一切在一小时车程内凑齐：方案公司、板厂、贴片厂、结构厂、模具厂、包装厂挨着开。下面是这张地图上你会反复打交道的角色：</p>
+  <div class="method-cards">
+    <div class="method-card">
+      <div class="mc-icon">🏭</div>
+      <h4>嘉立创生态（一站式）</h4>
+      <p>EDA 工具 + PCB 打样 + SMT 贴片 + 元器件商城 + 面板/3D 打印/结构件，账号打通、文件直传。</p>
+      <p>个人和小团队的打样神器：把「找 N 家供应商」压缩成「一个网站下几单」。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">📦</div>
+      <h4>立创商城 / 授权代理</h4>
+      <p>元器件正品小批量零售，拆包卖，一块钱也发货；关键 IC 走原厂代理或官网申请样品。</p>
+      <p>打样阶段买料首选，比华强北稳；量产时再谈代理价格与账期。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🏮</div>
+      <h4>华强北（现货与救火）</h4>
+      <p>柜台扎堆，通用件、急料、停产料、拆机件都能找到，可以砍价、可以当天拿货。</p>
+      <p>适合救急和买通用件；小心翻新与假货，关键料一定要测试验证再上产线。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🧩</div>
+      <h4>淘宝 / 东莞结构件</h4>
+      <p>3D 打印手板、亚克力/钣金外壳、硅胶按键、线束、接插件、包装——手板几百元，开模几万元。</p>
+      <p>先用手板验证装配与尺寸，再决定要不要开钢模——第 6 课会展开。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🤝</div>
+      <h4>代工厂 EMS / 方案公司</h4>
+      <p>EMS 厂承接 PCBA 组装、老化测试、整机出货；方案公司（design house）能整机 ODM——买方案改 logo 上市最快。</p>
+      <p>ODM 快但核心不在你手里；自研产品找 EMS 代工时，工艺文件和测试标准必须你出。</p>
+    </div>
+  </div>
+
+  <h3>外包硬件工程师：怎么协作，怎么避坑</h3>
+  <p>你的第一块板未必自己画。常见模式是把原理图 + PCB 外包给自由硬件工程师（按板或按天计费，一块常规控制板数千元量级），或者交给方案公司。协作的正确姿势：<strong>先把需求给足</strong>（功能框图、接口定义、电气指标、结构限位、EMC 目标），<strong>再分阶段验收</strong>（原理图评审 → PCB 评审 → Gerber 与 BOM → bring-up 测试报告），每阶段都签字确认再付下一阶段的钱。硬件外包和软件外包最大的不同是「改」的成本：需求不清导致的改版，代价是真金白银的打样费和一周的交期。</p>
+  <div class="story-card">
+    <span class="story-label">场景故事</span>
+    <p>某创业团队把一块控制板外包出去，验收时只收到了 Gerber 和 BOM，「能打样就行」，没好意思多要。第一版功能都对，上市反馈要改两个接口——回头找那位工程师，人家已按「重新设计」报价，比第一版还贵。原因很简单：<em>没有源文件，等于代码只拿到了编译好的二进制</em>，改任何一个网络都要从头再来。</p>
+    <p>更隐蔽的坑是封装库：外包工程师用的库没人审查，一颗连接器的封装和实物差了 0.5mm，整批板子的端子插不进外壳，只能飞线返修。<strong>教训：EDA 源文件、封装库、变更记录必须写进交付物清单，关键封装要和 datasheet 尺寸图逐项核对</strong>——这不是不信任，是工程纪律。</p>
+  </div>
+  <p>常见坑清单：① <strong>只给 Gerber 不给源文件</strong>——合同写明交付 EDA 工程文件与库文件；② <strong>封装错误</strong>——第一杀手，要求关键器件贴 3D 模型对照 datasheet；③ <strong>不做 bring-up 就交货</strong>——要求附测试报告与测试步骤；④ <strong>责任划分模糊</strong>——设计缺陷、焊接问题、需求变更各算谁的，事前写清；⑤ <strong>沟通不留痕</strong>——方案变更用文档确认，别用微信语音定电路。<strong>最后记住：设计责任永远在产品方</strong>——外包可以省你的手，但省不了你的评审和验收。</p>
+</section>
+
+<!-- ============ §7 ============ -->
+<section>
+  <h2><span class="num">7</span> 本课要点：从图纸到实物的闭环</h2>
+  <p>回头望一眼这条路线：<strong>框图 → 原理图 → PCB → BOM → 打样/SMT → bring-up</strong>——每一环都在把「不确定性」往后压。原理图评审把设计错误拦在最前面，DFM 把制造问题拦在下单前，首件检验把贴片问题拦在批量前，bring-up 流程把电气问题拦在整机前。这套「逐级设卡」的思路，和你在软件里用类型系统、测试、金丝雀发布把问题拦在上线前，是同一种工程哲学。</p>
+  <div class="insight-box">
+    <div class="insight-label">本课要点</div>
+    <p>① <strong>原理图是电路的源代码</strong>：框图先行、吃透参考设计、按电源/MCU/通信/采集/输出分块评审，把错误消灭在最便宜的阶段；② <strong>Layout 的灵魂是地</strong>：模拟地/数字地分开的本质是控制回流噪声，地平面要完整不切割，晶振、去耦、大电流走线各有军规；③ <strong>BOM 是依赖清单</strong>：料号、替代料、生命周期（Active/NRND/EOL）要像管理依赖版本一样管理；④ <strong>打样三件套</strong> Gerber + BOM + CPL，嘉立创式电商打样让「一周拿到贴好件的板子」成为常态，费用量级是几十到几百元；⑤ <strong>bring-up 是流程化排雷</strong>：目检 → 测短路 → 限流上电 → 测电源轨 → 烧录 → 测时钟 → 点外设，限流电源是你的第一道保险；⑥ <strong>中国供应链是你最大的杠杆</strong>：深圳/东莞产业带 + 一站式打样生态，外包可以省手，但源文件、交付清单和验收标准必须攥在自己手里。</p>
+  </div>
+  <p>这一课结束时，你手里的不再是一堆名词，而是一条能走通的路：你可以画出第一张原理图，把 Gerber 交给板厂，在一周后用限流电源给它第一次上电。<strong>而板子点亮之后，舞台就交给了固件</strong>——那是第 4 课的主场。</p>
+</section>
+
+<!-- ============ 延伸阅读 ============ -->
+<section class="further-reading">
+  <h2><span class="num">✦</span> 延伸阅读</h2>
+  <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+  <div class="reading-list">
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.jlc.com/portal/server_guide_55821.html" target="_blank" rel="noopener">嘉立创 SMT 打样全流程指南</a>
+      </div>
+      <div class="reading-meta">嘉立创 · 官方操作手册</div>
+      <div class="reading-desc">从订单创建、Gerber 上传、BOM 匹配到钢网与工艺选择的完整流程，和本课第 4 节一一对应。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://docs.lceda.cn/cn/PCB/Order-PCB/index.html" target="_blank" rel="noopener">元件/PCB 下单流程（嘉立创 EDA 用户指南）</a>
+      </div>
+      <div class="reading-meta">立创 EDA · 官方文档</div>
+      <div class="reading-desc">从 EDA 里导出 Gerber 到提交订单的每一步截图说明，第一次打样照着做即可。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://jlcpcb.com/blog/complete-pcb-layout-guide" target="_blank" rel="noopener">How to Design a PCB: Step-by-Step Layout Guide</a>
+      </div>
+      <div class="reading-meta">JLCPCB · 布局布线指南</div>
+      <div class="reading-desc">从原理图校验、设计规则设置到按功能分区摆放元件的系统性 Layout 教程，本课第 2 节军规的延伸。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://jlcpcb.com/help/article/pcba-first-power-on-troubleshooting" target="_blank" rel="noopener">PCBA Initial Power-On Troubleshooting Guide</a>
+      </div>
+      <div class="reading-meta">JLCPCB 帮助中心 · 上电排查</div>
+      <div class="reading-desc">限流上电、电源轨检查、分步排查的官方指南，bring-up 时可以打印出来放在手边。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://circuitcellar.com/resources/quickbits/board-bring-up/" target="_blank" rel="noopener">Board Bring-Up</a>
+      </div>
+      <div class="reading-meta">Circuit Cellar · 实战短文</div>
+      <div class="reading-desc">老派但扎实的首板点亮流程：目检、冒烟测试、电源轨验证、热成像找短路，与本课第 5 节互补。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://resources.academic.cadence.com/pcb-design-and-analysis-resources/bringup-inspection-checklist-for-your-pcb-prototype" target="_blank" rel="noopener">Bring-Up Inspection Checklist for Your PCB Prototype</a>
+      </div>
+      <div class="reading-meta">Cadence · 检查清单</div>
+      <div class="reading-desc">一份可打印的原型板 bring-up 检查清单，涵盖测试点电压、连接器输出、信号检查等项目。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 测验 ============ -->
+<section>
+  <h2><span class="num">✦</span> 课后测验</h2>
+
+  <div class="quiz" id="quiz1">
+    <div class="q-title">1. 向板厂和贴片厂下单打样，通常要提供的「制造三件套」是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 源代码、配置文件、测试报告</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">B. Gerber（光绘文件）+ BOM（物料清单）+ CPL/坐标文件（贴片位置）</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">C. 原理图 PDF、3D 模型、外壳图纸</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 网表、驱动程序、产品说明书</button>
+    <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！Gerber 告诉板厂「铜箔怎么长」，BOM 告诉采购「买什么料」，CPL 告诉贴片机「每颗料贴在哪」。缺任何一件，对应的工厂环节都动不了。</div>
+    <div class="quiz-feedback no" id="quiz1-wrong">❌ 不对。A 是软件的交付物，C 是设计过程资料（可作辅助，但工厂不按它生产），D 里的网表只是中间格式。工厂真正吃的三件套是 Gerber + BOM + CPL。</div>
+  </div>
+
+  <div class="quiz" id="quiz2">
+    <div class="q-title">2. 「模拟地与数字地分开、单点汇接」这一 Layout 原则，最主要的目的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 节省铜箔材料，降低成本</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">B. 让 PCB 看起来更规整美观</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">C. 防止数字电路的开关噪声通过共享地阻抗耦合进模拟采样，污染 ADC 读数</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 这是 EMC 认证标准里的强制条款，不做就拿不到证书</button>
+    <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！数字芯片开关瞬间的脉冲电流在共享的地阻抗上产生毛刺（地弹），会被 ADC 当成测量值读走。分开布局 + 单点汇接 = 给精密采样「独立机房」。</div>
+    <div class="quiz-feedback no" id="quiz2-wrong">❌ 不对。铜箔成本几乎不变，美观不是工程理由，EMC 标准也没有这条强制规定。真正的原因是控制地回流路径上的噪声耦合。</div>
+  </div>
+
+  <div class="quiz" id="quiz3">
+    <div class="q-title">3. 关于 EDA 工具选型，下列说法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 只有 Altium Designer 才能画四层板</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">B. 嘉立创 EDA 免费、全中文，且与元件库、打样、SMT 下单打通，很适合个人和小团队快速打样</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">C. KiCad 是收费的商业软件</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 工具一旦选错，设计就无法交付给板厂生产</button>
+    <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！工具只是编辑器：KiCad 和嘉立创 EDA 都能画多层板，任何工具都能导出标准 Gerber/BOM/CPL 交付生产。先用免费工具把第一块板打出来最重要。</div>
+    <div class="quiz-feedback no" id="quiz3-wrong">❌ 不对。KiCad 是开源免费的；嘉立创 EDA、KiCad、Altium 都能画四层板；制造文件是中立格式，工具之间可以互相交接。选型看生态、协作和行业通用性，不是「能不能做」。</div>
+  </div>
+
+  <div class="quiz" id="quiz4">
+    <div class="q-title">4. 新板第一次上电（bring-up），最稳妥的打开方式是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 直接接额定电源，看指示灯亮不亮</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">B. 先目检、测电源对地阻抗排除短路，再用限流电源上电并逐个测量电源轨</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">C. 先把固件烧进去，再上电验证</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 先接上全部传感器和执行器，一次性整机联调</button>
+    <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！顺序是「先看、再量、后通电」：目检 → 测短路 → 限流上电 → 测电源轨 → 烧录 → 测时钟 → 逐个点亮外设。限流电源是第一道保险，出问题时烧的是保险丝而不是板子。</div>
+    <div class="quiz-feedback no" id="quiz4-wrong">❌ 不对。直接上电可能短路冒烟；没测电源轨就烧录，可能让 MCU 工作在异常电压下；一次性接全外设会让故障无法定位。bring-up 的核心纪律是「一次只推进一步」。</div>
+  </div>
+</section>
+
+<!-- ============ 配套练习 ============ -->
+<section id="code-exercise">
+  <h2><span class="num">✦</span> 思考练习</h2>
+
+  <div class="exercise-card">
+    <h3>练习 1（情境判断）：第一版 PCB 回来，RS485 不通</h3>
+    <div class="exercise-scenario">
+      <div class="blockquote">你设计的第一块 VAV 控制器样板回来了。bring-up 一路顺利：电源轨正常、MCU 能烧录点灯、ADC 读基准也准。但接上 RS485 总线后，上位机完全收不到数据；换了一根线、重启、重烧固件都没用。示波器看 A/B 两根线，发送时有波形，但幅值不对称，而且另一端的从站毫无反应。你的 BOM 上这颗收发器的替代料是最近因为缺货刚换过的。</div>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请写出你的排查步骤（按「先易后难、先外部后内部」排序），至少覆盖：物理连接、终端电阻与 A/B 定义、收发器方向控制、焊接与替代料、共地问题。并回答：哪一步应该最先做？如果最后发现是替代料的收发器「A/B 定义与原厂相反」，这个锅应该怎么在流程上堵住？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">排查顺序建议：① 先短距回环测试（收发器 TX 绕回 RX，验证芯片本身活着）；② 查终端电阻：总线两端是否各有一个 120Ω，中间节点不该装；③ 量 A/B 直流电平与差分波形，确认方向控制脚（DE/RE）时序正确；④ 检查连接定义：很多 485 端子 A/B 命名在不同厂商之间是反的，交叉试一次；⑤ 查共地与隔离：两台设备共地不良时 485 共模电压超标；⑥ 回查替代料 datasheet 的 A/B 定义与驱动能力。<br>流程上的堵法：替代料验证必须做「换料电气验证 + datasheet 引脚逐项对照」并记录在案；BOM 里对 A/B 这类「命名不统一」的接口明确写死定义（如「A=非反相、B=反相」），并在丝印上标注。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 2：给 24V 入口画「保护电路」并管理替代料</h3>
+    <div class="exercise-scenario">
+      <p>你的控制器标称 24VDC ±20% 供电，现场环境很「工业」：供电可能被接反、会有感性负载通断带来的浪涌、偶发雷击感应、施工时可能短路。第 1 节的电源块只写到「保险丝 + 防反接 + TVS + 滤波」四个词。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>① 把 24V 入口的保护链路展开成一张有序清单（从端子进来到 DC-DC 之前，每一级解决什么问题、失效模式是什么）；② 其中 TVS 管、防反接 P-MOS、自恢复保险丝这三颗料都可能缺货，请给出你的替代料策略：备几颗替代、换料时必须复核哪些参数、谁来验证。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">保护链路参考顺序：接线端子（可换、可修）→ 自恢复保险丝（过流，失效模式=阻值变大/不动作）→ 防反接 P-MOS 或串联二极管（反接保护，注意 P-MOS 的源漏方向与体二极管方向）→ TVS 管（浪涌钳位，注意钳位电压要高于最高工作电压、低于后级耐压）→ π 型滤波（共模电感 + 电容，压差模/共模噪声）→ DC-DC。<br>替代料复核参数：TVS 的钳位电压/峰值功率/结电容；P-MOS 的 Vgs 耐压、Rds(on)、体二极管方向；保险丝的保持电流/动作电流/耐压。验证责任在产品方：换料必须重跑「限流上电 + 浪涌测试（哪怕用简易的电感负载切换模拟）」。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 3：外包画板的交付物与验收清单</h3>
+    <div class="exercise-scenario">
+      <p>你决定把第一块板的原理图 + PCB 外包给一位 freelance 硬件工程师，预算几千元，工期两周。你只有软件外包的经验，担心重蹈「只拿到二进制」的覆辙。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请写一份「交付物清单 + 验收标准」，覆盖设计过程（分几个阶段评审）、最终文件（源文件、库、Gerber、BOM、CPL、变更记录）、以及测试环节（谁做 bring-up、交不交测试报告）。并回答：如果对方坚持「源文件是他的知识产权，只给 Gerber」，你怎么谈判？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">参考清单：① 阶段评审：框图确认 → 原理图评审（含 ERC 报告、电源树、保护链路）→ PCB 评审（布局截图、叠层、DFM）→ 制造文件确认；② 最终交付：EDA 源文件（能打开、能改）、封装库与 3D 模型、Gerber ZIP、BOM（含 MPN/替代料/生命周期）、CPL、版本号与变更记录；③ 测试：约定由谁 bring-up、测试步骤与合格判据（各电源轨电压、静态电流、每路 I/O 功能）、测试报告随货。<br>谈判要点：设计费买的是「设计成果」，委托开发的著作权归属可以约定；如果对方坚持保留源文件，可以谈「源文件托管第三方/交付后付费解锁/提高设计费并签独家维护」，或者干脆换人——因为源文件缺失直接决定你未来改版的成本和自由度。</div>
+    </div>
+  </div>
+</section>
+
+<div class="lesson-nav">
+  <a href="../02-make-or-buy/lesson.html">← 上一课：立项与方案设计</a>
+  <a href="../04-firmware-protocol/lesson.html">下一课：固件与协议 →</a>
+</div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var btn = document.getElementById('est-calc');
+  if (!btn) return;
+  function round10(x) { return Math.round(x / 10) * 10; }
+  function calc() {
+    var len = parseFloat(document.getElementById('est-len').value) || 0;
+    var wid = parseFloat(document.getElementById('est-wid').value) || 0;
+    var layers = parseInt(document.getElementById('est-layers').value, 10);
+    var points = parseInt(document.getElementById('est-points').value, 10) || 0;
+    var qty = parseInt(document.getElementById('est-qty').value, 10) || 1;
+    var smt = document.getElementById('est-smt').value;
+    var stencil = document.getElementById('est-stencil').value;
+    var area = len * wid;
+    if (area <= 0) {
+      document.getElementById('est-result').innerHTML = '⚠️ 请先填写有效的板长与板宽。';
+      return;
+    }
+    /* 量级模型：打样按 5 片一批计价，多批有折扣；SMT = 工程费 + 焊点费 */
+    var rate = layers === 2 ? 0.35 : layers === 4 ? 1.1 : 2.4;
+    var base = layers === 2 ? 30 : layers === 4 ? 90 : 220;
+    var batches = Math.max(1, Math.ceil(qty / 5));
+    var pcbPerBatch = Math.max(base, area * rate);
+    var batchFactor = batches >= 4 ? 0.8 : batches >= 2 ? 0.9 : 1;
+    var pcb = pcbPerBatch * batches * batchFactor;
+    var lines = [];
+    var layerName = layers === 2 ? '双层' : layers === 4 ? '四层' : '六层';
+    lines.push('📦 PCB 打样（' + layerName + ' ' + len + '×' + wid + 'cm × ' + qty + ' 片，约 ' + batches + ' 批）：<strong>¥' + round10(pcb * 0.85) + ' ~ ¥' + round10(pcb * 1.25) + '</strong>');
+    var total = pcb;
+    if (smt === 'smt') {
+      var eng = layers === 2 ? 50 : 100;
+      var smtFee = eng + points * 0.018 * qty;
+      total += smtFee;
+      lines.push('🔧 SMT 贴片（' + points + ' 焊点 × ' + qty + ' 片，含工程费 ¥' + eng + '）：<strong>¥' + round10(smtFee * 0.85) + ' ~ ¥' + round10(smtFee * 1.3) + '</strong>');
+      var stencilText = stencil === 'nano' ? '纳米钢网 约 ¥200' : stencil === 'std' ? '标准钢网（常免费）' : '不需要钢网';
+      if (stencil === 'nano') total += 200;
+      lines.push('🖼 钢网：' + stencilText);
+      lines.push('🧩 元器件采购费另计（按 BOM 走立创商城/代理，不含在上面的数字里）');
+    } else {
+      lines.push('✋ 只做光板，自己手焊——记得备烙铁、助焊剂和耐心');
+    }
+    lines.push('<div class="est-total">💰 合计费用量级：¥' + round10(total * 0.85) + ' ~ ¥' + round10(total * 1.3) + '</div>');
+    lines.push('⏱ 交期参考：PCB 24~48 小时出货' + (smt === 'smt' ? '，SMT 再加 1~3 天' : '') + '；量级估算仅供参考，实际以下单页面实时报价为准。');
+    document.getElementById('est-result').innerHTML = lines.join('<br>');
+  }
+  btn.addEventListener('click', calc);
+  calc();
+})();
+</script>
+
+<script>
+(function() {
+  var stepsEl = document.getElementById('bu-steps');
+  if (!stepsEl) return;
+  var steps = stepsEl.querySelectorAll('.bu-step');
+  var bar = document.getElementById('bu-bar');
+  var pct = document.getElementById('bu-pct');
+  var tip = document.getElementById('bu-tip');
+  var NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+  var TIPS = [
+    '✅ 目检通过、无短路。下一步：接上可调电源，把限流设到 100mA 再通电。',
+    '✅ 静态电流在预期范围。下一步：万用表 + 示波器测各电源轨的直流电压与纹波。',
+    '✅ 电源轨正常、无异常发热。下一步：接 SWD 烧录器，读芯片 ID，跑点灯固件。',
+    '✅ MCU 已经跑起来。下一步：示波器看晶振是否起振，复位脚和 BOOT 脚电平是否正确。',
+    '✅ 时钟与复位正常。下一步：逐个点亮外设（LED → 串口 → ADC → RS485 → 继电器），最后整机老化 24~72 小时。',
+    '🎉 全部完成！这块板 bring-up 成功。记得把测试数据归档进版本档案（hw-vX.X bring-up 报告）。'
+  ];
+  function refresh() {
+    var done = 0;
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i].classList.contains('done')) done++;
+    }
+    bar.style.width = (done / steps.length * 100) + '%';
+    pct.textContent = done + ' / ' + steps.length + ' 步完成';
+    return done;
+  }
+  function nextStepTip() {
+    for (var i = 0; i < steps.length; i++) {
+      if (!steps[i].classList.contains('done')) {
+        return '当前提示：建议下一步做第 ' + NUMS[i] + ' 步。bring-up 的口诀——先看、再量、后通电，一次只推进一步。';
+      }
+    }
+    return '当前提示：' + TIPS[TIPS.length - 1];
+  }
+  stepsEl.addEventListener('click', function(e) {
+    if (!e.target.closest) return;
+    var btn = e.target.closest('.bu-btn');
+    if (!btn) return;
+    var step = btn.closest('.bu-step');
+    var idx = parseInt(step.getAttribute('data-step'), 10);
+    var nowDone = !step.classList.contains('done');
+    step.classList.toggle('done', nowDone);
+    btn.textContent = nowDone ? '已完成 ✓' : '确认完成';
+    var done = refresh();
+    if (nowDone && done < steps.length) {
+      tip.textContent = '当前提示：' + TIPS[idx];
+    } else {
+      tip.textContent = nextStepTip();
+    }
+  });
+  refresh();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第三课：硬件研发 —— 原理图、PCB 与打样';
+  var COURSE_NAME  = '工业自动化产品研发课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

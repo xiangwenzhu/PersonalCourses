@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 15 章 · Query、Key、Value：一次信息检索</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>15 · Query、Key、Value：一次信息检索</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：找一本书，靠的是什么？">
+<span class="eyebrow">第 15 章 / 7 步 · 约 30 分钟</span><h2>Query、Key、Value：一次信息检索</h2><p class="tldr">一次“按需查找”有三个角色：<strong>Query</strong>（我要找什么）、<strong>Key</strong>（我有什么特征）、<strong>Value</strong>（我提供什么内容）。Query 和每个 Key 比相似度，匹配度高的 Key 对应的 Value 被多拿一些。</p>
+<p>你想在图书馆找“关于动物的书”。书架上有成百上千本书，你不可能把每本都翻一遍再决定。真实的做法是：先看书<strong>书脊上的标签</strong>，标签对得上的，才把书<strong>抽出来读内容</strong>。</p>
+<div class="widget"><div class="widget-title">先摸清三本书的“标签”和“内容”</div><p>点开每本书，看看它靠什么被找到，又能提供什么：</p>
+<details class="reveal"><summary>《森林里的动物》</summary><p>标签（Key）：动物 · 自然 · 森林<br>内容（Value）：介绍森林中常见的动物与它们的生活习性。</p></details>
+<details class="reveal"><summary>《厨房里的科学》</summary><p>标签（Key）：食物 · 烹饪 · 科学<br>内容（Value）：解释食物在加热、调味过程中发生的变化。</p></details>
+<details class="reveal"><summary>《恐龙大百科》</summary><p>标签（Key）：动物 · 化石 · 历史<br>内容（Value）：讲述恐龙的种类、习性与灭绝的故事。</p></details>
+<p class="sample-note">找“关于动物的书”时，你比较的是<strong>标签</strong>，拿走的是<strong>内容</strong>。这两件事用的不是同一份东西——这正是本章的主角。</p></div>
+<p>搜索引擎也是同一套动作：你输入<strong>搜索词</strong>（Query），它和每个网页的<strong>特征</strong>（Key）比较，匹配度高的网页，<strong>内容</strong>（Value）被多展示一些。大模型里的“注意力”，做的就是一次这样的信息检索。</p>
+<div class="key">本章只解决一个问题：一次“按需查找”，怎样用 Query、Key、Value 三个角色完成？下一章再动手把每一步算出来。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>和孩子玩“找书”：说出一个主题（比如“动物”），让他在书架或书单里挑一本，并问：“你凭什么找到它？”</li><li>引导他说出两层：凭“标签/书名”找到，拿走的是“里面的內容”。标签是找的依据，内容是找的目的。</li><li>今天不碰公式，先记住三个问题：我要找什么？它有什么特征？它能给我什么？</li></ul></details>
+</section>
+<section class="chapter" id="roles" data-title="三个角色：Query、Key、Value">
+<h2>三个角色：Query、Key、Value</h2><p class="tldr"><strong>Query 是查询，Key 是被查的特征标签，Value 是被取走的内容。</strong>一次检索就是“拿 Query 去和每个 Key 比，比赢的多拿它的 Value”。</p>
+<p>把三个角色各问一个问题，就再也不会弄混：</p>
+<div class="widget"><div class="widget-title">点选角色，看清它回答什么问题</div><div class="tabs" role="tablist" aria-label="QKV 角色"><button class="btn primary active" data-role="query" role="tab" aria-selected="true">Query 查询</button><button class="btn" data-role="key" role="tab" aria-selected="false">Key 标签</button><button class="btn" data-role="value" role="tab" aria-selected="false">Value 内容</button></div><div class="lab-result"><h4 id="roleTitle"></h4><p id="roleText" style="margin:6px 0 0"></p><p class="lab-caption" id="roleLib" style="margin:8px 0 0"></p></div></div>
+<div class="table-wrap"><table><tr><th>角色</th><th>它回答的问题</th><th>图书馆类比</th></tr><tr><td>Query</td><td>我要找什么？</td><td>你在检索台输入的搜索词</td></tr><tr><td>Key</td><td>我有什么特征？</td><td>书脊上的标签条</td></tr><tr><td>Value</td><td>我提供什么内容？</td><td>书里的正文</td></tr></table></div>
+<p>注意：<strong>被比较的是 Key，被拿走的是 Value</strong>。标签对得上，才值得把内容抽出来。如果比较时翻正文、拿走时只拿标签，检索就乱套了。</p>
+<div class="widget quiz" data-answer="1" data-qid="roles"><p class="q">随堂检查：一次检索里，Query 表示什么？</p><button class="opt" data-fb="“我有什么特征”是 Key 的角色——它是等着被查询来比较的标签。">我有什么特征</button><button class="opt" data-fb="正确。Query 是你发出的查询：我要找什么。它主动去和每个 Key 比较。">我要找什么</button><button class="opt" data-fb="“我提供什么内容”是 Value 的角色——它是匹配成功后被拿走的部分。">我提供什么内容</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“Query 问问题，Key 答特征，Value 交内容。比的是 Key，拿的是 Value。”</div>
+</section>
+<section class="chapter" id="match" data-title="匹配：Query 和每个 Key 比相似度">
+<h2>匹配：Query 和每个 Key 比相似度</h2><p class="tldr">检索的第一步：拿 Query 和<strong>每一个 Key 算一次相似度</strong>——就是第 6 章的<strong>点积</strong>。分数越高，越“匹配”。</p>
+<p>第 6 章我们发现：两个向量“逐项相乘再相加”（点积），方向越像、长度越大，结果越大。这里直接拿来当“匹配分数”：</p>
+<div class="formula">相似度(Query, Key) = q₁k₁ + q₂k₂ + … + qₙkₙ<small>逐项相乘，再相加。这一步会在下一章手算一遍。</small></div>
+<div class="widget"><div class="widget-title">点积复习小算盘</div><div class="lab"><div class="controls">
+<label>查询维度 q₁ <output id="dq1v">3</output><input id="dq1" type="range" min="0" max="3" step="1" value="3"></label>
+<label>查询维度 q₂ <output id="dq2v">1</output><input id="dq2" type="range" min="0" max="3" step="1" value="1"></label>
+<label>查询维度 q₃ <output id="dq3v">0</output><input id="dq3" type="range" min="0" max="3" step="1" value="0"></label>
+<label>拿哪个 Key 来比<select id="dkey"><option value="0">Key A：动物型 [3, 1, 0]</option><option value="1">Key B：天文型 [0, 2, 3]</option><option value="2">Key C：科技型 [1, 0, 2]</option></select></label>
+</div><div class="readout" id="dotResult" aria-live="polite"></div><p class="math-note">拖动滑块换 Query，切换下拉换 Key。分数就是“这个查询和这个标签有多像”。</p></div></div>
+<p>一次检索要做很多次点积：<strong>Query 和每个 Key 都比一遍</strong>。比如书架上有 6 本书，就得到 6 个分数。分数本身还不是“拿多少”，下一小步（第 14 章的 Softmax）才把它们变成一组权重。</p>
+<div class="warn">点积分数可以是 0 到很大的正数，甚至为负，不能直接当“占比”用。它只回答“像不像”，不回答“拿多少”。</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：图书馆检索台">
+<h2>核心实验：图书馆检索台</h2><p class="tldr">选一个查询，点「检索」：每个 Key 的<strong>匹配分数</strong>、Softmax <strong>权重</strong>、加权混合出的<strong>结果</strong>一次看全。换一个查询，整套结果跟着变。</p>
+<p class="lab-caption">以下是页面自制的<strong>教学检索台</strong>：6 本书的 Key 向量和 Query 向量都是为了教学编造的数字（6 个维度：动物、食物、天文、科技、历史、健康），不是任何真实模型的参数。Softmax 用了一个“教学温度 6”，让权重别太极端。</p>
+<div class="widget"><div class="widget-title">图书馆检索台</div><div class="two-col">
+<div>
+<p style="font-size:14px;font-weight:600;margin:0 0 6px">① 选一个查询（Query：我要找什么）</p>
+<div class="preset-row" id="queryPresets"></div>
+<div class="lab-result"><h4>Query 向量条</h4><div id="queryVec"></div></div>
+<button class="btn primary" id="searchBtn" style="margin-top:12px">检索</button>
+<p class="lab-caption" id="searchNote" aria-live="polite" style="margin-top:8px">选好查询词，点「检索」，看每个 Key 与 Query 的匹配度。</p>
+<div class="lab-result" id="mixResult"><h4>加权混合的检索结果</h4><p class="lab-caption" style="margin:0">还没检索。选好查询词，点「检索」。</p></div>
+</div>
+<div>
+<p style="font-size:14px;font-weight:600;margin:0 0 6px">② 书架：每本书有 Key 标签条和 Value 内容</p>
+<div id="bookList"></div>
+</div>
+</div>
+<div class="meter-legend" style="margin-top:10px"><span><i style="background:#6366f1"></i>Query / 匹配度（点积）</span><span><i style="background:#14b8a6"></i>Key / Softmax 权重</span></div></div>
+<p><strong>建议试四件事：</strong></p><ol><li>先用「找关于动物的」检索，看《森林里的动物》和《恐龙大百科》谁的匹配分高。</li><li>换成「找能吃的东西」，看权重整体搬家——书没变，Query 变了，结果就变了。</li><li>看看匹配度和权重的区别：分数是“像不像”，权重是“拿多少”，加起来等于 1。</li><li>找到「加权混合的检索结果」：权重大的书，它的 Value 被多拿一些，混成一段答案。</li></ol>
+<div class="key">检索三步走：Query 和每个 Key 点积得分数 → Softmax 把分数变成权重 → 按权重混合 Value。匹配度高的 Key，对应的 Value 被多拿一些。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先让孩子预测：“查‘能吃的东西’，哪本书权重最高？”再点检索验证。</li><li>重点问：“分数和权重有什么不一样？”让他注意到权重是“分好的一份份”，加起来正好是 100%。</li><li>最后看混合结果：“答案不是抄一本书，而是按比例把几本书的内容混在一起。”这就是“加权混合”。</li></ul></details>
+</section>
+<section class="chapter" id="triple" data-title="一个词的三重身份">
+<h2>一个词的三重身份</h2><p class="tldr">每个词同时准备<strong>三份向量</strong>：Q、K、V 三个投影，由第 7 章的“加工机”造出来。同一个词，<strong>问的问题、被找的特征、给出的内容</strong>可以完全不同。</p>
+<p>你可能会问：“‘动物’不就是‘动物’吗，为什么还要三份向量？”因为一个词在不同位置<strong>干的活不一样</strong>：它有时在提问（我要找动物类内容），有时在当标签被找（我这本书讲动物），有时在交内容（这是关于动物的一段文字）。</p>
+<div class="widget"><div class="widget-title">拆开 Q/K/V：同一个词，三份不同的向量</div>
+<div class="preset-row" id="wordPresets"></div>
+<div class="two-col">
+<div class="lab-result"><h4>当 Query：我要找什么</h4><div id="qVec"></div><p class="lab-caption" id="qDesc" style="margin:8px 0 0"></p></div>
+<div class="lab-result"><h4>当 Key：我有什么特征</h4><div id="kVec"></div><p class="lab-caption" id="kDesc" style="margin:8px 0 0"></p></div>
+</div>
+<div class="lab-result"><h4>当 Value：我提供什么内容</h4><p id="vText" style="margin:6px 0 0;font-size:14.5px"></p></div>
+<p class="sample-note" style="margin-top:10px">同一个词的 Q 条和 K 条不一样长——它们是同一个词经过<strong>三个不同的投影</strong>（第 7 章的“加工机”）算出来的三份向量。</p></div>
+<p>在真实模型里，每个词的向量会乘上三个不同的矩阵 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>，得到 Q、K、V。三个矩阵是训练中学出来的，就像“加工机”学出了三种不同的加工方法。</p>
+<div class="warn">三份向量不是把一个词存了三遍备份，而是三种<strong>用途不同</strong>的表示。比较时用 Q 和 K，取内容时用 V。</div>
+<div class="widget quiz" data-answer="1" data-qid="triple"><p class="q">随堂检查：为什么同一个词要准备 Q、K、V 三份向量？</p><button class="opt" data-fb="三份向量并不会更省计算，反而要做三次投影。它们分开是为了让角色分开。">为了节省计算量</button><button class="opt" data-fb="正确。一个词当查询、当被查标签、当内容时扮演的角色不同，需要不同的表示，所以用三个投影分别造出 Q、K、V。">因为一个词当查询、当标签、当内容时角色不同，需要不同的表示</button><button class="opt" data-fb="模型的词表可以非常大，向量份数和词表大小无关，只和扮演的角色有关。">因为模型最多只能存三个词的向量</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“一个词上班带三张名片——提问用 Q 名片，被找用 K 名片，给内容用 V 名片。”</div>
+</section>
+<section class="chapter" id="why" data-title="为什么要拆成三个角色？">
+<h2>为什么要拆成三个角色？</h2><p class="tldr">如果只用一种向量，<strong>自己和自己永远最相似</strong>，权重全塌到自己身上，检索就失效了。拆开 Q 和 K，才能实现真正的“按需查找”。</p>
+<p>想象检索台自己也挂着一块标签，而且它和自己比较时用的是<strong>同一份向量</strong>。那么查询一发出去，和它点积最大的永远是它自己——因为它和自己一模一样。结果：92% 的权重都给了“自己”，书架上的书几乎分不到。</p>
+<div class="widget"><div class="widget-title">切换看看：不拆开 vs 拆开</div>
+<div class="preset-row"><button class="btn primary" data-split="no">不拆开（Q、K 用同一份向量）</button><button class="btn" data-split="yes">拆开（各用各的投影）</button></div>
+<div class="lab-result"><h4 id="splitTitle"></h4><div id="splitBars"></div><p class="lab-caption" id="splitNote" style="margin:10px 0 0"></p></div>
+<p class="lab-caption" style="margin-top:8px">教学示意数字，用来说明机制；真实权重由模型的 Q、K 投影和点积算出。</p></div>
+<p>拆开之后，Query 只负责“我要什么”，Key 只负责“我有什么”。两边各干各的活，检索台不再霸占权重，真正匹配的书才能被多拿一些。</p>
+<div class="analogy">Q 和 K 像两副眼镜：找书的人戴“需求眼镜”，书脊标签戴“特征眼镜”。只配一副眼镜时，谁照镜子都觉得自己最像自己。类比的边界是：真实模型里两副“眼镜”是训练学出来的两个投影矩阵，不是真的眼镜。</div>
+<div class="key">拆成三个角色的收益：① 避免“自己和自己永远最相似”；② 让“问的需求”和“答的特征”各用合适的表示；③ 让“比什么”（Q·K）和“拿什么”（V）解耦。</div>
+<details class="reveal"><summary>思考题：如果只拆出 Q 和 K，V 不拆行不行？</summary>检索的第一步确实只需要 Q 和 K。但最后一步要“按权重混合内容”，需要一份专门表示“我能交出什么”的向量——这就是 V。三者各司其职：Q、K 管“找”，V 管“给”。</details>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：一次信息检索的完整流程</h2><p class="tldr">完整流程：<strong>Q·K 得分数 → Softmax 变权重（第 14 章）→ 加权混合 V</strong>。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="flow"><span>Query · 每个 Key 点积</span><i>→</i><span>匹配分数</span><i>→</i><span>Softmax（第 14 章）</span><i>→</i><span>一组权重</span><i>→</i><span>加权混合 Value</span><i>→</i><span>检索结果</span></div>
+<div class="widget quiz" data-answer="0" data-qid="review-1"><p class="q">1. Query 和每个 Key 比较相似度，回扣第 6 章，用的是哪种计算？</p><button class="opt" data-fb="正确。点积就是逐项相乘再相加，两个向量方向越像分数越大。它是本章的“匹配度”。">点积：两个向量逐项相乘再相加</button><button class="opt" data-fb="匹配度是比较向量数值算出来的，和字数、笔画无关。">比较两个词的笔画数</button><button class="opt" data-fb="分数由 Query 和 Key 的数值决定，是算出来的，不是抽签抽的。">随机抽一个数当匹配分数</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-2"><p class="q">2. Softmax 在这套流程里做什么？</p><button class="opt" data-fb="Softmax 处理的是一组分数，输出的是一组权重，不负责把向量变成文字。">把向量翻译成文字</button><button class="opt" data-fb="Softmax 不是简单放大，它会把一组分数变成互相可比的一组占比。">把每个分数都放大一万倍</button><button class="opt" data-fb="正确。Softmax 把一组匹配分数变成全是正数、加起来等于 1 的权重，正好表示“每本书拿多少”。">把一组匹配分数变成加起来等于 1 的权重</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-3"><p class="q">3. 如果 Query 和 Key 用同一份向量（不拆开），会发生什么？</p><button class="opt" data-fb="不拆开反而会让检索失效：查询永远和自己最相似，书架上的书分不到权重。">检索更省事，效果也更好</button><button class="opt" data-fb="正确。同一个向量和自己点积最大，“自己和自己永远最相似”，权重全塌到自己身上，按需查找失效。">自己和自己的相似度永远最高，权重全塌到自己身上</button><button class="opt" data-fb="影响很大：Q 和 K 各自的投影正是为了让“问的需求”和“被找的特征”分开。">没有任何影响，只是多占一点内存</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：一次注意力就是一次信息检索——Query 和每个 Key 点积得分数，Softmax 把分数变成权重，再按权重混合 Value。每个词的 Q、K、V 是三个不同的投影，拆开才能“按需查找”。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：手算一次注意力——把 Q·K、Softmax、加权混合 V 完整算一遍！</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-14-softmax.html">← 上一章：Softmax：把分数变成一组权重</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-16-attention-math.html">下一章：手算一次注意力 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-15')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-15',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 本章交互实验 =====
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// 教学用 6 维主题向量：动物、食物、天文、科技、历史、健康。数字全部为教学编造。
+const dims=['动物','食物','天文','科技','历史','健康'];
+const books=[
+ {title:'《森林里的动物》',tags:'动物 · 自然 · 森林',k:[3,0,0,0,1,0],v:'介绍森林中常见的动物与它们的生活习性。'},
+ {title:'《厨房里的科学》',tags:'食物 · 烹饪 · 科学',k:[0,3,0,1,0,1],v:'解释食物在加热、调味过程中发生的变化。'},
+ {title:'《星空观测入门》',tags:'天文 · 星星 · 夜空',k:[0,0,3,1,0,0],v:'带你看懂星座、行星与望远镜的基本用法。'},
+ {title:'《恐龙大百科》',tags:'动物 · 化石 · 历史',k:[3,0,0,0,3,0],v:'讲述恐龙的种类、习性与灭绝的故事。'},
+ {title:'《水果营养手册》',tags:'食物 · 健康 · 水果',k:[0,3,0,0,0,3],v:'介绍常见水果的营养成分与食用建议。'},
+ {title:'《机器人简史》',tags:'机器 · 科技 · 历史',k:[0,0,1,3,3,0],v:'回顾从自动机械到现代机器人的发展历程。'}
+];
+function vecBars(vec,color){return dims.map((d,i)=>'<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:2"><span style="width:30px;color:var(--muted)">'+d+'</span><span style="height:8px;border-radius:4px;background:'+color+';width:'+(vec[i]/3*72)+'px"></span><span style="color:var(--muted)">'+vec[i]+'</span></div>').join('')}
+function pct(x){return Math.round(x*100)+'%'}
+function softmax(scores,T){const m=Math.max.apply(null,scores);const exps=scores.map(s=>Math.exp((s-m)/T));const sum=exps.reduce((a,b)=>a+b,0);return exps.map(e=>e/sum)}
+// 实验二：三个角色卡
+const roleData={
+ query:{title:'Query（查询）：我要找什么',text:'你发出的那份“需求”，比如“找关于动物的书”。它主动去问，和每个 Key 比较。',lib:'图书馆类比：你在检索台输入的搜索词。'},
+ key:{title:'Key（标签）：我有什么特征',text:'每个条目等着被查询比较的特征标签，比如“动物 · 自然”。比的是它。',lib:'图书馆类比：书脊上的标签条。'},
+ value:{title:'Value（内容）：我提供什么内容',text:'匹配成功后被拿走的真正内容。匹配度高的条目，它的 Value 被多拿一些。',lib:'图书馆类比：书里的正文。'}
+};
+function showRole(r){const d=roleData[r];$('#roleTitle').textContent=d.title;$('#roleText').textContent=d.text;$('#roleLib').textContent=d.lib;$$('[data-role]').forEach(b=>{const on=b.dataset.role===r;b.classList.toggle('active',on);b.classList.toggle('primary',on);b.setAttribute('aria-selected',String(on))})}
+$$('[data-role]').forEach(b=>b.onclick=()=>showRole(b.dataset.role));showRole('query');
+// 实验三：点积复习小算盘
+const dotKeys=[{name:'Key A：动物型 [3, 1, 0]',k:[3,1,0]},{name:'Key B：天文型 [0, 2, 3]',k:[0,2,3]},{name:'Key C：科技型 [1, 0, 2]',k:[1,0,2]}];
+function renderDot(){const ids=['dq1','dq2','dq3'];const q=ids.map(id=>+$('#'+id).value);ids.forEach((id,i)=>$('#'+id+'v').textContent=q[i]);const k=dotKeys[+$('#dkey').value].k;const terms=q.map((x,i)=>x+'×'+k[i]);const score=q.reduce((s,x,i)=>s+x*k[i],0);$('#dotResult').innerHTML='<div class="big">'+terms.join(' + ')+' = <b>'+score+'</b></div><span class="math-note">逐项相乘再相加：分数越大，Query 和这个 Key 越相似。</span>'}
+['dq1','dq2','dq3','dkey'].forEach(id=>{$('#'+id).addEventListener('input',renderDot);$('#'+id).addEventListener('change',renderDot)});renderDot();
+// 实验四：图书馆检索台
+const queries={
+ animal:{label:'找关于动物的',q:[3,0,0,0,1,0]},
+ food:{label:'找能吃的东西',q:[0,3,0,0,0,2]},
+ star:{label:'找星星和宇宙',q:[0,0,3,1,0,0]},
+ machine:{label:'找机器与发明',q:[0,0,0,3,2,0]},
+ health:{label:'找健康饮食',q:[0,2,0,0,0,3]}
+};
+let curQuery='animal';
+$('#queryPresets').innerHTML=Object.keys(queries).map(k=>'<button class="btn'+(k===curQuery?' primary':'')+'" data-q="'+k+'">'+queries[k].label+'</button>').join('');
+function renderQueryVec(){$('#queryVec').innerHTML=vecBars(queries[curQuery].q,'#6366f1')}
+function renderBooks(){$('#bookList').innerHTML=books.map((b,i)=>'<div class="lab-result"><h4>'+b.title+'</h4><p class="lab-caption" style="margin:2px 0 6px">Key 标签条：'+b.tags+'</p>'+vecBars(b.k,'#14b8a6')+'<p style="margin:6px 0 0;font-size:14px">Value 内容：'+b.v+'</p><div class="meter" style="height:13px;margin:9px 0 3px"><span class="material" id="mm'+i+'" style="width:0%"></span></div><div class="meter" style="height:13px;margin:3px 0"><span class="question" id="wm'+i+'" style="width:0%"></span></div><p class="lab-caption" id="ml'+i+'" style="margin:0">匹配度：— · 权重：—</p></div>').join('')}
+function resetMatch(){books.forEach((b,i)=>{$('#mm'+i).style.width='0%';$('#wm'+i).style.width='0%';$('#ml'+i).textContent='匹配度：— · 权重：—'});$('#mixResult').innerHTML='<h4>加权混合的检索结果</h4><p class="lab-caption" style="margin:0">还没检索。选好查询词，点「检索」。</p>'}
+function runSearch(){const q=queries[curQuery].q;const scores=books.map(b=>q.reduce((s,x,i)=>s+x*b.k[i],0));const weights=softmax(scores,6);const max=Math.max.apply(null,scores.concat([1]));
+ scores.forEach((s,i)=>{$('#mm'+i).style.width=(s/max*100)+'%';$('#wm'+i).style.width=(weights[i]*100)+'%';$('#ml'+i).innerHTML='匹配度（点积）：<b>'+s+'</b> · Softmax 权重：<b>'+pct(weights[i])+'</b>'});
+ const top=q.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v).slice(0,2).map(x=>dims[x.i]);
+ const picked=weights.map((w,i)=>({w,i})).sort((a,b)=>b.w-a.w).filter(x=>x.w>=0.06);
+ $('#mixResult').innerHTML='<h4>加权混合的检索结果</h4>'+picked.map(x=>'<p style="margin:5px 0;font-size:14px">'+books[x.i].title+' —— “'+books[x.i].v+'” <b style="color:var(--primary)">'+pct(x.w)+'</b></p>').join('')+'<p class="lab-caption" style="margin:8px 0 0">整体上，这次检索主要拿到与「'+top.join('」「')+'」有关的内容。权重大的书，Value 被多拿一些——这就是“加权混合”。</p>';
+ $('#searchNote').textContent='刚刚发生的事：Query 与 6 个 Key 各做一次点积 → Softmax 把分数变成权重（加起来等于 1）→ 按权重混合 Value。'}
+$('#searchBtn').onclick=runSearch;
+$$('#queryPresets [data-q]').forEach(b=>b.onclick=()=>{curQuery=b.dataset.q;$$('#queryPresets [data-q]').forEach(x=>x.classList.toggle('primary',x.dataset.q===curQuery));renderQueryVec();resetMatch();$('#searchNote').textContent='已切换查询：'+queries[curQuery].label+'。点击「检索」，看新的匹配与权重。'});
+renderQueryVec();renderBooks();resetMatch();
+// 实验五：拆开 Q/K/V 三重身份
+const wordData={
+ dino:{label:'恐龙',q:[3,0,0,0,2,0],qd:'当“恐龙”来提问，它想找动物、历史类的内容。',k:[2,0,0,0,3,0],kd:'当“恐龙”挂在书脊上，它的特征偏向历史与化石。',v:'“恐龙的种类、习性与化石证据。”——这是它当 Value 时交出的内容。'},
+ apple:{label:'苹果',q:[0,2,0,0,0,3],qd:'当“苹果”来提问，它想找食物、健康类的内容。',k:[0,3,0,0,0,1],kd:'当“苹果”挂在书脊上，它的特征偏向食物本身。',v:'“苹果的营养成分、吃法与产地。”——这是它当 Value 时交出的内容。'},
+ robot:{label:'机器人',q:[0,0,0,3,1,0],qd:'当“机器人”来提问，它想找科技、历史类的内容。',k:[0,0,1,3,2,0],kd:'当“机器人”挂在书脊上，它的特征偏向科技与机械结构。',v:'“机器人的构造、控制与应用。”——这是它当 Value 时交出的内容。'}
+};
+let curWord='dino';
+$('#wordPresets').innerHTML=Object.keys(wordData).map(k=>'<button class="btn'+(k===curWord?' primary':'')+'" data-word="'+k+'">'+wordData[k].label+'</button>').join('');
+function showWord(w){const d=wordData[w];$('#qVec').innerHTML=vecBars(d.q,'#6366f1');$('#qDesc').textContent=d.qd;$('#kVec').innerHTML=vecBars(d.k,'#14b8a6');$('#kDesc').textContent=d.kd;$('#vText').textContent=d.v;$$('#wordPresets [data-word]').forEach(x=>x.classList.toggle('primary',x.dataset.word===w))}
+$$('#wordPresets [data-word]').forEach(b=>b.onclick=()=>showWord(b.dataset.word));showWord(curWord);
+// 实验六：不拆开 vs 拆开
+const splitData={
+ no:{title:'不拆开：检索台和“自己”最相似',rows:[['检索台（自己）',92],['《森林里的动物》',4],['《恐龙大百科》',2],['《机器人简史》',2]],note:'查询向量和“自己”的 Key 完全一样，点积最大，权重几乎全给了自己——检索失效。这就是“自己和自己永远最相似”。'},
+ yes:{title:'拆开：按需求找内容',rows:[['检索台（自己）',2],['《森林里的动物》',15],['《恐龙大百科》',28],['《机器人简史》',55]],note:'Query 用“我要找什么”的投影，Key 用“我有什么特征”的投影。检索台不再霸占权重，匹配的书被多拿一些。'}
+};
+function showSplit(s){const d=splitData[s];$('#splitTitle').textContent=d.title;$('#splitBars').innerHTML=d.rows.map(r=>'<div style="display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px"><span style="width:118px">'+r[0]+'</span><div class="meter" style="flex:1;height:16px;margin:0"><span class="'+(r[1]>50?'material':'question')+'" style="width:'+r[1]+'%"></span></div><b style="color:var(--primary);width:44px;text-align:right">'+r[1]+'%</b></div>').join('');$('#splitNote').textContent=d.note;$$('[data-split]').forEach(x=>{const on=x.dataset.split===s;x.classList.toggle('primary',on)})}
+$$('[data-split]').forEach(b=>b.onclick=()=>showSplit(b.dataset.split));showSplit('no');
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

@@ -23,11 +23,42 @@
 | JEPA 世界模型 · 第 4 课：H-JEPA 与分层世界模型——LeCun 的智能路线图 | AI · 世界模型 | [04-h-jepa-planning/lesson.html](./互动课程/JEPA世界模型/04-h-jepa-planning/lesson.html) |
 | JEPA 世界模型 · 第 5 课：V-JEPA 与 V-JEPA 2——视频世界模型走向机器人 | AI · 世界模型 | [05-v-jepa/lesson.html](./互动课程/JEPA世界模型/05-v-jepa/lesson.html) |
 | JEPA 世界模型 · 第 6 课：争议与未来——JEPA 对决生成式路线 | AI · 世界模型 | [06-debate-and-future/lesson.html](./互动课程/JEPA世界模型/06-debate-and-future/lesson.html) |
+| 工业自动化产品研发课（第 1 课：产品拆解——VAV 控制器到底是什么） | 工业自动化 · 硬件研发 | [01-product-teardown/lesson.html](./互动课程/工业自动化产品研发/01-product-teardown/lesson.html) |
+| 工业自动化产品研发课（第 2 课：立项与方案设计——决定自研还是外购） | 工业自动化 · 硬件研发 | [02-make-or-buy/lesson.html](./互动课程/工业自动化产品研发/02-make-or-buy/lesson.html) |
+| 工业自动化产品研发课（第 3 课：硬件研发——原理图、PCB 与打样） | 工业自动化 · 硬件研发 | [03-hardware-dev/lesson.html](./互动课程/工业自动化产品研发/03-hardware-dev/lesson.html) |
+| 工业自动化产品研发课（第 4 课：固件与协议——软件工程师的主场） | 工业自动化 · 硬件研发 | [04-firmware-protocol/lesson.html](./互动课程/工业自动化产品研发/04-firmware-protocol/lesson.html) |
+| 工业自动化产品研发课（第 5 课：测试、认证与合规——上市前的硬门槛） | 工业自动化 · 硬件研发 | [05-testing-certification/lesson.html](./互动课程/工业自动化产品研发/05-testing-certification/lesson.html) |
+| 工业自动化产品研发课（第 6 课：供应链与量产——从 1 台到 1 万台） | 工业自动化 · 硬件研发 | [06-supply-chain-mass-production/lesson.html](./互动课程/工业自动化产品研发/06-supply-chain-mass-production/lesson.html) |
 | 快速傅里叶变换（FFT） | 信号处理 · 数学 | [fft-course.html](./fft-course.html) |
-| 从文字接龙到 ChatGPT · 学习路径（28 章规划，已上线 3 章） | AI · 大模型与 Transformer | [llm-transformer-course.html](./llm-transformer-course.html) |
+| 从文字接龙到 ChatGPT · 学习路径（28 章全上线） | AI · 大模型与 Transformer | [llm-transformer-course.html](./llm-transformer-course.html) |
 | 大模型与 Transformer · 第 1 章：大模型到底是什么？ | AI · 零基础样课 | [llm-transformer-01-what-is-llm.html](./llm-transformer-01-what-is-llm.html) |
 | 大模型与 Transformer · 第 2 章：一切从文字接龙开始 | AI · 零基础样课 | [llm-transformer-02-next-token.html](./llm-transformer-02-next-token.html) |
 | 大模型与 Transformer · 第 3 章：计算机怎样阅读文字？ | AI · Token 与分词 | [llm-transformer-03-tokenization.html](./llm-transformer-03-tokenization.html) |
+| 大模型与 Transformer · 第 4 章：模型不是在背唯一答案 | AI · 零基础 | [llm-transformer-04-probability.html](./llm-transformer-04-probability.html) |
+| 大模型与 Transformer · 第 5 章：把东西表示成数字：向量 | AI · 零基础 | [llm-transformer-05-vectors.html](./llm-transformer-05-vectors.html) |
+| 大模型与 Transformer · 第 6 章：两个向量有多像？ | AI · 零基础 | [llm-transformer-06-similarity.html](./llm-transformer-06-similarity.html) |
+| 大模型与 Transformer · 第 7 章：矩阵其实是一台数字加工机 | AI · 零基础 | [llm-transformer-07-matrix.html](./llm-transformer-07-matrix.html) |
+| 大模型与 Transformer · 第 8 章：神经网络：许多简单计算叠起来 | AI · 零基础 | [llm-transformer-08-neural-network.html](./llm-transformer-08-neural-network.html) |
+| 大模型与 Transformer · 第 9 章：模型怎样知道自己错了？ | AI · 零基础 | [llm-transformer-09-loss.html](./llm-transformer-09-loss.html) |
+| 大模型与 Transformer · 第 10 章：梯度下降：蒙着眼走下山 | AI · 零基础 | [llm-transformer-10-gradient-descent.html](./llm-transformer-10-gradient-descent.html) |
+| 大模型与 Transformer · 第 11 章：词向量：把词语放进意义地图 | AI · 零基础 | [llm-transformer-11-embeddings.html](./llm-transformer-11-embeddings.html) |
+| 大模型与 Transformer · 第 12 章：为什么只看下一个词还不够？ | AI · 零基础 | [llm-transformer-12-context.html](./llm-transformer-12-context.html) |
+| 大模型与 Transformer · 第 13 章：注意力：有选择地查看相关信息 | AI · 零基础 | [llm-transformer-13-attention.html](./llm-transformer-13-attention.html) |
+| 大模型与 Transformer · 第 14 章：Softmax：把分数变成一组权重 | AI · 零基础 | [llm-transformer-14-softmax.html](./llm-transformer-14-softmax.html) |
+| 大模型与 Transformer · 第 15 章：Query、Key、Value：一次信息检索 | AI · 零基础 | [llm-transformer-15-qkv.html](./llm-transformer-15-qkv.html) |
+| 大模型与 Transformer · 第 16 章：手算一次注意力 | AI · 零基础 | [llm-transformer-16-attention-math.html](./llm-transformer-16-attention-math.html) |
+| 大模型与 Transformer · 第 17 章：自注意力：一句话内部互相查看 | AI · 零基础 | [llm-transformer-17-self-attention.html](./llm-transformer-17-self-attention.html) |
+| 大模型与 Transformer · 第 18 章：多头注意力：同时从多个角度观察 | AI · 零基础 | [llm-transformer-18-multi-head.html](./llm-transformer-18-multi-head.html) |
+| 大模型与 Transformer · 第 19 章：位置编码：模型怎样知道先后顺序？ | AI · 零基础 | [llm-transformer-19-positional-encoding.html](./llm-transformer-19-positional-encoding.html) |
+| 大模型与 Transformer · 第 20 章：残差、归一化与前馈网络 | AI · 零基础 | [llm-transformer-20-residual-ffn.html](./llm-transformer-20-residual-ffn.html) |
+| 大模型与 Transformer · 第 21 章：把完整 Transformer 串起来 | AI · 零基础 | [llm-transformer-21-transformer.html](./llm-transformer-21-transformer.html) |
+| 大模型与 Transformer · 第 22 章：预训练：海量文字上的接龙练习 | AI · 零基础 | [llm-transformer-22-pretraining.html](./llm-transformer-22-pretraining.html) |
+| 大模型与 Transformer · 第 23 章：交叉熵与反向传播 | AI · 零基础 | [llm-transformer-23-backprop.html](./llm-transformer-23-backprop.html) |
+| 大模型与 Transformer · 第 24 章：在浏览器里训练一个迷你模型 | AI · 零基础 | [llm-transformer-24-train-mini.html](./llm-transformer-24-train-mini.html) |
+| 大模型与 Transformer · 第 25 章：为什么大模型需要这么多 GPU？ | AI · 零基础 | [llm-transformer-25-gpu.html](./llm-transformer-25-gpu.html) |
+| 大模型与 Transformer · 第 26 章：温度、Top-k、Top-p 与逐词生成 | AI · 零基础 | [llm-transformer-26-sampling.html](./llm-transformer-26-sampling.html) |
+| 大模型与 Transformer · 第 27 章：指令微调、偏好对齐与安全 | AI · 零基础 | [llm-transformer-27-alignment.html](./llm-transformer-27-alignment.html) |
+| 大模型与 Transformer · 第 28 章：幻觉、RAG、工具与毕业项目 | AI · 零基础 | [llm-transformer-28-hallucination-rag.html](./llm-transformer-28-hallucination-rag.html) |
 | Pi Agent 入门到进阶 | AI Agent · 工程实践 | [pi-agent-course.html](./pi-agent-course.html) |
 | 邓普顿的逆向投资方法 | 投资 · 金融 | [templeton-course.html](./templeton-course.html) |
 | 读懂高赔率逆向评估报告（宁德时代案例） | 投资 · 金融 | [catl-report-course.html](./catl-report-course.html) |

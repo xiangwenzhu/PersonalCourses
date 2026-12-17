@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第六课：供应链与量产 —— 从 1 台到 1 万台 · 工业自动化产品研发课</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #f2a25c;
+  --accent2: #a78bfa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.85;
+  font-size: 16px;
+}
+
+/* ---- Hero ---- */
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #161a26 0%, #0f1117 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 16px;
+}
+.hero .subtitle {
+  color: var(--text-dim);
+  font-size: 17px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ---- Settings bar ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+.toggle-wrap.active { color: var(--text); }
+
+/* ---- Container & sections ---- */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { margin: 48px 0; }
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px; height: 38px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: #1a1206;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; }
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+/* ---- Story card ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 20px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.story-card p { margin: 8px 0; }
+
+/* ---- Insight box ---- */
+.insight-box {
+  background: linear-gradient(135deg, rgba(242,162,92,0.12), rgba(167,139,250,0.10));
+  border: 1px solid rgba(242,162,92,0.35);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.insight-box .insight-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ---- Compare grid ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; color: var(--text-dim); margin: 6px 0; }
+.compare-box .verdict {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface2);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---- Pipeline ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: stretch;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+}
+.pipeline-step .step-title { font-weight: 700; font-size: 15px; margin: 4px 0; }
+.pipeline-step .step-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+/* ---- Code block / blockquote ---- */
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: 16px 0;
+  color: #c9d1e8;
+  white-space: pre;
+}
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* ---- Table ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14.5px;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.compare-table td {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: var(--surface2); }
+
+/* ---- Method cards ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card .mc-icon { font-size: 26px; margin-bottom: 8px; }
+.method-card h4 { font-size: 15.5px; margin-bottom: 8px; color: var(--accent); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin: 4px 0; line-height: 1.7; }
+
+/* ---- Module teardown interactive ---- */
+.teardown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.teardown-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.teardown-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.td-module {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.td-module:hover { border-color: var(--accent); transform: translateY(-2px); }
+.td-module.active { border-color: var(--accent); background: rgba(242,162,92,0.14); }
+.td-module .td-icon { font-size: 24px; }
+.td-module .td-name { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+.td-module .td-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.td-detail {
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-height: 130px;
+}
+.td-detail h4 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+.td-detail p { font-size: 14px; color: var(--text-dim); margin: 6px 0; }
+.td-detail .td-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-right: 6px;
+  margin-top: 6px;
+}
+.td-tag.hw { background: rgba(242,162,92,0.18); color: var(--accent); }
+.td-tag.fw { background: rgba(167,139,250,0.18); color: var(--accent2); }
+.td-tag.out { background: rgba(96,165,250,0.18); color: #60a5fa; }
+
+/* ---- Quiz ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.quiz .q-title { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.15); opacity: 1 !important; }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.15); opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); }
+.quiz-feedback.no { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); }
+
+/* ---- Further reading ---- */
+.further-reading { padding: 40px 0 10px; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- Exercise ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; }
+.exercise-scenario { margin: 12px 0; }
+.exercise-question {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+/* ---- Lesson nav ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a, .lesson-nav span {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14.5px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+/* ---- Cost calculator (本课新增) ---- */
+.cost-calc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.cost-calc-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.cost-calc-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .cost-calc-grid { grid-template-columns: 1fr; }
+}
+.calc-inputs { display: flex; flex-direction: column; gap: 10px; }
+.calc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.calc-row label { font-size: 13.5px; color: var(--text-dim); flex: 1; }
+.calc-row input {
+  width: 110px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.calc-row input:focus { border-color: var(--accent); }
+.calc-result {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-top: 14px;
+}
+.calc-line { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin: 5px 0; color: var(--text-dim); }
+.calc-line b { color: var(--text); font-weight: 700; }
+.calc-line.total { border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 9px; font-size: 15px; }
+.calc-line.total b { color: var(--accent); font-size: 17px; }
+.pie-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pie-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; font-size: 12.5px; color: var(--text-dim); }
+.pie-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+.pie-legend .sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+
+/* ---- Mass-production funnel (本课新增) ---- */
+.funnel { margin: 22px 0; display: flex; flex-direction: column; gap: 10px; }
+.fn-stage {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.fn-stage.open { border-color: rgba(242,162,92,0.55); }
+.fn-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.fn-head:hover { background: var(--surface2); }
+.fn-stage.open .fn-head { background: rgba(242,162,92,0.10); }
+.fn-code {
+  min-width: 54px;
+  text-align: center;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #1a1206;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+.fn-name { font-weight: 700; font-size: 15.5px; }
+.fn-qty { margin-left: auto; font-size: 12.5px; color: var(--text-dim); white-space: nowrap; }
+.fn-arrow { color: var(--accent); font-size: 13px; transition: transform 0.2s; flex-shrink: 0; }
+.fn-stage.open .fn-arrow { transform: rotate(180deg); }
+.fn-body { display: none; padding: 6px 18px 16px; border-top: 1px dashed var(--border); }
+.fn-stage.open .fn-body { display: block; }
+.fn-body p { font-size: 14px; color: var(--text-dim); margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">LESSON 06 · 供应链与量产</div>
+  <h1>供应链与量产 —— 从 1 台到 1 万台</h1>
+  <p class="subtitle">认证拿到手，产品就「能卖」了；但只有把它<em>稳定地、便宜地、可预期地</em>造出来，生意才成立。这是收官课：试产漏斗、供应商、质量、成本、渠道，以及整门课的自研/外包全景地图。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+<!-- ============ §0 快速回顾 ============ -->
+<section>
+  <h2><span class="num">0</span> 快速回顾：认证之后，最后一步是「造出来」</h2>
+  <p>前五课我们走完了这样一条链路：<strong>拆解产品</strong>（第 1 课，搞清楚 VAV 控制器是什么）→ <strong>立项与 Make or Buy</strong>（第 2 课，决定什么自己做什么买）→ <strong>硬件研发</strong>（第 3 课，原理图、PCB、打样）→ <strong>固件与协议</strong>（第 4 课，软件工程师的主场）→ <strong>测试与认证</strong>（第 5 课，EMC、安规、BACnet 一致性）。走到这里，你手里有一台通过认证的设计定型样机。</p>
+  <p>但请冷静：<em>设计定型 ≠ 可以交付</em>。实验室里那台样机，是工程师用最好的料、最慢的速度、最多的人工「伺候」出来的；而客户要的是流水线上第 8000 台——它必须和第 1 台一模一样，成本还不能失控。从 1 台到 1 万台，中间隔着一整套硬件行业独有的功课：<strong>试产（EVT/DVT/PMT）、供应链管理、质量控制、成本模型、渠道与售后</strong>。</p>
+  <p>用你熟悉的话来类比：软件发布前有 CI/CD、灰度、金丝雀、回滚预案；硬件的「发布」就是<em>试产漏斗 + 产线验证 + 出货检验</em>，它的「回滚」叫召回，代价是真金白银。这一课把这套功课讲透，并在最后给整门课做一张全景地图。</p>
+</section>
+
+<!-- ============ §1 试产三部曲 ============ -->
+<section>
+  <h2><span class="num">1</span> 试产三部曲：EVT / DVT / PMT</h2>
+  <p>硬件行业把「从样机到量产」的过程叫 <em>NPI</em>（New Product Introduction，新产品导入）。NPI 的骨架是三轮层层递进的试产：<em>EVT</em>（Engineering Validation Test，工程验证）、<em>DVT</em>（Design Validation Test，设计验证）、<em>PMT</em>（Production / Pilot Manufacturing Test，生产验证，也常写作 PVT 或 PP 试产），最后进入 <em>MP</em>（Mass Production，量产）。每一轮都在回答一个不同的问题：</p>
+  <div class="funnel" id="funnel">
+    <div class="fn-stage open">
+      <div class="fn-head">
+        <span class="fn-code">EVT</span>
+        <span class="fn-name">工程验证试产</span>
+        <span class="fn-qty">数量级：几台 ~ 几十台</span>
+        <span class="fn-arrow">▼</span>
+      </div>
+      <div class="fn-body">
+        <p><strong>回答的问题：</strong>「这个设计能不能工作？」——功能验证。用接近量产的设计（原理图定稿、PCB 打样件）装出第一批工程样机，把规格书里的每一项功能挨个点亮：采样精度、输出范围、通信协议、控制算法、掉电保护。</p>
+        <p><strong>数量：</strong>通常 5~30 台。允许飞线、允许改料、允许手工焊接，重点是把设计问题全部暴露出来。</p>
+        <p><strong>常见问题：</strong>器件选型错误（封装不对、温度范围不够）、电源纹波超标、模拟量精度达不到 ±0.2%、EMC 隐患初现、固件 bug。每个问题都记录为缺陷单，汇总成<em>设计变更单 ECN</em>（Engineering Change Notice），改版进入下一轮。</p>
+        <p><strong>退出标准：</strong>规格书功能项全部验证通过（允许遗留项有明确规避方案），ECN 清单收敛，设计基线冻结——此后再改设计必须走 ECN 流程，不能随手改。</p>
+      </div>
+    </div>
+    <div class="fn-stage">
+      <div class="fn-head">
+        <span class="fn-code">DVT</span>
+        <span class="fn-name">设计验证试产</span>
+        <span class="fn-qty">数量级：几十台</span>
+        <span class="fn-arrow">▼</span>
+      </div>
+      <div class="fn-body">
+        <p><strong>回答的问题：</strong>「这个设计在所有条件下都可靠吗？」——设计验证。用 EVT 定版的设计、<strong>接近量产的工艺</strong>（钢网、回流焊、工装夹具）小批量生产几十台，做全项目测试：高低温、湿热、振动、电源拉偏、EMC 预测试、安规预测试、可靠性抽样，同时把第 5 课讲的正式认证在这个阶段跑掉。</p>
+        <p><strong>数量：</strong>通常 30~200 台。这批机器可以给种子客户、给认证实验室、给内部做长期可靠性试验。</p>
+        <p><strong>常见问题：</strong>工艺性问题浮出水面（焊点不良、结构干涉、装配顺序不合理）、个别器件在温度极限下失效、<em>直通率 FPY</em>（First Pass Yield，一次通过率）远低于预期、供应链问题（某颗料交期 30 周、或已停产）。</p>
+        <p><strong>退出标准：</strong>设计完全冻结（Design Freeze），BOM 冻结并完成关键物料的第二供应商认证，认证测试全部通过拿到报告/证书，FPY 达到目标（例如 ≥95%）或有明确的产线改善计划。</p>
+      </div>
+    </div>
+    <div class="fn-stage">
+      <div class="fn-head">
+        <span class="fn-code">PMT</span>
+        <span class="fn-name">生产验证试产</span>
+        <span class="fn-qty">数量级：几百台</span>
+        <span class="fn-arrow">▼</span>
+      </div>
+      <div class="fn-body">
+        <p><strong>回答的问题：</strong>「生产线能不能稳定地造出合格品？」——生产验证。注意主角换了：<strong>这一轮验证的不是设计，而是工艺、工装、治具、物料齐套和产线工人</strong>。在真实的代工厂产线上，用量产模具、量产治具、量产 SOP（作业指导书）、量产检验标准，跑几百台的批量。</p>
+        <p><strong>数量：</strong>通常 200~1000 台，就是「首批量产」前的最后一次演习。</p>
+        <p><strong>常见问题：</strong>直通率爬坡慢、治具探针接触不良导致误判、来料批次差异、节拍（Takt Time）达不到报价假设、工人培训不到位、包装运输破损。</p>
+        <p><strong>退出标准：</strong>连续多批次 FPY ≥ 目标值（如 98%），制程能力达标（CPK 满足要求），直通率与产能数据稳定，物料齐套率 100%，质量文件（检验标准、8D 流程、追溯体系）全部就位——放行 MP。</p>
+      </div>
+    </div>
+    <div class="fn-stage">
+      <div class="fn-head">
+        <span class="fn-code">MP</span>
+        <span class="fn-name">量产与爬坡</span>
+        <span class="fn-qty">数量级：千台以上 / 按订单</span>
+        <span class="fn-arrow">▼</span>
+      </div>
+      <div class="fn-body">
+        <p><strong>回答的问题：</strong>「能不能持续、按需、赚钱地造？」——量产阶段的核心是<em>产能爬坡（Ramp-up）</em>与<em>持续质量控制</em>。每周/每月的生产计划、物料需求计划（MRP）、安全库存、来料检验、出货检验、保修备件，全部进入日常运营节奏。</p>
+        <p><strong>数量：</strong>从每月几十台上量到每月几百、几千台，跟着订单和预测走。</p>
+        <p><strong>常见问题：</strong>需求预测失准导致呆料或缺料、供应商批次质量波动、涨价与断供、售后失效回流分析、ECN 在量产中的受控实施（新旧版本混料是大忌）。</p>
+        <p><strong>退出标准：</strong>没有终点——量产是一个持续改进的过程，用良率、交付准时率（OTD）、返修率、客诉率这些指标做闭环管理。</p>
+      </div>
+    </div>
+  </div>
+  <p>把三轮试产放在一起对比，规律一目了然：</p>
+  <table class="compare-table">
+    <tr><th>维度</th><th>EVT 工程验证</th><th>DVT 设计验证</th><th>PMT 生产验证</th></tr>
+    <tr><td><strong>核心目标</strong></td><td>功能验证：设计能不能工作</td><td>设计验证：全工况下可靠吗</td><td>生产验证：产线能不能稳定造</td></tr>
+    <tr><td><strong>批量量级</strong></td><td>几台 ~ 几十台</td><td>几十台</td><td>几百台</td></tr>
+    <tr><td><strong>样机状态</strong></td><td>允许飞线、手工焊、改料</td><td>钢网 + 回流焊，接近量产工艺</td><td>量产模具、治具、SOP、产线工人</td></tr>
+    <tr><td><strong>测试重点</strong></td><td>功能项逐条点亮</td><td>可靠性 / EMC / 安规 / 认证</td><td>良率、节拍、直通率 FPY、可追溯</td></tr>
+    <tr><td><strong>典型问题</strong></td><td>选型错误、设计 bug、精度不达标</td><td>工艺缺陷、温度失效、FPY 低</td><td>治具误判、来料波动、爬坡慢</td></tr>
+    <tr><td><strong>退出标准</strong></td><td>功能全通过，ECN 收敛</td><td>设计冻结 + BOM 冻结 + 认证通过</td><td>FPY ≥ 目标，质量体系就位</td></tr>
+    <tr><td><strong>软件类比</strong></td><td>开发环境跑通冒烟测试</td><td>预发环境全量回归 + 压测</td><td>灰度发布 + 线上监控演练</td></tr>
+  </table>
+  <div class="story-card">
+    <span class="story-label">场景故事</span>
+    <p>某创业团队做一款导轨式控制器，EVT 两台样机表现完美，创始人决定「跳过 DVT 直接上量产」——模具一开就是十几万，首批下了 2000 台的物料订单。结果 PMT 阶段发现三个问题：继电器在 -10°C 低温下偶尔不吸合（EVT 没做过温度测试）、外壳注塑件有 0.3mm 的装配干涉（手板件手工修过所以没发现）、某颗电源芯片的批次一致性差导致约 8% 的机器上电异常。</p>
+    <p>最后的账单是：模具返修 3 万、报废与返工 7 万、交付延期 3 个月赔偿违约金、团队熬了两个月夜做全检。<strong>省下 6 周的 DVT，赔进去 20 周的量产整改——这是硬件行业最经典的「欲速则不达」。</strong>三轮试产的顺序不能跳，因为每一轮消除的风险类型不同：EVT 消除设计风险，DVT 消除可靠性与合规风险，PMT 消除工艺与产能风险。</p>
+  </div>
+  <p>另一个贯穿试产全程的机制是 <em>ECN</em>（工程变更单）。硬件不像软件可以随时热更新——一次设计变更牵动 PCB 改版、BOM 替换、模具修改、说明书重印、认证报备（重大变更甚至要重测）。所以行业规矩是：<strong>设计冻结之后，任何变更都必须走 ECN 评审</strong>，评估影响面（成本、交期、认证、库存），批准后受控实施，并给物料和整机打上版本号，保证现场的每一台设备都能追溯到它的硬件版本与固件版本。这套「变更受控」的纪律，正是硬件比软件更强调流程的原因。</p>
+</section>
+
+<!-- ============ §2 供应商管理 ============ -->
+<section>
+  <h2><span class="num">2</span> 供应商管理：找到你的队友</h2>
+  <p>硬件创业的真相是：<em>你的产品不是你一个人造的</em>。PCB 在板厂造、元器件在分销商买、贴片在代工厂做、外壳在模具厂开、线缆在线束厂压、认证在实验室测。产品团队的核心职责从「写代码」扩展为「定义产品 + 管理供应链」。你至少要和四类供应商打交道：</p>
+  <div class="method-cards">
+    <div class="method-card">
+      <div class="mc-icon">🟫</div>
+      <h4>PCB 制造厂</h4>
+      <p>把 Gerber 文件变成光板。打样阶段用嘉立创、捷配这类在线板厂：双面板几十元、几小时报价、几天到货，还能顺手 SMT 小批量贴片——这是个人开发者和小团队的「神器」。</p>
+      <p>量产阶段切换到中型 PCB 厂：单价更低、可做拼板、工艺能力更全（厚铜、沉金、阻抗控制），但要签正式采购合同、按月下单。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🏭</div>
+      <h4>贴片厂 / 代工厂（EMS）</h4>
+      <p>SMT 贴片 + 回流焊 + 组装 + 测试的主力。阶梯和 PCB 类似：嘉立创 SMT 适合几十片的工程批；几十上百台找小型贴片厂；几百上千台、要求可追溯与全检的，找中型 EMS，他们提供来料检验、产线测试、老化、包装一条龙。</p>
+      <p>EMS 的报价通常拆成：物料费 + 钢网/治具费 + 贴片/组装加工费 + 测试费 + 损耗费 + 利润。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🧰</div>
+      <h4>外壳 / 模具厂</h4>
+      <p>工业控制器的外壳有三条路：<strong>钣金折弯</strong>（铁/铝板，开模费低，几千元级，外观工业感强，改版容易）、<strong>注塑模具</strong>（塑料外壳，模具费几万元级起，量大时单件成本极低，改版要改模）、<strong>型材 + 端板</strong>（铝型材切割，兼顾散热与档次）。</p>
+      <p>先做 3D 打印手板验证装配，再决定开模——模具是不可逆的重投入。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🔌</div>
+      <h4>线束 / 连接件厂</h4>
+      <p>端子、护套、线材、压接。量小时可以买现成的杜邦线/端子排手工做；量大后找线束厂按图纸做成品线束，压接质量（拉力测试）是关键。</p>
+      <p>线束看起来不起眼，却是现场安装出错率最高的部件——防呆设计（不同信号用不同颜色/键位）比省几毛钱重要得多。</p>
+    </div>
+  </div>
+
+  <h3>和供应商协作的软技能：给清楚的文件包</h3>
+  <p>软件工程师熟悉的「需求文档」，在制造业叫<em>生产文件包</em>。供应商报价和生产全靠它，写得含糊，你的成本、交期和质量就全部失控。一份合格的文件包至少包含：</p>
+  <div class="code-block">生产文件包（Manufacturing Package）v1.3
+├── Gerber / ODB++           PCB 光绘文件（含钻孔、阻焊、丝印）
+├── BOM 物料清单             每行：位号 / 规格 / MPN 厂家料号 / 数量 / 替代料规则
+├── CPL 坐标文件             贴片坐标（位号、X/Y、角度、正反面）
+├── 钢网要求                 厚度、开口处理（哪些器件要缩小开口）
+├── 工艺要求                 无铅制程 / 三防漆喷涂 / RoHS / 外观检验标准
+├── 测试要求                 ICT/FCT 测试程序与治具接口定义、老化条件
+├── 装配图 + SOP             装配爆炸图、作业指导书、扭矩要求
+└── 质量协议                 AQL 抽检标准、追溯要求、不良品处理流程</div>
+  <p>几个高频坑，提前告诉你：<strong>① BOM 必须写「厂家料号 MPN」</strong>，只写「10kΩ 0603 电阻」会让采购买回千奇百怪的品牌，一致性无从谈起；<strong>② 替代料规则必须显式约定</strong>——未经你书面批准，代工厂不得替换任何有源器件；<strong>③ 报价范围要逐项写清</strong>（测试做不做？烧录做不做？包装谁供？），模糊的「全包价」日后都会变成加钱项。</p>
+
+  <h3>MOQ、账期与商务</h3>
+  <p><em>MOQ</em>（Minimum Order Quantity，最小起订量）是小团队的第一道坎：芯片原厂一盘料几千颗，连接器一袋几百个，模具一开就是一套。对策是：工程阶段用立创商城这类零售分销商按个买；DVT 阶段开始和分销商谈「剪料带」与整盘预订；量产再切到代理渠道拿阶梯价。<em>账期</em>则是另一条成长曲线——小团队通常「款到发货」或预付 30%~50%，合作稳定后谈月结 30 天、60 天；账期本质是供应商给你的无息贷款，也是你现金流管理能力的试金石。</p>
+  <p><strong>验厂与打样评审</strong>别省：签量产合同前去工厂看一眼（设备精度、SMT 产线、测试能力、仓库管理、有没有和你体量匹配的客户）；打样回来做<em>DFM/DFA 评审</em>（Design for Manufacturing / Assembly，可制造性/可装配性评审）——让工厂工程师指出你的设计里「难贴、难焊、难装」的地方，改在量产前。</p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>想系统了解「交钥匙 PCBA」怎么合作？→ <a href="https://leadsintec.com/full-turnkey-pcb-assembly-a-complete-guide/" target="_blank" rel="noopener">Full Turnkey PCB Assembly: A Complete Guide</a>（Leadsintec，含报价范围、BOM 完整性、擅自换料等典型坑的清单）</span>
+  </div>
+  <p>最后是心态：<strong>把供应商当队友，而不是对手</strong>。压价压到对方亏本，换来的是偷工减料和交期插队；相反，需求讲清楚、变更提前打招呼、付款守信用、出问题一起分析而不是先甩锅，你会换来「打样优先排产」「缺料时帮你调货」「工艺问题主动提醒」这些买不到的隐性收益。硬件圈很小，口碑传播比你想象的快。</p>
+</section>
+
+<!-- ============ §3 质量控制 ============ -->
+<section>
+  <h2><span class="num">3</span> 质量控制：把缺陷拦在出厂前</h2>
+  <p>软件的缺陷在测试环境被发现叫「bug」，在客户现场被发现叫「事故」；硬件的缺陷若流到客户现场，叫「返修」甚至「召回」。所以制造业把质量控制做成一条层层拦截的流水线：</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">① IQC</div>
+      <div class="step-title">来料检验</div>
+      <div class="step-desc">Incoming Quality Control：物料进厂抽检/全检，核对规格、数量、批次、合格证，不合格退回供应商</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">② FAI</div>
+      <div class="step-title">首件检验</div>
+      <div class="step-desc">First Article Inspection：每批次开线第一件全尺寸/全功能确认，签字后才允许批量——防系统性错误</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">③ ICT / FCT</div>
+      <div class="step-title">在线 / 功能测试</div>
+      <div class="step-desc">ICT 测电路连通与元件值，FCT 通电跑整机功能，逐台过治具，数据自动记录</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">④ 老化</div>
+      <div class="step-title">老化房 Burn-in</div>
+      <div class="step-desc">高温通电 24~72h，把早期失效（虚焊、器件缺陷）筛在厂内</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">⑤ OQC</div>
+      <div class="step-title">出货检验</div>
+      <div class="step-desc">按 AQL 抽检外观、包装、附件、标识、抽测功能，合格才放行出货</div>
+    </div>
+  </div>
+
+  <h3>测试治具谁做？——自己设计，治具厂加工</h3>
+  <p>这是软件工程师最容易误判归属的环节。<em>测试治具</em>（Fixture，俗称「工装」）是把被测整机快速接上测试仪器的机械+电气装置：针床（Bed of Nails）用<em>探针（Pogo Pin）</em>顶住 PCB 上预留的测试点，一压一合完成接线，替代人工插拔。<strong>它的归属是：测试方案与治具设计属于产品团队的核心资产，机械加工外包给治具厂，产线上的使用与维护归代工厂。</strong>为什么设计必须自己做？因为只有你最清楚「测什么、怎么算合格」：测试点布局要在第 3 课画 PCB 时就预留，测试程序（给 FCT 写的自动化脚本）与固件的测试模式（Test Mode，通过特殊命令进入）更是你的核心资产。治具厂只负责把你的设计变成钢铁与亚克力。</p>
+  <p>两个工程细节值得注意：<strong>① 探针会磨损</strong>——氧化、弹簧疲劳、针尖压塌会造成「好板测出坏结果」的误判，量产中要按次数定期换针，并把「治具复测」作为误判率的监控手段；<strong>② 测试数据必须落库</strong>——每台设备的序列号绑定它的全部测试结果，这叫<em>可追溯性</em>（Traceability），是工业品客诉分析的命根子。两年后客户报修，你能查到这台机器出厂时每项测试的实测值，这就是专业和业余的分水岭。</p>
+
+  <h3>老化测试与「浴盆曲线」</h3>
+  <p>为什么工业品要进<em>老化房</em>？电子产品的失效率服从经典的<em>浴盆曲线</em>：刚出厂时有一批「早期失效」（制造缺陷、器件薄弱），失效率高；中间是漫长的稳定期；末期才随寿命耗损失效。老化就是在厂内用高温 + 通电把早期失效「催」出来——代价是每台几十个小时的电费与占用，收益是流到客户手里的产品几乎都在稳定期。工业品标称「5 年质保」的底气，一半来自设计裕量，另一半就来自老化筛选与来料控制。</p>
+
+  <h3>出了问题怎么办：8D 报告思维</h3>
+  <p>质量问题不可怕，可怕的是同样的问题反复发生。制造业的标准解法是 <em>8D 报告</em>（Eight Disciplines，八步法），你可以把它理解为「质量问题的复盘流程」：</p>
+  <table class="compare-table">
+    <tr><th>步骤</th><th>做什么</th><th>软件类比</th></tr>
+    <tr><td><strong>D1 组队</strong></td><td>拉起跨职能小组（设计 / 工艺 / 品质 / 采购）</td><td>拉事故响应群</td></tr>
+    <tr><td><strong>D2 描述问题</strong></td><td>用数据说清现象：什么产品、什么批次、什么条件、不良率多少</td><td>事故通报</td></tr>
+    <tr><td><strong>D3 遏制措施</strong></td><td>先围堵：库存全检、在途拦截、客户端换货——保护客户</td><td>止血 / 回滚</td></tr>
+    <tr><td><strong>D4 根因分析</strong></td><td>5 Why 追到底：是设计？工艺？物料批次？还是操作？</td><td>根因分析 RCA</td></tr>
+    <tr><td><strong>D5/D6 纠正与验证</strong></td><td>选永久对策并验证有效（改模、改工艺、换料、改检验）</td><td>发布修复 + 回归测试</td></tr>
+    <tr><td><strong>D7 预防再发</strong></td><td>横展：类似产品/产线同步整改，更新 FMEA 与检验标准</td><td>补监控 + 更新规范</td></tr>
+    <tr><td><strong>D8 关闭</strong></td><td>总结经验教训，归档知识库，认可团队</td><td>复盘归档</td></tr>
+  </table>
+  <div class="story-card">
+    <span class="story-label">场景故事</span>
+    <p>某批次控制器在华南客户现场出现「RS485 通信偶发中断」，不良率约 3%。团队最初判定为固件 bug，排查两周无果。后来按 8D 重走：D3 先给客户整批换货并远程加日志；D4 逐层追问发现——故障机集中在同一批次 PCB，且都在雨季安装，拆开看 485 收发器引脚附近有轻微<em>电化学迁移</em>（助焊剂残留 + 潮湿 = 微短路）。根因不是固件，而是「清洗工艺」：该批次因产能紧张跳过了超声波清洗。D5/D6 增加清洗工序并加严来料检验，D7 把「三防漆喷涂」加入潮湿地区订单的默认工艺。<strong>这个案例的教训：现场故障不要先入为主归因到自己最熟的领域（软件），要用数据与流程把设计、物料、工艺逐个排除。</strong></p>
+  </div>
+  <p>最后算一笔质量经济学：<em>预防成本</em>（评审、测试、培训、治具）每投入 1 元，能省下<em>失败成本</em>（返修、报废、客诉、召回、商誉损失）的 5~10 元——这是质量领域的「左移」（Shift Left），和你在软件里把测试前移到开发阶段是同一个道理。</p>
+</section>
+
+<!-- ============ §4 成本模型 ============ -->
+<section>
+  <h2><span class="num">4</span> 成本模型：一台设备到底多少钱</h2>
+  <p>软件工程师习惯的成本观是「服务器按需付费」；硬件的成本观要复杂得多。先记住一句行业黑话：<strong>BOM 不是成本，BOM 只是成本的一部分</strong>。一台设备的完整成本（<em>COGS</em>，Cost of Goods Sold，销货成本）至少包含五块：</p>
+  <div class="compare-grid">
+    <div class="compare-box">
+      <h4>① 直接材料（BOM）</h4>
+      <p>所有元器件、PCB 光板、外壳、线束、包装物的采购价。注意要用「含税含运费到厂价」，不是目录价。</p>
+      <div class="verdict">占大头，通常 50%~70%</div>
+    </div>
+    <div class="compare-box">
+      <h4>② 加工费</h4>
+      <p>SMT 贴片、DIP/后焊、组装、烧录、测试、老化、包装的人工与设备分摊，按台计价。</p>
+      <div class="verdict">量越大，单台越低</div>
+    </div>
+    <div class="compare-box">
+      <h4>③ 固定投入摊销</h4>
+      <p>模具、治具、钢网、认证费、NRE（一次性工程费）、研发人力——总额固定，按产量摊到每台。</p>
+      <div class="verdict">首批贵得肉疼，量大后归零</div>
+    </div>
+    <div class="compare-box">
+      <h4>④ 损耗与良率</h4>
+      <p>贴片抛料、测试不良、返工报废。良率 95% 意味着每 100 台的物料成本要养 105 台。</p>
+      <div class="verdict">常被忽略的隐形成本</div>
+    </div>
+    <div class="compare-box">
+      <h4>⑤ 运营杂费</h4>
+      <p>物流、关税、仓储、备件、保修准备金（按销售额百分比预提，工业品常见 2%~5%）。</p>
+      <div class="verdict">决定「到岸成本」</div>
+    </div>
+    <div class="compare-box">
+      <h4>⑥ 毛利 → 定价</h4>
+      <p>出厂价 = 成本 ÷ (1 − 目标毛利率)。注意不是成本 × (1+毛利率)，除法与乘法差很多。</p>
+      <div class="verdict">对标竞品定售价</div>
+    </div>
+  </div>
+
+  <h3>动手算一台：成本模型计算器</h3>
+  <p>下面这个计算器把上面的逻辑变成了一个可以拨动的模型。<strong>试着改任意一个输入</strong>——比如把月产量从 500 改成 50，看固定摊销如何暴涨；把毛利目标从 35% 改成 50%，看出厂单价怎么水涨船高：</p>
+
+  <div class="cost-calc">
+    <div class="cost-calc-hint">💡 修改任意数字，成本构成与建议出厂单价实时重算（模具/治具与认证投入按 24 个月生产周期摊销）</div>
+    <div class="cost-calc-grid">
+      <div>
+        <div class="calc-inputs">
+          <div class="calc-row"><label for="inp-volume">月产量（台/月）</label><input type="number" id="inp-volume" value="500" min="1" step="10"></div>
+          <div class="calc-row"><label for="inp-bom">BOM 成本（元/台）</label><input type="number" id="inp-bom" value="420" min="0" step="10"></div>
+          <div class="calc-row"><label for="inp-smt">SMT / 加工费（元/台）</label><input type="number" id="inp-smt" value="65" min="0" step="5"></div>
+          <div class="calc-row"><label for="inp-tooling">模具 / 治具投入（一次性，元）</label><input type="number" id="inp-tooling" value="120000" min="0" step="10000"></div>
+          <div class="calc-row"><label for="inp-cert">认证 / 测试投入（一次性，元）</label><input type="number" id="inp-cert" value="150000" min="0" step="10000"></div>
+          <div class="calc-row"><label for="inp-margin">毛利目标（%）</label><input type="number" id="inp-margin" value="35" min="0" max="90" step="1"></div>
+        </div>
+        <div class="calc-result">
+          <div class="calc-line"><span>模具 / 治具摊销（元/台）</span><b id="out-tooling">—</b></div>
+          <div class="calc-line"><span>认证摊销（元/台）</span><b id="out-cert">—</b></div>
+          <div class="calc-line"><span>制造总成本（元/台）</span><b id="out-cost">—</b></div>
+          <div class="calc-line total"><span>建议出厂单价（元/台）</span><b id="out-price">—</b></div>
+          <div class="calc-line"><span>单台毛利（元）</span><b id="out-profit">—</b></div>
+          <div class="calc-line"><span>月产值（元）</span><b id="out-revenue">—</b></div>
+        </div>
+      </div>
+      <div class="pie-wrap">
+        <canvas id="cost-pie" width="240" height="240"></canvas>
+        <div class="pie-legend" id="pie-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <p>拨动上面的数字你会发现两个硬件独有的规律。<strong>第一，固定成本的杠杆效应极强</strong>：模具与认证一次性投入 27 万元，摊到 12000 台（500 台/月 × 24 个月）时每台只有二十几块；但如果项目只卖 1000 台，每台要背 270 元——很多硬件创业公司不是死在技术上，而是死在「摊销基数算错了」。<strong>第二，毛利不是「赚多少」的全部</strong>：出厂价里的毛利还要养销售费用、渠道折扣、售后与研发——工业设备行业通常要给渠道留出 20%~40% 的折扣空间，出厂价 1000 元的设备到项目成交价可能接近 2000 元。</p>
+
+  <h3>学习曲线：越造越便宜</h3>
+  <p>制造业还有个软件业少见的红利：<em>学习曲线效应</em>（Learning Curve）——累计产量每翻一倍，单位工时与制造成本通常下降 10%~20%。原因很朴素：工人熟练了、工艺参数优化了、不良率下来了、供应商给了量价折扣。所以量产初期的成本模型要留出「爬坡期成本高于稳态」的预算，而财务预测则应假设成本随累计产量逐步下降。这也是为什么行业老兵都盯着「累计出货量」这个指标——它是成本竞争力的先行指标。</p>
+
+  <div class="insight-box">
+    <div class="insight-label">软件思维迁移</div>
+    <p>用你熟悉的云计算账本理解硬件成本：<strong>研发是固定成本（好比一次性买下的基础设施），生产是变动成本（好比按调用量计费的 API）</strong>。软件的边际成本趋近于零，所以赢家通吃；硬件每多造一台就要多花一份 BOM 钱，所以规模效应靠「固定成本摊薄 + 学习曲线降本」实现。写商业计划书时，这句话要翻译成三条曲线：<em>出货量曲线</em>（摊销基数）、<em>成本曲线</em>（学习曲线）、<em>现金流转正点</em>（累计毛利覆盖累计固定投入的时刻）。</p>
+  </div>
+</section>
+
+<!-- ============ §5 渠道与售后 ============ -->
+<section>
+  <h2><span class="num">5</span> 渠道与售后：卖出去、活下去</h2>
+  <p>产品造出来了，卖给谁？工业品和消费电子的渠道逻辑完全不同。消费电子可以靠电商流量一夜爆单；<em>工业品是「项目型销售」</em>——一栋楼的 VAV 控制器采购，藏在一个几千万的暖通总包项目里，从设计到采购要经过好几双手：</p>
+  <div class="compare-grid">
+    <div class="compare-box">
+      <h4>直销（Direct Sales）</h4>
+      <p>你的销售直接面对大客户/业主。毛利高、信息全、客户关系牢固，但销售团队成本高、覆盖半径有限。</p>
+      <p>适合：年采购量大的头部客户、战略样板项目。</p>
+      <div class="verdict">起步期：创始人自己跑，每个订单都是一手信息</div>
+    </div>
+    <div class="compare-box">
+      <h4>经销 / 集成商渠道（Channel）</h4>
+      <p>通过区域经销商、<em>系统集成商（SI）</em>、暖通安装公司触达项目。他们提供本地服务、垫资、报修能力，代价是拿走 20%~40% 的折扣。</p>
+      <p>楼宇行业特有的关键角色是<em>设计院</em>：把你的产品写进设计图纸与招标参数，订单会「自动」找上门。</p>
+      <div class="verdict">放大期：渠道覆盖率就是市场份额</div>
+    </div>
+  </div>
+  <p>楼宇自控行业有一个外人看不见的规则链：<strong>设计院上图 → 招标参数「或同等档次」→ 集成商投标 → 施工安装 → 调试交付</strong>。你的产品要在最早的一环（设计院的技术交流会、标准图集、样板工程）被写进去，才可能在两年后出现在某个项目的采购清单里。这解释了为什么工业品市场部的核心工作是「技术营销」：白皮书、样板案例、产品上图集、给设计师做培训——而不是投放广告。</p>
+
+  <h3>备件与保修：工业品 5 年质保意味着什么</h3>
+  <p>消费电子保修 1 年是常态，工业设备动辄承诺<em>5 年质保</em>、甚至「10 年供货承诺」。这四个字背后是一整套承诺体系：<strong>① 备件库存</strong>——停产型号也要储备维修用的主板与关键器件，占压资金；<strong>② 设计裕量</strong>——元器件降额使用（电容耐压取 2 倍、电流取 50% 额定），为长寿命买单；<strong>③ 保修准备金</strong>——财务上按销售额预提 2%~5% 作为返修基金；<strong>④ 可追溯与版本管理</strong>——三年后报修的那台机器，你要知道它是哪个批次、哪个硬件版本、出厂测试数据如何；<strong>⑤ 返修通道</strong>——RMA 流程（Return Merchandise Authorization）、维修手册、维修后的再老化与再检验。换句话说：<em>5 年质保不是一句口号，而是定价里真金白银的成本项</em>——这又回到了第 4 节的成本模型。</p>
+
+  <h3>现场服务与远程运维：OTA 的价值闭环</h3>
+  <p>工业品的售后大头是<em>现场服务</em>：出差、住宿、爬吊顶、接线调试——单次成本动辄几千元。软件工程师在这里看到的是熟悉的解法：<strong>把「人过去」变成「数据过去」</strong>。具备<em>OTA</em>（Over-The-Air，远程升级，第 4 课讲过 Bootloader 与固件签名）能力的设备，可以让大部分软件问题「远程修复」：改 PID 参数、修协议 bug、优化报警逻辑，都不用派人上门。在此之上还可以叠加远程运维服务：设备健康度报表、故障预警、能耗优化建议——从「卖铁盒子」升级为「卖持续服务」，订阅收入让公司活得更稳。</p>
+  <p>但工业现场对 OTA 有两个硬约束：<strong>① 安全与审批</strong>——客户的 IT/OT 部门会审你的升级通道（加密、签名、可审计），楼宇内网常常不允许设备主动连公网，方案往往是「网关代理升级 + 客户侧触发」；<strong>② 可靠性</strong>——升级失败变砖在消费电子是骂声一片，在工业现场是安全事故，所以必须有 A/B 分区、断点续传、失败回滚。把这两点做扎实，OTA 才能真正闭环你的产品价值。</p>
+</section>
+
+<!-- ============ §6 全课收官 ============ -->
+<section>
+  <h2><span class="num">6</span> 全课收官：自研 / 外包全景地图</h2>
+  <p>六课走完，是时候把整门课的分工结论摊在一张表上了。这张<em>自研/外包全景地图</em>回答一个终极问题：<strong>做一台 VAV 控制器，到底哪些事要自己干、哪些花钱买、哪些整包外包、哪些委托专业机构？</strong></p>
+  <table class="compare-table">
+    <tr><th>环节</th><th>谁来做</th><th>关键要点</th><th>对应课次</th></tr>
+    <tr><td>产品定义与规格书</td><td><strong>核心团队</strong></td><td>需求来自场景与法规（面风速 ≥0.4m/s 这类指标）；规格书是一切的合同</td><td>第 1 · 2 课</td></tr>
+    <tr><td>竞品拆解与立项</td><td><strong>核心团队</strong></td><td>拆一台真机，画出功能/成本地图，定义差异化</td><td>第 1 课</td></tr>
+    <tr><td>Make or Buy 决策</td><td><strong>核心团队</strong></td><td>核心资产自研（固件/算法/标定），通用件买成熟方案</td><td>第 2 课</td></tr>
+    <tr><td>主控固件（C / RTOS）</td><td><strong>核心团队</strong></td><td>控制回路、Bootloader、OTA；软件工程师的主场</td><td>第 4 课</td></tr>
+    <tr><td>控制算法（PID 串级）</td><td><strong>核心团队</strong></td><td>产品性能的天花板，含标定数据</td><td>第 4 课</td></tr>
+    <tr><td>协议栈（BACnet/Modbus）</td><td><strong>买方案或自研</strong></td><td>商用授权省时间，开源/自研省授权费但吃人力</td><td>第 4 课</td></tr>
+    <tr><td>上位机 / 调试 APP</td><td><strong>核心团队</strong>（UI 可外包）</td><td>运维体验是隐性卖点</td><td>第 4 课</td></tr>
+    <tr><td>硬件原理图 / PCB 设计</td><td><strong>核心团队 + 外部硬件顾问</strong></td><td>可请兼职硬件工程师评审，但设计责任在自己</td><td>第 3 课</td></tr>
+    <tr><td>PCB 制造</td><td><strong>外包</strong>（PCB 厂）</td><td>打样用在线板厂，量产切中型板厂</td><td>第 3 · 6 课</td></tr>
+    <tr><td>SMT 贴片 / 整机组装</td><td><strong>外包</strong>（贴片厂 / EMS）</td><td>文件包要完整：Gerber + BOM + CPL + 工艺要求</td><td>第 3 · 6 课</td></tr>
+    <tr><td>结构与外壳</td><td><strong>外包</strong>（模具厂 / 钣金厂）</td><td>先手板后开模；注塑模几万元级，钣金便宜得多</td><td>第 3 · 6 课</td></tr>
+    <tr><td>线束与连接件</td><td><strong>外包</strong>（线束厂）</td><td>防呆设计比单价重要</td><td>第 6 课</td></tr>
+    <tr><td>认证（EMC/安规/BACnet）</td><td><strong>委托机构</strong>（测试实验室）</td><td>自己定测试计划、整改设计；实验室负责执行与发证</td><td>第 5 课</td></tr>
+    <tr><td>测试治具与产测程序</td><td><strong>核心团队设计</strong> + 治具厂加工</td><td>测试点在画 PCB 时预留；测试程序是核心资产</td><td>第 6 课</td></tr>
+    <tr><td>试产与量产管理</td><td><strong>核心团队 + EMS</strong></td><td>EVT→DVT→PMT 漏斗，ECN 受控，FPY 是生命线</td><td>第 6 课</td></tr>
+    <tr><td>质量体系（IQC/OQC/8D）</td><td><strong>核心团队定标准</strong>，工厂执行</td><td>可追溯性是工业品的命根子</td><td>第 6 课</td></tr>
+    <tr><td>渠道、售后与远程运维</td><td><strong>核心团队</strong>（+ 经销/集成商）</td><td>设计院上图、5 年质保、OTA 服务闭环</td><td>第 6 课</td></tr>
+  </table>
+
+  <h3>给软件工程师的行动路线</h3>
+  <p>如果你真的要从零启动这样一个项目，按依赖关系排，行动路线大概是这样：</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">第 1 步</div>
+      <div class="step-title">拆一台、定义一台</div>
+      <div class="step-desc">买一台对标产品拆解，写规格书，验证「差异化 + 需求真实存在」（第 1~2 课）</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 2 步</div>
+      <div class="step-title">组最小团队</div>
+      <div class="step-desc">你（固件/算法/产品）+ 1 名硬件工程师（全职或顾问）+ 供应链/品质外包资源</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 3 步</div>
+      <div class="step-title">样机到认证</div>
+      <div class="step-desc">原理图→PCB→打样→固件→EVT→DVT→认证（第 3~5 课），预算里留 30% 缓冲</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 4 步</div>
+      <div class="step-title">试产到量产</div>
+      <div class="step-desc">选 EMS、开模、做治具、PMT 爬坡、建质量体系（本课 §1~§3）</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 5 步</div>
+      <div class="step-title">卖出去、活下去</div>
+      <div class="step-desc">样板项目→设计院上图→渠道放大→远程运维服务化（本课 §5）</div>
+    </div>
+  </div>
+  <p>最后提醒三个心法：<strong>① 你的软件内功是真资产</strong>——固件、协议、算法、测试程序、产测数据平台，这些别人抄不走的东西恰好是你的主场；<strong>② 硬件的坑大多在「流程」而非「技术」</strong>——ECN、来料检验、版本追溯、认证报备，流程做对，技术问题都有解；<strong>③ 现金流比技术指标更致命</strong>——模具费、认证费、首批料款都在「第一台卖出去」之前发生，请像设计架构一样设计你的现金流。</p>
+</section>
+
+<!-- ============ §7 本课要点 ============ -->
+<section>
+  <h2><span class="num">7</span> 本课要点</h2>
+  <div class="insight-box">
+    <div class="insight-label">本课要点</div>
+    <p>① 量产前有三轮试产：<strong>EVT 验证功能（几台）→ DVT 验证设计与可靠性（几十台）→ PMT 验证工艺与产能（几百台）</strong>，顺序不可跳，每轮消除的风险类型不同；② 设计冻结后一切变更走 <strong>ECN</strong>，物料与整机可追溯；③ 供应商分四类——<strong>PCB 厂、EMS 贴片厂、模具/钣金厂、线束厂</strong>，协作质量取决于你的生产文件包（Gerber+BOM+CPL+工艺要求）与商务信誉；④ 质量拦截链是 <strong>IQC → FAI → ICT/FCT → 老化 → OQC</strong>，测试治具自己设计、治具厂加工，问题复盘用 <strong>8D</strong>；⑤ 成本 = BOM + 加工 + 固定摊销 + 损耗 + 运营杂费，<strong>出厂价 = 成本 ÷ (1 − 毛利率)</strong>，固定成本的摊销基数决定生死；⑥ 工业品走<strong>项目型渠道</strong>（设计院上图 → 集成商投标），5 年质保背后是备件、裕量与保修准备金，OTA 远程运维把售后从成本中心变成服务收入；⑦ 全景地图：产品定义/固件/算法/治具自研，PCB/SMT/结构外包，认证委托机构，协议栈可买可自研。</p>
+  </div>
+</section>
+
+<!-- ============ 延伸阅读 ============ -->
+<section class="further-reading">
+  <h2><span class="num">✦</span> 延伸阅读</h2>
+  <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+  <div class="reading-list">
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://formlabs.com/blog/validation-testing-product-development-poc-evt-dvt-pvt-mp/" target="_blank" rel="noopener">Validation Testing in Product Development: From POC to EVT, DVT, PVT, and Mass Production</a>
+      </div>
+      <div class="reading-meta">Formlabs · 产品开发流程长文</div>
+      <div class="reading-desc">把 PoC→EVT→DVT→PVT→MP 每一阶段的目标、退出标准与常见风险讲得最系统的一篇，与本课 §1 直接对应。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://betterdevices.io/blog/evt-dvt-pvt-mp-what-each-stage-actually-means-for-your-engineering-team/" target="_blank" rel="noopener">EVT, DVT, PVT, MP: What Each Stage Actually Means for Your Engineering Team</a>
+      </div>
+      <div class="reading-meta">BetterDevices · 阶段对照表</div>
+      <div class="reading-desc">用一张表讲清每个阶段「回答什么问题」，适合快速建立概念骨架。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://lanpdt.com/estimate-the-cost-of-mass-production/" target="_blank" rel="noopener">Landed Cost Calculation for Manufactured Products</a>
+      </div>
+      <div class="reading-meta">LAN PDT · 成本核算方法</div>
+      <div class="reading-desc">逐项拆解到岸成本的计算公式（模具摊销、良率损耗、运费关税、保修准备），正是本课 §4 成本模型的展开版。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://hackaday.com/2018/12/06/your-bom-is-not-your-cogs/" target="_blank" rel="noopener">Your BOM Is Not Your COGS</a>
+      </div>
+      <div class="reading-meta">Hackaday · 硬件创业专栏</div>
+      <div class="reading-desc">短小犀利，讲透「BOM 只是销货成本的一部分」——很多硬件创业公司就死在这个认知差上。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://leadsintec.com/full-turnkey-pcb-assembly-a-complete-guide/" target="_blank" rel="noopener">Full Turnkey PCB Assembly: A Complete Guide</a>
+      </div>
+      <div class="reading-meta">Leadsintec · PCBA 合作指南</div>
+      <div class="reading-desc">交钥匙 PCBA 合作的完整清单：报价范围约定、BOM 完整性、擅自换料、缺料通知等典型坑，对应本课 §2。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://vdachina.com.cn/upload/20251110/20251104-8D-Flyer-CN-web.pdf" target="_blank" rel="noopener">8D 问题解决法（中文）</a>
+      </div>
+      <div class="reading-meta">VDA QMC China · 官方中文 PDF</div>
+      <div class="reading-desc">德国汽车工业联合会质量管理中心出品的 8D 方法中文简介，八个要素一目了然，对应本课 §3 的质量问题复盘。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 测验 ============ -->
+<section>
+  <h2><span class="num">✦</span> 课后测验</h2>
+
+  <div class="quiz" id="quiz1">
+    <div class="q-title">1. 关于 EVT / DVT / PMT 三轮试产，下列说法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. EVT 数量最大（几百台），PMT 数量最小（几台）</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">B. EVT 验证功能（设计能不能工作），DVT 验证设计可靠性并跑认证，PMT 验证产线工艺与良率</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">C. 三轮试产验证的内容相同，只是批量越来越大</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 时间紧张时可以跳过 DVT，直接从 EVT 进入量产</button>
+    <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！三轮试产消除的风险类型不同：EVT 消除设计风险（几台）、DVT 消除可靠性与合规风险（几十台）、PMT 消除工艺与产能风险（几百台），顺序不可跳过。</div>
+    <div class="quiz-feedback no" id="quiz1-wrong">❌ 不对。数量是递增的（几台→几十台→几百台）；三轮的目标完全不同（功能/设计/生产）；跳过 DVT 会把可靠性与工艺问题留到开模、量产之后，代价往往是数倍的时间与金钱。</div>
+  </div>
+
+  <div class="quiz" id="quiz2">
+    <div class="q-title">2. 量产用的 FCT（功能测试）治具，正确的分工是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 整体交给代工厂设计和制作，产品团队只负责收货</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">B. 整体自己买零件手工搭建，不能用外部供应商</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">C. 测试方案与治具设计由产品团队完成（含测试点预留、测试程序），机械加工外包治具厂，产线使用维护归代工厂</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 治具属于认证机构的交付物，随认证报告一起提供</button>
+    <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！「测什么、怎么算合格」是产品核心资产：测试点要在画 PCB 时预留，FCT 测试程序与固件测试模式归产品团队；治具厂只负责把设计加工出来，产线使用与探针维护归代工厂。</div>
+    <div class="quiz-feedback no" id="quiz2-wrong">❌ 不对。测试标准与测试程序是产品核心资产，不能让代工厂替你定义「什么算合格」；治具是生产工装，与认证机构无关。正确拆分是：产品团队设计 + 治具厂加工 + 代工厂使用维护。</div>
+  </div>
+
+  <div class="quiz" id="quiz3">
+    <div class="q-title">3. 某控制器 BOM 成本 300 元/台、加工费 50 元/台，模具与治具 24 万元、认证与测试 6 万元，计划总产量 5000 台。它的单台制造成本约为多少？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 350 元/台 —— BOM 加加工费就是全部成本</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. 380 元/台 —— 再加一点损耗就行</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. 410 元/台 —— 300 + 50 + (240000 + 60000) ÷ 5000 = 410，固定投入必须按产量摊销</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 306 元/台 —— 30 万摊到 5000 台每台才 6 元</button>
+    <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！模具/治具/认证是固定投入，必须除以总产量摊到每台：30 万 ÷ 5000 台 = 60 元/台，加上 BOM 300 与加工 50，成本是 410 元/台。这就是「BOM 不是 COGS」的含义。</div>
+    <div class="quiz-feedback no" id="quiz3-wrong">❌ 不对。BOM 只是成本的一部分，加工费、固定投入摊销（模具、治具、认证）都要计入。30 万元固定投入 ÷ 5000 台 = 60 元/台，总成本 = 300 + 50 + 60 = 410 元/台。</div>
+  </div>
+
+  <div class="quiz" id="quiz4">
+    <div class="q-title">4. 关于工业自动化产品的渠道与售后，下列说法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 工业品和消费电子一样，主要靠电商流量直接卖给终端用户</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">B. 楼宇行业大量项目经「设计院上图 → 系统集成商/经销商投标」触达终端，5 年质保意味着备件库存、设计裕量与保修准备金等真实成本</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">C. 5 年质保只是营销话术，不需要在定价中预留任何成本</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. OTA 远程升级在工业现场可以随意推送，无需考虑安全审批与失败回滚</button>
+    <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！工业品是项目型销售，设计院与系统集成商是关键渠道环节；长质保背后是备件、降额设计与保修准备金；工业现场的 OTA 必须考虑内网限制、加密签名与失败回滚。</div>
+    <div class="quiz-feedback no" id="quiz4-wrong">❌ 不对。工业品走项目型渠道而非电商流量；5 年质保是定价中的真实成本项；工业现场对 OTA 有严格的安全与审批约束，升级失败可能引发安全事故，必须有回滚设计。</div>
+  </div>
+</section>
+
+<!-- ============ 配套练习 ============ -->
+<section id="code-exercise">
+  <h2><span class="num">✦</span> 思考练习</h2>
+
+  <div class="exercise-card">
+    <h3>练习 1：案例分析 —— 首批 500 台直通率只有 70%</h3>
+    <div class="exercise-scenario">
+      <div class="blockquote">PMT 阶段，首批 500 台控制器下线，FCT 一次通过率（FPY）只有 70%——150 台不良。不良现象分布：60 台是模拟量输出精度超差（重调标定后通过）、50 台是外壳装配后端子排螺丝孔滑牙（返工换壳）、30 台是上电偶发无响应（复测又正常，疑似虚焊）、10 台是标签与铭牌错误。客户首批订单 300 台，交付日期还有 3 周。</div>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请写一份处置方案，覆盖三个层面：① <strong>本周怎么交货</strong>（遏制措施，D3）；② <strong>四类不良各自怎么追根因、定纠正措施</strong>（D4~D6，注意区分设计、工艺、物料、操作问题）；③ <strong>怎么防止再发</strong>（D7），以及为了达到「量产放行 FPY ≥ 95%」还需要哪些动作与数据。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">分层思考：<br>· <strong>交货</strong>：全检 500 台按现象分拣，挑出合格品中复测稳定的凑 300 台，出货前加严 OQC（如 100% 全检 + 老化 48h），与客户书面沟通批次情况。<br>· <strong>根因</strong>：精度超差多为「标定工序缺失或系数写入失败」→ 工艺问题，治具加入标定校验工位；滑牙是「结构设计 + 扭矩控制」→ 设计/工艺各打五十大板（改自攻为镶嵌螺母？SOP 规定扭矩）；偶发无响应优先查焊接（X-Ray/切片确认虚焊）与上电时序，是典型的可靠性问题，不能「复测通过就放过」；标签错误是防呆缺失 → 扫码校验工位。<br>· <strong>防止再发</strong>：更新 SOP 与检验标准、把新工位写进 FCT 程序、按 8D 横展到其他产品线，并连续追踪 3 批 FPY 曲线验证措施有效。记住：<strong>FPY 70% 意味着每台成本实际被抬高了约 43%</strong>（1/0.7），这也是成本模型里「良率损耗」那一项的真实含义。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 2：成本与定价 —— 给新品定出厂价</h3>
+    <div class="exercise-scenario">
+      <p>你的 VAV 控制器进入量产规划：BOM 成本 420 元/台，SMT 加工费 65 元/台；模具与治具一次性投入 12 万元，认证与测试投入 15 万元；预计生命周期 24 个月共出货 12000 台。市场部调研发现，竞品同类设备的项目成交价约 1500~1800 元/台。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>① 用本课第 4 节的模型算出单台成本；② 若目标毛利率 35%，出厂价定多少？给渠道留 30% 折扣后的「建议成交价」是多少？与竞品比是贵还是便宜？③ 如果老板要求出厂价压到 500 元以内，你可以从哪几个变量下手？每个变量的极限在哪里？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">用页面里的成本计算器验证你的手算。<br>· 成本 = 420 + 65 + (120000+150000)/12000 = 420 + 65 + 22.5 = <strong>507.5 元/台</strong>；35% 毛利 → 出厂价 = 507.5 ÷ 0.65 ≈ <strong>781 元</strong>；渠道留 30% → 成交价 ≈ 781 ÷ 0.7 ≈ 1115 元，比竞品便宜。<br>· 压价到 500 元以内的抓手：<strong>降 BOM</strong>（方案级降本：换主控、合并器件，极限是不牺牲可靠性）、<strong>上量摊薄固定成本</strong>（销量翻倍摊销减半，但销量不归你控制）、<strong>降毛利</strong>（极限是覆盖不了销售与研发，饮鸩止渴）、<strong>降加工费</strong>（换 EMS 或自建产线，注意隐性成本）。结论：定价权的根源是产品差异化，而不是成本表上的小数点。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 3：试产计划 —— 给项目排一张漏斗表</h3>
+    <div class="exercise-scenario">
+      <p>你是这个项目的项目经理，今天是立项日，手里有：一块已验证的 EVT 级电路板（2 台样机）、一名兼职硬件顾问、预算 45 万元（不含人力），目标 9 个月后首批 500 台交付一个样板项目。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请排出 EVT→DVT→PMT 三轮试产的<strong>时间、数量、预算分配与退出标准</strong>（参考本课第 1 节的漏斗），并回答：哪一轮安排认证？模具什么时候开？如果第 4 个月 DVT 良率不达标，你的应急方案（时间/成本/范围三角）是什么？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">参考节奏（可按实际调整）：<br>· EVT：第 1~2 月，10~20 台，预算约 5 万（打样+物料+手板）；退出 = 功能全通过、ECN 收敛。<br>· DVT：第 3~5 月，50~100 台，预算约 12 万（含认证测试费）；<strong>认证放这里</strong>——因为认证样机必须是设计冻结版，而模具应在 DVT 通过后才开（第 6 月），避免设计变更导致改模。退出 = 设计冻结 + 证书到手 + FPY ≥ 90%。<br>· PMT：第 7~8 月，300~500 台，预算约 20 万（模具 + 首批量产物料 + 治具）；退出 = FPY ≥ 95%、产能达标。<br>· 第 9 月交付首批。<br>应急三角：良率不达标时，优先<strong>延时间</strong>（与客户协商交付期）、其次<strong>加成本</strong>（全检出货 + 加速整改）、最不轻易动<strong>砍范围</strong>（降规格会砸掉产品口碑）。提前给每个退出标准写好「降级放行条件」，而不是事到临头拍脑袋。</div>
+    </div>
+  </div>
+</section>
+
+<div class="lesson-nav">
+  <a href="../05-testing-certification/lesson.html">← 上一课：测试与认证</a>
+  <span>课程完结 ✦</span>
+</div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  /* ---- 量产漏斗：点击展开 ---- */
+  var funnel = document.getElementById('funnel');
+  if (funnel) {
+    funnel.addEventListener('click', function(e) {
+      var head = e.target.closest ? e.target.closest('.fn-head') : null;
+      if (!head) return;
+      var stage = head.parentElement;
+      var isOpen = stage.classList.contains('open');
+      funnel.querySelectorAll('.fn-stage').forEach(function(s) { s.classList.remove('open'); });
+      if (!isOpen) stage.classList.add('open');
+    });
+  }
+
+  /* ---- 成本模型计算器 ---- */
+  var INPUT_IDS = ['inp-volume', 'inp-bom', 'inp-smt', 'inp-tooling', 'inp-cert', 'inp-margin'];
+  var COLORS = {
+    bom: '#f2a25c',
+    smt: '#60a5fa',
+    tooling: '#a78bfa',
+    cert: '#34d399',
+    profit: '#f87171'
+  };
+  var AMORT_MONTHS = 24;
+
+  function num(id) {
+    var v = parseFloat(document.getElementById(id).value);
+    return isFinite(v) && v >= 0 ? v : 0;
+  }
+  function money(n) {
+    return '¥' + n.toFixed(2);
+  }
+  function drawPie(slices) {
+    var canvas = document.getElementById('cost-pie');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var size = 240;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    var total = slices.reduce(function(a, s) { return a + s.value; }, 0);
+    if (total <= 0) return;
+    var cx = size / 2, cy = size / 2, r = size / 2 - 10;
+    var start = -Math.PI / 2;
+    slices.forEach(function(s) {
+      var ang = (s.value / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, start + ang);
+      ctx.closePath();
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      if (ang > 0.32) {
+        var mid = start + ang / 2;
+        var tx = cx + Math.cos(mid) * r * 0.62;
+        var ty = cy + Math.sin(mid) * r * 0.62;
+        ctx.fillStyle = '#14161f';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(Math.round((s.value / total) * 100) + '%', tx, ty);
+      }
+      start += ang;
+    });
+  }
+  function recalc() {
+    var vol = Math.max(num('inp-volume'), 1);
+    var bom = num('inp-bom');
+    var smt = num('inp-smt');
+    var tooling = num('inp-tooling');
+    var cert = num('inp-cert');
+    var margin = Math.min(Math.max(num('inp-margin'), 0), 90) / 100;
+    var totalUnits = vol * AMORT_MONTHS;
+    var toolingPU = tooling / totalUnits;
+    var certPU = cert / totalUnits;
+    var costPU = bom + smt + toolingPU + certPU;
+    var price = costPU / (1 - margin);
+    var profitPU = price - costPU;
+    document.getElementById('out-tooling').textContent = money(toolingPU);
+    document.getElementById('out-cert').textContent = money(certPU);
+    document.getElementById('out-cost').textContent = money(costPU);
+    document.getElementById('out-price').textContent = money(price);
+    document.getElementById('out-profit').textContent = money(profitPU);
+    document.getElementById('out-revenue').textContent = money(price * vol);
+    var slices = [
+      { label: 'BOM 物料', value: bom, color: COLORS.bom },
+      { label: 'SMT/加工', value: smt, color: COLORS.smt },
+      { label: '模具摊销', value: toolingPU, color: COLORS.tooling },
+      { label: '认证摊销', value: certPU, color: COLORS.cert },
+      { label: '毛利', value: profitPU, color: COLORS.profit }
+    ].filter(function(s) { return s.value > 0.005; });
+    drawPie(slices);
+    var legend = document.getElementById('pie-legend');
+    legend.innerHTML = slices.map(function(s) {
+      return '<span class="lg"><span class="sw" style="background:' + s.color + '"></span>' +
+        s.label + ' ' + money(s.value) + '</span>';
+    }).join('');
+  }
+  INPUT_IDS.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', recalc);
+      el.addEventListener('change', recalc);
+    }
+  });
+  recalc();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第六课：供应链与量产 —— 从 1 台到 1 万台';
+  var COURSE_NAME  = '工业自动化产品研发课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0E} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0E} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

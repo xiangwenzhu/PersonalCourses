@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 22 章 · 预训练：海量文字上的接龙练习</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.sample-q{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;margin:7px 0;border:1px solid var(--border);border-radius:9px;background:var(--card);font-size:15px;line-height:1.7}.sample-q.hl{outline:3px solid var(--primary);outline-offset:1px}.sample-q .ctx{color:var(--muted)}.sample-q .ans{background:var(--primary-soft);color:var(--primary);font-weight:700;padding:2px 9px;border-radius:6px}.scale-bar{height:26px;border-radius:6px;background:var(--border);overflow:hidden;margin:14px 0 4px}.scale-bar span{display:block;height:100%;min-width:3px;background:var(--primary);border-radius:6px}.scale-levels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>22 · 预训练：海量文字上的接龙练习</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="intro" data-title="不是被教会的，是自己练会的">
+<span class="eyebrow">第 22 章 / 7 步 · 约 30 分钟</span><h2>预训练：海量文字上的接龙练习</h2><p class="tldr">ChatGPT 这样的模型不是被人一句句“教”会说话的。它先在<strong>海量文字</strong>上做无数次<mark>文字接龙</mark>练习，自己练出语言能力——这个阶段叫<strong>预训练</strong>。</p>
+<p>回想第 2 章：给一段文字的开头，让机器猜下一个词，猜完接着往下接，就是文字接龙。当时我们用几百个句子做演示，接龙器已经能学出一点语感。那么问题来了：<strong>ChatGPT 是谁教的？有老师逐句批改它的作文吗？</strong></p>
+<p>答案会让你意外：<mark>没有老师，也没有人逐句批改</mark>。预训练做的事情，本质上就是把第 2 章的文字接龙放大几亿倍：把互联网上能找到的文字全部拿来，让模型一遍又一遍地做“猜下一个词”的练习。文字本身既是教材，也是答案册——猜得对不对，翻开原文的下一个词就知道。</p>
+<div class="analogy">就像一个孩子没有人专门教他说话，只是泡在大人说话的环境里听了好几年，自己总结出“这个词后面常常接那个词”。预训练就是把这种“泡在语言里”的过程，变成计算机可以执行的、规模大得多的练习。</div>
+<p>本章按 7 步走：先看清<strong>练习题是怎么自动出出来的</strong>，再看<strong>一轮训练做了什么</strong>，然后建立<strong>数据规模的直觉</strong>，最后了解<strong>预训练练出了什么、又没练出什么</strong>，以及这件事的边界。全程不需要公式，只需要你记得“接龙”这个动作。</p>
+<div class="key">预训练 = 在海量文字上做海量“猜下一个词”练习。没有人工批改，答案就藏在原文的下一个词里。这一章是全系列的枢纽：前面讲的 Token、注意力、Transformer，在这里全部被“用起来”。</div>
+<details class="parent"><summary>给家长：开场 3 分钟</summary><ul><li>先问孩子：“你觉得 ChatGPT 是怎么学会说话的？是有人一句句教的吗？”让孩子先给出猜想，再一起验证。</li><li>联系孩子自己的经验：婴儿听了两年话就会说，没人给他讲语法。预训练是这件事的“工业级版本”。</li><li>本章只需要一个动作反复出现：猜下一个词。后面所有术语都挂在这个动作上。</li></ul></details>
+</section>
+<section class="chapter" id="samples" data-title="训练样本怎么来：滑窗出题">
+<h2>训练样本怎么来：滑窗出题</h2><p class="tldr">一句话通过<strong>滑动窗口</strong>展开成许多道预测题：每次给一小段上文，要猜的“下一个词”就是原文里的下一个词。这叫<mark>自监督</mark>——<strong>标签就是文本自己</strong>，不需要人工标注。</p>
+<p>“今天天气真好”这六个字（切成 4 个词），能出几道训练题？做法简单得出奇：把窗口从句子开头一格一格往后滑，每滑一格出一道题。</p>
+<div class="table-wrap"><table><tr><th>题号</th><th>给模型看的上文</th><th>要猜的下一个词（就是标签）</th></tr><tr><td>1</td><td>今天</td><td><mark>天气</mark></td></tr><tr><td>2</td><td>今天天气</td><td><mark>真</mark></td></tr><tr><td>3</td><td>今天天气真</td><td><mark>好</mark></td></tr></table></div>
+<p>看出来了吗？<strong>每道题的答案不需要任何人来写</strong>——要猜的词就长在原文里，窗口滑过去时自动被“挖”出来当标签。这正是预训练最聪明的地方：互联网上的每一段文字，既是题目来源，也是标准答案。人工标注要花钱雇人，而这种做法<mark>把全世界的文字都变成了免费的练习册</mark>。</p>
+<div class="widget"><div class="widget-title">训练样本生成器：把一句话变成预测题</div><p class="lab-caption">选一句例句，或自己输入（用空格把词语分开）。生成器会用滑动窗口把句子展开成一道道“上文 → 下一个词”的预测题，可以逐步高亮跟着走。</p><div class="lab">
+<div class="lab-top"><label for="samplePreset"><strong>例句</strong></label><select id="samplePreset"><option value="weather">今天天气真好</option><option value="study">我喜欢学习人工智能</option><option value="cat">小猫趴在窗台上晒太阳</option><option value="ai">大模型在海量文字上练习接龙</option></select></div>
+<label for="sampleInput" style="font-size:14px;font-weight:600">句子（用空格分开词语）</label><textarea id="sampleInput" maxlength="60" spellcheck="false">今天 天气 真 好</textarea>
+<div class="preset-row"><button class="btn primary" id="genSamples">生成预测题</button><button class="btn" id="stepSamples">逐步高亮 ▶</button><button class="btn" id="clearSamples">清空</button></div>
+<div class="lab-stats"><span><b id="wordCount">4</b>个词</span><span><b id="qCount">3</b>道预测题</span></div>
+<div class="lab-result"><h4>滑窗展开的预测题</h4><div id="sampleQs" aria-live="polite"></div><p class="token-detail" id="sampleNote">每道题的“标签”就是原文里的下一个词。</p></div>
+</div></div>
+<p>试试把例句换成长一点的：词数每多一个，预测题就多一道。<strong>一本几十万字的书，能出几十万道题；互联网上的文字，能出几万亿道。</strong>后面会看到，模型就是把这些题一道一道做过来的。</p>
+<div class="widget quiz" data-answer="1" data-qid="samples"><p class="q">随堂检查：预训练的预测题，标准答案是谁给的？</p><button class="opt" data-fb="预训练几乎不需要人工标注。如果每道题都要人写答案，就不可能覆盖互联网级别的文本。">专门的标注员，一道一道写下答案</button><button class="opt" data-fb="正确。滑窗把原文的下一个词挖出来当标签，题目和答案都来自文本自身，这就是“自监督”。">文本自己：要猜的下一个词就在原文里</button><button class="opt" data-fb="老师不参与出题。整套题目的生成规则是固定的：滑动窗口 + 预测下一个词。">老师在训练时当场告诉模型对错</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“出题不用人，答案藏在原文里。窗口往后滑一格，就多一道题。”</div>
+</section>
+<section class="chapter" id="round" data-title="一轮训练：预测、算错、调整">
+<h2>一轮训练：预测、算错、调整</h2><p class="tldr">一轮训练就是把海量预测题做一遍，每道题走三个动作：<strong>预测 → 算出错得离谱还是差一点点 → 微调模型参数</strong>。“算错多少”下一章（交叉熵与反向传播）细讲，这里先看流程。</p>
+<div class="flow"><span>取一道预测题</span><i>→</i><span>模型预测下一个词</span><i>→</i><span>和原文对答案，算错多少</span><i>→</i><span>微调全部参数</span><i>→</i><span>下一道题……</span></div>
+<p>这里要建立两个关键直觉：</p>
+<h3>1. 每道题都只是“微调”，不是“重写”</h3>
+<p>模型里有几十亿个可以调整的数字（叫<strong>参数</strong>，第 21 章的 Transformer 里那些矩阵就是参数）。每做完一道题，每个参数只被<mark>轻轻推一下</mark>，变化小到几乎察觉不到。真正的能力来自<mark>海量题目的累积</mark>——一道题推一下，一万亿道题推一万亿下，日积月累才形成“什么词后面爱接什么词”的语感。</p>
+<h3>2. 调整朝着“下次更准”的方向</h3>
+<p>“错得离谱”和“差一点点”不能同样对待：把“今天天气”接成“火箭”错得远，接成“不错”只差一点。训练时会用一个分数衡量“错多少”，再根据这个分数决定每往哪个方向推参数。<strong>这个分数怎么算、推的方向怎么定，就是下一章的主角。</strong>本章你只需要记住：错得越多，推动越明显；改的是参数，不是某一条固定规则。</p>
+<div class="analogy">像练钢琴：每弹错一个音，老师（损失函数）只说“刚才这里偏了一点点”，手指位置（参数）微微调整。一首曲子弹上万遍，才形成肌肉记忆。没有哪一遍练习能单独“教会”你，但累积起来就是会了。</div>
+<div class="widget quiz" data-answer="2" data-qid="round"><p class="q">随堂检查：一轮预训练中，模型对一道题做的是什么？</p><button class="opt" data-fb="参数只被微调一点点。单道题的改动小到几乎察觉不到。">把这道题的原文一字不差地背下来，永不再改</button><button class="opt" data-fb="预训练阶段没有人来判定“够不够好”，判断标准是原文下一个词与模型预测之间的差距。">请一位老师判断回答“够不够好”，再重写规则</button><button class="opt" data-fb="正确。预测、和原文对答案算差距、按差距微调参数——海量题目累积起来才形成语言能力。">预测下一个词，算出与原文差多少，再微调参数</button><div class="feedback"></div></div>
+<div class="warn">不是每道题都答对才叫训练成功。训练目标从来不是“全对”，而是让<mark>整体上错得越来越少</mark>。事实上，即使训练完，模型也永远答不对所有题——原文本来就只是千万种可能接法中的一种。</div>
+<div class="key">一轮训练 = 把海量预测题全部做一遍（预测 → 算错多少 → 调整参数）。改变的是模型参数，不是某条背下来的规则。</div>
+</section>
+<section class="chapter" id="scale" data-title="数据规模：万亿 Token 长什么样">
+<h2>数据规模：万亿 Token 长什么样</h2><p class="tldr">预训练的数据量用 <strong>Token</strong> 计（第 3 章讲过，Token 是文字切出来的小单位）：现代大模型动辄消耗<strong>上万亿 Token</strong> 的文本，而且还要<mark>反复训练很多轮</mark>。</p>
+<p>“万亿”是个容易滑过去的词。先看几个参照物：一篇课文大约几百 Token；一本小说大约 20 万 Token；一座有一千万本书的图书馆大约两千亿 Token；而预训练用掉的文本是<mark>万亿级</mark>——相当于把整座图书馆啃上几十遍，再加上网页、论文、代码、百科。</p>
+<div class="widget"><div class="widget-title">数据规模感受器</div><p class="lab-caption">拖动滑块，感受从一篇课文到万亿 Token 的量级差距。“读完要多久”按人每分钟读 300 个 Token 估算，只为建立直觉。</p><div class="two-col"><div class="controls"><label>数据规模 <output id="scaleName">一篇课文</output><input id="scaleLevel" type="range" min="0" max="3" step="1" value="0"></label><p class="math-note">量级差距太大，进度条按对数（每一格是前一格的一百倍以上）显示。</p></div><div class="readout" id="scaleResult" aria-live="polite"></div></div>
+<div class="scale-bar"><span id="scaleBar"></span></div><div class="scale-levels"><span>课文</span><span>一本书</span><span>图书馆</span><span>万亿 Token</span></div></div>
+<p>还有一个词要记住：<strong>轮（epoch）</strong>。把全部训练题从头到尾做一遍叫一轮。预训练通常<mark>不止做一轮</mark>——同样的文本会反复过好几遍，每一轮模型都在继续微调。所以“用了多少数据”要看两个数字：<strong>数据有多少 Token × 做了几轮</strong>。两者的乘积才是模型实际“做题”的总量。</p>
+<p>为什么小数据不够？回想第 2 章用几百个句子练出来的接龙器：它只见过一种话，换个话题就露馅。语言的世界太大——医学、历史、编程、菜谱、方言、玩笑，各有各的“接龙习惯”。<mark>要接好各种领域的话，就得见过各种领域的文字</mark>。预训练的“海量”不是浪费，而是覆盖：见过得足够多，遇到新话题时才不至于一无所知。</p>
+<div class="analogy">学语言像认路：在自己小区里走一万遍，也只是熟了小区。要当“活地图”，就得真的去过成千上万条街。预训练的数据就是模型走过的成千上万条街。</div>
+<div class="tip">讲出来：“万亿 Token 是题目总量，轮是反复做几遍。数据要多，是因为世界上的‘话’本来就多。”</div>
+</section>
+<section class="chapter" id="product" data-title="预训练的产物：超级补全机">
+<h2>预训练的产物：超级补全机</h2><p class="tldr">预训练结束后得到的，是一台<strong>“超级补全机”</strong>：给它一段开头，它能像模像样地续写下去。但它<mark>还不会听指令当助手</mark>——那是第 27 章“指令微调”要解决的问题。</p>
+<p>想检验一台补全机，最直接的办法是给它一段没写完的文字。比如输入“1、2、3、4、”，它会接着写“5、6、7……”；输入“床前明月光，”，它接“疑是地上霜”。看起来像“懂了”，其实它做的仍是那个老动作：<mark>基于上文，预测下一个最像的词</mark>。</p>
+<p>麻烦恰恰出在这里。你问它“请问怎么煮粥？”，它未必回答问题，而可能续写成“请问怎么煮粥？请问怎么煲汤？请问怎么炖肉？”——因为它见过的网页里，这串文字后面就是一串菜谱链接。<strong>它不知道“问句应该被回答”，它只知道“这样的文字后面，通常接着这样的文字”。</strong></p>
+<div class="analogy">补全机像一位读遍群书的续写作者：你递给他半页纸，他能天衣无缝地往下写。但如果你递的是一张写着问题的纸条，他会把问题也当成“文章开头”接着写，而不是停下来回答你。助手意识是要另外练的。</div>
+<div class="table-wrap"><table><tr><th></th><th>超级补全机（预训练产物）</th><th>AI 助手（还要再加工）</th></tr><tr><td>擅长</td><td>续写、接龙、补全、模仿文体</td><td>听懂指令、回答问题、拒绝不当请求</td></tr><tr><td>收到问句时</td><td>很可能继续“续写”问句</td><td>把它当作要完成的任务</td></tr><tr><td>什么时候获得</td><td>预训练结束时</td><td>第 27 章：指令微调与对齐</td></tr></table></div>
+<div class="warn">别被“超级补全机”的表现骗了：它答对问题时，机制上也不是“理解了你的意图再回答”，而是“这种问题后面，训练数据里最常见的是这种回答”。表现像助手，和结构上是助手，是两回事。</div>
+<div class="key">预训练的产物会续写、不会听指令。它是后续所有加工（第 25 章讲的微调、第 27 章的指令微调）的“原材料”。</div>
+<details class="reveal"><summary>思考题：为什么“超级补全机”写起作文来头头是道，却经常答非所问？</summary>因为它的全部本领来自“预测下一个词”。作文题目“我的假期”后面，训练数据里就是一篇作文；而“请问……”后面，训练数据里可能是另一串问题。它没有“这是问题、该回答”的概念，除非后续训练补上这一课。</details>
+</section>
+<section class="chapter" id="boundary" data-title="看清边界：数据、去重与版权">
+<h2>看清边界：数据、去重与版权</h2><p class="tldr">“把互联网全部拿来练”听上去豪迈，实际上要处理<strong>数据质量、去重和版权</strong>三件麻烦事。这三件事不改变预训练的原理，但决定了模型练得好不好、能不能安心使用。</p>
+<p><strong>质量</strong>：互联网上的文字有教材也有垃圾，有严谨论文也有胡说八道的帖子。全部照单全收，模型就会把胡说也学得有模有样。所以训练前要过滤：去掉低质、有害、机器批量生成的垃圾内容，尽量保留“值得学”的文字。</p>
+<p><strong>去重</strong>：同一段爆款文案会被无数网站转载。如果不把重复内容去掉，模型就会<mark>把这段话背得滚瓜烂熟</mark>，甚至原样吐出来，还会让训练的“有效练习量”虚高——看着练了十遍，其实十遍都是同一道题。</p>
+<p><strong>版权</strong>：未经授权把受版权保护的书和文章拿来训练，合理不合理、合法不合法，至今仍在争论和诉讼中。<mark>这是真实世界尚未收尾的开放问题</mark>，不是课本里有标准答案的知识点。</p>
+<div class="warn">“数据越多越好”只在一定范围内成立。垃圾进、垃圾出；重复进、背诵出；侵权进、官司出。数据的“质”和“法”，与“量”至少同样重要。</div>
+<div class="analogy">像备考生的题海：刷题量大是好事，但如果题库里一半是错题、另一半全是同一道题的复印件，分数不但上不去，还可能把错误答案练进习惯里。选题、筛重，和刷题一样重要。</div>
+<div class="key">数据质量、去重、版权是预训练绕不开的三道关。原理上仍是“海量接龙”，工程上却要先回答“拿什么来练”。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：预训练到底做了什么？</h2><p class="tldr">最后三题，把滑窗出题、一轮训练、数据规模和预训练产物串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="0" data-qid="review-1"><p class="q">1. 句子“今天天气真好”用滑窗展开，能得到哪一组训练题？</p><button class="opt" data-fb="正确。窗口从句子开头一格格往后滑：今天→天气、今天天气→真、今天天气真→好，答案都来自原文。">今天→天气、今天天气→真、今天天气真→好</button><button class="opt" data-fb="滑窗的标签是原文的“下一个词”，不是把整句话重写一遍，也不需要人写答案。">请老师为句子另写三个不同的标准答案</button><button class="opt" data-fb="这种切法没有上文可言，无法构成“给上文猜下一个词”的预测题。">把句子拆成单字，每字单独成题，没有上文</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-2"><p class="q">2. 预训练刚结束的模型，最准确的描述是哪一个？</p><button class="opt" data-fb="听指令、当助手是后续“指令微调”（第 27 章）练出来的，不是预训练自动带来的。">已经是一个听话的助手，问什么答什么</button><button class="opt" data-fb="正确。它精通“接龙续写”，但收到问句时可能只是继续续写。它是一切后续加工的原材料。">一台超级补全机：会续写，但还不懂听指令</button><button class="opt" data-fb="预训练学的是“什么词后面接什么词”的统计规律，不是把训练文本逐字存进数据库。">一个把所有训练文本原样背下来的数据库</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 关于预训练的数据量与“轮（epoch）”，哪个说法更稳妥？</p><button class="opt" data-fb="数据多是必要的，但质量差、重复多的数据会把模型练坏；“量”不等于“质”。">数据越多越好，任何文字都不用筛选</button><button class="opt" data-fb="几万字太少，覆盖不了各种领域；现代大模型用的是万亿 Token 级的数据。">几百个句子训练一轮，就足以覆盖所有领域</button><button class="opt" data-fb="正确。总量 = 数据规模 × 轮数；既要海量、多样的数据，也要把质量与去重做好。">总量看“数据规模 × 训练轮数”，且数据要筛选、去重</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：预训练把海量文字用滑窗切成无数“上文→下一个词”的预测题，反复做“预测→算错→微调参数”。练出来的是超级补全机——会续写，还没学会当助手。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：交叉熵与反向传播——错误怎样变成改进的线索？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：本章怎么陪孩子复习</summary><ul><li>让孩子当“出题机”：随便说一句话，口头出三道“上文→下一个词”的题。能出题，就说明理解了滑窗。</li><li>聊一个反直觉的点：模型“读了整个互联网”，却可能答不好一句普通提问。可以提前预告：这正是后面“指令微调”要解决的。</li><li>用“刷题海”类比数据质量与去重：题库有错题、有复印件，练得再多也白练。这个类比能帮孩子理解为什么“多”不等于“好”。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-21-transformer.html">← 上一章：把完整 Transformer 串起来</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-23-backprop.html">下一章：交叉熵与反向传播 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-22')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-22',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// 仅用于教学的“滑窗出题”演示；真实预训练还会做更长的窗口与更复杂的打包。
+const samplePresets={weather:'今天 天气 真 好',study:'我 喜欢 学习 人工智能',cat:'小猫 趴在 窗台 上 晒太阳',ai:'大模型 在 海量 文字 上 练习 接龙'};
+let stepTimer=null,stepIdx=-1;
+function renderSampleQs(){
+ if(stepTimer){clearInterval(stepTimer);stepTimer=null;$('#stepSamples').textContent='逐步高亮 ▶'}
+ stepIdx=-1;
+ const words=$('#sampleInput').value.trim().split(/\s+/).filter(Boolean);
+ $('#wordCount').textContent=words.length;
+ const qs=[];for(let k=1;k<words.length;k++)qs.push({ctx:words.slice(0,k).join(''),ans:words[k]});
+ $('#qCount').textContent=qs.length;
+ $('#sampleQs').innerHTML=qs.length?qs.map((q,i)=>'<div class="sample-q" data-i="'+i+'"><span class="token"><span class="position">'+(i+1)+'</span></span><span class="ctx">'+escapeHTML(q.ctx)+' …</span><i>→</i><span class="ans">'+escapeHTML(q.ans)+'</span></div>').join(''):'<span class="token empty">词太少：至少要有两个词，才能出一道“猜下一个词”的题。</span>';
+ $('#sampleNote').textContent=qs.length?'每道题的标签就是原文里的下一个词——出题和答案都不需要人工。共 '+qs.length+' 道题。':'词太少，出不了预测题。';
+}
+$('#genSamples').onclick=renderSampleQs;
+$('#clearSamples').onclick=()=>{$('#sampleInput').value='';renderSampleQs()};
+$('#samplePreset').onchange=()=>{$('#sampleInput').value=samplePresets[$('#samplePreset').value]||'';renderSampleQs()};
+$('#stepSamples').onclick=()=>{
+ const rows=$$('.sample-q');if(!rows.length){$('#sampleNote').textContent='先生成预测题，再逐步高亮。';return}
+ if(stepTimer){clearInterval(stepTimer);stepTimer=null;rows.forEach(r=>r.classList.remove('hl'));$('#stepSamples').textContent='逐步高亮 ▶';return}
+ stepIdx=-1;$('#stepSamples').textContent='停止 ■';
+ stepTimer=setInterval(()=>{
+  rows.forEach(r=>r.classList.remove('hl'));
+  stepIdx=(stepIdx+1)%rows.length;rows[stepIdx].classList.add('hl');
+  const q=qsFrom(rows[stepIdx]);
+  $('#sampleNote').textContent='第 '+(stepIdx+1)+' 题：给模型看“'+q.ctx+'…”，要猜的是“'+q.ans+'”。模型猜错越多，参数被推得越明显。';
+ },1400);
+};
+function qsFrom(row){return{ctx:$('.ctx',row).textContent.replace(/\s*…$/,''),ans:$('.ans',row).textContent}}
+renderSampleQs();
+// 数据规模感受器：量级差距用对数刻度感受。
+const scaleLevels=[
+ {name:'一篇课文',tokens:500,note:'课本里的一页多一点，几分钟就能读完。'},
+ {name:'一本书',tokens:200000,note:'一本普通小说的量，够出二十万道预测题。'},
+ {name:'一座图书馆',tokens:2e11,note:'按一千万本书、每本约 20 万 Token 估算，约两千亿 Token。'},
+ {name:'互联网级别的语料',tokens:1.5e13,note:'“万亿 Token”：预训练真正使用的量级，而且往往还要训练多轮。'}
+];
+function fmtBig(n){if(n>=1e8)return (n/1e8).toFixed(n>=1e10?0:1)+' 亿';if(n>=1e4)return (n/1e4).toFixed(n>=1e6?0:1)+' 万';return n.toLocaleString()}
+function renderScale(){
+ const lv=scaleLevels[+$('#scaleLevel').value];
+ const mins=lv.tokens/300,days=mins/60/24;
+ let time;if(mins<60)time=mins.toFixed(0)+' 分钟';else if(days<1)time=(mins/60).toFixed(1)+' 小时';else if(days<365)time=days.toFixed(0)+' 天';else time=(days/365).toFixed(days/365>1000?0:1)+' 年';
+ $('#scaleName').textContent=lv.name;
+ $('#scaleBar').style.width=(Math.log10(lv.tokens)/Math.log10(1.5e13)*100)+'%';
+ $('#scaleResult').innerHTML='<div class="big">'+lv.name+'：<b>'+fmtBig(lv.tokens)+' Token</b></div>'+lv.note+'<br>人按每分钟 300 Token 读，读完约 <b>'+time+'</b>；而模型做一轮训练就要把这么多题全部做一遍。';
+}
+$('#scaleLevel').addEventListener('input',renderScale);renderScale();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

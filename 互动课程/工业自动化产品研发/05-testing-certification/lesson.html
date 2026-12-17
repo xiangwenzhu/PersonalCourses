@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第五课：测试、认证与合规 —— 上市前的硬门槛 · 工业自动化产品研发课</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #f28b82;
+  --accent2: #a78bfa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.85;
+  font-size: 16px;
+}
+
+/* ---- Hero ---- */
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #161a26 0%, #0f1117 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 16px;
+}
+.hero .subtitle {
+  color: var(--text-dim);
+  font-size: 17px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ---- Settings bar ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+.toggle-wrap.active { color: var(--text); }
+
+/* ---- Container & sections ---- */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { margin: 48px 0; }
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px; height: 38px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: #1a1206;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; }
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+/* ---- Story card ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 20px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.story-card p { margin: 8px 0; }
+
+/* ---- Insight box ---- */
+.insight-box {
+  background: linear-gradient(135deg, rgba(242,139,130,0.12), rgba(167,139,250,0.10));
+  border: 1px solid rgba(242,139,130,0.35);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.insight-box .insight-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ---- Compare grid ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; color: var(--text-dim); margin: 6px 0; }
+.compare-box .verdict {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface2);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---- Pipeline ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: stretch;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+}
+.pipeline-step .step-title { font-weight: 700; font-size: 15px; margin: 4px 0; }
+.pipeline-step .step-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+/* ---- Code block / blockquote ---- */
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: 16px 0;
+  color: #c9d1e8;
+  white-space: pre;
+}
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* ---- Table ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14.5px;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.compare-table td {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: var(--surface2); }
+
+/* ---- Method cards ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card .mc-icon { font-size: 26px; margin-bottom: 8px; }
+.method-card h4 { font-size: 15.5px; margin-bottom: 8px; color: var(--accent); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin: 4px 0; line-height: 1.7; }
+
+/* ---- Module teardown interactive ---- */
+.teardown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.teardown-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.teardown-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.td-module {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.td-module:hover { border-color: var(--accent); transform: translateY(-2px); }
+.td-module.active { border-color: var(--accent); background: rgba(242,139,130,0.14); }
+.td-module .td-icon { font-size: 24px; }
+.td-module .td-name { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+.td-module .td-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.td-detail {
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-height: 130px;
+}
+.td-detail h4 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+.td-detail p { font-size: 14px; color: var(--text-dim); margin: 6px 0; }
+.td-detail .td-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-right: 6px;
+  margin-top: 6px;
+}
+.td-tag.hw { background: rgba(242,139,130,0.18); color: var(--accent); }
+.td-tag.fw { background: rgba(167,139,250,0.18); color: var(--accent2); }
+.td-tag.out { background: rgba(96,165,250,0.18); color: #60a5fa; }
+
+/* ---- Quiz ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.quiz .q-title { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.15); opacity: 1 !important; }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.15); opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); }
+.quiz-feedback.no { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); }
+
+/* ---- Further reading ---- */
+.further-reading { padding: 40px 0 10px; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- Exercise ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; }
+.exercise-scenario { margin: 12px 0; }
+.exercise-question {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+/* ---- Lesson nav ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a, .lesson-nav span {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14.5px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+
+/* ---- Cert readiness checklist (本课交互组件) ---- */
+.cert-check {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.cert-check .cc-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.cc-progress-wrap { margin: 4px 0 18px; }
+.cc-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.cc-progress-label .cc-pct { font-size: 18px; font-weight: 800; color: var(--accent); }
+.cc-progress-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.cc-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 0.25s ease;
+}
+.cc-group { margin: 16px 0; }
+.cc-group-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.cc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.15s;
+  user-select: none;
+}
+.cc-item:hover { background: var(--surface2); }
+.cc-item input {
+  margin-top: 5px;
+  width: 15px; height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.cc-item.checked .cc-text { color: var(--text-dim); text-decoration: line-through; }
+.cc-gap {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">LESSON 05 · 测试与认证</div>
+  <h1>测试、认证与合规 —— 上市前的硬门槛</h1>
+  <p class="subtitle">固件稳定只意味着「样机能用」，不意味着「商品能卖」。这一课把可靠性测试、EMC 与安规、CCC/CE/FCC/UL、BACnet 一致性认证和标签文档合规，全部摊开成一张可执行的上市前清单。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+<!-- ============ §0 快速回顾 ============ -->
+<section>
+  <h2><span class="num">0</span> 快速回顾：固件都稳了，为什么还不能卖？</h2>
+  <p>上一课结束时，你的 VAV 控制器已经像一台真正的设备了：PID 串级控制收敛、BACnet 协议栈跑通、Bootloader 能做 OTA 升级、蓝牙 APP 能调参数。很多软件背景的工程师到这里会本能地想：「剩下的不就是发个发布会开卖吗？」——错了。<strong>从「样机能用」到「商品能卖」，中间隔着一道硬门槛：测试、认证与合规。</strong></p>
+  <p>在软件世界里，产品上线的门槛是应用商店审核，几个小时出结果，被拒了改改再提。硬件世界完全不是这样：产品上市靠的是<strong>几个月的实验室测试、几万到几十万的检测费、一摞必须提前准备好的技术文件</strong>，以及一串你没听说过就寸步难行的字母组合：CCC、CE、FCC、UL、BTL、RoHS。更麻烦的是，认证失败的代价不是「回滚部署」，而是<em>改板、重新打样、重新送样、重排实验室档期</em>——一轮折腾下去就是几周到几个月。</p>
+  <p>所以本课的核心观点是：<strong>认证不是研发的收尾动作，而是从画第一张原理图时就要并行规划的工程。</strong>接下来我们按「自己先测 → 搞定 EMC 与安规 → 中国市场 → 出海市场 → 协议认证 → 标签文档」的顺序，把这道门槛完整拆开。</p>
+</section>
+
+<!-- ============ §1 可靠性测试 ============ -->
+<section>
+  <h2><span class="num">1</span> 可靠性测试：自己先折磨它</h2>
+  <p>送实验室之前，聪明的团队会先自己「折磨」样机。原因很朴素：实验室排期贵、周期长，你在自己手里多暴露一个问题，就少烧一轮钱。<em>可靠性测试</em>（Reliability Test）回答的问题是——这台设备在真实的温度、湿度、振动、电磁环境里，能不能活过它承诺的十年？</p>
+  <p>好消息是，这套东西对软件工程师完全不陌生：<strong>可靠性测试就是给硬件写 test case</strong>。每一个测试项目都能拆成「前置条件 → 操作步骤 → 观测指标 → 判定标准」四段，和你在 Jira 里写的测试用例一模一样，只是被测对象从接口换成了整机，「断言失败」换成了「死机、复位、精度漂移、外壳变形」。</p>
+  <h3>温度：-25~50°C 不是一行规格，是一组实验</h3>
+  <p>规格书上「工作温度 -25~50°C」这一行字，落到测试里至少是四个动作：<strong>低温冷启动</strong>（把设备在 -25°C 箱内放 4 小时以上，通电看能否正常启动、继电器能否吸合、LCD 是否正常显示）；<strong>高温满载</strong>（50°C 下连续运行 48~72 小时，电源与 MCU 降额设计是否扛得住、温漂是否让模拟量精度超出 ±0.2%）；<strong>高低温循环</strong>（-25°C ↔ 50°C 反复循环，考验焊点、连接器、外壳不同材料热胀冷缩的配合）；<strong>温度冲击</strong>（两箱法快速转移，专治虚焊和结构应力）。软件人最该记住的坑：<em>低温下电解电容容量缩水、继电器吸合电压漂移、橡胶密封件变硬</em>——这些都不是 bug，是物理。</p>
+  <h3>湿热、老化、振动：三类「慢变量」</h3>
+  <p><strong>湿热试验</strong>（如 40°C/93%RH 交变湿热，或 85°C/85%RH 双 85）模拟南方梅雨季和地下机房：凝露会让绝缘电阻骤降、金属端子腐蚀、PCB 表面漏电流变大。<strong>老化试验</strong>（burn-in）是制造环节的标配：出厂前把整机通电 24~72 小时，把「浴盆曲线」左端的早期失效筛掉——电子产品的失效概率不是均匀分布的，元器件要么在开头几百小时坏（制造缺陷），要么在多年以后坏（磨损），中间是漫长的稳定期。<strong>振动与运输测试</strong>（模拟运输振动、包装跌落）专治接插件松脱、螺钉松动、焊点微裂纹——你的控制器要从工厂运到工地，一路颠簸不亚于一场小型地震。</p>
+  <h3>EMC 预测试：先把大概率的雷排掉</h3>
+  <p>还有几项严格说属于 EMC（下一节展开），但必须在预测试阶段就做：<em>静电放电</em>（接触放电 ±4kV、空气放电 ±8kV，模拟冬天手指碰到端子的场景）、<em>浪涌</em>（Surge，模拟雷击感应和大负载投切）、<em>电快速瞬变/群脉冲</em>（EFT，模拟继电器/电机拉弧产生的高频脉冲串）。这三项是工业现场最常见的「杀手」，也是实验室里挂科率最高的项目。<strong>预测试可以很简陋</strong>：租个二手静电枪、借台频谱仪加近场探头，先摸个底，比直接进实验室盲送划算得多。</p>
+  <table class="compare-table">
+      <tr><th>测试项目</th><th>模拟的现实</th><th>常见失效表现</th><th>判定思路</th></tr>
+      <tr><td><strong>低温冷启动 / 高温满载</strong></td><td>冬天的设备间 / 夏天闷热机房</td><td>启动失败、精度漂移、过热保护</td><td>全功能自测 + 精度复测在规格内</td></tr>
+      <tr><td><strong>交变湿热 / 双 85</strong></td><td>梅雨季、地下机房</td><td>凝露短路、绝缘下降、端子腐蚀</td><td>绝缘电阻、耐压、功能均合格</td></tr>
+      <tr><td><strong>老化 burn-in</strong></td><td>出厂前 24~72h 连续通电</td><td>早期失效（浴盆曲线左端）</td><td>失效数低于批次 AQL 水平</td></tr>
+      <tr><td><strong>振动 / 跌落</strong></td><td>运输与安装现场</td><td>接插件松动、焊点开裂、螺钉松脱</td><td>试验后功能正常、结构无损</td></tr>
+      <tr><td><strong>ESD / 浪涌 / 群脉冲</strong></td><td>手指放电、雷击感应、继电器拉弧</td><td>复位、死机、通信中断、数据错乱</td><td>按性能判据 A/B/C 分级判定</td></tr>
+  </table>
+  <h3>HALT：不是合格判定，是找弱点</h3>
+  <p>还有一个更激进的思路值得了解：<em>HALT</em>（Highly Accelerated Life Test，高加速寿命试验）。它和上面所有测试都不同——<strong>HALT 不判定合格与否，而是用步进应力（温度一步步拉高、振动一步步加大）把样机折腾到坏，找出设计余量的边界</strong>。比如发现整机在 70°C 才死机，说明 50°C 规格下有 20°C 余量，很健康；发现 55°C 就出问题，那就是设计隐患，量产前必须改。HALT 的产出不是报告，是「薄弱环节清单」。</p>
+  <h3>把测试用例思维贯彻到底</h3>
+  <p>最后强调工作方法：给硬件写测试计划时，沿用你最熟悉的纪律——<strong>每条用例写明前置条件（环境温度、负载状态、固件版本）、操作步骤、观测点、判定标准、复现概率</strong>；发现失效要像修 bug 一样做根因分析（5 Why、鱼骨图），而不是「重启再试一次好了就算了」。测试记录本身就是后面送认证时实验室最想看的证据链。</p>
+</section>
+
+<!-- ============ §2 EMC 与安规 ============ -->
+<section>
+  <h2><span class="num">2</span> EMC 与安规：隐形的门槛</h2>
+  <p><em>EMC</em> 的全称是 Electromagnetic Compatibility，电磁兼容。定义拆开是三句话：<strong>你的设备不干扰别人</strong>（电磁发射 EMI：传导骚扰、辐射骚扰）、<strong>别人的干扰打不倒你</strong>（电磁抗扰度 EMS：静电、浪涌、射频辐射、群脉冲）、<strong>设备内部各部分不互相干扰</strong>（自兼容）。软件工程师可以把它理解成「电磁层面的接口契约」：每个设备都挂在同一个无形的以太网上，谁嗓门太大、谁耳朵太灵，都会被系统淘汰。</p>
+  <p>具体到测试项目：<em>传导骚扰</em>（150kHz~30MHz，干扰沿电源线往外送）和<em>辐射骚扰</em>（30MHz~1GHz 甚至更高，干扰以电磁波形式往外播）测的是「发射」；<em>抗扰度</em>系列测的是「免疫」。工业产品挂科最多的三兄弟是：静电放电（ESD）、浪涌（Surge）、群脉冲（EFT/Burst）。下面这个故事几乎是每个硬件团队的成年礼。</p>
+  <div class="story-card">
+    <span class="story-label">整改故事</span>
+    <p>某团队第一次送样做正式 ESD 测试：接触放电 ±4kV 打在金属外壳上安然无恙，工程师刚松了口气，测试员把静电枪对准 RS485 通信端子扣了下扳机——设备面板一黑，重启了。再打一次，这次没重启，但 BACnet 通信中断了 30 秒才恢复。按判定标准，这属于「功能暂时丧失、可自恢复」的 C 类判据，但客户招标文件要求 B 类（性能轻微下降但不中断），还是不合格。</p>
+    <p>整改排查走了三步：<strong>① 定位耦合路径</strong>——用近场探头和高速示波器确认，静电电流从端子进入，经信号线串进 485 收发器，复位了 MCU；<strong>② 对症下药</strong>——485 的 A/B 线对地各加一颗 TVS 管（瞬态抑制二极管，把千伏级脉冲钳位到几十伏），端子入口套共模磁环，PCB 上把接口地与数字地的连接改为单点低阻抗路径，外壳接地点补上导电漆改善搭接；<strong>③ 固件兜底</strong>——通信中断检测从 30 秒缩短到 2 秒内自动重初始化收发器。复测时 ±4kV 接触、±8kV 空气一次通过，±6kV 也只是丢一帧报文，达到 B 类判据。</p>
+    <p>这次整改花掉的物料成本：几毛钱的 TVS 管和磁环。花掉的时间成本：改版打样 + 重排档期，<strong>整整五周</strong>——如果这些在设计阶段就做，成本几乎为零。</p>
+  </div>
+  <h3>ESD 整改的工具箱</h3>
+  <p>上面的故事浓缩了 ESD 整改的四大类手段，值得背下来：<strong>① TVS/钳位</strong>——在端口加瞬态抑制器件，把高压脉冲钳位在芯片能承受的范围，这是「硬防线」；<strong>② 滤波</strong>——共模磁环、π 型滤波、去耦电容，把高频噪声在传播路径上吃掉；<strong>③ 接地</strong>——低阻抗的接地路径是泄放静电电流的高速公路，接地不良时能量无处可去，只能窜进信号线；<strong>④ 屏蔽</strong>——金属外壳、导电衬垫、屏蔽电缆，把辐射关在笼子里或挡在笼子外。注意缝隙和开孔（散热孔、按键孔）是屏蔽的天敌。此外还有第五类「软件配合」：看门狗、通信故障自恢复、关键数据掉电保存——<strong>软件不能让 EMC 测试通过，但能让设备在干扰下活下来</strong>。</p>
+  <h3>安规：保护的是人，不是设备</h3>
+  <p>和 EMC 常被放在一起说的还有<em>安规</em>（Safety），但它们保护的对象完全不同：EMC 保护的是「其他设备」，安规保护的是<em>人</em>。核心概念有几个：<strong>爬电距离与电气间隙</strong>（creepage / clearance，导电部件之间沿绝缘表面/空气的最短距离——距离不够，高压就会抄近路拉弧）；<strong>阻燃外壳</strong>（塑料件要达到 UL94 V-0 等阻燃等级，着火后能自熄）；<strong>SELV</strong>（Safety Extra-Low Voltage，安全特低电压）——你的控制器用 24VDC 供电是个巨大的安规红利：<strong>24V 属于安全特低电压范畴，正常条件下不会造成电击危险</strong>，安规难度比 220VAC 产品低一个量级。但红利不是免检：变压器隔离、过流保护、端子防触电（IP2X）、耐压测试（如 500VAC 一分钟打绝缘）这些该做的验证一个都不能少。</p>
+  <div class="insight-box">
+    <div class="insight-label">核心认知</div>
+    <p><strong>认证是设计出来的，不是测出来的。</strong>EMC 与安规的通过率，在原理图评审那天就基本注定了：滤波电路有没有留位置、接地点是不是星形汇接、爬电距离有没有按目标标准校核、外壳能不能用导电材料——这些决定占 90%，实验室只是来验证的。抱着「先送进去看看，不行再改」的心态，烧掉的会是双倍的钱和双倍的时间。</p>
+  </div>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>辐射超标不知从哪查起？→ <a href="https://ewh.ieee.org/r6/scv/emc/archive/2021/022021KenWyatt.pdf" target="_blank" rel="noopener">Troubleshooting the Top Three EMC Issues</a>（EMC 专家 Ken Wyatt 的排障讲义：近场探头定位源头 → 电流探头查电缆谐波 → 天线确认的三步法）</span>
+  </div>
+</section>
+
+<!-- ============ §3 中国市场 ============ -->
+<section>
+  <h2><span class="num">3</span> 中国市场：CCC 与行业标准</h2>
+  <p>产品要在中国大陆销售，先回答第一个问题：<strong>它在不在 CCC 目录里？</strong><em>CCC</em>（China Compulsory Certification，强制性产品认证，俗称 3C）是目录管理制——国家市场监管总局（CNCA）发布《强制性产品认证目录》，目录内的产品必须取得 CCC 证书并加贴 CCC 标志才能出厂、销售、进口；目录外的产品不做 CCC。目录覆盖音视频设备、信息技术设备、低压电器、电动工具、汽车配件等大类，<strong>一台工业控制器是否落入目录、落在哪个单元，需要按目录描述和实施规则逐条判定</strong>（例如按「低压电器—低压成套开关设备/低压元器件」或「信息技术设备」的边界来判），这一步建议直接问认证机构或实验室，不要自己拍脑袋。</p>
+  <p>如果落入 CCC，流程大致是：<strong>申请受理 → 型式试验 → 工厂审查 → 发证 → 获证后监督</strong>。注意两个软件人容易忽略的点：其一，<em>型式试验</em>（Type Test）不是测「你这一台」，而是按标准对样品做全项目测试，用来证明「这个型号的设计符合标准」；其二，CCC 不只考产品，还考<strong>工厂质量保证能力</strong>——审查员会到工厂看进料检验、过程检验、例行试验、不合格品控制是否闭环，也就是你的生产流程要「有文件、有记录、可追溯」。周期从申请到拿证通常 1.5~3 个月，费用含申请费、检测费、审厂费与咨询费，量级在数万人民币。</p>
+  <h3>行业标准：客户会用比法规更细的尺子量你</h3>
+  <p>就算 CCC 免了，工业产品还常常被<em>行业标准</em>卡住。VAV 控制器的典型适用标准包括：<strong>JB/T 6412</strong>（排风柜/通风柜相关机械行业标准，规定面风速、风量控制精度等性能）、<strong>JG/T 222</strong>（变风量排风柜建筑工业行业标准，对变风量控制的响应时间、风量稳定性提出要求）。招标文件通常写法是：「提供省级以上检测机构出具的、依据 JB/T 6412 / JG/T 222 的<em>检测报告</em>」——这份报告来自<em>型式试验</em>，证明你的产品性能满足行业标准的量化指标（还记得第一课的 0.5m/s 面风速吗？它的出处就在这里）。</p>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">阶段 ① · 2~4 周</div>
+      <div class="step-title">预测试 / 摸底</div>
+      <div class="step-desc">自建或租预测试实验室，把 ESD、浪涌、辐射骚扰等大概率雷区自己先过一遍</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">阶段 ② · 2~8 周</div>
+      <div class="step-title">整改 / 改版</div>
+      <div class="step-desc">视预测试结果改板、加滤波、改固件；这一阶段弹性最大，设计好可趋近于零</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">阶段 ③ · 4~6 周</div>
+      <div class="step-title">送样 / 正式测试</div>
+      <div class="step-desc">实验室排期 + 型式试验（EMC + 安规 + 性能全项目），样品数量按认证单元划分</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">阶段 ④ · 2~4 周</div>
+      <div class="step-title">出报告 / 发证</div>
+      <div class="step-desc">报告评审、（CCC 需工厂审查）、获证；证书有效期内接受获证后监督</div>
+    </div>
+  </div>
+  <p>把四段加起来：<strong>顺利也要 2~4 个月，不顺利就是半年起步</strong>。这就是为什么说认证要前置到设计阶段——上面这条流水线里的「阶段 ②」越短，你的产品上市就越快。另一个实务建议：<em>提前和实验室确认样品数量与「认证单元」划分</em>，同一产品系列里电路结构一致的型号可以划进一个单元，一次测试覆盖多个型号，检测费能省一大截。</p>
+</section>
+
+<!-- ============ §4 出海 ============ -->
+<section>
+  <h2><span class="num">4</span> 出海：CE / FCC / UL</h2>
+  <p>产品要卖到海外，面对的是一套全新的字母表。先建立大框架：<strong>CE 是欧盟的「入场券」，FCC 是美国对电磁骚扰的「限行令」，UL 是北美市场的「信任状」</strong>。</p>
+  <p><em>CE</em> 标志表示产品符合欧盟相关指令的要求。对一台 24VDC 的 VAV 控制器，最相关的是 <strong>EMC 指令（2014/30/EU）</strong>和<strong>低电压指令 LVD（2014/35/EU，适用于交流 50~1000V / 直流 75~1500V 的设备；24VDC 产品通常落在 LVD 范围之外，但 EMC 指令必然适用）</strong>。CE 的关键制度是<em>自我声明</em>（Declaration of Conformity, DoC）：多数情况下制造商<strong>不需要第三方强制认证</strong>，自己按协调标准测试（或委托实验室测试）、整理技术文件、签一份 DoC，就可以加贴 CE 标志。但注意两件事：一是「自我声明」不等于「不用测」，而是「责任自负」——市场监督机构抽查不合格，处罚很重；二是部分高风险产品必须经<em>公告机构（Notified Body）</em>介入。技术文件（测试报告、电路图、风险评估、说明书）要保存 10 年备查。</p>
+  <p><em>FCC Part 15</em> 管的是美国市场的「无意辐射体」——数字设备工作时产生的射频骚扰。分 <strong>Class A</strong>（工业环境，限值宽松）和 <strong>Class B</strong>（住宅环境，限值严格）；VAV 控制器装在商业楼宇，通常按 Class A 认证，但如果产品可能进入住宅市场就得按 B 类。符合性路径有 SDOC（Supplier's Declaration of Conformity，供应商声明）和 Certification（经 FCC 认可的 TCB 发证）两种，带无意辐射的数字设备一般走 SDOC 即可。</p>
+  <p><em>UL</em> 是美国保险商实验室的安全认证，法律上<strong>自愿</strong>，但现实中「没有 UL 很多项目根本进不去」——业主、总包、保险公司都认它。工业控制器常用标准是 UL 61010（测量、控制和实验室用电气设备的安全要求）或相关品类标准。UL 要审工厂、做定期跟踪检验，费用与周期都是三者里最高的。</p>
+  <table class="compare-table">
+    <tr><th>认证</th><th>市场</th><th>性质</th><th>测什么</th><th>典型周期</th><th>费用量级</th></tr>
+    <tr><td><strong>CCC</strong></td><td>中国大陆</td><td>强制（目录内）</td><td>安全 + EMC + 工厂审查</td><td>1.5~3 个月</td><td>数万 RMB</td></tr>
+    <tr><td><strong>CE</strong></td><td>欧盟 / EEA</td><td>强制（市场监督）</td><td>EMC 指令 + LVD 等，自我声明为主</td><td>1~2 个月</td><td>3~10 万 RMB</td></tr>
+    <tr><td><strong>FCC</strong></td><td>美国</td><td>强制（无意辐射）</td><td>Part 15 辐射 / 传导骚扰</td><td>1~1.5 个月</td><td>3~8 万 RMB</td></tr>
+    <tr><td><strong>UL</strong></td><td>北美（市场驱动）</td><td>自愿但大客户要求</td><td>安全（UL 61010 等）+ 工厂跟踪</td><td>2~4 个月</td><td>10 万 RMB 起</td></tr>
+    <tr><td><strong>BTL</strong></td><td>全球 BACnet 项目</td><td>自愿但招标常要求</td><td>BACnet 协议一致性 + 互操作</td><td>1~3 个月</td><td>数万~十几万 RMB</td></tr>
+  </table>
+  <p>成本量级总结成一句话：<strong>单项认证几万块，全套下来十几万到几十万人民币，而且是纯沉没成本——证书不保证销量，只保证你有资格上牌桌</strong>。好消息是这笔钱有清晰的节约路径：设计阶段把 EMC 与安规做对（省掉改版重测）、一个认证单元覆盖多个型号（省掉重复检测）、CE 采用自我声明 + 自己实验室数据（省掉第三方包干费）。</p>
+  <h3>把活儿交给谁：测试机构的三种角色</h3>
+  <div class="method-cards">
+    <div class="method-card">
+      <div class="mc-icon">🏛️</div>
+      <h4>CNAS 认可实验室</h4>
+      <p>通过中国合格评定国家认可委员会（CNAS）认可的实验室，包括各地质检院、科研院所检测中心。</p>
+      <p>出具的检测报告在国内具有公信力，行业标准检测（JB/T、JG/T）通常找它们；费用相对温和。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🌐</div>
+      <h4>第三方检测认证机构（TIC）</h4>
+      <p>SGS、TÜV、Intertek、中国赛宝（CEPREI）这类商业化机构，一站式承接 CCC/CE/FCC/UL 多体系。</p>
+      <p>报告国际认可度高、流程省心，价格也最贵；出海项目基本绕不开它们。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🔧</div>
+      <h4>预测试实验室 / 租场</h4>
+      <p>按天租用 3m 法半电波暗室、ESD 枪、浪涌发生器，自己带样机去摸底，或让实验室工程师陪测。</p>
+      <p>「预测试 + 整改」是性价比最高的钱，能把正式测试一次通过率拉到 80% 以上。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">📋</div>
+      <h4>认证咨询 / 代理</h4>
+      <p>帮你判定标准适用性、整理技术文件、对接实验室与认证机构、跟进度。</p>
+      <p>第一次做认证的团队值得买它的时间；注意甄别资质，别让「包过」的中介把你带进合规风险。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ §5 协议认证 ============ -->
+<section>
+  <h2><span class="num">5</span> 协议与互操作认证：BACnet 的「一致性」</h2>
+  <p>前面几节解决的是「这台设备安不安全、扰不扰民」，但 VAV 控制器还有一层特殊的合规问题：<strong>它必须能和别人的系统说上话</strong>。楼宇自控项目里，业主买的是「一整栋楼的系统」，你的控制器要接进霍尼韦尔、西门子、江森自控的上位机——协议报文解析对不上，功能再好也验收不了。</p>
+  <p>这就是 <em>BTL 认证</em>存在的意义。BTL（BACnet Testing Laboratories，BACnet 测试实验室）是 BACnet 国际组织下的产品测试与列名体系：厂商把产品送到<em>认可的 BACnet 测试组织</em>（RBTO），用行业标准的 BTL 测试套件做一致性测试，通过后产品进入 <em>BTL Listing</em>（公开列名清单）。列名证书上会写清楚三样东西：<strong>设备 profile（B-BC、B-ASC 等）、支持的 BIBB（互操作功能块）、支持的对象类型与数据链路层</strong>——这相当于协议能力的「规格书 + 背书」。</p>
+  <p>和 BTL 认证配套的还有一份每个厂商都要自己写的文件：<em>PICS</em>（Protocol Implementation Conformance Statement，协议实现一致性声明）。它逐项声明你的设备支持哪些对象、哪些属性可读写、哪些可选功能做了/没做。<strong>你可以把 PICS 理解成 API 文档 + 兼容性矩阵</strong>——上位机集成商拿到 PICS 就知道怎么对接你，测试机构拿到 PICS 就知道该测什么。写 PICS 最忌「虚报」：声明支持的功能必须真的支持，否则联调现场就会被抓包。</p>
+  <p>为什么大客户招标一定要 BTL？三个原因：<strong>① 降低互操作风险</strong>——BTL 等于第三方替业主验过一遍协议一致性；<strong>② 验收有依据</strong>——BTL 列名清单是白纸黑字的证据，比厂商自测报告可信；<strong>③ 保护生态</strong>——BACnet 的价值就在于开放互通，招标方要求认证是在维护这个生态。对厂商来说，没有 BTL 证书，很多政府、高校、医院项目连投标资格都没有。</p>
+  <h3>预测试工具：把问题留在自己实验室</h3>
+  <p>和 EMC 一样，BTL 也要先自己摸底。常用工具包括：<strong>CAS BACnet Explorer</strong>（图形化的 BACnet 探索/调试工具，浏览设备对象、读写属性、看报文）、<strong>BACnet Test Client</strong>（BTL 官方预测试工具，主动对你的设备发起一致性测试请求，提前暴露不符合项）、<strong>BOTS</strong>（BACnet OEM Test Shell，Windows 上的自动化回归测试框架，适合固件迭代时反复跑协议回归）、<strong>BTF</strong>（脚本化的测试框架）。<strong>经验数据：凡是在自己实验室用 BACnet Test Client 过了一遍的团队，正式 BTL 测试的一次通过率显著更高。</strong></p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>BTL 官方的预测试工具与流程？→ <a href="https://btl.org/pre-testing-tools/" target="_blank" rel="noopener">BACnet Testing Laboratories · Pre-Testing Tools</a>（BTL 官方列出的 BACnet Test Client / BOTS / BTF 测试框架清单）</span>
+  </div>
+  <p>顺带说一句成本结构：BTL 认证的费用主要在 RBTO 测试服务费（按功能规模计）和会员/申请费，量级数万到十几万人民币；如果产品基于商用 BACnet 协议栈（第 4 课提到的外购方案），协议栈厂商通常会提供 BTL 已认证的栈和配套支持，能把这块风险和成本大幅压缩——这也是 Make or Buy 决策在认证维度上的回响。</p>
+</section>
+
+<!-- ============ §6 标签、文档与合规 ============ -->
+<section>
+  <h2><span class="num">6</span> 标签、文档与合规细节：魔鬼在细节里</h2>
+  <p>证书拿到手，还有一堆「小事」决定产品能不能顺利上市。<em>铭牌</em>（nameplate）是产品的身份证：型号、产品名称、额定电压与功耗、制造商名称、序列号、生产日期、认证标志（CCC 标志、CE 标志、FCC ID）、防护等级——<strong>每一项都有标准规定它必须出现在铭牌上、以多大字号、耐不耐磨</strong>（要做铭牌耐擦性试验：水洗 15 秒、汽油擦拭后仍清晰可辨）。认证标志的位置和尺寸也常被审查，贴错位置、尺寸不够都是不合格项。</p>
+  <p><em>警示语与说明书</em>同样是合规对象：安装说明书里必须有接地要求、环境限制（-25~50°C、&lt;85%RH 无凝露）、接线图、维护须知；外壳或端子旁要有防触电警示。欧盟市场还要求说明书语言覆盖销售国官方语言。很多团队测试全过、折在说明书上，非常冤。</p>
+  <p><em>RoHS 与 REACH</em> 是化学合规的两大件：RoHS 限制铅、汞、镉、六价铬等有害物质在电子电气产品中的含量（欧盟强制，中国《电器电子产品有害物质限制使用管理办法》同样要求标识）；REACH 是欧盟的化学品注册评估制度，关注高关注物质（SVHC）。你需要做的不是「保证绝对没有」，而是<strong>供应链提供检测报告 + 材料声明，自己出声明文件并保存证据链</strong>——出海欧洲没有 RoHS 合规证据，海关和市场监督都能让你下架。若产品带无线功能（如蓝牙模块），还要留意 RED 无线电设备指令（欧盟）和无线电型号核准（中国 SRRC）。</p>
+  <p>最后是软件人最容易轻视的一块：<em>数据合规</em>。VAV 控制器联网（BACnet 上云、蓝牙调试、远程运维）意味着它在处理数据：运行数据、能耗数据，如果关联到房间使用情况甚至人员存在信息，就触及<strong>《个人信息保护法》《数据安全法》</strong>的边界——数据出境、隐私告知、最小必要采集都要考虑；如果卖进欧盟，GDPR 同样适用。工业设备的数据合规目前远没有消费类 App 那么严，但趋势只会更紧，<strong>设计阶段留好「数据清单 + 流向图」，比出事后再补便宜一百倍</strong>。</p>
+
+  <h3>认证准备度自检清单</h3>
+  <p>下面把本课所有内容收拢成一张可执行的清单——<strong>19 个检查项，逐项勾选，进度条实时显示你的「上市准备度」</strong>。勾选状态会保存在浏览器本地，下次打开继续。把它当成送样前的最后一道门：</p>
+
+  <div class="cert-check" id="cert-check">
+    <div class="cc-hint">💡 逐项勾选已完成的准备工作，底部会提示「还差什么」。状态自动保存在本地浏览器中。</div>
+    <div class="cc-progress-wrap">
+      <div class="cc-progress-label">
+        <span>上市准备度 · 已完成 <strong class="cc-done">0 / 19</strong></span>
+        <span class="cc-pct">0%</span>
+      </div>
+      <div class="cc-progress-bar"><div class="cc-progress-fill"></div></div>
+    </div>
+
+    <div class="cc-group">
+      <div class="cc-group-title">设计文档</div>
+      <label class="cc-item"><input type="checkbox" data-key="d1" data-label="规格书/企业标准"><span class="cc-text">产品规格书与企业标准完成（含 -25~50°C 工作温度、±0.2% 精度等量化指标）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="d2" data-label="图档与 BOM 归档"><span class="cc-text">原理图、PCB 文件、BOM 归档；关键元器件（电源模块、端子、外壳料）有认证证书号</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="d3" data-label="风险评估报告"><span class="cc-text">安全 / EMC 风险评估报告完成，设计依据留痕（为什么这里放 TVS、为什么接地这么走）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="d4" data-label="说明书草稿"><span class="cc-text">用户说明书与安装手册草稿完成（接地要求、接线图、环境限制、维护须知）</span></label>
+    </div>
+
+    <div class="cc-group">
+      <div class="cc-group-title">EMC 预测试</div>
+      <label class="cc-item"><input type="checkbox" data-key="e1" data-label="ESD 预测试"><span class="cc-text">静电放电预测试完成（接触 ±4kV / 空气 ±8kV，外壳、端子、按键各处）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="e2" data-label="浪涌预测试"><span class="cc-text">浪涌（Surge）预测试完成（电源口与信号口的差模、共模都做过）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="e3" data-label="群脉冲预测试"><span class="cc-text">电快速瞬变 / 群脉冲（EFT）预测试完成，通信不丢帧或可自恢复</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="e4" data-label="骚扰预扫"><span class="cc-text">传导与辐射骚扰预扫完成（频谱仪 + 近场探头摸底，超标的频点有整改记录）</span></label>
+    </div>
+
+    <div class="cc-group">
+      <div class="cc-group-title">安规</div>
+      <label class="cc-item"><input type="checkbox" data-key="s1" data-label="爬电/间隙核查"><span class="cc-text">爬电距离与电气间隙按目标标准核查完毕（原理图评审时校核过）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="s2" data-label="阻燃外壳"><span class="cc-text">外壳与塑料件阻燃等级确认（UL94 V-0 材料证明在档）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="s3" data-label="SELV/耐压"><span class="cc-text">24VDC SELV 隔离设计确认，耐压测试（如 500VAC/1min）通过</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="s4" data-label="接地核查"><span class="cc-text">接地连续性与保护导体设计核查（端子防触电 IP2X、低阻抗接地路径）</span></label>
+    </div>
+
+    <div class="cc-group">
+      <div class="cc-group-title">协议认证</div>
+      <label class="cc-item"><input type="checkbox" data-key="p1" data-label="PICS 文件"><span class="cc-text">BACnet PICS 文件完成并内部评审（声明的功能逐项真机验证过，无虚报）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="p2" data-label="BTL 预测试"><span class="cc-text">BTL 预测试完成（BACnet Test Client / BOTS 跑过一轮，不符合项已关闭）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="p3" data-label="互操作联调"><span class="cc-text">与第三方上位机（至少一家）互操作联调通过，联调记录留存</span></label>
+    </div>
+
+    <div class="cc-group">
+      <div class="cc-group-title">标签标识</div>
+      <label class="cc-item"><input type="checkbox" data-key="l1" data-label="铭牌设计"><span class="cc-text">铭牌设计完成（型号、额定值、制造商、序列号、认证标志位置与尺寸合规）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="l2" data-label="警示语审查"><span class="cc-text">警示语与说明书合规审查完成（语言覆盖销售市场，耐擦性可过试验）</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="l3" data-label="RoHS/REACH"><span class="cc-text">RoHS / REACH 材料声明与供应链检测报告齐备</span></label>
+      <label class="cc-item"><input type="checkbox" data-key="l4" data-label="目标市场标志"><span class="cc-text">出口目标市场的额外标志确认（如 WEEE 回收标志、无线电型号核准）</span></label>
+    </div>
+
+    <div class="cc-gap"></div>
+  </div>
+</section>
+
+<!-- ============ §7 本课要点 ============ -->
+<section>
+  <h2><span class="num">7</span> 本课要点</h2>
+  <div class="insight-box">
+    <div class="insight-label">本课要点</div>
+    <p>① <strong>认证要前置</strong>：它是设计阶段的并行工程，不是收尾动作；「阶段 ② 整改」每压缩一周，上市就提前一周。② 可靠性测试 = 给硬件写 test case：<strong>高低温（-25~50°C 冷启动/满载）、湿热、老化、振动、ESD/浪涌/群脉冲</strong>，外加 HALT 找设计余量边界。③ EMC 三件事：不干扰别人（传导/辐射骚扰）、不被别人干扰（抗扰度）、内部不互扰；整改工具箱是 <strong>TVS、滤波、接地、屏蔽 + 固件兜底</strong>。④ 安规保护人：爬电距离、阻燃外壳、SELV；24VDC 是你的安规红利。⑤ 中国市场看 <strong>CCC（目录判定 + 型式试验 + 工厂审查）</strong>与行业标准（JB/T 6412、JG/T 222 检测报告）；出海看 <strong>CE（自我声明为主）、FCC Part 15、UL（市场驱动）</strong>，全套费用量级几万到几十万人民币。⑥ BACnet 项目招标要 <strong>BTL 认证 + PICS</strong>，用 BACnet Test Client / BOTS 先自测。⑦ 魔鬼在细节：<strong>铭牌、警示语、说明书、RoHS/REACH、数据合规</strong>，每一样都能单独让你上不了市。</p>
+  </div>
+</section>
+
+<!-- ============ 延伸阅读 ============ -->
+<section class="further-reading">
+  <h2><span class="num">✦</span> 延伸阅读</h2>
+  <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+  <div class="reading-list">
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.cnca.gov.cn/cms_files/filemanager/953091537/attach/20238/daec4a949a4143dfaea7e7ac826e67c4.pdf?fileName=CNCA-C09-01%EF%BC%9A2023%E5%BC%BA%E5%88%B6%E6%80%A7%E4%BA%A7%E5%93%81%E8%AE%A4%E8%AF%81%E5%AE%9E%E6%96%BD%E8%A7%84%E5%88%99%20%20%E7%94%B5%E5%AD%90%E4%BA%A7%E5%93%81%E5%8F%8A%E5%AE%89%E5%85%A8%E9%99%84%E4%BB%B6.pdf" target="_blank" rel="noopener">强制性产品认证实施规则 CNCA-C09-01：电子产品及安全附件（2023）</a>
+      </div>
+      <div class="reading-meta">国家认监委（CNCA）· 官方实施规则 PDF</div>
+      <div class="reading-desc">CCC 认证的第一手官方文件：认证模式（型式试验 + 获证后监督）、单元划分、工厂审查要求都在里面，判定产品是否落入 CCC 目录前必读。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.cqc.com.cn/www/col644/554412.html" target="_blank" rel="noopener">中国质量认证中心（CQC）认证收费标准</a>
+      </div>
+      <div class="reading-meta">CQC · 官方收费公示</div>
+      <div class="reading-desc">申请费、检测费、审厂费怎么收、收多少，官方公示页面——给认证预算估价时的真实锚点。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://ewh.ieee.org/r6/scv/emc/archive/2021/022021KenWyatt.pdf" target="_blank" rel="noopener">Bench Top Troubleshooting the Top Three EMC Issues</a>
+      </div>
+      <div class="reading-meta">Ken Wyatt / IEEE SCV · EMC 排障讲义 PDF</div>
+      <div class="reading-desc">EMC 整改实战经典：用近场探头、电流探头、近场天线定位辐射源头的三步法，配大量实测频谱图。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.ti.com.cn/lit/pdf/snla466" target="_blank" rel="noopener">Optimizing EMC Performance in Industrial Ethernet Applications</a>
+      </div>
+      <div class="reading-meta">Texas Instruments · 应用报告</div>
+      <div class="reading-desc">以工业以太网设备为例讲 EMC 优化：时钟输出引脚、LED 活动、接地与屏蔽的具体处理，和控制器的网口设计直接对应。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://bacnetinternational.org/faq" target="_blank" rel="noopener">BACnet International · FAQs（BTL 测试与认证）</a>
+      </div>
+      <div class="reading-meta">BACnet International · 官方 FAQ</div>
+      <div class="reading-desc">官方口径解释 BTL 测试与认证体系：为什么所有 BACnet 产品都应该过 BTL、招标方如何引用 BTL Listing。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://btl.org/pre-testing-tools/" target="_blank" rel="noopener">BACnet Testing Laboratories · Pre-Testing Tools</a>
+      </div>
+      <div class="reading-meta">BTL · 官方预测试工具页</div>
+      <div class="reading-desc">BTL 官方推荐的预测试工具清单（BACnet Test Client、BOTS、BTF），正式认证前自己摸底就靠它们。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 测验 ============ -->
+<section>
+  <h2><span class="num">✦</span> 课后测验</h2>
+
+  <div class="quiz" id="quiz1">
+    <div class="q-title">1. EMC 的正确含义是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 电子制造成本控制（Electronic Manufacturing Cost）</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">B. 设备的电子模块合格认证（Electronics Module Certification）</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">C. 电磁兼容（Electromagnetic Compatibility）：既不干扰别人、也不被别人干扰、内部互不干扰</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 环境管理体系合规（Environmental Management Compliance）</button>
+    <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！EMC = 电磁兼容，包含「发射」（传导骚扰、辐射骚扰）和「抗扰度」（ESD、浪涌、射频辐射、群脉冲）两大方向，外加设备自兼容。</div>
+    <div class="quiz-feedback no" id="quiz1-wrong">❌ 不对。EMC 是 Electromagnetic Compatibility（电磁兼容），考的是设备在电磁环境里「不扰人、不被扰」，与制造成本、环境管理体系无关。</div>
+  </div>
+
+  <div class="quiz" id="quiz2">
+    <div class="q-title">2. 关于 CCC 与 CE，下列说法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. CE 是中国强制认证，CCC 是欧盟强制认证</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">B. CCC 是中国大陆目录内产品的强制认证（型式试验 + 工厂审查）；CE 是欧盟市场准入要求，多数指令下可自我声明但责任自负</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">C. 两者都必须由第三方公告机构发证才能加贴标志</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. 有了 CE 证书就可以在中国市场替代 CCC</button>
+    <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！CCC 是中国的目录管理强制认证，含工厂审查；CE 是欧盟的合格评定制度，EMC 指令等多数情况下走自我声明（DoC），但市场监督抽查不合格会重罚。两者互不替代。</div>
+    <div class="quiz-feedback no" id="quiz2-wrong">❌ 不对。CCC 是中国的、CE 是欧盟的；CE 多数情况可自我声明而非强制第三方；两个市场互不认账，出海和内销要分别搞定。</div>
+  </div>
+
+  <div class="quiz" id="quiz3">
+    <div class="q-title">3. 大客户招标 BACnet 项目时要求的「BTL 认证」是指什么？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 一种 EMC 抗扰度测试等级</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">B. 北美市场的电气安全认证</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">C. BACnet Testing Laboratories 的协议一致性测试与产品列名（BTL Listing），配套厂商自行声明的 PICS 文件</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 楼宇能效等级评估</button>
+    <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！BTL 是 BACnet 产品的一致性测试与列名体系，列名写明设备 profile、BIBB、对象类型与数据链路层；PICS 是厂商声明的支持矩阵。招标方靠它降低互操作风险。</div>
+    <div class="quiz-feedback no" id="quiz3-wrong">❌ 不对。BTL = BACnet Testing Laboratories，管的是 BACnet 协议一致性与互操作，不是 EMC、安全或能效。正式认证前建议先用 BACnet Test Client / BOTS 自测。</div>
+  </div>
+
+  <div class="quiz" id="quiz4">
+    <div class="q-title">4. 样机做 ESD 测试时，接触放电打在 485 端子上导致设备复位，最优先考虑的整改手段是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. 把主控芯片换成更高主频的型号</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. 给端子接口加 TVS 瞬态抑制管、加共模磁环滤波、改善接地与屏蔽，并让固件具备通信故障自恢复能力</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">C. 把金属外壳换成塑料外壳以「绝缘」静电</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 降低产品规格书上的工作温度范围</button>
+    <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！ESD 整改工具箱就是「TVS 钳位 + 滤波 + 接地 + 屏蔽 + 固件兜底」。静电是瞬态高压脉冲，要给它一条低阻抗的泄放路径，并把窜进信号线的能量钳位/滤除。</div>
+    <div class="quiz-feedback no" id="quiz4-wrong">❌ 不对。提高主频帮不上瞬态脉冲；塑料外壳反而少了泄放路径（但要小心外壳带电）；改规格书是逃避不是整改。正确路径是钳位、滤波、接地、屏蔽与固件自恢复。</div>
+  </div>
+</section>
+
+<!-- ============ 配套练习 ============ -->
+<section id="code-exercise">
+  <h2><span class="num">✦</span> 思考练习</h2>
+
+  <div class="exercise-card">
+    <h3>练习 1：案例分析 —— 100MHz 辐射超标 6dB</h3>
+    <div class="exercise-scenario">
+      <div class="blockquote">你的 VAV 控制器在 3m 法半电波暗室做辐射骚扰预扫，30MHz~1GHz 频段大部分干净，但在 100MHz 频点超出 Class A 限值 6dB，频谱上这个尖峰比较「纯」、窄带，随网线插拔明显变化。</div>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请写出你的整改路径（从定位到对策，按步骤展开）与验证方法（怎么证明真的修好了）。要求：先说「怎么找到源头」，再说「用什么手段治」，最后说「怎么确认不复发」。假定改版周期要 3 周，请说明哪些手段可以不动板子先试。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">
+        定位三步法（Ken Wyatt）：① 近场探头沿板子扫，找到 100MHz 能量最强的位置（重点怀疑晶振及其谐波——25MHz 晶振的 4 次谐波正好是 100MHz，也可能是 DC-DC 开关频率谐波）；② 电流探头夹住网线，确认谐波电流是不是沿电缆在「外送」（电缆是效率极高的天线）；③ 架近场天线复测确认。<br>
+        对策分层：不动板子先试——网口加磁环/共模扼流圈、换屏蔽电缆并把屏蔽层 360° 端接、改善机箱搭接（导电漆/衬垫）、软件上开启 MCU/PHY 的展频时钟（spread spectrum）；动板子再做——晶振下方净地、时钟线包地并缩短、电源 π 滤波、PHY 变压器中心抽头加 TVS/电容。<br>
+        验证：整改前后同一布置复扫对比（先在预扫环境验证趋势，再进正式暗室）；做「手触/拔插」扰动测试确认稳健性；把这次的频谱图与整改记录归档，作为正式测试的证据链。注意别只盯着发射通过——整改可能影响信号完整性，通信误码率要回归。
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 2：认证路线规划 —— 内销 + 出海的预算与排期</h3>
+    <div class="exercise-scenario">
+      <p>你所在的 5 人团队计划明年 6 月让 VAV 控制器量产上市：国内（实验室/洁净室项目）和欧洲市场（通过当地系统集成商）同步推进，产品带 BACnet/IP + MS/TP、蓝牙调试、24VDC 供电，客户是大学实验室项目，招标文件明确要求 BTL Listing。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请列出该项目需要的认证/报告清单（按必须 / 强烈建议 / 可选分级），给出大致预算量级与排期（倒推到「最晚什么时候要送样」），并指出三个最大的进度风险与各自的预案。200~400 字即可。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">
+        必须项：CCC（先判定是否落入目录；若整机不落入，客户可能要求低压电器元器件证书或第三方检测报告）、BTL Listing（招标硬性要求）、CE（EMC 指令，进入欧盟的入场券）。强烈建议：JB/T 6412 / JG/T 222 行业标准检测报告（国内招标几乎必备）、RoHS/REACH 声明（欧盟）、说明书与铭牌合规审查。可选：UL（看北美机会）、FCC（看是否卖北美）。<br>
+        排期倒推：按本课流水线，顺利 2~4 个月、不顺利 6 个月，明年 6 月量产 → 今年 12 月~明年 1 月必须送样 → 预测试 11 月就该做完。BTL 与 EMC 可并行。<br>
+        风险预案：① 预测试发现 ESD/辐射问题 → 预留一次改版时间（3 周）+ 改版预算；② BTL 不符合项多 → 提前用 BACnet Test Client 跑，必要时买商用协议栈支持；③ 实验室档期撞车（年底最挤）→ 提前 1 个月锁档期，准备第二家实验室备份。
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 3：像写软件测试用例一样写硬件用例</h3>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请为「工作温度 -25~50°C」这一行规格设计一份完整的硬件验收测试用例，字段包含：<strong>用例编号、前置条件（环境与设备状态）、操作步骤、观测指标、判定标准、失败时的取证要求</strong>。然后回答：这份用例和你平时写的 API 测试用例相比，最大的两个不同是什么？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">
+        示例骨架：TC-THERM-001「低温冷启动」——前置：整机在 -25°C±2°C 恒温箱内断电保温 ≥4h，接模拟负载与上位机；步骤：上电 → 观察启动 → 读 AI/AO 精度 → 执行一次继电器动作 → 连续运行 2h；观测：启动时间、模拟量误差（±0.2% 内）、继电器吸合、通信在线；判定：全项合格且无复位/误动作；取证：保存温度曲线、上位机日志、万用表/源表读数照片。<br>
+        两个不同：① 测试结果依赖物理环境且不可「一键重跑」——每次试验耗时以小时/天计，用例必须一次设计对；② 失效可能是「概率性 + 环境相关」的——同样的步骤低温下复现率 30%，所以要用例记录环境参数、复现次数，判定标准要写清「复现几次算失败」。
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lesson-nav">
+  <a href="../04-firmware-protocol/lesson.html">← 上一课：固件与协议</a>
+  <a href="../06-supply-chain-mass-production/lesson.html">下一课：供应链与量产 →</a>
+</div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var KEY = 'cert-readiness::' + location.pathname;
+  var root = document.getElementById('cert-check');
+  if (!root) return;
+  var inputs = Array.prototype.slice.call(root.querySelectorAll('input[type="checkbox"]'));
+  var fill = root.querySelector('.cc-progress-fill');
+  var pctEl = root.querySelector('.cc-pct');
+  var doneEl = root.querySelector('.cc-done');
+  var gapEl = root.querySelector('.cc-gap');
+  var total = inputs.length;
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function groupOf(input) {
+    var g = input.closest('.cc-group');
+    return g ? g.querySelector('.cc-group-title').textContent : '';
+  }
+  function update() {
+    var state = {};
+    var done = 0;
+    inputs.forEach(function(inp) {
+      state[inp.dataset.key] = inp.checked;
+      var item = inp.closest('.cc-item');
+      if (item) item.classList.toggle('checked', inp.checked);
+      if (inp.checked) done++;
+    });
+    var pct = total ? Math.round(done / total * 100) : 0;
+    fill.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+    doneEl.textContent = done + ' / ' + total;
+    var gaps = {};
+    inputs.forEach(function(inp) {
+      if (!inp.checked) {
+        var g = groupOf(inp);
+        if (!gaps[g]) gaps[g] = [];
+        gaps[g].push(inp.dataset.label || inp.value || inp.dataset.key);
+      }
+    });
+    var names = Object.keys(gaps);
+    if (names.length === 0) {
+      gapEl.innerHTML = '<strong>🎉 全部完成！</strong>' + total + ' 项全部勾选——联系实验室排期送样吧，祝一次通过。';
+    } else {
+      gapEl.innerHTML = '<strong>还差什么：</strong>' + names.map(function(g) {
+        var list = gaps[g];
+        return g + '（' + list.length + ' 项：' + list.slice(0, 2).join('、') + (list.length > 2 ? ' 等' : '') + '）';
+      }).join('；');
+    }
+    save(state);
+  }
+  var state = load();
+  inputs.forEach(function(inp) {
+    if (state[inp.dataset.key]) inp.checked = true;
+    inp.addEventListener('change', update);
+  });
+  update();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第五课：测试、认证与合规 —— 上市前的硬门槛';
+  var COURSE_NAME  = '工业自动化产品研发课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

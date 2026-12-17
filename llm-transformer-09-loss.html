@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 9 章 · 模型怎样知道自己错了？</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>09 · 模型怎样知道自己错了？</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：一次投篮，怎么记分？">
+<span class="eyebrow">第 9 章 / 7 步 · 约 30 分钟</span><h2>模型怎样知道自己错了？</h2><p class="tldr">训练就是<strong>先预测、再对答案、把差距记成一个分数</strong>。这个分数叫<strong>损失</strong>，它就是「错误程度的计分器」。</p>
+<p>上一章我们看到，神经网络读完一段文字后会给下一个词打分，并做出预测。可预测经常不对。关键是：模型自己怎么知道错了、错了多少？想一想生活里两种记分方式：投篮时，教练既可以记「中 / 没中」，也可以记「球偏了多少厘米」；考试后，既可以记「及格 / 不及格」，也可以记「被扣了多少分」。哪一种更有利于练习？</p>
+<div class="widget"><div class="widget-title">投篮练习：同一球的两种记分</div><p class="lab-caption">目标在 50 的位置，命中圈是 ±5。点击按钮投球，看看两种记分分别记下什么。</p><button class="btn primary" id="hoopBtn">投一球</button><button class="btn" id="hoopReset">重新开始</button><div class="meter" id="hoopMeter" aria-hidden="true"><span class="material" id="hoopBar" style="width:0"></span></div><div class="readout" id="hoopResult" aria-live="polite">点击「投一球」开始练习。</div></div>
+<p>「中 / 没中」只有两种结果，而「偏差距离」每一次都不一样。<strong>偏差距离保留了「差多少」的信息</strong>，练习者才知道下一球该往哪边修、修多少。</p>
+<div class="key">训练 = 先预测、再对答案、把差距记成一个分数。差距越大，这个分数越大；这个分数就是<strong>损失</strong>。</div>
+<div class="analogy">投篮记偏差距离、考试记扣分而不是只记及格/不及格——把「差多少」记下来，才有改进的方向。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>和孩子各投一支「纸团」进纸篓，分别用「中 / 没中」和「偏差了几厘米」两种方式记分，问哪种记录更能帮助下一次。</li><li>强调今天的核心动作是三步：预测 → 对答案 → 记分数。先不急着讲公式。</li><li>可以问：如果每次只记「错了」，练习一百次后，能知道自己的水平在进步吗？</li></ul></details>
+</section>
+<section class="chapter" id="lossfn" data-title="损失函数：错误程度的计分器">
+<h2>损失函数：错误程度的计分器</h2><p class="tldr"><strong>损失函数</strong>把「预测离答案有多远」算成一个数字：<strong>损失小 = 预测贴近答案，损失大 = 差得远</strong>。训练的目标就是把损失压低。</p>
+<p>把对答案的过程写成一个式子，就是：</p>
+<div class="formula">损失 = 记分器（预测，答案）<small>预测和答案都是数字时，记分器就是一个简单的算式。同一个预测换一种记分器，损失值会不同。</small></div>
+<p>每次模型做一次预测，就对一次答案、记下一个损失。做很多次之后，把损失平均起来，就能衡量模型现在「总体错得多厉害」。</p>
+<div class="widget"><div class="widget-title">让模型猜一次，记一次分</div><p class="lab-caption">真实答案固定是 <strong>7</strong>。点击按钮，模型会随机猜一个 0～10 的数，损失按「差多少记多少」（绝对值）来记。</p><button class="btn primary" id="predictBtn">让模型预测一次</button><button class="btn" id="predictReset">清零</button><div class="meter" id="predictMeter" aria-hidden="true"><span class="material" id="predictBar" style="width:0"></span></div><div class="readout" id="predictResult" aria-live="polite">还没有预测记录。</div></div>
+<p>多点几次你会发现：单次损失时大时小，但猜得越准的那几次，损失明显更小。<strong>「把损失压低」就等于「让预测贴近答案」。</strong></p>
+<div class="widget quiz" data-answer="1" data-qid="q1"><p class="q">随堂检查：关于损失函数，哪个说法最准确？</p><button class="opt" data-fb="损失衡量的是预测与答案的差距，和 Token 数量无关。">它记录模型一共处理了多少个 Token</button><button class="opt" data-fb="正确。损失函数就是「错误程度的计分器」：差距越大，分数越大，训练的目标是把它压低。">它是「错误程度的计分器」，给预测与答案的差距打一个分数</button><button class="opt" data-fb="只判断对错会丢掉「差多少」的信息，那正是损失函数要保留的。">它只判断对或错，不管差多少</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“损失不是表扬也不是批评，它是一个分数。分数越小，说明这次预测越靠谱。”</div>
+</section>
+<section class="chapter" id="scoring" data-title="三种记分方式：差多少，怎么记？">
+<h2>三种记分方式：差多少，怎么记？</h2><p class="tldr">常见的计分直觉有三种：<strong>差多少记多少</strong>（绝对值）、<strong>差的平方</strong>（放大离谱的错误）、<strong>看给正确答案的概率</strong>（概率越高，损失越小）。</p>
+<p>同样是「差 2」，不同的记分器会给出不同的数字。拖动下面的滑杆，比较它们怎么随差距变化：</p>
+<div class="widget"><div class="widget-title">三种计分器试算</div><div class="controls"><label>预测与答案的差距 <output id="gapVal">2.0</output><input id="gapRange" type="range" min="0" max="5" step="0.5" value="2"></label></div><div class="readout" id="gapResult" aria-live="polite"></div><p class="math-note">概率式记分（教学简化）：先算模型给正确答案的概率 p = 1 ÷ (1 + 差²)，再记损失 = −ln(p)。p 越接近 1，损失越接近 0。</p></div>
+<div class="table-wrap"><table><tr><th>记分方式</th><th>怎么算</th><th>直觉</th></tr><tr><td>绝对值</td><td>损失 = 差多少</td><td>差多少记多少，最朴素</td></tr><tr><td>平方</td><td>损失 = 差 × 差</td><td>差距翻倍，分数变 4 倍，<strong>放大离谱的错误</strong></td></tr><tr><td>概率式</td><td>损失 = −ln(给正确答案的概率)</td><td>猜词时给正确答案的概率越高，损失越小</td></tr></table></div>
+<p>平方记分为什么流行？它对「差一点」很宽容，对「差很远」格外严厉，逼着模型优先改正最离谱的错误。概率式记分则是<strong>猜词任务的常用记分方式</strong>：模型每次给所有候选词一个概率分布，我们看它给正确答案的概率有多高——概率越高损失越小。它背后的完整形式叫<strong>交叉熵</strong>，第 23 章会正式登场。</p>
+<div class="analogy">绝对值像「差多少厘米记多少厘米」；平方像「差 1 厘米扣 1 分、差 2 厘米扣 4 分」的严厉教练；概率式像老师问「你有多确定？」——越确定答案对，扣分越少。</div>
+<details class="reveal"><summary>思考题：差距都是 0 时，三种记分器给出的损失各是多少？</summary>都是 0。只要预测和答案完全一致，任何记分器都给满分——损失为 0。三种记分器的差别，只体现在「错的时候怎么罚」。</details>
+</section>
+<section class="chapter" id="guess" data-title="核心实验：猜数游戏的损失计分器">
+<h2>核心实验：猜数游戏的损失计分器</h2><p class="tldr">同一次猜测，三种记分器给出的数字不同，但方向一致：<strong>猜得越准，损失越小；猜中时都降到 0</strong>。</p>
+<p class="lab-caption">目标数固定是 <strong>7</strong>。拖动滑杆给出你的预测，三个计分器实时打分，损失条越短表示这次预测越好。</p>
+<div class="widget"><div class="widget-title">损失计分器：三种记分同时打分</div><div class="controls"><label>你的预测 <output id="guessVal">5.0</output><input id="guessRange" type="range" min="0" max="10" step="0.5" value="5"></label></div><div class="readout" id="guessResult" aria-live="polite"></div></div>
+<p><strong>建议试四件事：</strong></p><ol><li>把预测拖到 7，看三个计分器是否同时归零。</li><li>分别停在 6 和 3，比较「差 1」与「差 4」在三种记分下的差距，尤其注意平方记分。</li><li>从 0 慢慢拖到 10，观察损失条先变短、后变长，像一个碗的形状。</li><li>猜中之后往两边各拖半步，感受「刚刚好」附近损失变化有多平缓。</li></ol>
+<div class="key">损失是「错误程度的计分器」：记分方式可以不同，但共同要求是——<strong>预测越贴近答案，损失越小；完全猜中，损失为 0</strong>。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>让孩子先预测再拖动验证：“猜 6 和猜 3，平方记分差几倍？”（答案：1 对 16）</li><li>问：“为什么三种记分器数字不一样，我们却都说它们在记错误程度？”引导说出共同点：越准越小、猜中为零。</li><li>不必解释对数；只说“概率式看的是模型对正确答案有多确定”。</li></ul></details>
+</section>
+<section class="chapter" id="why01" data-title="为什么不能只看「对不对」">
+<h2>为什么不能只看「对不对」</h2><p class="tldr">0/1 对错没有「差多少」的信息。<strong>「差一点」和「差很远」必须能区分</strong>，模型才知道往哪个方向改——这是它能学习的关键。</p>
+<p>假设答案是 7。学生 A 猜 6.5，学生 B 猜 2.0。按「对 / 错」记分，两人都记「错」，成绩一模一样。可他们的差距明明不同。拖动两个滑杆亲自对比：</p>
+<div class="widget"><div class="widget-title">同样猜错，差距一样吗？</div><div class="two-col"><div class="controls"><label>学生 A 的猜测 <output id="studentAVal">6.5</output><input id="studentA" type="range" min="0" max="10" step="0.5" value="6.5"></label><label>学生 B 的猜测 <output id="studentBVal">2.0</output><input id="studentB" type="range" min="0" max="10" step="0.5" value="2"></label></div><div class="readout" id="studentResult" aria-live="polite"></div></div><p class="math-note">0/1 记分：猜中记 1，猜错记 0（命中条件是正好猜中 7）。</p></div>
+<p>0/1 记分把两人压成同一个分数，<strong>「差多少」的信息被丢掉了</strong>。而损失函数保留的正是这个信息：它告诉模型「这次偏了多少」。第 10 章的梯度下降就要靠这个信息决定「往哪边调、调多少」。专业一点说，0/1 对错<strong>不提供梯度信息</strong>，而损失函数提供。</p>
+<div class="widget quiz" data-answer="1" data-qid="q2"><p class="q">随堂检查：训练时为什么不能只记录「对 / 错」？</p><button class="opt" data-fb="模型不会因为记分方式而「作弊」；问题出在信息量上。">因为对错记分会让模型作弊</button><button class="opt" data-fb="正确。0/1 对错把「差一点」和「差很远」记成一样，模型拿不到改进方向；损失函数保留了「差多少」的信息。">因为 0/1 对错丢掉了「差多少」，差一点和差很远记成一样，模型缺少改进方向</button><button class="opt" data-fb="对错记分算起来反而更快，问题不在速度。">因为对错记分的计算太慢</button><div class="feedback"></div></div>
+<div class="warn">0/1 对错可以当「结果汇报」，但不能当「学习信号」。把损失压低靠的是连续的、有大小的分数，而不是一个简单的对错开关。</div>
+</section>
+<section class="chapter" id="fit" data-title="拟合小游戏：损失随参数变化">
+<h2>拟合小游戏：损失随参数变化</h2><p class="tldr">猜测直线的<strong>高度和斜率</strong>一动，各点误差与总损失就跟着变。<strong>损失是参数的函数</strong>——下一章的梯度下降，就是去找让损失最小的那组参数。</p>
+<p class="lab-caption">灰色圆点是「真实数据」，它们来自一条真实直线（绿色虚线）。蓝色直线是你的猜测。<strong>拖动直线两端的圆点</strong>改变它的高度和斜率，右侧实时显示每个点的误差与总损失（误差平方和）。</p>
+<div class="widget"><div class="widget-title">拟合小游戏：把直线拖到损失最小</div><div class="two-col"><div><svg id="fitSvg" viewBox="0 0 400 280" style="width:100%;height:auto;touch-action:none;background:var(--card);border:1px solid var(--border);border-radius:10px" role="img" aria-label="可拖动的直线拟合图"></svg><p class="math-note">横轴 x 从 0 到 10，纵轴数值从 0 到 10。真实关系是 y = 0.6x + 2。红线段表示每个数据点的误差。</p></div><div><div class="readout" id="fitResult" aria-live="polite"></div><button class="btn" id="fitReset" style="margin-top:10px">重新开始</button></div></div><div class="feedback" id="fitFeedback"></div></div>
+<p>试着把直线拖到几乎穿过所有灰点，总损失降到很小，页面会给出庆祝。然后再故意拖歪，看总损失怎样被少数「离得远」的点拉高——这正是<strong>平方记分放大离谱错误</strong>的直观样子。</p>
+<div class="key">预测来自一组<strong>参数</strong>（这里是直线的高度和斜率）。参数一动，损失就变。所谓「训练」，就是找到让损失最小的那组参数。</div>
+<div class="tip">讲出来：“我们拖直线用的是眼睛；模型没有眼睛，它需要一个方法，沿着损失变小的方向一点点调整参数——这就是下一章的梯度下降。”</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：模型靠什么知道错了？</h2><p class="tldr">最后三题，把损失函数、三种记分方式和训练目标串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="2" data-qid="review-1"><p class="q">1. 同样的差距，平方记分相比绝对值记分有什么特点？</p><button class="opt" data-fb="平方记分在差距大于 1 时数值更大，不是更小。">差距越大分数反而越小</button><button class="opt" data-fb="两种记分在差距为 0 时都得 0；差别在于罚的方式。">它只对差距为 0 时起作用</button><button class="opt" data-fb="正确。差距翻倍时平方记分变成 4 倍，它对「差很远」罚得格外重，从而放大离谱的错误。">差距翻倍分数变 4 倍，放大离谱的错误</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 猜词时用「给正确答案的概率」记分，哪个说法正确？</p><button class="opt" data-fb="正确。给正确答案的概率越高损失越小，概率为 1 时损失为 0；这种记分的完整形式就是第 23 章的交叉熵。">概率越高损失越小，猜中时损失为 0</button><button class="opt" data-fb="方向反了：概率越高说明预测越好，损失应该越小。">概率越高损失越大</button><button class="opt" data-fb="概率式记分同样区分「差一点」和「差很远」：给正确答案的概率就是那把尺子。">它和 0/1 对错一样，分不出差别</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-3"><p class="q">3. 关于损失与训练，哪个说法最准确？</p><button class="opt" data-fb="损失越小越好；训练一直进行下去并不会「过犹不及」地抬高损失。">损失越大，模型越好</button><button class="opt" data-fb="正确。损失是参数的函数，训练通过调整参数把损失压低，让预测越来越贴近答案。">训练通过调整参数把损失压低，让预测贴近答案</button><button class="opt" data-fb="损失函数衡量的是预测与答案的差距，不是模型的大小或速度。">损失函数衡量模型用了多少内存</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：训练 = 先预测、再对答案、用<strong>损失函数</strong>记下差距。损失小 = 贴近答案；0/1 对错分不出「差一点」和「差很远」，而损失可以——这个「差多少」就是模型学习的信号。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：梯度下降——蒙着眼走下山，怎样一步步走到最低点？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-08-neural-network.html">← 上一章：神经网络：许多简单计算叠起来</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-10-gradient-descent.html">下一章：梯度下降：蒙着眼走下山 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-9')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-9',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 本章交互实验 =====
+// 实验 1：投篮记偏差（第 1 步）
+let hoopShots=0,hoopHit=0,hoopDevSum=0;
+$('#hoopBtn').onclick=()=>{
+ const x=Math.round(Math.random()*100),dev=Math.abs(x-50),hit=dev<=5;
+ hoopShots++;if(hit)hoopHit++;hoopDevSum+=dev;
+ $('#hoopBar').style.width=Math.min(100,dev/50*100)+'%';
+ $('#hoopResult').innerHTML='这一球落在 <b>'+x+'</b>，与目标 50 相差 <b>'+dev+'</b>。<br>对错记分：<b>'+(hit?'中（1 分）':'不中（0 分）')+'</b>　偏差记分：<b>'+dev+'</b><br>累计 '+hoopShots+' 球：对错记分只记下中了 '+hoopHit+' 球；偏差记分的平均偏差是 <b>'+(hoopDevSum/hoopShots).toFixed(1)+'</b>，能看出水平在不在进步。';
+};
+$('#hoopReset').onclick=()=>{hoopShots=0;hoopHit=0;hoopDevSum=0;$('#hoopBar').style.width='0';$('#hoopResult').textContent='点击「投一球」开始练习。'};
+// 实验 2：预测 → 对答案 → 记分数（第 2 步）
+let predN=0,predSum=0;
+$('#predictBtn').onclick=()=>{
+ const pred=Math.round(Math.random()*20)/2,loss=Math.abs(pred-7);
+ predN++;predSum+=loss;
+ $('#predictBar').style.width=Math.min(100,loss/5*100)+'%';
+ $('#predictResult').innerHTML='模型预测 <b>'+pred.toFixed(1)+'</b>，真实答案 <b>7</b>，差距 <b>'+loss.toFixed(1)+'</b>，损失记 <b>'+loss.toFixed(1)+'</b> 分。<br>共预测 '+predN+' 次，平均损失 <b>'+(predSum/predN).toFixed(2)+'</b>。猜得越准的那几次，损失越小。';
+};
+$('#predictReset').onclick=()=>{predN=0;predSum=0;$('#predictBar').style.width='0';$('#predictResult').textContent='还没有预测记录。'};
+// 实验 3：三种计分器试算（第 3 步）
+function renderGap(){
+ const d=+$('#gapRange').value,abs=d,sq=d*d,p=1/(1+sq),pl=-Math.log(p);
+ $('#gapVal').textContent=d.toFixed(1);
+ $('#gapResult').innerHTML='差距 = <b>'+d.toFixed(1)+'</b><br>绝对值记分：损失 = <b>'+abs.toFixed(1)+'</b><div class="meter"><span style="background:#6366f1;width:'+(d/5*100)+'%"></span></div>平方记分：损失 = <b>'+sq.toFixed(1)+'</b><div class="meter"><span style="background:#0d9488;width:'+(sq/25*100)+'%"></span></div>概率式记分：给正确答案的概率 p ≈ <b>'+(p*100).toFixed(0)+'%</b>，损失 = <b>'+pl.toFixed(2)+'</b><div class="meter"><span style="background:#d97706;width:'+(pl/Math.log(26)*100)+'%"></span></div><span class="math-note">差距为 0 时三种记分都得 0；差距越大，平方记分涨得最快。</span>';
+}
+$('#gapRange').addEventListener('input',renderGap);renderGap();
+// 实验 4：猜数游戏的损失计分器（第 4 步）
+function renderGuess(){
+ const g=+$('#guessRange').value,diff=g-7,ad=Math.abs(diff),sq=diff*diff,p=1/(1+sq),pl=-Math.log(p);
+ $('#guessVal').textContent=g.toFixed(1);
+ const dir=diff===0?'正好猜中！':(diff>0?'猜大了 '+ad.toFixed(1):'猜小了 '+ad.toFixed(1));
+ $('#guessResult').innerHTML='你的预测 <b>'+g.toFixed(1)+'</b>，答案 <b>7</b>，差 = <b>'+(diff>0?'+':'')+diff.toFixed(1)+'</b>（'+dir+'）<br>绝对值记分：|差| = <b>'+ad.toFixed(1)+'</b><div class="meter"><span style="background:#6366f1;width:'+(ad/5*100)+'%"></span></div>平方记分：差² = <b>'+sq.toFixed(1)+'</b><div class="meter"><span style="background:#0d9488;width:'+(sq/25*100)+'%"></span></div>概率式记分：p = <b>'+(p*100).toFixed(0)+'%</b>，−ln(p) = <b>'+pl.toFixed(2)+'</b><div class="meter"><span style="background:#d97706;width:'+(pl/Math.log(26)*100)+'%"></span></div>'+(diff===0?'<b>三个计分器同时归零——完全猜中，损失为 0。</b>':'<span class="math-note">损失条越短，这次预测越贴近答案。</span>');
+}
+$('#guessRange').addEventListener('input',renderGuess);renderGuess();
+// 实验 5：0/1 对错 vs 损失（第 5 步）
+function renderStudents(){
+ const a=+$('#studentA').value,b=+$('#studentB').value,da=Math.abs(a-7),db=Math.abs(b-7);
+ $('#studentAVal').textContent=a.toFixed(1);$('#studentBVal').textContent=b.toFixed(1);
+ $('#studentResult').innerHTML='学生 A 猜 <b>'+a.toFixed(1)+'</b>：0/1 记分 <b>'+(a===7?'对（1）':'错（0）')+'</b>，绝对值损失 <b>'+da.toFixed(1)+'</b><br>学生 B 猜 <b>'+b.toFixed(1)+'</b>：0/1 记分 <b>'+(b===7?'对（1）':'错（0）')+'</b>，绝对值损失 <b>'+db.toFixed(1)+'</b><br><span class="math-note">'+(a!==7&&b!==7&&da!==db?'两人都被记成「错」，损失函数却能看出 '+da.toFixed(1)+' 与 '+db.toFixed(1)+' 的差别——这个差别就是学习的信号。':'拖动滑杆，让两人猜得不一样，再看两种记分的差别。')+'</span>';
+}
+$('#studentA').addEventListener('input',renderStudents);$('#studentB').addEventListener('input',renderStudents);renderStudents();
+// 实验 6：拟合小游戏——拖动直线，观察损失（第 6 步）
+const fitSvg=$('#fitSvg');
+const PX=x=>30+x*35,PY=y=>250-y*22,trueY=x=>0.6*x+2;
+const sampleXs=[1,3,5,7,9];
+let handleY0=8,handleY10=0,dragEnd=null;
+const guessY=x=>handleY0+(handleY10-handleY0)*x/10;
+function renderFit(){
+ const errs=sampleXs.map(x=>guessY(x)-trueY(x));
+ const loss=errs.reduce((s,e)=>s+e*e,0);
+ let g='';
+ g+='<line x1="30" y1="250" x2="380" y2="250" style="stroke:var(--border)" stroke-width="2"/>';
+ g+='<line x1="30" y1="30" x2="30" y2="250" style="stroke:var(--border)" stroke-width="2"/>';
+ g+='<line x1="'+PX(0)+'" y1="'+PY(trueY(0))+'" x2="'+PX(10)+'" y2="'+PY(trueY(10))+'" style="stroke:#15803d" stroke-width="3" stroke-dasharray="7 5"/>';
+ sampleXs.forEach(x=>{g+='<line x1="'+PX(x)+'" y1="'+PY(trueY(x))+'" x2="'+PX(x)+'" y2="'+PY(guessY(x))+'" style="stroke:#dc2626" stroke-width="2"/>'});
+ sampleXs.forEach(x=>{g+='<circle cx="'+PX(x)+'" cy="'+PY(trueY(x))+'" r="5" fill="#6b7280"/>'});
+ g+='<line x1="'+PX(0)+'" y1="'+PY(handleY0)+'" x2="'+PX(10)+'" y2="'+PY(handleY10)+'" style="stroke:var(--primary)" stroke-width="3"/>';
+ g+='<circle data-end="0" cx="'+PX(0)+'" cy="'+PY(handleY0)+'" r="9" fill="var(--primary)" stroke="#fff" stroke-width="2" style="cursor:grab"/>';
+ g+='<circle data-end="10" cx="'+PX(10)+'" cy="'+PY(handleY10)+'" r="9" fill="var(--primary)" stroke="#fff" stroke-width="2" style="cursor:grab"/>';
+ fitSvg.innerHTML=g;
+ const rows=sampleXs.map((x,i)=>'x = '+x+'：真实 <b>'+trueY(x).toFixed(1)+'</b>，你的直线 <b>'+guessY(x).toFixed(1)+'</b>，误差 <b>'+(errs[i]>0?'+':'')+errs[i].toFixed(1)+'</b>').join('<br>');
+ $('#fitResult').innerHTML='<div class="big">总损失（误差平方和）= <b>'+loss.toFixed(2)+'</b></div><div class="meter"><span style="background:#6366f1;width:'+Math.min(100,loss/60*100)+'%"></span></div>'+rows;
+ const fb=$('#fitFeedback');
+ if(loss<0.5){fb.className='feedback show ok';fb.textContent='🎉 太棒了！总损失只有 '+loss.toFixed(2)+'，你的直线几乎穿过了所有数据点。这就是「损失最小」的样子。'}
+ else{fb.className='feedback'}
+}
+function fitYFromClient(clientY){const r=fitSvg.getBoundingClientRect();const ySvg=(clientY-r.top)*(280/r.height);return Math.max(0,Math.min(10,(250-ySvg)/22))}
+fitSvg.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-end')!==null){dragEnd=t.getAttribute('data-end');fitSvg.setPointerCapture(e.pointerId);e.preventDefault()}});
+fitSvg.addEventListener('pointermove',e=>{if(dragEnd===null)return;const y=fitYFromClient(e.clientY);if(dragEnd==='0')handleY0=y;else handleY10=y;renderFit()});
+fitSvg.addEventListener('pointerup',()=>{dragEnd=null});
+fitSvg.addEventListener('pointercancel',()=>{dragEnd=null});
+$('#fitReset').onclick=()=>{handleY0=8;handleY10=0;renderFit()};
+renderFit();
+// ===== 本章交互实验结束 =====
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

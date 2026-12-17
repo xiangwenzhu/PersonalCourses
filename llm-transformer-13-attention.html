@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 13 章 · 注意力：有选择地查看相关信息</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+/* 本章专用：注意力实验 */
+.attn-word{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:4px 3px;padding:8px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card);cursor:pointer;font-size:19px;line-height:1.5;transition:outline-color .25s,background .25s}button.attn-word{font-family:inherit;color:var(--text)}.attn-word:hover{border-color:var(--primary)}.attn-word.spot{background:var(--primary-soft);outline:3px solid var(--primary);outline-offset:2px;border-color:var(--primary)}.attn-word.current{outline:3px solid var(--ok);outline-offset:2px;border-color:var(--ok);font-weight:700}.attn-word.picked{outline:3px solid var(--ok);outline-offset:2px;border-color:var(--ok);font-weight:700}.attn-word .w{width:100%;height:7px;border-radius:4px;background:var(--border);overflow:hidden}.attn-word .w i{display:block;height:100%;width:0;background:var(--primary);border-radius:4px;transition:width .35s}.attn-word .pct{font-size:11.5px;color:var(--muted);line-height:1.2;min-height:1.2em}.attn-word .muted-tag{font-size:11px;color:var(--muted);font-weight:400}.attn-sentence{font-size:20px;line-height:2.2;margin:12px 0}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}.attn-word{font-size:17px;padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>13 · 注意力：有选择地查看相关信息</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：读句子时，眼睛在做什么？">
+<span class="eyebrow">第 13 章 / 7 步 · 约 30 分钟</span><h2>注意力：有选择地查看相关信息</h2><p class="tldr"><strong>注意力</strong>是一种“有选择地看”的机制：决定下一个词时，模型会回头看整句的相关部分，<strong>根据相关性分配权重</strong>，从相关词那里多拿信息。</p>
+<p>上一章留下的需求很明确：接龙器要决定下一个词，光看前一个词不够，得回头看整句的相关部分。但“回头看”不能是把所有词一视同仁地搅在一起——需要有选择、有轻重。<mark>注意力就是这个“有选择地看”的机制。</mark></p>
+<div class="widget"><div class="widget-title">人眼的“注意力”：读读看</div><p>读这个句子：小猫因为怕狗，所以它一直躲着。读到“它”时，你的眼睛（或者心里的那双眼睛）做了什么？点击“它”看看。</p><div class="attn-sentence" id="eyeSentence">小猫 因为 怕 狗 ， 所以 它 一直 躲着 。</div><button class="btn primary" id="eyeBtn">读到“它”时，帮我标出目光去向</button><p class="sample-note" id="eyeNote" aria-live="polite">提示：先自己读一遍，再点按钮对照。</p></div>
+<p>多数人处理“它”时，会自动回看“小猫”。这种“回看”不是随便扫一眼全句，而是有轻有重：回看“小猫”的力度大，看“因为”“所以”的力度几乎为零。<strong>注意力权重就是这种“回看的力度”。</strong></p>
+<div class="key">本章只解决一个问题：模型怎样“有选择地”回头看句子，把相关的少数词找出来？第 15 章再拆开它的内部零件。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>和孩子一起读“小猫因为怕狗，所以它一直躲着”，问：“读到‘它’，你回看了哪个词？”大多数人会说“小猫”。</li><li>追问：“你回看‘因为’了吗？”让孩子意识到回看是有轻重的，不是把每个词都看一遍。</li><li>今天不讲公式；先建立一个直觉：注意力 = 按相关性分配“回看的力度”。</li></ul></details>
+</section>
+<section class="chapter" id="mechanism" data-title="机制抽象：分数 → 权重 → 加权混合">
+<h2>机制抽象：分数 → 权重 → 加权混合</h2><p class="tldr">注意力分三步：<strong>每个词对当前词算一个“相关性分数”</strong>，分数变成<strong>权重</strong>，权重决定从每个词拿多少信息——所谓信息，就是<strong>词向量的加权混合</strong>。</p>
+<p>把“回看”变成可以计算的过程，一共三步：</p>
+<div class="flow"><span>① 对每个词算相关性分数</span><i>→</i><span>② 分数归一成权重（加起来是 100%）</span><i>→</i><span>③ 按权重混合各词的词向量</span></div>
+<p>第 1 步的“相关性分数”，就是问一句：句子前面的哪个词，和“我现在要处理的这个词”最相关？第 2 步把分数整理成一组权重——最相关的词权重最大，不相关的接近 0。第 3 步按权重把每个词的<strong>词向量</strong>（第 5 章：每个词是一串数字）混合起来，得到一个新的向量，喂给当前词。</p>
+<div class="analogy">像做一锅“信息汤”：每个词是一味食材，权重就是每味放多少。小猫放 70 克、狗放 20 克，汤的味道就主要来自小猫。类比的边界是：真实注意力不是称重，而是用向量算出来的分数决定比例。</div>
+<div class="widget"><div class="widget-title">三步走一遍：给“它”配一锅信息汤</div><p>点“下一步”，看看“它”的信息是怎样一步步合成的。</p><div class="steps" id="mixSteps"><div class="step">① 算分数：小猫 3.5，狗 2.0，因为 0.1，一直 0.4 ……（数字是教学预设，只表示“相关程度”）</div><div class="step">② 变权重：分数归一成百分比：小猫 58%，狗 33%，一直 7%，其余接近 0%——加起来正好 100%。</div><div class="step">③ 做混合：把每个词的词向量按权重相加：58% × 小猫的向量 + 33% × 狗的向量 + …… 得到一个新向量，作为“它”此刻读到的上下文信息。</div></div><div class="preset-row"><button class="btn" id="mixPrev">上一步</button><button class="btn primary" id="mixNext">下一步</button></div><p class="sample-note" id="mixNote" aria-live="polite">步骤 0 / 3：点“下一步”开始。</p></div>
+<div class="widget quiz" data-answer="1" data-qid="weights"><p class="q">随堂检查：注意力“权重”最贴近下面哪种理解？</p><button class="opt" data-fb="权重只表示“从这个词拿多少信息”，不是地位排名，也不是语言学上的重要性。">像按成绩排的名次：权重高的词就是句子里“更重要”的词</button><button class="opt" data-fb="正确。权重就是信息配比：各词的词向量按权重相加，得到当前词读到的上下文。">像做汤时每味食材放的比例：权重决定从每个词的向量里拿多少来混合</button><button class="opt" data-fb="权重来自相关性分数，不是词频；同一句里“因为”“所以”各出现一次，权重也可以差很多。">像词在句子里出现的次数：出现越多，权重越大</button><div class="feedback"></div></div>
+<div class="warn">权重大小只表示“从这个词拿多少信息”，不表示“哪个词更重要”。代词的注意力集中在先行词上，是相关性，不是排名。</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：注意力聚光灯">
+<h2>核心实验：注意力聚光灯</h2><p class="tldr">点击任意词作为<strong>当前词</strong>，其余词上会显示<strong>注意力权重</strong>。权重高的词被聚光灯高亮——这就是模型此刻“看得最用力”的地方。</p>
+<p class="lab-caption">以下是页面自制的<strong>教学注意力演示</strong>：权重是为教学预设的分布，用来展示机制的形状，不是任何真实模型算出的数值。</p>
+<div class="widget"><div class="widget-title">注意力聚光灯</div><p>句子：小猫因为怕狗，所以它一直躲着。点击任意词，把它设为“当前词”。</p><div class="attn-sentence" id="spotSentence"></div><div class="lab-result"><h4 id="spotTitle">当前词：它</h4><div class="readout" id="spotMix" aria-live="polite"></div></div><p class="token-detail" id="spotDetail">词下方的细条是注意力权重：越长表示模型回看这个词的力度越大。</p></div>
+<p><strong>建议试三件事：</strong></p><ol><li>点击“它”：聚光灯应该落在“小猫”和“狗”上——代词把注意力集中到它指代的对象。</li><li>点击“躲着”：注意“它”的权重升高——“躲着”的主语是“它”，而“它”又连回“小猫”。</li><li>点击“因为”或“所以”：权重几乎摊平——虚词不太需要从别处借信息。</li></ol>
+<div class="key">同一个句子里，不同词的注意力分配完全不同：每个词都有自己的“回看清单”。这就是“有选择地看”的含义。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>让孩子先预测：“点‘它’，聚光灯会落在哪？”再点击验证，比“直接看答案”印象更深。</li><li>问：“为什么‘小猫’的条比‘狗’长？”引导说出：代词最关心的是它指代谁。</li><li>提醒一句：这些数字是老师编的教学数值，真实模型算出的分布会不同，但机制形状类似。</li></ul></details>
+</section>
+<section class="chapter" id="budget" data-title="动手实验：手动分配 100% 的权重">
+<h2>动手实验：手动分配 100% 的权重</h2><p class="tldr">给你 <strong>100% 的权重预算</strong>，拖动滑杆分给句中的词。权重就是“信息来源的配比”——<strong>你怎样分配，就得到怎样的混合结果</strong>。</p>
+<p>下面请你亲自当一次注意力机制。当前词是“它”：把 100% 的预算分给“小猫、因为、狗、一直、躲着”这五个信息来源，右边会实时显示“加权混合结果”的文字描述。</p>
+<div class="widget"><div class="widget-title">手动分配权重</div><div class="lab"><div class="controls" id="manualControls">
+<label>小猫 <output id="w0Val">70</output>%<input id="w0" type="range" min="0" max="100" step="5" value="70"></label>
+<label>狗 <output id="w1Val">20</output>%<input id="w1" type="range" min="0" max="100" step="5" value="20"></label>
+<label>因为 <output id="w2Val">0</output>%<input id="w2" type="range" min="0" max="100" step="5" value="0"></label>
+<label>一直 <output id="w3Val">0</output>%<input id="w3" type="range" min="0" max="100" step="5" value="0"></label>
+<label>躲着 <output id="w4Val">10</output>%<input id="w4" type="range" min="0" max="100" step="5" value="10"></label>
+</div><div class="lab-stats"><span>权重合计 <b id="budgetSum">100</b>%</span><span>预算还剩 <b id="budgetLeft">0</b>%</span></div><div class="readout" id="mixResult" aria-live="polite"></div><div class="preset-row"><button class="btn" data-preset-mix="mine">全部给“小猫”</button><button class="btn" data-preset-mix="flat">平均分配</button><button class="btn" data-preset-mix="bad">全部给“因为”</button><button class="btn" data-preset-mix="reset">重置</button></div></div><p class="token-detail">提示：真正在模型里，权重由分数自动算出，不需要人来拖。这里手动拖，是为了看清“权重决定信息来源”。</p></div>
+<p>试过“全部给‘因为’”这个预设了吗？混合结果几乎不含“小猫”的信息，“它”就丢了指代对象。<strong>权重配错，信息就取错地方</strong>——这就是为什么“给谁权重、给多少”是下一章要认真计算的事情。</p>
+<div class="widget quiz" data-answer="2" data-qid="budget"><p class="q">随堂检查：在“手动分配权重”实验里，把预算全部给了“因为”，混合结果会怎样？</p><button class="opt" data-fb="混合完全按你给的权重执行，不会自动纠偏。">混合结果会自动纠正，照样能找到“小猫”</button><button class="opt" data-fb="权重直接决定每个词向量的占比，配比一变，混合结果就变。">权重只是显示效果，不影响混合结果</button><button class="opt" data-fb="正确。权重决定信息来源——配错权重，就取错信息。这也是下一步要认真计算分数的原因。">混合结果几乎全是“因为”的信息，“它”丢了指代对象</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“权重就是百分比预算。给小猫 70%、狗 20%，混合结果就七成是小猫的信息。”</div>
+</section>
+<section class="chapter" id="dynamic" data-title="权重是动态的：换一个词，重新分配">
+<h2>权重是动态的：换一个词，重新分配</h2><p class="tldr">注意力权重<strong>不是固定模板</strong>：同一句子里，不同词的分配不同；换个词当当前词，权重重新分配。</p>
+<p>在聚光灯实验里你已经看到：点“它”和点“躲着”，聚光灯落在不同的词上。权重是<strong>针对每个当前词临时算出来的</strong>，不是写死的规则表。哪怕句子一个字不变，只要换一个词站在“当前词”的位置，整组权重就重新分配一次。</p>
+<div class="widget"><div class="widget-title">换词对比：权重重新分配</div><div class="tabs" role="tablist" aria-label="选择当前词"><button class="btn primary active" data-cmp="它" role="tab" aria-selected="true">当前词：“它”</button><button class="btn" data-cmp="躲着" role="tab" aria-selected="false">当前词：“躲着”</button></div><div class="lab-result"><h4 id="cmpTitle">当前词：“它”的注意力分配</h4><div class="readout" id="cmpMix" aria-live="polite"></div></div><p class="sample-note">句子完全没变，变的只是“谁是当前词”。（数值仍为教学预设。）</p></div>
+<p>顺着这个思路，“查询-键-值”登场了——它是注意力的零件名字，细节留到第 15 章，这里先混个脸熟：</p>
+<div class="table-wrap"><table><tr><th>零件</th><th>大白话</th><th>在这个句子里</th></tr><tr><td><strong>查询</strong>（Query）</td><td>你在找什么</td><td>“它”在找自己的指代对象</td></tr><tr><td><strong>键</strong>（Key）</td><td>每个词亮出的“招牌”，决定看谁</td><td>“小猫”的招牌最符合“它”要找的</td></tr><tr><td><strong>值</strong>（Value）</td><td>被看到的内容，被混合带走</td><td>最后被大量取走的是“小猫”的信息</td></tr></table></div>
+<div class="analogy">查询像你去图书馆时手里的书单，键像每本书的书脊标题，值像书里的内容。书单决定你走向哪个书架（键），看中的书被带回家（值）。</div>
+</section>
+<section class="chapter" id="dot" data-title="连接第 6 章：相关性分数就是向量相似度">
+<h2>连接第 6 章：相关性分数就是向量相似度</h2><p class="tldr">相关性分数不是拍脑袋的数字，它本质上是<strong>向量相似度</strong>——也就是第 6 章的<strong>点积</strong>。</p>
+<p>第 6 章算过：两个向量方向越一致，<strong>点积</strong>越大。注意力给“当前词”和每个词算的相关性分数，用的就是同一把尺子：把当前词的向量（查询）和每个词的向量（键）做点积，点积越大，相关性分数越高，权重越大。</p>
+<div class="formula">相关性分数 = 当前词的查询向量 · 某词的键向量（点积）<small>点积越大越“对味”：方向一致的向量，点积大 → 分数高 → 权重大。</small></div>
+<div class="widget"><div class="widget-title">点积复习：谁和“它”最像？</div><p>第 6 章的转盘又来了。拖动滑杆，改变第二个向量的方向，看点积（相关性分数）如何变化——注意力内部就是这样给每一对词打分的。</p><div class="two-col"><div><svg id="dotSvg" viewBox="0 0 200 200" width="100%" height="220" role="img" aria-label="两个向量的点积演示"><line x1="20" y1="180" x2="180" y2="180" stroke="var(--border)" stroke-width="2"/><line x1="20" y1="180" x2="20" y2="20" stroke="var(--border)" stroke-width="2"/><line id="vecA" x1="20" y1="180" x2="130" y2="80" stroke="#6366f1" stroke-width="3"/><line id="vecB" x1="20" y1="180" x2="20" y2="20" stroke="#14b8a6" stroke-width="3"/><circle cx="20" cy="180" r="3" fill="var(--text)"/><text x="132" y="76" font-size="12" fill="#6366f1">查询（它）</text><text id="vecBLabel" x="24" y="24" font-size="12" fill="#14b8a6">键（小猫）</text></svg></div><div><div class="controls"><label>第二个向量的方向 <output id="dotAngleVal">-53</output>°<input id="dotAngle" type="range" min="-160" max="-20" step="5" value="-53"></label><label>第二个向量的长度 <output id="dotLenVal">1.0</output><input id="dotLen" type="range" min="40" max="140" step="10" value="100"></label></div><div class="readout" id="dotResult" aria-live="polite"></div></div></div></div>
+<div class="key">所以注意力不是另起炉灶的新魔法：给词打“相关性分数”，用的就是第 6 章那把“向量相似度”的尺子。分数下一步会变成权重——这一步叫 Softmax，就是下一章的主角。</div>
+<details class="reveal"><summary>思考题：两个词的向量几乎垂直，它们的注意力权重会怎样？</summary>点积接近 0，相关性分数很低。经过分数变权重这一步后，它的权重会接近 0——混合结果里几乎不含它的信息。这正是“有选择地看”的另一面：不相关的词被自动忽略。</details>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：注意力怎样“有选择地看”？</h2><p class="tldr">最后三题，把“分数 → 权重 → 混合”串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 读“小猫因为怕狗，所以它一直躲着”时，注意力机制处理“它”，最可能发生什么？</p><button class="opt" data-fb="注意力是“有选择地看”，不是把每个词平均混合；那样代词的指代信息会被稀释。">把句子里所有词的向量平均相加，每个词一样重要</button><button class="opt" data-fb="正确。“它”的注意力集中在“小猫”“狗”等相关词上，权重高、拿到的信息多。">给“小猫”“狗”等相关的词更高的权重，重点回看它们</button><button class="opt" data-fb="注意力权重表示“回看的力度”，不代表语言里的地位；虚词的权重往往很低。">只看权重最大的那个词，并宣布它是“最重要的词”</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-2"><p class="q">2. 为什么说注意力权重是“动态的”？</p><button class="opt" data-fb="权重是按当前词临时算出来的，并非句子里固定不变。">因为每个句子只有一份固定权重表，训练后就不再变</button><button class="opt" data-fb="“动态”不是说权重会随时间波动，而是随查询对象变化。">因为权重每秒都会自己抖动，跟内容无关</button><button class="opt" data-fb="正确。句子不变，只要当前词（查询）换了，权重就重新分配。">因为换一个词当“当前词”，权重就重新分配；同一句子不同词的分配也不同</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-3"><p class="q">3. 注意力里“相关性分数”的算法，和第 6 章的什么概念本质上是一回事？</p><button class="opt" data-fb="正确。向量点积衡量方向一致程度，正是注意力给词对打分的那把尺子。">向量点积：方向越一致，相似度越高，分数越高</button><button class="opt" data-fb="求和只是把各分量相加，没有“方向一致程度”的含义。">数一个词出现了几次，出现越多分数越高</button><button class="opt" data-fb="词向量是一串数字，不是“按字母顺序排列”；分数来自向量运算。">按词在词表里的字母顺序排队，排前面的分数高</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：注意力是“有选择地看”——每个词对当前词算相关性分数（本质是向量点积），分数变成权重，权重决定从每个词的词向量里拿多少信息来混合。权重是动态的，换个当前词就重新分配。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：Softmax——把一串分数变成一组加起来正好 100% 的权重。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-12-context.html">← 上一章：为什么只看下一个词还不够？</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-14-softmax.html">下一章：Softmax：把分数变成一组权重 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-13')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-13',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 本章交互实验：注意力 =====
+const seq=['小猫','因为','怕','狗','，','所以','它','一直','躲着','。'];
+const isPunct=w=>w==='，'||w==='。';
+function norm(arr){const s=arr.reduce((a,b)=>a+b,0);return arr.map(v=>s?v/s*100:0)}
+function mixText(pct,labels){const items=labels.map((l,i)=>[l,pct[i]]).filter(x=>x[1]>0.5).sort((a,b)=>b[1]-a[1]);if(!items.length)return '没有给任何词权重，混合结果是空的。';return '<b>加权混合结果：</b>'+items.map(x=>Math.round(x[1])+'% '+x[0]).join(' + ')+'。混合出的新向量，交给当前词使用。'}
+// 实验 1：人眼的“注意力”
+$('#eyeSentence').innerHTML=seq.map(w=>isPunct(w)?'<span>'+w+'</span>':'<span class="attn-word" data-word="'+w+'">'+w+'</span>').join('');
+$('#eyeBtn').onclick=()=>{
+ const els=$$('#eyeSentence .attn-word');els.forEach(el=>el.classList.remove('spot','current'));
+ const cur=els.find(el=>el.dataset.word==='它'),back=els.find(el=>el.dataset.word==='小猫');
+ if(cur)cur.classList.add('current');if(back)back.classList.add('spot');
+ $('#eyeNote').textContent='目光落在“它”上（绿框），又回看“小猫”（聚光灯）——回看的力度，就是注意力权重。';
+};
+// 实验 2：分数 → 权重 → 混合，三步走
+let mixStep=0;const mixStepEls=$$('#mixSteps .step');
+function renderMixStep(){mixStepEls.forEach((el,i)=>el.classList.toggle('shown',i<mixStep));$('#mixNote').textContent='步骤 '+mixStep+' / 3：'+(mixStep===0?'点“下一步”开始。':mixStep===3?'完成：这就是注意力在每个词上做的事。':'继续点“下一步”。');$('#mixPrev').disabled=mixStep===0;$('#mixNext').disabled=mixStep===3}
+$('#mixNext').onclick=()=>{if(mixStep<3){mixStep++;renderMixStep()}};$('#mixPrev').onclick=()=>{if(mixStep>0){mixStep--;renderMixStep()}};renderMixStep();
+// 实验 3：注意力聚光灯
+const presets={'它':[58,1,1,33,0,0,0,7,0,0],'躲着':[23,3,5,10,0,2,42,15,0,0],'因为':[14,0,14,15,0,14,14,14,15,0],'所以':[14,13,14,14,0,0,15,14,16,0],'小猫':[0,4,6,30,0,3,22,12,23,0],'狗':[30,4,9,0,0,4,18,15,20,0],'怕':[12,3,0,45,0,3,15,8,14,0],'一直':[10,4,6,12,0,3,26,0,39,0]};
+function renderSpot(curWord){
+ const pct=norm(presets[curWord]),max=Math.max(...pct);
+ $('#spotSentence').innerHTML=seq.map((w,i)=>{
+  if(isPunct(w))return '<span>'+w+'</span>';
+  const isCur=w===curWord,cls='attn-word'+(isCur?' current':'')+(isCur?'':' '+(pct[i]===max?'spot':''));
+  return '<button type="button" class="'+cls+'" data-word="'+w+'">'+w+'<span class="w"><i style="width:'+(isCur?0:pct[i])+'%"></i></span><span class="pct">'+(isCur?'当前词':Math.round(pct[i])+'%')+'</span></button>';
+ }).join('');
+ $('#spotTitle').textContent='当前词：'+curWord;
+ $('#spotMix').innerHTML=mixText(pct,seq);
+ $('#spotDetail').textContent='权重最高的词是聚光灯焦点：处理“'+curWord+'”时，模型看得最用力的是“'+seq[pct.indexOf(max)]+'”。（教学预设数值）';
+}
+$('#spotSentence').addEventListener('click',e=>{const b=e.target.closest('button.attn-word');if(b)renderSpot(b.dataset.word)});renderSpot('它');
+// 实验 4：手动分配 100% 权重预算
+const manualLabels=['小猫','因为','狗','一直','躲着'];
+function renderManual(){
+ const vals=manualLabels.map((_,i)=>+$('#w'+i).value),sum=vals.reduce((a,b)=>a+b,0);
+ manualLabels.forEach((_,i)=>$('#w'+i+'Val').textContent=vals[i]);
+ $('#budgetSum').textContent=sum;$('#budgetLeft').textContent=100-sum;
+ $('#mixResult').classList.toggle('over',sum>100);
+ if(sum===0){$('#mixResult').innerHTML='<b>权重合计 0%：</b>没有从任何词取信息，混合结果是空向量——“它”一点线索也拿不到。';return}
+ const pct=norm(vals);
+ let note='';
+ if(sum>100)note='<br><span class="math-note">合计超过预算。真机制中权重会被归一回 100%；下面显示的就是归一后的比例。</span>';
+ else if(sum<100)note='<br><span class="math-note">还有 '+(100-sum)+'% 预算没有分配：少分配的部分，就是少拿的信息。</span>';
+ $('#mixResult').innerHTML=mixText(pct,manualLabels)+note;
+}
+manualLabels.forEach((_,i)=>$('#w'+i).addEventListener('input',renderManual));
+const mixPresets={mine:[100,0,0,0,0],flat:[20,20,20,20,20],bad:[0,100,0,0,0],reset:[70,20,0,0,10]};
+$$('[data-preset-mix]').forEach(b=>b.onclick=()=>{const v=mixPresets[b.dataset.presetMix];manualLabels.forEach((_,i)=>$('#w'+i).value=v[i]);renderManual()});renderManual();
+// 实验 5：换词对比
+function renderCmp(word){const pct=norm(presets[word]);$('#cmpTitle').textContent='当前词：“'+word+'”的注意力分配';$('#cmpMix').innerHTML=mixText(pct,seq)}
+$$('[data-cmp]').forEach(b=>b.onclick=()=>{$$('[data-cmp]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.classList.toggle('primary',on);x.setAttribute('aria-selected',String(on))});renderCmp(b.dataset.cmp)});renderCmp('它');
+// 实验 6：点积 = 相关性分数
+function renderDot(){
+ const degA=-45,degB=+$('#dotAngle').value,lenB=+$('#dotLen').value/100,rad=d=>d*Math.PI/180;
+ const ax=20+140*Math.cos(rad(degA)),ay=180+140*Math.sin(rad(degA));
+ const bx=20+140*lenB*Math.cos(rad(degB)),by=180+140*lenB*Math.sin(rad(degB));
+ $('#vecA').setAttribute('x2',ax.toFixed(1));$('#vecA').setAttribute('y2',ay.toFixed(1));
+ $('#vecB').setAttribute('x2',bx.toFixed(1));$('#vecB').setAttribute('y2',by.toFixed(1));
+ $('#dotAngleVal').textContent=degB;$('#dotLenVal').textContent=lenB.toFixed(1);
+ const dot=Math.cos(rad(degB-degA))*lenB;
+ const desc=dot>0.6?'方向很一致：相关性分数高，换算出的权重大。':dot>0.2?'方向比较一致：相关性分数中等，权重一般。':dot>-0.2?'几乎垂直：相关性分数接近 0，权重会很小。':'方向相反：相关性分数是负数，变权重之后几乎没有存在感。';
+ $('#dotResult').innerHTML='点积 ≈ <b>'+dot.toFixed(2)+'</b>（相当于相关性分数）<br>'+desc;
+}
+$('#dotAngle').addEventListener('input',renderDot);$('#dotLen').addEventListener('input',renderDot);renderDot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 8 章 · 神经网络：许多简单计算叠起来</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>08 · 神经网络：许多简单计算叠起来</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="neuron" data-title="神经元：加权求和加一个「开关」">
+<span class="eyebrow">第 8 章 / 7 步 · 约 30 分钟</span><h2>神经网络：许多简单计算叠起来</h2><p class="tldr">一个<strong>神经元</strong>只做两件事：把「输入 × 权重」全部加起来、加上<strong>偏置</strong>，再交给一个<strong>激活函数</strong>决定输出多少。</p>
+<p>上一章我们认识了矩阵加工机：一堆数字乘上一组权重再加起来。今天把许多台这样的加工机装进一个小盒子，就得到<strong>神经元</strong>；把许多神经元连起来，就得到<strong>神经网络</strong>。</p>
+<div class="formula">a = f( x₁ × w₁ + x₂ × w₂ + b )<small>x₁、x₂ 是输入；w₁、w₂ 是权重；b 是偏置；f 是激活函数；a 是这个神经元的输出。</small></div>
+<p>公式拆开只有三步：<strong>乘一乘</strong>（每个输入乘自己的权重）、<strong>加一加</strong>（全部相加，再加偏置）、<strong>弯一弯</strong>（过激活函数）。一个神经元就是一台会「看权重下菜」的小加工机。</p>
+<div class="widget"><div class="widget-title">一个神经元的完整计算</div><p class="lab-caption">拖动滑杆，观察「加权求和 → 加偏置 → 过激活」三步如何变成一个输出数字。</p><div class="two-col"><div class="controls">
+<label>输入 x₁ <output id="nx1Val">1.0</output><input id="nx1" type="range" min="-2" max="2" step="0.1" value="1"></label>
+<label>输入 x₂ <output id="nx2Val">0.5</output><input id="nx2" type="range" min="-2" max="2" step="0.1" value="0.5"></label>
+<label>权重 w₁ <output id="nw1Val">2.0</output><input id="nw1" type="range" min="-3" max="3" step="0.1" value="2"></label>
+<label>权重 w₂ <output id="nw2Val">-1.0</output><input id="nw2" type="range" min="-3" max="3" step="0.1" value="-1"></label>
+<label>偏置 b <output id="nbVal">0.5</output><input id="nb" type="range" min="-3" max="3" step="0.1" value="0.5"></label>
+</div><div><div class="lab-top"><label for="nAct"><strong>激活函数</strong></label><select id="nAct"><option value="none">无（直接输出）</option><option value="relu" selected>ReLU</option><option value="sigmoid">Sigmoid</option></select></div><div class="readout" id="nResult" aria-live="polite"></div></div></div></div>
+<p>试着只改偏置 b：输出整段地平移。试着把 w₁ 从正数拖到负数：x₁ 的影响从「推高」变成「压低」。<strong>权重管方向和力度，偏置管起点。</strong></p>
+<div class="key">神经元 = 加权求和 + 一个「开关 / 弯曲」函数。整个大模型里最核心的零件，就是这个三步小计算。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>先让孩子口算：x₁=1、x₂=0.5、w₁=2、w₂=-1、b=0.5 时，加权求和等于多少？（答案：2）</li><li>用生活语言解释三个零件：权重是「多重视这条消息」，偏置是「门槛设多高」，激活是「过不过得去就看它」。</li><li>今天不要求背公式，目标是能指着公式说出三步各在做什么。</li></ul></details>
+</section>
+<section class="chapter" id="parts" data-title="权重、偏置、激活各管什么？">
+<h2>权重、偏置、激活各管什么？</h2><p class="tldr"><strong>权重</strong>是每条连接的「重视程度」，<strong>偏置</strong>是起步门槛，<strong>激活函数</strong>负责弯曲——没有它，叠一万层也只是一台直线加工机。</p>
+<div class="table-wrap"><table><tr><th>零件</th><th>管什么</th><th>调大 / 调小会发生什么</th></tr><tr><td>权重 w</td><td>这条输入有多重要、往哪个方向影响</td><td>绝对值越大，连线越「粗」；正负号决定推高还是压低</td></tr><tr><td>偏置 b</td><td>神经元的起步门槛</td><td>偏置越负，越难被「点亮」；越正，越容易有输出</td></tr><tr><td>激活函数 f</td><td>给系统加入「弯曲」</td><td>换成「无」，整个网络退化成一台直线加工机</td></tr></table></div>
+<p>入门常用的激活函数两种就够：<strong>ReLU</strong>（负数一律归零，正数原样通过，像只许正数通过的闸门）和 <strong>Sigmoid</strong>（把任何数字压进 0 到 1 之间，像一个百分比旋钮）。</p>
+<div class="widget"><div class="widget-title">三条曲线：无 / ReLU / Sigmoid</div><svg viewBox="0 0 440 200" width="100%" height="220" role="img" aria-label="三种激活函数形状对比"><line x1="220" y1="10" x2="220" y2="190" stroke="var(--border)"/><line x1="20" y1="100" x2="420" y2="100" stroke="var(--border)"/><path d="M20 180 L420 20" fill="none" stroke="#9ca3af" stroke-width="3"/><path d="M20 100 L220 100 L420 20" fill="none" stroke="#6366f1" stroke-width="3"/><polyline points="20,161 120,137 220,100 320,63 420,39" fill="none" stroke="#14b8a6" stroke-width="3"/></svg><div class="meter-legend"><span><i style="background:#9ca3af"></i>无：一条直线</span><span><i style="background:#6366f1"></i>ReLU：先平后斜，有拐角</span><span><i style="background:#14b8a6"></i>Sigmoid：平滑 S 形，挤在 0～1</span></div><p class="sample-note">横轴是加权求和的结果 z，纵轴是激活后的输出。真正重要的是：<strong>ReLU 和 Sigmoid 都不是直线</strong>。</p></div>
+<div class="widget"><div class="widget-title">叠两台「直线加工机」，还是一条直线吗？</div><p class="lab-caption">一个数字先经过第一台加工机，再经过第二台。切换中间是否使用 ReLU，拖动四个滑杆看图形。</p><div class="lab-top"><button class="btn primary active" data-lin="linear">中间不用激活</button><button class="btn" data-lin="relu">中间用 ReLU</button></div><svg id="linearPlot" viewBox="0 0 440 220" width="100%" height="220" role="img" aria-label="两层网络的输入输出图像"></svg><div class="controls"><label>第 1 台权重 w₁ <output id="lw1Val">1.5</output><input id="lw1" type="range" min="-3" max="3" step="0.1" value="1.5"></label><label>第 1 台偏置 b₁ <output id="lb1Val">0.0</output><input id="lb1" type="range" min="-3" max="3" step="0.1" value="0"></label><label>第 2 台权重 w₂ <output id="lw2Val">1.0</output><input id="lw2" type="range" min="-3" max="3" step="0.1" value="1"></label><label>第 2 台偏置 b₂ <output id="lb2Val">0.0</output><input id="lb2" type="range" min="-3" max="3" step="0.1" value="0"></label></div><div class="readout" id="linearNote" aria-live="polite"></div></div>
+<div class="analogy">权重像音响上的推子，偏置像开关的松紧，激活函数像造型模板。只推推子，声音只是变大变小；换上模板，声音才「变出花样」。类比的边界：真实网络的形状是训练出来的，不是手工摆出来的。</div>
+<div class="widget quiz" data-answer="1" data-qid="parts"><p class="q">随堂检查：把一个神经元的偏置调得非常负，其他不变，通常会发生什么？</p><button class="opt" data-fb="偏置很负会让加权求和的结果整体变小，更难过激活函数，而不是一定输出 1。">神经元一定输出 1，因为偏置是保底值</button><button class="opt" data-fb="正确。偏置是起步门槛，门槛调得很高（很负），信号更难传过去，激活后的输出通常更接近 0。">加权求和要先跨过更高的门槛，激活后的输出更可能是 0 或更小</button><button class="opt" data-fb="偏置只改变门槛，不会清空权重；权重是另一组独立的数字。">所有权重会自动变成 0</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“权重决定多重视，偏置决定门槛多高，激活负责弯曲。没有弯曲，一万层也还是一条直线。”</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：迷你神经网络">
+<h2>核心实验：迷你神经网络</h2><p class="tldr">把 2 个输入、3 个隐藏神经元、1 个输出连成小网络：<strong>连线粗细随权重变化</strong>，每个神经元都在做「加权求和 + 偏置 + 激活」，最后吐出一个数字。</p>
+<p class="lab-caption">这是页面自制的<strong>教学用迷你网络</strong>：输入层 2 个数 → 隐藏层 3 个神经元 → 输出层 1 个神经元。隐藏层每个神经元有 2 条输入连线（共 6 个权重）和 1 个偏置；输出神经元把 3 个隐藏值相加，再加上自己的偏置。</p>
+<div class="widget"><div class="widget-title">迷你神经网络实验台</div><div class="lab">
+<div class="lab-top"><label for="netAct"><strong>激活函数</strong></label><select id="netAct"><option value="none">无</option><option value="relu" selected>ReLU</option><option value="sigmoid">Sigmoid</option></select><button class="btn" id="netRandom">随机权重</button><button class="btn" id="gateAnd">挑战：与门</button><button class="btn" id="gateOr">挑战：或门</button></div>
+<div class="two-col"><div><svg id="netSvg" viewBox="0 0 480 310" width="100%" height="310" role="img" aria-label="2-3-1 迷你神经网络结构图"></svg><div class="lab-result"><h4>最终输出</h4><div class="meter" aria-hidden="true"><span id="netBar" style="background:var(--primary);width:0"></span></div><div class="readout" id="netOut" aria-live="polite"></div></div></div>
+<div><div class="controls">
+<label>输入 x₁ <output id="netx1Val">1.0</output><input id="netx1" type="range" min="0" max="1" step="0.1" value="1"></label>
+<label>输入 x₂ <output id="netx2Val">1.0</output><input id="netx2" type="range" min="0" max="1" step="0.1" value="1"></label>
+<label>权重 x₁→h₁ <output id="w11Val">2.0</output><input id="w11" type="range" min="-3" max="3" step="0.1" value="2"></label>
+<label>权重 x₂→h₁ <output id="w21Val">2.0</output><input id="w21" type="range" min="-3" max="3" step="0.1" value="2"></label>
+<label>偏置 h₁ <output id="b1Val">-3.0</output><input id="b1" type="range" min="-3" max="3" step="0.1" value="-3"></label>
+<label>权重 x₁→h₂ <output id="w12Val">0.0</output><input id="w12" type="range" min="-3" max="3" step="0.1" value="0"></label>
+<label>权重 x₂→h₂ <output id="w22Val">0.0</output><input id="w22" type="range" min="-3" max="3" step="0.1" value="0"></label>
+<label>偏置 h₂ <output id="b2Val">-1.0</output><input id="b2" type="range" min="-3" max="3" step="0.1" value="-1"></label>
+<label>权重 x₁→h₃ <output id="w13Val">0.0</output><input id="w13" type="range" min="-3" max="3" step="0.1" value="0"></label>
+<label>权重 x₂→h₃ <output id="w23Val">0.0</output><input id="w23" type="range" min="-3" max="3" step="0.1" value="0"></label>
+<label>偏置 h₃ <output id="b3Val">-1.0</output><input id="b3" type="range" min="-3" max="3" step="0.1" value="-1"></label>
+<label>输出偏置 b<sub>出</sub> <output id="obVal">0.0</output><input id="ob" type="range" min="-3" max="3" step="0.1" value="0"></label>
+</div></div></div>
+<div class="lab-result"><h4 id="gateTitle">小目标游戏 · 与门：四种输入都达标才算赢</h4><div class="table-wrap"><table id="gateTable"></table></div><div class="readout" id="gateResult" aria-live="polite"></div></div>
+<details class="reveal"><summary>卡住了？看参考解法</summary><p>先确保激活函数选 <strong>ReLU</strong>，再点按钮载入：</p><div class="preset-row"><button class="btn" id="solAnd">载入与门解法</button><button class="btn" id="solOr">载入或门解法</button></div><p><strong>与门思路</strong>：让 h₁ 只在 x₁、x₂ 同时为 1 时点亮（权重都取 2、偏置取 -3），其余神经元保持沉默，输出就等于 h₁。<br><strong>或门思路</strong>：一个神经元盯 x₁，一个盯 x₂，第三个用来「抵消」两者同时亮时多出来的部分，再用输出偏置把整体拉到 0 / 1 附近。</p></details>
+</div></div>
+<p><strong>建议试四件事：</strong></p><ol><li>拖动 x₁、x₂，看每个神经元圆圈下的中间数值怎么变。</li><li>把某条连线的权重从正拖到负，看它在图上由蓝变红、由粗变细。</li><li>在「无 / ReLU / Sigmoid」之间切换，观察同样权重下输出的差异。</li><li>点「挑战：与门」，先不看参考解法，自己调出四种输入都达标的输出。</li></ol>
+<div class="key">这个小网络的每一个零件都是今天学的简单计算：乘、加、再过一个开关。所谓「智能」就藏在这些数字的取值里——它们是怎么来的，是后面章节的主题。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先让孩子预测：“把 x₁→h₁ 的权重调大，h₁ 会变大还是变小？”再动手验证。</li><li>玩与门挑战时，提示“两个输入必须同时为 1 才输出 1”，让孩子自己想到“门槛要卡在 1 和 2 之间”。</li><li>问：“这些权重是页面里手工调的。真实模型的几亿个数字是谁调的？”把问题留到训练章节。</li></ul></details>
+</section>
+<section class="chapter" id="layers" data-title="多层：一层的输出，下一层的输入">
+<h2>多层：一层的输出，下一层的输入</h2><p class="tldr"><strong>多层神经网络</strong>就是把一层的输出原样当作下一层的输入。它是第 7 章矩阵加工机的<strong>串联升级版</strong>。</p>
+<p>上一章说过，一层神经元的「加权求和」写成表格就是一次矩阵乘法。所以<strong>一层 ≈ 一台矩阵加工机</strong>。把几台串起来：第一台的成品，是第二台的原料。</p>
+<div class="flow"><span>输入 [x₁, x₂]</span><i>→</i><span>第 1 层：加权求和 + 偏置 + 激活</span><i>→</i><span>[h₁, h₂, h₃]</span><i>→</i><span>第 2 层：加权求和 + 偏置 + 激活</span><i>→</i><span>输出</span></div>
+<div class="widget"><div class="widget-title">跟着一个数字走完两层</div><p class="lab-caption">沿用上面实验台的默认设置（x₁=1、x₂=1、激活 ReLU）。点按钮，一步一步看数字怎样流动。</p><div class="steps" id="layerSteps"><div class="step shown"><strong>第 0 步 · 进料</strong>：输入 x₁ = 1、x₂ = 1。</div><div class="step"><strong>第 1 步 · 第一层加工</strong>：h₁ = ReLU(1×2 + 1×2 + (-3)) = 1；h₂ = ReLU(0 + 0 + (-1)) = 0；h₃ = 0。三个数字打包送往下一层。</div><div class="step"><strong>第 2 步 · 第二层加工</strong>：输出 = ReLU(1 + 0 + 0 + 0) = 1。第二层拿到的原料正是上一层的成品 [1, 0, 0]。</div><div class="step"><strong>第 3 步 · 结论</strong>：整个过程只有乘法、加法和 ReLU，重复了两轮。层数变多，只是把「重复」拉长。</div></div><div class="preset-row"><button class="btn primary" id="stepNext">下一步计算 →</button><button class="btn" id="stepReset">重来</button></div></div>
+<p>「深」就是层数多。每一层都在把上一层的结果重新组合：第一层看到的是原始输入，越往后的层看到的越是<strong>前面组合出来的中间结果</strong>。它没有额外的神秘步骤——每一台加工机都还是那三步。</p>
+<div class="warn">串联变强，靠的是每层激活函数带来的弯曲。若全部去掉激活，整个网络从头到尾仍等价于一台直线加工机，深 100 层和深 1 层没有本质区别。</div>
+<div class="key">多层 = 一层的输出当下一层的输入。深度带来的是「反复组合」的机会，而不是新的数学。</div>
+</section>
+<section class="chapter" id="brain" data-title="名字里的「神经」：和大脑关系很浅">
+<h2>名字里的「神经」：和大脑关系很浅</h2><p class="tldr">「神经网络」的名字借自生物学，但它<strong>不是大脑的复制品</strong>；真正值得学的是它的<strong>计算结构</strong>：加权求和、偏置、激活，一层层叠起来。</p>
+<p>20 世纪 40 年代，研究者受到生物神经元「接收信号、积累、再决定要不要传下去」的启发，提出了人工神经元的数学模型，名字就这样沿用下来。但两者相似的地方，主要停留在「许多单元连起来」这个意象上。</p>
+<div class="widget"><div class="widget-title">生物神经元 vs 人工神经元</div><div class="tabs" role="tablist" aria-label="对比对象"><button class="btn primary active" data-brain="bio" role="tab" aria-selected="true">生物神经元</button><button class="btn" data-brain="art" role="tab" aria-selected="false">人工神经元</button></div><div class="lab-result" id="brainPane" aria-live="polite"></div></div>
+<div class="table-wrap"><table><tr><th>对比点</th><th>生物神经元</th><th>人工神经元</th></tr><tr><td>信号是什么</td><td>电化学脉冲，一长串「放电 / 不放电」</td><td>普通的数字，可以是 0.37 这样的小数</td></tr><tr><td>连接是什么</td><td>突触，受化学物质影响，会生长变化</td><td>一个权重数字，训练时被调大调小</td></tr><tr><td>怎么计算</td><td>复杂的生化过程，至今仍在研究</td><td>乘一乘、加一加、过激活，三步算完</td></tr></table></div>
+<div class="warn">说「关系很浅」不是贬低，而是划清边界：人工神经网络是受启发后独立发展出来的<strong>计算工具</strong>。用大脑解释它的每一个细节，容易走偏。</div>
+<div class="widget quiz" data-answer="2" data-qid="brain"><p class="q">随堂检查：关于「神经网络」这个名字，哪个说法最准确？</p><button class="opt" data-fb="人工神经网络只借了「许多单元相连」的意象，计算方式与真实神经元相差很远。">它完整复制了人脑的工作方式</button><button class="opt" data-fb="名字确实借自生物学的神经元，不是随便起的；只是两者实际机制差别很大。">它和大脑毫无关系，名字是随便起的</button><button class="opt" data-fb="正确。名字借自生物神经元的连接意象，但它是纯计算结构，重点在加权求和、偏置与激活。">名字借自生物神经元，但实际是纯计算结构，与大脑机制关系很浅</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“名字像大脑，身体是数学。我们学的是它的计算结构，不是生物学。”</div>
+</section>
+<section class="chapter" id="scale" data-title="大模型：又大又深的神经网络">
+<h2>大模型：又大又深的神经网络</h2><p class="tldr">大模型 = <strong>特别大、特别深、结构特别设计</strong>的神经网络；但拆到最小的零件，每一个都还是今天学的<strong>加权求和 + 偏置 + 激活</strong>。</p>
+<p>ChatGPT 这类产品背后，是层数很多、每层很宽的网络，还加上了专门为语言设计的结构（比如后面章节会讲的注意力机制）。但把任何一个神经元拎出来，它做的事和本章实验台里的小圆圈一模一样。</p>
+<div class="widget"><div class="widget-title">感受一下「大」</div><p class="lab-caption">示意算法：每层把 W 个数加工成 W 个数，约需 W×W 个权重和 W 个偏置。真实模型的结构并不整齐，这里只用来感受数量级。</p><div class="two-col"><div class="controls"><label>层数（深度） <output id="depthVal">12</output><input id="depth" type="range" min="1" max="96" step="1" value="12"></label><label>每层神经元个数（宽度） <output id="netWidthVal">64</output><input id="netWidth" type="range" min="4" max="512" step="4" value="64"></label></div><div class="readout" id="scaleResult" aria-live="polite"></div></div><p class="math-note">参数 = 网络里所有可以调整的数字（权重和偏置）。本章迷你网络有 10 个这样的数字。</p></div>
+<div class="analogy">迷你网络像一台小算盘，大模型像一座塞满同款小算盘的工厂：每台算盘做的还是加减乘除，工厂靠规模和组织方式完成惊人的工作。类比的边界是：大模型的参数不是人摆上去的，而是从海量数据里训练出来的。</div>
+<div class="warn">「大」不等于「每个零件更高级」。模型变大带来能力提升，但也带来计算成本、能耗和可控性问题；它是工程上的取舍，不是魔法。</div>
+<div class="key">从 10 个数字的小网络到上千亿参数的大模型，零件没有换，变的是数量、深度、连接方式和训练方法。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：神经网络是怎么算的？</h2><p class="tldr">最后三题，把神经元、多层串联和大模型串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="0" data-qid="review-1"><p class="q">1. 在多层神经网络里，第 2 层拿到的输入是什么？</p><button class="opt" data-fb="正确。一层的输出就是下一层的输入，这就是「串联」。">第 1 层的输出（每个神经元算出的数值）</button><button class="opt" data-fb="原始文字要先变成数字才进入网络；而且到第 2 层时，用的已是上一层加工过的结果。">原始文字本身</button><button class="opt" data-fb="中间层的数值正是后面计算的原料，不会被丢弃。">只有最终答案，中间数值会被丢掉</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-2"><p class="q">2. 如果所有层都不用激活函数，只做加权求和加偏置，然后叠很多层，结果最接近下面哪种？</p><button class="opt" data-fb="没有弯曲，网络画不出拐角，无法拟合复杂的曲线。">能拟合任意弯曲的曲线</button><button class="opt" data-fb="层数再多，整体仍等价于一次加权求和加偏置。">会自动变成真正的通用计算机</button><button class="opt" data-fb="正确。直线叠直线还是直线：没有激活函数，整体仍等价于一台「直线加工机」。">整体仍等价于一次加权求和加偏置，是一台「直线加工机」</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-3"><p class="q">3. 关于大模型，哪个说法最稳妥？</p><button class="opt" data-fb="大模型用的仍然是同一套零件：加权求和、偏置、激活函数。">大模型用了完全不同的新零件，和本章的神经元无关</button><button class="opt" data-fb="正确。大模型是特别大、特别深、结构特别设计的神经网络，但每个零件仍是今天学的简单计算。">大模型是特别大、特别深、结构特别设计的神经网络，但零件仍是加权求和、偏置和激活</button><button class="opt" data-fb="只放大尺寸远远不够；结构设计和训练方法同样关键，后面章节会继续讲。">把本章的 2-3-1 小网络原样放大，就自动得到 ChatGPT</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：神经元 = 加权求和 + 偏置 + 激活；多层 = 一层的输出喂给下一层；大模型 = 又大又深、结构特别设计的神经网络。零件全是简单计算，力量来自数量、结构和训练。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：模型怎样知道自己错了？——损失函数。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-07-matrix.html">← 上一章：矩阵其实是一台数字加工机</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-09-loss.html">下一章：模型怎样知道自己错了？ →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-8')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-8',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+const fmt=n=>(Math.abs(n)<0.05?0:n).toFixed(2);
+const actName={none:'无（线性）',relu:'ReLU',sigmoid:'Sigmoid'};
+function activate(kind,z){return kind==='relu'?Math.max(0,z):kind==='sigmoid'?1/(1+Math.exp(-z)):z}
+// 实验一：单个神经元
+function renderNeuron(){
+ const x1=+$('#nx1').value,x2=+$('#nx2').value,w1=+$('#nw1').value,w2=+$('#nw2').value,b=+$('#nb').value;
+ $('#nx1Val').textContent=fmt(x1);$('#nx2Val').textContent=fmt(x2);$('#nw1Val').textContent=fmt(w1);$('#nw2Val').textContent=fmt(w2);$('#nbVal').textContent=fmt(b);
+ const kind=$('#nAct').value,z=x1*w1+x2*w2+b,a=activate(kind,z);
+ $('#nResult').innerHTML='<div class="big">z = '+fmt(x1)+'×'+fmt(w1)+' + '+fmt(x2)+'×'+fmt(w2)+' + '+fmt(b)+' = <b>'+fmt(z)+'</b></div>再过 '+actName[kind]+'：输出 a = <b>'+fmt(a)+'</b>';
+}
+['nx1','nx2','nw1','nw2','nb'].forEach(id=>$('#'+id).addEventListener('input',renderNeuron));$('#nAct').onchange=renderNeuron;renderNeuron();
+// 实验二：直线加工机 vs 有弯曲的加工机
+let linMode='linear';
+function renderLinear(){
+ const w1=+$('#lw1').value,b1=+$('#lb1').value,w2=+$('#lw2').value,b2=+$('#lb2').value;
+ ['lw1','lb1','lw2','lb2'].forEach(id=>$('#'+id+'Val').textContent=fmt(+$('#'+id).value));
+ const X=x=>20+(x+2)/4*400,Y=y=>Math.max(12,Math.min(208,208-(y+2.2)/4.4*196));
+ let d='';
+ for(let i=0;i<=80;i++){const x=-2+i*4/80,m=w1*x+b1,y=w2*(linMode==='relu'?Math.max(0,m):m)+b2;d+=(i?' L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}
+ $('#linearPlot').innerHTML='<line x1="20" y1="'+Y(0).toFixed(1)+'" x2="420" y2="'+Y(0).toFixed(1)+'" stroke="var(--border)"/><line x1="'+X(0).toFixed(1)+'" y1="12" x2="'+X(0).toFixed(1)+'" y2="208" stroke="var(--border)"/><path d="'+d+'" fill="none" stroke="var(--primary)" stroke-width="3"/>';
+ $('#linearNote').innerHTML=linMode==='relu'?'中间那台用了 ReLU，图形出现了<strong>拐角</strong>，可以贴合更复杂的形状。':'两台连乘连加之后，整体仍是一条<strong>直线</strong>：改变滑杆只改变斜率和高低，永远画不出拐角。';
+}
+$$('[data-lin]').forEach(b=>b.onclick=()=>{linMode=b.dataset.lin;$$('[data-lin]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.classList.toggle('primary',on)});renderLinear()});
+['lw1','lb1','lw2','lb2'].forEach(id=>$('#'+id).addEventListener('input',renderLinear));renderLinear();
+// 实验三：迷你神经网络 2→3→1
+const netIds=['netx1','netx2','w11','w21','b1','w12','w22','b2','w13','w23','b3','ob'];
+function netValues(x1,x2){
+ const a=$('#netAct').value;
+ const h=[1,2,3].map(i=>activate(a,x1*(+$('#w1'+i).value)+x2*(+$('#w2'+i).value)+(+$('#b'+i).value)));
+ return {h,o:activate(a,h[0]+h[1]+h[2]+(+$('#ob').value)),a};
+}
+let gate='and';
+const gateTargets={and:[0,0,0,1],or:[0,1,1,1]};
+function renderGate(){
+ const combos=[[0,0],[1,0],[0,1],[1,1]],t=gateTargets[gate];let all=true;
+ const rows=combos.map((c,i)=>{const o=netValues(c[0],c[1]).o,diff=Math.abs(o-t[i]),pass=diff<0.15;if(!pass)all=false;return '<tr><td>'+c[0]+' , '+c[1]+'</td><td>'+fmt(o)+'</td><td>'+t[i]+'</td><td>'+(pass?'✓ 达标':'✗ 还差 '+diff.toFixed(2))+'</td></tr>'}).join('');
+ $('#gateTable').innerHTML='<tr><th>输入 x₁ , x₂</th><th>网络输出</th><th>目标（'+(gate==='and'?'与门':'或门')+'）</th><th>判定</th></tr>'+rows;
+ $('#gateTitle').textContent='小目标游戏 · '+(gate==='and'?'与门':'或门')+'：四种输入都达标才算赢';
+ $('#gateResult').className='readout'+(all?'':' over');
+ $('#gateResult').innerHTML=all?'✓ 挑战成功！四种输入下，输出都与目标相差不到 0.15。':'继续调整权重和偏置：目标是四种输入下，输出与目标都相差小于 0.15。';
+}
+function renderNet(){
+ netIds.forEach(id=>{$('#'+id+'Val').textContent=fmt(+$('#'+id).value)});
+ const x1=+$('#netx1').value,x2=+$('#netx2').value,res=netValues(x1,x2),h=res.h,o=res.o,a=res.a;
+ const pos={x1:[70,95],x2:[70,225],h1:[250,65],h2:[250,160],h3:[250,255],o:[425,160]};
+ const edge=(p,q,w,fix)=>{const sw=1.2+Math.min(6,Math.abs(w)*1.8),op=fix?0.35:(w===0?0.25:0.8);return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+(w<0?'#dc2626':'#6366f1')+'" stroke-opacity="'+op+'" stroke-width="'+(fix?2.5:sw.toFixed(1))+'"/>'};
+ let g='';
+ [1,2,3].forEach(i=>{g+=edge(pos.x1,pos['h'+i],+$('#w1'+i).value);g+=edge(pos.x2,pos['h'+i],+$('#w2'+i).value);g+=edge(pos['h'+i],pos.o,1,true)});
+ const node=(p,label,val)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="26" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/><text x="'+p[0]+'" y="'+(p[1]+5)+'" text-anchor="middle" font-size="15" fill="var(--text)">'+label+'</text><text x="'+p[0]+'" y="'+(p[1]+45)+'" text-anchor="middle" font-size="13" fill="var(--muted)">'+val+'</text>';
+ g+=node(pos.x1,'x₁',fmt(x1))+node(pos.x2,'x₂',fmt(x2))+node(pos.h1,'h₁',fmt(h[0]))+node(pos.h2,'h₂',fmt(h[1]))+node(pos.h3,'h₃',fmt(h[2]))+node(pos.o,'出',fmt(o));
+ $('#netSvg').innerHTML=g;
+ $('#netBar').style.width=(Math.max(0,Math.min(1,o))*100)+'%';
+ $('#netOut').innerHTML='<div class="big">输出 = <b>'+fmt(o)+'</b></div><span class="math-note">每个神经元都在做 '+actName[a]+'( x·w + b )。连线越粗表示 |权重| 越大，红色表示负权重，通向输出的灰线是固定权重 1。</span>';
+ renderGate();
+}
+netIds.forEach(id=>$('#'+id).addEventListener('input',renderNet));$('#netAct').onchange=renderNet;
+$('#netRandom').onclick=()=>{netIds.slice(2).forEach(id=>{$('#'+id).value=(Math.round((Math.random()*4-2)*10)/10).toFixed(1)});$('#netAct').value='relu';renderNet()};
+$('#gateAnd').onclick=()=>{gate='and';renderGate()};
+$('#gateOr').onclick=()=>{gate='or';renderGate()};
+$('#solAnd').onclick=()=>{const p={w11:2,w21:2,b1:-3,w12:0,w22:0,b2:-1,w13:0,w23:0,b3:-1,ob:0};Object.keys(p).forEach(k=>{$('#'+k).value=p[k]});$('#netAct').value='relu';gate='and';renderNet()};
+$('#solOr').onclick=()=>{const p={w11:2,w21:-2,b1:1,w12:-2,w22:2,b2:1,w13:2,w23:2,b3:-3,ob:-2};Object.keys(p).forEach(k=>{$('#'+k).value=p[k]});$('#netAct').value='relu';gate='or';renderNet()};
+renderNet();
+// 实验四：逐层计算
+let stepI=0;
+$('#stepNext').onclick=()=>{const steps=$$('#layerSteps .step');if(stepI<steps.length-1){stepI++;steps[stepI].classList.add('shown');if(stepI===steps.length-1)$('#stepNext').disabled=true}};
+$('#stepReset').onclick=()=>{const steps=$$('#layerSteps .step');steps.forEach((s,i)=>s.classList.toggle('shown',i===0));stepI=0;$('#stepNext').disabled=false};
+// 实验五：生物神经元 vs 人工神经元
+const brainData={bio:'<strong>生物神经元</strong><ul><li>信号是电化学脉冲，一段一段地「放电」。</li><li>突触连接受化学物质影响，会随经验生长变化。</li><li>计算过程是复杂的生化反应，科学界仍在研究。</li><li>一个人大脑里约有 860 亿个神经元。</li></ul>',art:'<strong>人工神经元</strong><ul><li>信号是普通的数字，比如 0.37、-1.2。</li><li>连接就是一个权重数字，训练时被调大调小。</li><li>计算只有三步：乘一乘、加一加、过激活。</li><li>大模型里这样的神经元可以有几百亿个。</li></ul>'};
+function showBrain(kind){$('#brainPane').innerHTML=brainData[kind];$$('[data-brain]').forEach(b=>{const on=b.dataset.brain===kind;b.classList.toggle('active',on);b.classList.toggle('primary',on);b.setAttribute('aria-selected',String(on))})}
+$$('[data-brain]').forEach(b=>b.onclick=()=>showBrain(b.dataset.brain));showBrain('bio');
+// 实验六：规模感受
+function renderScale(){const D=+$('#depth').value,W=+$('#netWidth').value;$('#depthVal').textContent=D;$('#netWidthVal').textContent=W;const params=D*W*W+D*W,mini=Math.round(params/10);$('#scaleResult').innerHTML='<div class="big">约 <b>'+params.toLocaleString()+'</b> 个参数</div>相当于把本章迷你网络（10 个可调数字）放大 <b>'+mini.toLocaleString()+'</b> 倍。<span class="math-note">参数 = 网络里所有可调的权重与偏置。</span>'}
+['depth','netWidth'].forEach(id=>$('#'+id).addEventListener('input',renderScale));renderScale();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 21 章 · 把完整 Transformer 串起来</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>21 · 把完整 Transformer 串起来</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="blocks" data-title="开场：积木都认识了">
+<span class="eyebrow">第 21 章 / 7 步 · 约 30 分钟</span><h2>把完整 Transformer 串起来</h2><p class="tldr">一台完整的 Transformer 就是一条流水线：<mark>Token 进去，下一个词的概率出来</mark>。所有零件前面各章都认识了，本章只做一件事——把它们装成一台能转的机器。</p>
+<p>回想一下你已经见过的积木：<strong>分词器</strong>把句子切成 Token，<strong>Embedding</strong>把每个 Token 变成一串数字（词向量），<strong>位置编码</strong>告诉模型谁在前谁在后，<strong>注意力</strong>让每个词去“看”上下文，<strong>FFN 前馈网络</strong>对收集来的信息做深加工，<strong>残差连接</strong>保证信息不丢，<strong>LayerNorm</strong>让数值稳定，最后 <strong>Softmax</strong> 把一排分数变成概率。单独看每一颗积木都不神秘，但它们<strong>拼在一起</strong>才是 ChatGPT 这类产品背后真正的机器。</p>
+<div class="table-wrap"><table><tr><th>积木</th><th>它在流水线里干什么</th></tr><tr><td>分词器 + 词表</td><td>把文字切成 Token，并给出每个 Token 的编号</td></tr><tr><td>Embedding（词向量表）</td><td>按编号查表，把 Token 换成一串数字</td></tr><tr><td>位置编码</td><td>给每个位置加上“座位号”信息，让顺序不丢</td></tr><tr><td>多头自注意力</td><td>让每个位置收集左边上下文的信息</td></tr><tr><td>残差 + LayerNorm</td><td>把新信息加回原表示，并把数值整理到稳定范围</td></tr><tr><td>FFN 前馈网络</td><td>对每个位置的表示单独做深加工</td></tr><tr><td>线性层 + Softmax</td><td>把最后一个位置的表示换算成“下一个词”的概率分布</td></tr></table></div>
+<div class="analogy">一台 Transformer 像一条工厂流水线：原料（Token）从入口进来，经过一道道工位被加工、贴上更丰富的标签，最后在出口被打包成“下一个词是什么”的预测。类比的边界是：流水线上的货物理上会被搬来搬去，而模型里流动的是<mark>每个位置的一串数字</mark>，加工方式全部是矩阵乘法和简单函数。</div>
+<div class="key">本章主线只有一句话：Token → 词向量 → 加位置编码 → 过 N 个 Transformer 块 → 取最后一个位置 → 映射到词表 → Softmax → 下一个词的概率分布。接下来六步，我们把这句话逐站走一遍。</div>
+<details class="parent"><summary>给家长：开场 3 分钟</summary><ul><li>先让孩子把七颗“积木”的名字按顺序背出来，不要求解释，只要求记住“有这些零件”。</li><li>打个比方：这就像组装一台新玩具，孩子已经认识每个零件，今天第一次看懂整台机器怎么转。</li><li>提醒孩子：本章目标是“串起来”，不是学新算法。看不懂某一颗积木，可以回看对应章节。</li></ul></details>
+</section>
+<section class="chapter" id="pipeline" data-title="完整数据流：走一遍流水线">
+<h2>完整数据流：走一遍流水线</h2><p class="tldr">一句话穿过整条流水线要经过 12 个“工位”：<mark>分词 → 查表 → 加位置编码 → N 个 Transformer 块 → 取最后位置 → 线性层 → Softmax → 概率分布</mark>。点下面的按钮，一步一步走。</p>
+<div class="flow"><span>Token</span><i>→</i><span>查表得词向量</span><i>→</i><span>加位置编码</span><i>→</i><span>N 个 Transformer 块</span><i>→</i><span>取最后一个位置</span><i>→</i><span>线性层 → 词表</span><i>→</i><span>Softmax</span><i>→</i><span>下一个词的概率</span></div>
+<div class="widget"><div class="widget-title">Transformer 流水线步进动画</div><p class="lab-caption">示例输入：「今天 天气 很 好」。点击任意工位可以直接跳过去，也可以自动播放。文字说明只保留每一步最关键的一句话。</p><div class="token-row" id="pipeTokens"><span class="token"><span class="position">1</span>今天</span><span class="token"><span class="position">2</span>天气</span><span class="token"><span class="position">3</span>很</span><span class="token"><span class="position">4</span>好</span></div>
+<div class="preset-row" id="pipeStations"></div>
+<div class="readout" id="pipeDesc" aria-live="polite"></div>
+<div class="preset-row" style="margin-top:12px"><button class="btn" id="pipePrev">← 上一站</button><button class="btn primary" id="pipeNext">下一站 →</button><button class="btn" id="pipeAuto">自动播放</button></div></div>
+<p>逐站说人话：<strong>第 1 站</strong>把句子切成 Token；<strong>第 2 站</strong>每个 Token 按编号去 Embedding 表里查一行数字，得到自己的词向量；<strong>第 3 站</strong>给每个位置的向量加上位置编码，让模型知道“今天”在第 1 位、“好”在第 4 位；<strong>第 4 到 7 站</strong>是一个 <mark>Transformer 块</mark>内部的四个动作——多头自注意力让每个位置收集左边的信息，残差加 LayerNorm 把新信息加回来并整理数值，FFN 对每个位置单独深加工，再来一次残差加 LayerNorm；<strong>第 8 站</strong>把同样的块堆 N 层（真实模型可能有几十层到上百层）；<strong>第 9 站</strong>只取最后一个位置的输出向量——因为预测“下一个词”时，它汇总了前面所有上下文；<strong>第 10 站</strong>用一个线性层把向量变换成词表大小的一排分数；<strong>第 11 站</strong>Softmax 把分数压成加起来等于 1 的概率；<strong>第 12 站</strong>得到概率分布，按概率挑一个词作为输出。</p>
+<div class="key">整条流水线里只有两大段：<strong>前半段“读”</strong>（把输入的每个位置加工成含上下文的表示），<strong>后半段“猜”</strong>（把最后一个位置的表示换算成对下一个词的预测）。ChatGPT 回答问题时做的全部事情，就是把这条流水线跑很多很多遍。</div>
+<div class="widget quiz" data-answer="1" data-qid="pipeline"><p class="q">随堂检查：下面哪一项是完整的数据流顺序？</p><button class="opt" data-fb="顺序颠倒了。Softmax 在最后一步，查表在最前面；模型先把 Token 变成向量，最后才把向量变成概率。">Softmax → 查表得词向量 → 分词 → 注意力 → 取最后位置</button><button class="opt" data-fb="正确。Token 先查表得词向量、加上位置编码，经过 N 个 Transformer 块后取最后一个位置，再映射到词表并用 Softmax 得到概率分布。">分词 → 查表得词向量 → 加位置编码 → N 个 Transformer 块 → 取最后位置 → 线性层 → Softmax</button><button class="opt" data-fb="取最后一个位置的输出是在所有 Transformer 块之后、映射到词表之前，不是在最前面。">取最后一个位置 → 分词 → 注意力 → 查表 → Softmax</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“前半段读，后半段猜。读的部分把每个词加工成‘懂上下文’的表示，猜的部分把最后一个表示变成下一个词的概率。”能完整复述这句话，本章就过关了一半。</div>
+</section>
+<section class="chapter" id="shapes" data-title="表示越来越丰富：维度直觉">
+<h2>表示越来越丰富：维度直觉</h2><p class="tldr">流水线里流动的东西，本质上是<strong>每个位置一串固定长度的数字</strong>（向量）。随着它经过一层又一层，内容从「这个词本身」逐渐变成「<mark>这个词在上下文中的意思</mark>」。</p>
+<p>可以把每个位置的向量想成一张<strong>档案卡</strong>。刚查完 Embedding 表时，卡片上只写着词的基本信息：“我就是‘苹果’这个词”。加上位置编码后，卡片多了座位号。进入第一个 Transformer 块后，注意力把左边邻居的信息抄录到卡片上；FFN 再整理一遍。经过几十层之后，卡片上记录的已经不只是“我是苹果”，而是“<mark>我是在‘他吃了一个苹果’这句话里的苹果，指的是一种水果</mark>”。如果换一句话——“他买了一部苹果手机”——同一个词的卡片经过同样多层之后，写的内容就完全不同。</p>
+<p>再具体一点点：每个位置的表示就是一串比如 768 个（或 4096 个，随模型而定）的小数。流水线的每一步都在改写这串小数，但<strong>长度基本不变</strong>——变的不是“多少个数字”，而是<mark>数字里编码的含义越来越丰富</mark>。这就是“维度直觉”：数据的形状一直很整齐（一段话 = 若干位置 × 每个位置一串数字），变化发生在内容上。</p>
+<div class="analogy">像学生档案的升级史：刚入学时档案只有一寸照片和姓名（词本身）；每读一年，班主任往里添一页评语（注意力带来的上下文）；毕业时档案厚厚一沓，任何人翻到最后一页，都能说出“这个学生在什么样的集体里、做过什么”（上下文中的意思）。类比的边界：档案是人写的、有明确文字；向量里只有一串数字，没有哪一位数字被人工规定好含义。</div>
+<div class="warn">不要把向量里的数字想象成“第 1 维表示性别、第 2 维表示褒贬”这样的整齐表格。真实向量的含义是训练中自然形成的，人们只能通过分析大致了解它编码了哪些信息，无法逐位翻译。</div>
+<div class="key">形状不变、含义在变：每个位置的向量从「这个词本身」出发，一层层被改写成「这个词在当前句子里的意思」。这正是注意力和 FFN 反复叠加的效果。</div>
+<details class="reveal"><summary>思考题：如果把同一个词放进两句话，它的词向量（查表得到的那一个）会不同吗？</summary>查表得到的初始词向量不会不同——查表只看 Token 编号，不看句子。真正不同的是经过 N 个 Transformer 块之后的输出表示：上下文不同，注意力读到的信息不同，最终表示就不同。</details>
+</section>
+<section class="chapter" id="decoder-encoder" data-title="解码器 vs 编码器">
+<h2>解码器 vs 编码器：GPT 和 BERT 的一句话对比</h2><p class="tldr">同样是 Transformer，装法有两种：<mark>GPT 类是「解码器式」</mark>——只能往左看、逐词生成；<mark>BERT 是「编码器式」</mark>——一次看全句、重在理解。一句话对比即可，不用深究。</p>
+<p>我们这条流水线是“解码器式”的：预测下一个词时，模型<strong>只能看当前位置左边已经写出来的内容</strong>，不能偷看右边还没写的词。这在技术上叫“因果掩码（causal mask）”——把右边的位置在注意力里遮住。为什么要这样？因为生成的时候，右边本来就还没有内容；而且这样训出来的模型天生适合“往下接”。</p>
+<p>另一种装法是“编码器式”，BERT 是代表：它读一句话时<strong>左右都能看</strong>，每个位置同时参考全句。它不去接龙，而是擅长做“理解题”——判断这句话是夸还是骂、把句子里的人名地名挑出来、看两句话是不是一个意思。一句话对比：<mark>解码器像“写作者”，只能看着前文往下写；编码器像“审读者”，一眼看完整句再下判断</mark>。</p>
+<div class="table-wrap"><table class="compare-table"><tr><th>对比项</th><th>解码器式（GPT 类）</th><th>编码器式（BERT 类）</th></tr><tr><td>看文本的方向</td><td>只能往左看</td><td>左右都能看</td></tr><tr><td>典型任务</td><td>逐词生成：聊天、写文章、续写代码</td><td>理解分类：情感判断、信息抽取、句子配对</td></tr><tr><td>输出方式</td><td>一次猜一个词，循环拼接</td><td>一次给整句的分析结果</td></tr><tr><td>代表模型</td><td>GPT 系列、ChatGPT 的底座</td><td>BERT 及其变体</td></tr></table></div>
+<div class="warn">“解码器式”和“编码器式”没有绝对的优劣，只是分工不同。今天大家熟悉的聊天机器人大多是解码器式，因为它们的核心工作就是“接话”；但理解类任务上，编码器式模型依然在很多系统里工作。</div>
+<div class="widget quiz" data-answer="2" data-qid="decoder"><p class="q">随堂检查：GPT 这类“解码器式”模型生成文本时有什么特点？</p><button class="opt" data-fb="恰恰相反。解码器式模型被因果掩码限制，看不到右边还没生成的内容。">它可以同时看到右边还没写出来的词，所以能“剧透”</button><button class="opt" data-fb="解码器式模型是一次只猜一个词，把词拼回输入后再跑一遍流水线，并非一次输出整篇。">它一次把整段回答全部写完，中间不需要任何循环</button><button class="opt" data-fb="正确。解码器式模型只能看左边已有的内容，逐词往下接；而编码器式（如 BERT）才会一次看全句。">它只能看左边已经有的内容，一个词一个词往下接</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“GPT 是写作者，只能看前文；BERT 是审读者，一眼看全句。ChatGPT 用的是写作者那种。”一句话讲清两种结构，就够了。</div>
+</section>
+<section class="chapter" id="loop" data-title="逐词生成：跑完再跑一遍">
+<h2>逐词生成：跑完再跑一遍</h2><p class="tldr">模型并不会“一次写完整个回答”。它是<mark>生成一个词 → 把这个词拼回输入 → 再跑一遍流水线 → 再生成下一个词</mark>，如此循环，直到结束。</p>
+<p>把流程拆开看，每一轮循环只有四步：<strong>①</strong>把目前所有已生成的内容当作输入；<strong>②</strong>整条流水线跑一遍，得到下一个词的概率分布；<strong>③</strong>从分布里选一个词（选择策略下一章会讲）；<strong>④</strong>把新词拼接到输入末尾，回到第 ① 步。你在屏幕上看到的“打字机效果”，背后就是这条循环在飞快地转。</p>
+<div class="widget"><div class="widget-title">逐词生成器</div><p class="lab-caption">这是一个<strong>教学模拟</strong>：概率是编造的固定数据，不是真实模型的输出，但“每一步先看概率条、再选词、再拼回去”的循环和真实模型一致。选一个候选词，看看下一轮的候选。</p><div class="preset-row" id="genPresets"></div><div class="lab-result"><h4>当前文本（前缀 + 已生成）</h4><div class="token-row" id="genOutput" aria-live="polite"></div></div><div class="lab-result"><h4 id="genStage">这一步的候选词与概率</h4><div id="genCands"></div><p class="token-detail" id="genNote">点击任意候选词把它拼进文本，然后进入下一轮。</p></div><div class="preset-row"><button class="btn" id="genReset">重新开始</button><button class="btn" id="genGreedy">让模型选最高概率的那个</button></div></div>
+<p>注意这个循环的一个推论：<mark>每生成一个词，输入就变长一点，下一轮要把更长的输入重新跑一遍</mark>。这也是为什么长回答比短回答“费时间”。真实工程里有一个叫 <strong>KV cache</strong> 的加速手段：把前几轮算过的中间结果存下来，新一轮不用从头重算。它是纯粹的工程优化，不改变模型输出的意思，这里提一句即可，不展开。</p>
+<div class="analogy">像接力写故事：第一个同学写一个词，把稿子递给第二个同学；第二个同学读完整篇稿子再补一个词，再递下去。每个人动笔前都会把全文读一遍（跑一遍流水线），只是读得越来越长。KV cache 相当于“把前面几页的读后感抄在便签上”，省得每次从第一页重读——故事本身没有变。</div>
+<div class="warn">循环不会无限转下去：一是很多模型设置了最大生成长度，二是输入加输出的总 Token 数受上下文窗口限制。写到窗口边缘时，系统可能截断较早的内容或直接停止，具体行为取决于产品实现。</div>
+<div class="key">生成 = 循环调用同一条流水线。每一轮都做三件事：跑一遍、选一个词、拼回去。所谓“模型在写作”，实际是这台机器高速地做了几百次“接一个词”。</div>
+</section>
+<section class="chapter" id="params" data-title="参数都在哪里？">
+<h2>参数都在哪里？</h2><p class="tldr">“7B 模型”“70B 模型”里的数字说的是<mark>参数量</mark>——模型里所有可调数字的总个数。参数藏在流水线的每个环节：<strong>Embedding 表、每层注意力的 W_Q / W_K / W_V / W_O、FFN 的两层、最后的输出层</strong>。</p>
+<p>把流水线再走一遍，这次只盯“数字存哪儿”：<strong>Embedding 词向量表</strong>是一张巨大的表格，词表里每个 Token 都存着一行向量；<strong>每层注意力</strong>里有四个矩阵——W_Q、W_K、W_V 负责把每个位置的向量变成“提问、标签、内容”三种角色，W_O 负责把各路结果合回去；<strong>FFN</strong> 里有两层矩阵，像一个小号的神经网络，对每个位置单独加工；<strong>每处残差加 LayerNorm</strong> 也带有少量可调的缩放数字；<strong>最后的输出层</strong>把隐藏表示换算成词表大小的分数。此外还有位置编码（不同模型做法不同）等少量参数。</p>
+<div class="table-wrap"><table><tr><th>参数住在哪</th><th>它管什么</th><th>直观规模（示意）</th></tr><tr><td>Embedding 词向量表</td><td>每个 Token 的初始向量</td><td>词表大小 × 向量长度，非常大</td></tr><tr><td>每层 W_Q / W_K / W_V / W_O</td><td>注意力里的提问、匹配、取料、整合</td><td>每层 4 组矩阵，N 层就翻 N 倍</td></tr><tr><td>FFN 的两层矩阵</td><td>每个位置的深加工</td><td>往往是单层里最大的一块</td></tr><tr><td>输出层（线性层）</td><td>把向量换算成词表分数</td><td>向量长度 × 词表大小</td></tr><tr><td>LayerNorm 等零散数字</td><td>数值的缩放与偏移</td><td>占比很小</td></tr></table></div>
+<p>做个示意算式感受量级（数字为教学假设，不是任何真实模型）：假设向量长度 4096、FFN 内部宽度 11008、共 32 层，那么仅 FFN 一项，每层就要 4096 × 11008 × 2 ≈ 9000 万个参数，32 层合计约 29 亿；注意力四个矩阵每层约 4 × 4096 × 4096 ≈ 6700 万，32 层约 21 亿。加加减减，就到了“几十亿参数”的量级。<mark>“7B”就是 70 亿个这样的可调数字</mark>。</p>
+<div class="analogy">参数像一台复杂音响上亿万个微小的旋钮。单个旋钮没有名字、没有含义，但几十亿个旋钮一起被调到合适的位置，机器就能接住你的话。训练就是“自动拧旋钮”的过程——这正是前面章节讲过的梯度下降在做的事。</div>
+<div class="warn">参数多不等于“一定更聪明”。参数量影响模型的容量和成本，但效果还取决于训练数据的质量、训练方法和使用方式。说“参数越多越好”和说“字典越厚的人越有学问”一样不严谨。</div>
+<div class="key">模型大小 = 参数量。参数分布在：Embedding 表、每层的 W_Q/W_K/W_V/W_O、FFN 两层、输出层。说“这是一个 7B 的模型”，意思是这些可调数字大约有 70 亿个。</div>
+<div class="tip">讲出来：“参数就是训练时会被自动调整的数字。词向量是参数，注意力的四个矩阵是参数，FFN 的两层是参数，最后打分的那层也是参数。”</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：把整台机器装回去</h2><p class="tldr">最后三题，把流水线、生成循环和参数串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 流水线为什么要“取最后一个位置的输出”去预测下一个词？</p><button class="opt" data-fb="前面位置的输出并没有被丢掉，只是预测“下一个词”时，最末位置的表示信息最齐全。">因为前面位置的输出都被流水线丢掉了</button><button class="opt" data-fb="正确。在解码器式模型里，最后一个位置经过 N 层注意力后汇总了左边全部上下文，用它来预测紧随其后的词最合适。">因为最后一个位置的表示汇总了它左边的全部上下文</button><button class="opt" data-fb="向量长度在流水线里基本不变，各个位置的输出向量长度相同，不是“谁长谁赢”。">因为最后一个位置的向量比别的位置长</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-2"><p class="q">2. 关于“模型大小 = 参数量”，哪个说法更稳妥？</p><button class="opt" data-fb="参数量不是词表大小。Embedding 表只是参数的一部分，注意力矩阵、FFN、输出层也都占参数。">参数量就是词表里 Token 的个数</button><button class="opt" data-fb="正确。参数是训练中可被调整的数字，分布在 Embedding、注意力矩阵、FFN 和输出层等处；“7B”约指 70 亿个参数。">参数是训练中可调的数字，分布在流水线各处，7B 大约指 70 亿个参数</button><button class="opt" data-fb="参数量影响容量和成本，但效果还取决于数据质量、训练方法与使用方式，不能一概而论。">参数越多，模型就一定越聪明</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-3"><p class="q">3. 关于逐词生成循环，哪个说法正确？</p><button class="opt" data-fb="解码器式模型是循环生成的：一次只产出一个词，并非一口气写完。">模型一次把整段回答全部写完，不涉及任何循环</button><button class="opt" data-fb="正确。每生成一个词就拼回输入再跑一遍流水线；KV cache 缓存中间结果来加速这个循环，不改变输出含义。">每生成一个词就拼回输入再跑一遍，KV cache 是加速这种循环的工程手段</button><button class="opt" data-fb="KV cache 是工程加速手段，用来避免重复计算，不是新的注意力算法，也不改变模型输出的含义。">KV cache 是一种新的注意力算法，会改变模型输出的语义</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：完整 Transformer 是一条流水线——Token 查表变词向量、加位置编码、过 N 个 Transformer 块（注意力 → 残差+LayerNorm → FFN → 残差+LayerNorm），再取最后一个位置映射到词表、经 Softmax 得到下一个词的概率。生成是“跑一遍、选一词、拼回去”的循环；参数分布在 Embedding、注意力矩阵、FFN 与输出层，模型大小 = 参数量。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：预训练——模型怎样在海量文字上做接龙练习？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：怎样陪孩子串完这条流水线</summary><ul><li>最好的验收方式是“让孩子当小老师”：请他不看页面，把「Token 进去、概率出来」中间的每一站讲一遍，讲不顺的地方就是没吃透的积木，回看对应章节即可。</li><li>可以用“接力写故事”演示生成循环：每人一次只许写一个词，写完把整篇重读一遍再续写，孩子很快就能体会为什么生成长回答慢、为什么需要 KV cache 这种加速。</li><li>关于参数量，建议强调“参数是训练调出来的数字，不是人写的规则”，这为下一章“预训练”做铺垫；不必让孩子计算具体矩阵规模。</li><li>若孩子追问“GPT 和 BERT 谁更强”，可以回答“像写作者和审读者，分工不同”——本章只做一句话对比，点到为止。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-20-residual-ffn.html">← 上一章：残差、归一化与前馈网络</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-22-pretraining.html">下一章：预训练：海量文字上的接龙练习 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-21')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-21',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// 交互实验 ①：Transformer 流水线步进动画
+const stations=[
+ {name:'① 分词',desc:'把输入句子切成 Token：「今天 天气 很 好」→ 4 个 Token。这一步在决定“模型将以什么单位读这句话”。'},
+ {name:'② 查表得词向量',desc:'每个 Token 按编号去 Embedding 表里查一行数字，得到自己的词向量。此刻每个位置只知道“自己是谁”。'},
+ {name:'③ 加位置编码',desc:'给每个位置的向量加上位置编码，让模型知道谁在第 1 位、谁在第 4 位——顺序信息从这里进入模型。'},
+ {name:'④ 多头自注意力',desc:'每个位置去“看”它左边的各个位置，把相关上下文的信息收集到自己的表示里。“很”会关注“天气”。'},
+ {name:'⑤ 残差 + LayerNorm',desc:'把注意力的输出加回原始向量，再做归一化：新信息进来，旧信息不丢，数值保持稳定。'},
+ {name:'⑥ FFN 前馈网络',desc:'每个位置单独过一个小神经网络，把刚收集到的上下文信息再深加工一遍。'},
+ {name:'⑦ 残差 + LayerNorm',desc:'再来一次加回与归一化。到这里，一个完整的 Transformer 块就走完了。'},
+ {name:'⑧ 重复 N 个块',desc:'同样的块堆 N 层（真实模型从几层到上百层不等）。每过一层，各位置的表示就更“懂上下文”一些。'},
+ {name:'⑨ 取最后一个位置',desc:'预测下一个词时，只取最后一个位置（这里是“好”）的输出向量——它汇总了整句话的上下文。'},
+ {name:'⑩ 线性层映射到词表',desc:'用一个线性层把这个向量变换成一排分数：词表里每个 Token 各占一分，共几万分。'},
+ {name:'⑪ Softmax',desc:'把这排分数压成概率：每个词得到 0 到 1 之间的数，全部加起来正好等于 1。'},
+ {name:'⑫ 输出概率分布',desc:'得到「下一个词」的概率分布。到这里流水线跑完一轮；按概率选一个词，拼回输入，一切又从头开始。'}
+];
+let pipeIdx=0,pipeTimer=null;
+stations.forEach((s,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=s.name;b.onclick=()=>{stopPipe();pipeIdx=i;renderPipe()};$('#pipeStations').append(b)});
+function renderPipe(){$$('#pipeStations .btn').forEach((b,i)=>{b.classList.toggle('primary',i===pipeIdx)});$('#pipeDesc').innerHTML='<b>第 '+(pipeIdx+1)+' 站 / '+stations.length+' 站 · '+stations[pipeIdx].name+'</b><br>'+stations[pipeIdx].desc;$('#pipePrev').disabled=pipeIdx===0;$('#pipeNext').disabled=pipeIdx===stations.length-1}
+function stopPipe(){if(pipeTimer){clearInterval(pipeTimer);pipeTimer=null}$('#pipeAuto').textContent='自动播放'}
+$('#pipePrev').onclick=()=>{stopPipe();if(pipeIdx>0){pipeIdx--;renderPipe()}};
+$('#pipeNext').onclick=()=>{stopPipe();if(pipeIdx<stations.length-1){pipeIdx++;renderPipe()}};
+$('#pipeAuto').onclick=()=>{if(pipeTimer){stopPipe()}else{$('#pipeAuto').textContent='■ 停止自动播放';pipeTimer=setInterval(()=>{if(pipeIdx>=stations.length-1){stopPipe();return}pipeIdx++;renderPipe()},1600)}};
+renderPipe();
+// 交互实验 ②：逐词生成器（教学模拟，概率为编造数据）
+const genPresets=[
+ {key:'weather',label:'今天天气真',prefix:'今天天气真',cands:[{w:'好',p:46,next:[{w:'。',p:55},{w:'，',p:27},{w:'！',p:18}]},{w:'不错',p:27,next:[{w:'。',p:52},{w:'！',p:30},{w:'，',p:18}]},{w:'热',p:15,next:[{w:'。',p:60},{w:'啊',p:25},{w:'！',p:15}]},{w:'冷',p:12,next:[{w:'。',p:58},{w:'。',p:24},{w:'！',p:18}]}]},
+ {key:'subject',label:'我最喜欢的科目是',prefix:'我最喜欢的科目是',cands:[{w:'数学',p:38,next:[{w:'。',p:48},{w:'，',p:32},{w:'！',p:20}]},{w:'语文',p:26,next:[{w:'。',p:50},{w:'，',p:28},{w:'！',p:22}]},{w:'体育',p:21,next:[{w:'。',p:52},{w:'！',p:30},{w:'。',p:18}]},{w:'音乐',p:15,next:[{w:'。',p:55},{w:'！',p:25},{w:'。',p:20}]}]},
+ {key:'ai',label:'人工智能可以',prefix:'人工智能可以',cands:[{w:'帮助',p:34,next:[{w:'我们',p:62},{w:'人们',p:38}]},{w:'改变',p:28,next:[{w:'生活',p:66},{w:'世界',p:34}]},{w:'回答',p:22,next:[{w:'问题',p:70},{w:'提问',p:30}]},{w:'读懂',p:16,next:[{w:'文字',p:64},{w:'语句',p:36}]}]}
+];
+let genCur=null,genText='',genCands=null,genDone=false;
+genPresets.forEach((p,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=p.label;b.onclick=()=>startGen(i);$('#genPresets').append(b)});
+function startGen(i){genCur=genPresets[i];genText='';genCands=genCur.cands;genDone=false;$$('#genPresets .btn').forEach((b,j)=>{b.classList.toggle('primary',j===i);b.classList.toggle('active',j===i)});renderGen()}
+function renderGen(){
+ const full=genCur?genCur.prefix+genText:'';
+ $('#genOutput').innerHTML=full?full.split('').map((ch,i)=>'<span class="token"><span class="position">'+(i+1)+'</span>'+ch+'</span>').join(''):'<span class="token empty">还没有选择前缀，先点上面的一个按钮。</span>';
+ if(!genCur){$('#genCands').innerHTML='';$('#genStage').textContent='这一步的候选词与概率';return}
+ $('#genStage').textContent=genDone?'生成循环演示结束':'第 '+(genText?2:1)+' 轮：这一步的候选词与概率';
+ $('#genCands').innerHTML=genDone?'<p class="token-detail">已生成「'+genText+'」。把新词拼回输入后再跑一遍流水线，就是真实模型的每一轮循环。点“重新开始”可以再玩一次。</p>':genCands.map((c,i)=>'<div style="display:flex;align-items:center;gap:9px;margin:7px 0"><button class="btn" data-gen="'+i+'" style="min-width:76px">'+c.w+'</button><div style="flex:1;height:18px;border-radius:6px;background:var(--border);overflow:hidden"><div style="height:100%;width:'+c.p+'%;background:var(--primary)"></div></div><b style="color:var(--primary);min-width:46px;text-align:right">'+c.p+'%</b></div>').join('');
+ $$('#genCands [data-gen]').forEach(b=>b.onclick=()=>pickGen(+b.dataset.gen));
+ $('#genNote').textContent=genDone?'每一轮循环都是：跑一遍流水线 → 得到概率 → 选一个词 → 拼回输入。':'点击任意候选词把它拼进文本，然后进入下一轮。'
+}
+function pickGen(i){if(genDone||!genCands)return;const c=genCands[i];genText+=c.w;if(c.next&&c.next.length){genCands=c.next}else{genCands=[];genDone=true}renderGen()}
+$('#genReset').onclick=()=>{if(genCur)startGen(genPresets.indexOf(genCur))};
+$('#genGreedy').onclick=()=>{if(genDone||!genCands||!genCands.length)return;let best=0;genCands.forEach((c,i)=>{if(c.p>genCands[best].p)best=i});pickGen(best)};
+startGen(0);
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

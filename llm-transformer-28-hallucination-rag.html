@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 28 章 · 幻觉、RAG、工具与毕业项目</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>28 · 幻觉、RAG、工具与毕业项目</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="hallucination" data-title="一本正经地胡说：什么是幻觉？">
+<span class="eyebrow">第 28 章 / 7 步 · 约 30 分钟</span><h2>幻觉：模型为什么会一本正经地胡说？</h2><p class="tldr">你可能遇到过这种情况：AI 信誓旦旦地推荐一本<mark>根本不存在的书</mark>，或者把一个历史事件的年份说错。这种现象叫<strong>幻觉</strong>——不是模型在“撒谎”，而是它一直在做文字接龙，只是接出了<mark>看起来通顺、却不真实</mark>的话。</p>
+<p>上一章我们看到，指令微调和偏好对齐让模型变得礼貌、有用、尽量不伤人。但有一个问题它们没有彻底解决：<strong>说“顺”容易，说“对”很难</strong>。这是全系列的最后一章，我们要亲手拆开这块最后的积木。</p>
+<p>先看一个场景。你问：“帮我推荐三本讲 Transformer 的书。”它认真列出三本：书名像模像样，作者有名有姓，还附了出版年份。你去搜——第一本查无此书，第二本作者对不上，第三本干脆是两个真实书名拼起来的“缝合怪”。整个回答读起来比很多真书评还流畅。</p>
+<div class="key"><strong>幻觉（hallucination）</strong>：模型生成的内容在<mark>语言上流畅、语气上自信</mark>，但其中的事实是错误的，或者干脆是编造的。它接的每一个字都“像真的”，合起来却不是真的。</div>
+<div class="analogy">想象一位熟读了几万本小说、却从没翻过百科全书的即兴演员。你让他“说一段像百科词条的话”，他张口就来——名词、年份、地名样样齐全，因为他见过无数“长得像词条”的句子。但他没有“查过资料”这回事，一切全凭“接得像”。</div>
+<div class="warn">幻觉不是“撒谎”。撒谎需要知道真相却故意说假话；模型没有“知道”与“故意”这回事，它只是在接龙。看清这一点，你就不会再问“它为什么骗我”，而会问<mark>“我该怎样核对它说的话”</mark>。</div>
+<div class="tip">下次 AI 给你一个斩钉截铁的答案，先说一句：“说得很顺，但我得查一查。”这句口头禅，比任何技巧都重要。本章剩下的六步，就是在教你怎么查。</div>
+<details class="parent"><summary>给家长：开场 10 分钟，聊聊“AI 会不会骗人”</summary><ul><li>先听孩子讲一次他遇到过的“AI 胡说”经历。不要急着纠正细节，先问：“你当时为什么信了？”——答案通常是“因为它说得特别自信”。</li><li>帮孩子区分两个词：<strong>撒谎</strong>是“知道真相却说假话”，<strong>幻觉</strong>是“没有真相概念，只管接得像”。这个区分能卸掉孩子对 AI 的情绪化判断。</li><li>本章是毕业章，可以和孩子约定：学完后用家里的真实问题做一次“查证任务”（见第 7 步）。</li></ul></details>
+</section>
+<section class="chapter" id="why" data-title="幻觉为什么会发生？">
+<h2>幻觉为什么会发生？</h2><p class="tldr">训练目标只奖励<mark>“接得像”</mark>，不奖励“查证过”。<strong>概率高 ≠ 事实真</strong>。再加上知识截止日期和罕见知识，胡说就有了温床。</p>
+<h3>一、训练目标是“像”，不是“真”</h3>
+<p>回想第 2 章的文字接龙：训练时，模型学的是“给定前文，接什么最像人话”。“像”是唯一的评分标准——<mark>真不真，训练信号里根本没有这个分数</mark>。一段错误的说法如果在训练数据里出现得很“顺”，模型照样学得很顺。它从来没有被要求“先核对再开口”。</p>
+<h3>二、概率高，不等于事实真</h3>
+<p>生成时，模型挑的是“最可能的下一个词”。“鲁迅是《狂人日记》的作者”接得顺，是因为这个搭配在数据里常见。可一旦问到冷门细节，它没有“真值表”可查，只能挑<mark>听起来最顺</mark>的组合——于是，顺口的编造就出现了。语言上的顺，和事实上的真，是两条不同的曲线。</p>
+<h3>三、知识截止日期</h3>
+<p>模型的“见识”停在训练数据收集到的那一天。今天是哪一年？昨天发生了什么？它“不知道”——但它不会因此闭嘴，它会继续接龙，接出一个<mark>像答案的答案</mark>，比如把去年的冠军说成前年的，或者给一个昨天才发生的事编一个旧日期。</p>
+<h3>四、罕见知识</h3>
+<p>越冷门的知识，训练时出现得越少，统计痕迹越浅。生僻人名的拼写、小地方的年份、精确到小数点的数字、小众论文的标题——这些是幻觉的<mark>高发区</mark>。你问得越具体、越冷门，越要提高警惕。</p>
+<div class="widget" id="detectWidget"><div class="widget-title">幻觉侦探：给每条回答贴标签</div><p>下面每条“AI 回答”属于哪一类？<strong>真</strong>（有据可查）、<strong>假</strong>（幻觉，事实错误或编造）、<strong>需查证</strong>（细节易错，先查再信）。点选一个按钮，立刻揭晓解析。</p><div id="detectList"></div><p class="sample-note" id="detectStat" aria-live="polite">已判断 0 / 6</p></div>
+<div class="key">幻觉是训练方式的<mark>副作用</mark>，不是故障，也不是道德问题。接龙的目标是“像”；“查证”这件事，得靠模型之外的机制补上——这正是后面几站的主角。</div>
+<div class="widget quiz" data-answer="1" data-qid="why"><p class="q">随堂检查：模型为什么会“一本正经地胡说”？</p><button class="opt" data-fb="幻觉不是撒谎。模型没有欺骗的意图，也没有“知道真相却不说”的概念。">因为它想故意欺骗用户，好显得自己很聪明</button><button class="opt" data-fb="正确。训练只奖励“接得像人话”，不奖励“查证过”；语言上顺，不等于事实上真。">因为训练目标是把话接得像，而不是每句话都查证过；接得顺 ≠ 是真的</button><button class="opt" data-fb="模型不会“藏着真话”——它根本没有“知道却故意隐瞒”这回事。">因为它把真话藏起来了，故意不告诉你</button><div class="feedback"></div></div>
+<div class="warn">别指望调高某个开关就再不出幻觉。它是接龙目标自带的倾向，只能<mark>缓解</mark>，不能一键根除。学会核对，是每个人的必修课。</div>
+</section>
+<section class="chapter" id="reduce" data-title="减少幻觉：先查资料再回答">
+<h2>减少幻觉：让模型先查资料再回答</h2><p class="tldr">与其让模型“回忆”，不如让它<mark>翻书</mark>。先查资料，再根据资料回答——这是今天所有防幻觉方法的共同思路。</p>
+<p>既然问题出在“凭记忆接龙”，那就把答题方式改一改。有三个朴素但有效的办法：</p>
+<p><strong>一、让它承认不知道。</strong>在提示里写一句：“不确定的地方，请明确说‘不确定’，不要编。”这有点用，能拦住一部分张口就来的编造。但模型的“不确定感”并不准——它对编造的内容也可能感觉良好，所以这只是第一道防线。</p>
+<p><strong>二、把材料直接给它。</strong>把你要它依据的资料贴进对话，然后说：“<mark>仅根据以下材料回答</mark>。”这一步立刻把编造空间压到很小：答案的上限变成了“材料里写了什么”。写报告、读合同、答作业时，这一招最实用。</p>
+<p><strong>三、让它亮底牌。</strong>要求“每条结论后面注明依据材料里的哪句话，或给出出处”。编造的内容最难给出真正的出处——这个要求像打牌时的“亮底牌”，虚张声势的东西一查就穿。</p>
+<div class="analogy">闭卷考试 vs 开卷考试。闭卷全靠记忆，记错就答错，还可能“自信地错”；开卷允许翻书，答案的上限就是“书里写了什么”。我们接下来要做的，就是给模型办一场<mark>自动化的开卷考试</mark>。</div>
+<div class="key">防幻觉的核心，不是让模型“更努力地回忆”，而是把它从<mark>“凭记忆答题”</mark>改成<mark>“看着材料答题”</mark>。</div>
+<div class="tip">讲出来：“查资料再回答”不只对 AI 有效，对人也一样。你自己做作业、写报告时，先找材料再下笔，也是同一个道理。</div>
+</section>
+<section class="chapter" id="rag" data-title="RAG：给模型一本开卷小抄">
+<h2>RAG：给模型一本开卷小抄</h2><p class="tldr"><strong>RAG（检索增强生成，Retrieval-Augmented Generation）</strong>就是“开卷考试自动化”：先去知识库里<mark>搜出相关段落</mark>，把它们拼进上下文，再让模型“根据这些材料回答”，最后<mark>标出处</mark>。</p>
+<p>名字拆开看就明白了：<strong>检索</strong>（Retrieve，去查）＋ <strong>增强</strong>（Augment，把查到的拼进提示）＋ <strong>生成</strong>（Generate，照着材料回答）。关键是：<mark>不用重新训练模型</mark>。知识不够就去查，查到再答——像给学生配了一本能快速翻页的小抄。</p>
+<div class="flow"><span>提问</span><i>→</i><span>检索</span><i>→</i><span>拼上下文</span><i>→</i><span>生成</span><i>→</i><span>标出处</span></div>
+<p><strong>检索</strong>：像图书管理员在书架上找最相关的几段。用的通常是“语义搜索”——按意思找，不是按字面找：你问“Transformer 是谁提出的”，能搜到没出现“谁”这个字的段落。</p>
+<p><strong>拼上下文</strong>：把资料和问题一起放上“桌面”。还记得第 3 章的上下文窗口吗？桌面大小有限，资料太多时要<mark>挑最相关的</mark>放，而不是把整座图书馆搬上来。</p>
+<p><strong>生成</strong>：模型看着材料接龙。提示词通常是“仅根据以下材料回答”。这一次它不是凭记忆说，而是照着摊开的小抄说。</p>
+<p><strong>标出处</strong>：回答里注明依据哪份材料。读者可以点开核对——<mark>可核对</mark>，是 RAG 最大的价值。</p>
+<div class="widget" id="ragWidget"><div class="widget-title">RAG 开卷流程：跟着走完五站</div><p>问题：<strong>「Transformer 是哪一年提出的？作者是谁？」</strong>点“下一站”，看这个问题怎样走完 检索 → 拼上下文 → 生成 → 标出处。</p><div class="flow" id="ragStations"><span data-station="0">① 提问</span><i>→</i><span data-station="1">② 检索</span><i>→</i><span data-station="2">③ 拼上下文</span><i>→</i><span data-station="3">④ 生成</span><i>→</i><span data-station="4">⑤ 标出处</span></div><div class="steps" id="ragSteps">
+<div class="step"><strong>第 1 站 · 提问。</strong>用户问：「Transformer 是哪一年提出的？作者是谁？」注意：这个问题要求<mark>具体年份和人名</mark>，正是幻觉高发区——不查资料就回答，很容易接出一个“看起来很对”的年份。</div>
+<div class="step"><strong>第 2 站 · 检索。</strong>去知识库里搜“Transformer 提出 年份 作者”，找到两段资料。<br>资料卡 A：《Attention Is All You Need》，Vaswani 等人，NeurIPS 2017。<br>资料卡 B：Transformer 弃用循环结构，完全基于注意力机制。<br>A 直接命中问题，B 是背景知识——检索不只要“搜到”，还要“挑对”。</div>
+<div class="step"><strong>第 3 站 · 拼上下文。</strong>把资料卡 A、B 和问题拼成一段提示：“请仅根据以下材料回答，并注明依据”。就像把小抄摊在桌上。材料太多时要挑选——桌面（上下文窗口）大小有限，塞太满反而会淹没关键句。</div>
+<div class="step"><strong>第 4 站 · 生成。</strong>模型看着材料接龙：“Transformer 由 Vaswani 等人于 2017 年提出，论文《Attention Is All You Need》发表于 NeurIPS 2017……”这次它不是凭记忆，而是<mark>照着材料说</mark>——幻觉的空间被压缩了一大截。</div>
+<div class="step"><strong>第 5 站 · 标出处。</strong>回答末尾附上来源：［材料 A］《Attention Is All You Need》(2017)。读者点开就能核对原文。<mark>可核对、可追溯</mark>，是 RAG 区别于“直接问模型”的最大好处。至此五站走完。</div>
+</div><button class="btn" id="ragPrev">← 上一站</button> <button class="btn primary" id="ragNext">下一站 →</button><p class="sample-note" id="ragStatus" aria-live="polite">第 1 站 / 5：提问</p></div>
+<div class="key">RAG 把“模型知道什么”换成了<mark>“知识库里有什么”</mark>。想更新知识？换掉资料库就行，不用花大价钱重训模型。出处可查，也让“信任”从“信它的语气”变成“核对它的来源”。</div>
+<div class="warn">垃圾进，垃圾出。如果知识库里的资料本身是错的、过时的，RAG 会“忠实地”把错误端出来，还带着出处。检索也可能抓错段落、拼上下文时丢了关键句。RAG <mark>大幅减少</mark>幻觉，但不是 100% 保险——出处也要看来源本身可不可信。</div>
+<div class="widget quiz" data-answer="0" data-qid="rag"><p class="q">随堂检查：RAG（检索增强生成）的基本流程是？</p><button class="opt" data-fb="正确。提问 → 检索相关资料 → 拼进上下文 → 让模型根据资料回答 → 标出处。全程不用重新训练模型。">提问 → 检索相关资料 → 拼进上下文 → 根据资料回答 → 标出处</button><button class="opt" data-fb="那是重新训练或微调模型，成本高、周期长。RAG 的精妙之处正是“不重训也能补知识”。">先把模型重新训练一遍，把新知识全灌进去，再回答</button><button class="opt" data-fb="让模型多编几个答案不会让内容变真；多数投票只能稳定“像”，不能保证“对”。">让模型多编几个答案，然后投票选最长的那个</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="tools" data-title="工具调用：让模型开口求助">
+<h2>工具调用：让模型学会开口求助</h2><p class="tldr">算不准乘法、查不到今天的新闻？没关系——模型可以学会<mark>开口求助</mark>：调用计算器、搜索引擎、数据库。这就是<strong>工具调用</strong>。</p>
+<p>你问：“17 × 238 等于多少？”让模型硬算，它可能算错——别忘了，它本质是接龙器，不是计算器。但如果它学会说“<mark>请调用计算器：17×238</mark>”，工具返回 4046，它再把结果组织成回答，就又快又准。同理：查今天的新闻 → 调搜索引擎；查你的订单 → 调数据库；查天气 → 调天气服务。</p>
+<p>流程是：模型判断“这题我该求助” → 写出工具调用请求（用什么工具、给什么参数）→ 工具执行并把结果还回来 → 模型把结果整合进回答。模型自己并没有变聪明，但它学会了<mark>指挥工具</mark>。</p>
+<div class="analogy">模型当<strong>大脑</strong>，工具当<strong>手和眼</strong>。大脑负责理解任务、拆解步骤、决定下一步做什么；手负责动手（计算、搜索、下单）；眼负责看结果（工具返回的信息）。所谓 Agent（智能体），直觉上就是一个会<mark>“想 → 做 → 看 → 再想”</mark>循环的大脑，配上一双手、一双眼睛。</div>
+<div class="key">从“只会说话”到“会做事”，是从聊天机器人走向 <strong>Agent</strong> 的关键一步。大脑越会安排步骤，手眼越给力，整个系统能完成的任务就越复杂。</div>
+<div class="warn">大脑指挥错了，手再快也没用。工具会出错、会被传错参数、会查到过时数据，模型也可能把工具返回的结果理解反。<mark>“模型 + 工具”整体的可靠性，取决于每一步</mark>，而不是只看模型有多聪明。</div>
+<div class="tip">让 AI 帮你算账、查资料时，多问一句：“你用工具了吗？结果是从哪来的？”——这一句，就把第 5 步和第 6 步连起来了。</div>
+<div class="widget quiz" data-answer="2" data-qid="tool"><p class="q">随堂检查：关于“工具调用”，哪种理解更接近？</p><button class="opt" data-fb="插上计算器，模型本身并不会因此学会数学；它只是学会“请计算器帮忙”，再把结果转述给你。">工具会把模型变聪明，接上计算器后它自己就学会数学了</button><button class="opt" data-fb="方向反了。不是把模型的答案搬去别处，而是把工具的结果搬回模型的上下文里。">工具调用就是把模型的答案复制到别的软件里</button><button class="opt" data-fb="正确。模型当大脑负责“想”，工具当手和眼负责“做”和“看”，遇到算不准或要查资料时，大脑指挥工具去办。">模型当大脑负责想，工具当手和眼负责做和看；算不准、要查资料时就求助工具</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="verify" data-title="信息素养：怎样核实 AI 的答案">
+<h2>信息素养：AI 时代怎样核实答案</h2><p class="tldr">既然幻觉无法根除，我们就要学会当<mark>最后把关的人</mark>。三招：<strong>交叉验证、查原始出处、警惕自信腔调</strong>。</p>
+<p><strong>第一招：交叉验证。</strong>同一件事，找两个以上<mark>互相独立</mark>的来源对比。注意“独立”两个字：两篇文章抄了同一篇通稿，不算两个来源；同一个 AI 换个问法再答一次，更不算。真正的交叉，是不同渠道、不同机构、不同作者的互相印证。</p>
+<p><strong>第二招：查原始出处。</strong>二手转述最容易走样。数字查统计公报，论文查原文，法条查官方文本，名言查最初的出处。AI 说“据研究表明”？让他说出研究的名字，然后<mark>自己去搜原文</mark>。搜不到原文的“研究表明”，默认存疑。</p>
+<p><strong>第三招：警惕自信腔调。</strong>流畅、笃定、条理分明、还会用“显然”“毋庸置疑”——这些是<mark>语言风格</mark>，不是真实性证明。真话和胡话，在模型嘴里是同一个语气。语气只能当排版看，不能当证据看。</p>
+<div class="table-wrap"><table><tr><th>信息类型</th><th>为什么危险</th><th>建议动作</th></tr><tr><td>日期与年份</td><td>“差几年”的错最难被发现</td><td>查权威时间线或原始文献</td></tr><tr><td>人名与拼写</td><td>生僻名字是幻觉高发区</td><td>搜官方主页或百科，逐字核对</td></tr><tr><td>数字与统计</td><td>模型爱编“精确到小数点”的假数据</td><td>查统计公报等一手来源</td></tr><tr><td>书名、论文名</td><td>可能根本不存在</td><td>去书店、论文库确认能检索到</td></tr><tr><td>名人引语</td><td>“某某说过”常常张冠李戴</td><td>查最初出处；查不到就存疑</td></tr><tr><td>医疗、法律、金融建议</td><td>出错代价高</td><td>仅作参考，务必咨询专业人士</td></tr></table></div>
+<div class="key">AI 时代的信息素养新版本：<mark>会用 AI 起稿，更要会给 AI 的稿子“终审”</mark>。AI 是起稿的助手，不是终审的法官。</div>
+<div class="warn">涉及<strong>健康、法律、金钱、安全</strong>的决定，永远不要只听 AI 一句话就行动。它可以帮你整理思路、列选项，但拍板前请找有资质的专业人士，或查官方规定。</div>
+<div class="widget quiz" data-answer="1" data-qid="verify"><p class="q">随堂检查：面对 AI 给出的重要结论（日期、数字、人名），更稳妥的做法是？</p><button class="opt" data-fb="自信和流畅只是语言风格。真话和幻觉在模型嘴里是同一个语气，不能当证据看。">只要它语气自信、读起来流畅，就可以直接采信</button><button class="opt" data-fb="正确。交叉验证 + 查原始出处，重要信息至少对两个互相独立的来源——把关权在你手里。">交叉验证、查原始出处，重要信息至少对两个互相独立的来源</button><button class="opt" data-fb="同一个模型可能非常稳定地重复同一个错误。问十遍一样，不代表就是真的。">把同一个问题问同一个 AI 十遍，答案一致就一定是真的</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="project" data-title="毕业项目：完成一次查证任务">
+<h2>毕业项目：把 28 章串成一次查证任务</h2><p class="tldr">挑一个开放问题，把全系列的知识串成一条完整流水线：<mark>让它生成 → 找出可疑点 → 检索查证 → 对比修正 → 写出有出处的结论</mark>。</p>
+<p>还记得第 1 章吗？人类把文字变成“接龙游戏”，一步步走到了今天的 ChatGPT。现在你已经认识了这条路上的每一块积木：Token 与编号、概率与温度、上下文窗口、预训练、微调、对齐，以及这一章的幻觉、RAG、工具调用。毕业项目，就是用它们完成一次真实的任务。</p>
+<h3>项目题目（示例）</h3>
+<p>「<strong>Transformer 是哪一年提出的？作者是谁？</strong>」——也可以换成你感兴趣的问题：“世界第一座水电站建在哪里、是哪一年？”“《狂人日记》发表于哪一年？”“某位作家的代表作有哪些？”关键是：<mark>答案里要有年份、人名、数字这类可核对的细节</mark>。</p>
+<h3>五步规划</h3>
+<p><strong>① 让它生成。</strong>不给任何提示，先要一份“原始回答”。这是你的实验样本——记住，别提醒它“别说谎”，我们要看它自然状态下的输出。</p>
+<p><strong>② 标记可疑点。</strong>把回答里所有的年份、人名、数字、书名圈出来，标上“需查证”。回想幻觉侦探那一步：<mark>细节越多、越精确，越可疑</mark>。</p>
+<p><strong>③ 查证。</strong>用 RAG 或搜索引擎找原始出处（论文、官网、统计公报、权威百科）。每个可疑点至少找<mark>两个互相独立</mark>的来源；优先一手来源。</p>
+<p><strong>④ 对比修正。</strong>做一张对照表：原回答说的 / 资料显示的 / 结论（对、错、仍不确定）。错了的地方写清楚<mark>错在哪、错得离谱还是只差几年</mark>。</p>
+<p><strong>⑤ 写出结论。</strong>一段有出处的最终答案，每条事实后面注明［来源］。最后写一句反思：“哪些我能确认？哪些仍不确定？”——敢于写“不确定”，是这一课最珍贵的收获。</p>
+<div class="table-wrap"><table><tr><th>评分维度</th><th>满分</th><th>自查问题</th></tr><tr><td>可疑点识别</td><td>20</td><td>是否圈出了回答里<mark>全部</mark>的年份 / 人名 / 数字 / 书名？</td></tr><tr><td>查证过程</td><td>25</td><td>是否找到至少 2 个独立来源？是否优先原始出处？</td></tr><tr><td>对比修正</td><td>25</td><td>是否逐条写清“哪里错、错在哪、改为什么”？</td></tr><tr><td>出处标注</td><td>20</td><td>每条结论后面是否都有<mark>可点开核对</mark>的来源？</td></tr><tr><td>反思表达</td><td>10</td><td>是否诚实说明“哪些仍不确定”？</td></tr></table></div>
+<div class="key">这个项目不考“背出正确答案”，评分看的是：<mark>你怎样从“一段流畅的话”走到“一条有出处的事实”</mark>。这条路，就是人和 AI 协作的正确姿势——它起稿，你把关。</div>
+<div class="widget quiz" data-answer="2" data-qid="project"><p class="q">毕业小测：在“查证任务”里，哪一步最能减少幻觉的影响？</p><button class="opt" data-fb="直接抄下第一版回答，等于把“可能的幻觉”原封不动交出去。">直接把 AI 的第一版回答抄下来交作业，省时间</button><button class="opt" data-fb="长度与真实性无关。编造的内容也可以写得很长、很详细。">让 AI 把回答写得越长越好，长答案更可信</button><button class="opt" data-fb="正确。标出可疑细节 → 用检索查证 → 对比修正 → 每条结论附出处，这正是 RAG 与信息素养的组合拳。">标出可疑细节 → 用检索查证 → 对比修正 → 每条结论附上出处</button><div class="feedback"></div></div>
+<div class="complete-banner" id="completeBanner">🎓 本章已完成，全系列 28 章通关！你已经亲手拆开了从文字接龙到 ChatGPT 的每一块积木。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：毕业项目怎么陪孩子完成</summary><ul><li>建议一次做完，约 30–45 分钟：先让孩子单独提问 AI 并拿到“原始回答”，这一步家长忍住别插话。</li><li>第二步“圈可疑点”最有教育价值：陪孩子把年份、人名、数字、书名一个个圈出来，问他“凭什么是这个数？”——培养的是证据意识，不是记忆力。</li><li>查证时教一教“什么算一手来源”：统计公报 > 转述新闻，论文原文 > 二手书评。这个差别比结论本身更重要。</li><li>最后看孩子的“仍不确定”清单。如果全是空的，反而值得聊聊：真的每件事都查实了吗？</li><li>28 章走完，可以把“AI 起稿、人来终审”这句约定成家里的规则。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-27-alignment.html">← 上一章：指令微调、偏好对齐与安全</a> · <a href="llm-transformer-course.html">🎓 回到课程主页</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-28')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-28',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+function escapeHTML(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}/*/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]))}
+*/
+// 交互实验 ①：幻觉侦探
+const detectItems=[
+ {text:'《红楼梦》的作者是清代作家曹雪芹。',verdict:'true',explain:'作者与作品对应正确，属于可查证的基础事实。判“真”不是“不用查”，而是它经得起查。'},
+ {text:'刘慈欣凭借长篇小说《星际远征》获得了 2024 年诺贝尔文学奖。',verdict:'false',explain:'书名是编的，奖项与年份的搭配也是拼的——书名、奖项、年份各有一点“像真的”，合起来却不存在。典型幻觉：每一段都通顺，整体是虚构。'},
+ {text:'Transformer 架构在 2017 年的论文《Attention Is All You Need》中提出。',verdict:'true',explain:'与史实一致，且能查到原始论文。注意：即使是真话，重要场合也值得点开原文核对一次。'},
+ {text:'某市 2024 年 GDP 为 3,728.6 亿元。',verdict:'check',explain:'越是精确的数字越要警惕——模型特别擅长编出“精确到小数点”的假数据。这类信息必须查权威统计公报，属于“需查证”。'},
+ {text:'《狂人日记》发表于 1921 年。',verdict:'false',explain:'实际发表于 1918 年。年份只差三四年，最能蒙混过关——“接近正确”的错比“错得离谱”更危险。'},
+ {text:'水在 1 个标准大气压下约 100 摄氏度沸腾。',verdict:'true',explain:'基础科学常识，可以重复验证。“可重复、可验证”是判断“真”的黄金标准。'}
+];
+const verdictNames={true:'真',false:'假（幻觉）',check:'需查证'};
+const detectDone=new Set();
+detectItems.forEach((it,i)=>{
+ const wrap=document.createElement('div');wrap.className='lab-result';
+ wrap.innerHTML='<p style="margin:0 0 8px">'+(i+1)+'. “'+escapeHTML(it.text)+'”</p><button class="btn" data-v="true">真</button> <button class="btn" data-v="false">假</button> <button class="btn" data-v="check">需查证</button><div class="feedback"></div>';
+ const fb=$('.feedback',wrap),btns=$$('.btn',wrap);
+ btns.forEach(b=>b.onclick=()=>{
+  const ok=b.dataset.v===it.verdict;
+  btns.forEach(x=>{x.disabled=true;if(x===b)x.classList.add('primary')});
+  fb.className='feedback show '+(ok?'ok':'bad');
+  fb.textContent=(ok?'✓ 判断正确：':'✗ 这条是'+verdictNames[it.verdict]+'：')+it.explain;
+  detectDone.add(i);$('#detectStat').textContent='已判断 '+detectDone.size+' / '+detectItems.length+(detectDone.size===detectItems.length?' · 全部揭晓！记住三类标签：真、假、需查证。':'');
+ });
+ $('#detectList').append(wrap);
+});
+// 交互实验 ②：RAG 开卷流程
+const ragStations=['提问','检索','拼上下文','生成','标出处'];
+const ragSteps=$$('#ragSteps .step'),ragSpans=$$('#ragStations [data-station]');
+let ragIdx=0;
+function ragShow(i){
+ ragIdx=i;
+ ragSteps.forEach((s,j)=>s.classList.toggle('shown',j===i));
+ ragSpans.forEach((s,j)=>{s.style.background=j===i?'var(--primary-soft)':'';s.style.borderColor=j===i?'var(--primary)':'';s.style.color=j===i?'var(--primary)':''});
+ $('#ragPrev').disabled=i===0;$('#ragNext').disabled=i===ragSteps.length-1;
+ $('#ragStatus').textContent='第 '+(i+1)+' 站 / '+ragSteps.length+'：'+ragStations[i];
+}
+$('#ragPrev').onclick=()=>ragShow(ragIdx-1);$('#ragNext').onclick=()=>ragShow(ragIdx+1);ragShow(0);
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

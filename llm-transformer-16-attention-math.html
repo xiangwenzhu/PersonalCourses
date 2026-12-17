@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 16 章 · 手算一次注意力</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>16 · 手算一次注意力</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="warmup" data-title="热身：只用加减乘除的数学高潮">
+<span class="eyebrow">第 16 章 / 7 步 · 约 30 分钟</span><h2>手算一次注意力</h2><p class="tldr">这是全书<strong>数学的最高潮</strong>，但全程只用<strong>加法、乘法和除法</strong>——把第 13–15 章的机制用 <strong>2 维小向量</strong>完整手算一遍。</p>
+<p>前面三章分别搭好了三块积木：第 13 章把词变成<strong>向量</strong>（一排数字），第 14 章用<strong>点积</strong>衡量“对上号的程度”、用 <strong>Softmax</strong> 把分数变成比例，第 15 章给每个词配上了 <strong>Q、K、V 三顶帽子</strong>。这一章把三块积木拼起来，从头到尾算一遍。</p>
+<p>先说清难度：<mark>本章所有数字都是小整数，运算只有乘、加、除</mark>。向量就是一排数字，点积是“对应相乘再相加”，Softmax 是“取指数再归一化”。一张草稿纸就能算完。</p>
+<div class="widget"><div class="widget-title">五步曲路线图</div><p>注意力的计算一共五步。点一个按钮，看看这一步负责什么。</p><div class="flow" id="stepBtns"></div><div class="steps" id="stepInfo"></div><p class="sample-note">接下来的每一步，都会用「猫、狗、鱼」的真数字走一遍。</p></div>
+<div class="key">本章只做一件事：把注意力的<strong>五个计算步骤</strong>用写得上纸的小数字走一遍。走完你会发现，神秘的“注意力”其实就是一串算术的组合。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>先给孩子信心：“今天所有数字都是 10 以内的整数，只用乘、加、除三种运算。”</li><li>让孩子复述三顶帽子：Q 是“我要找什么”，K 是“我能提供什么”，V 是“我真正给的内容”。</li><li>提醒：目标不是算得快，而是看清<strong>每一步的输入和输出各是什么</strong>。</li></ul></details>
+</section>
+<section class="chapter" id="vectors" data-title="第①步：准备 Q、K、V 二维向量">
+<h2>第①步：准备 Q、K、V 二维向量</h2><p class="tldr">每个词带三顶帽子：<strong>Q 是要找什么、K 是能提供什么、V 是实际内容</strong>，每顶帽子是一个<strong>只有两个数的向量</strong>。</p>
+<p>三个小词：<strong>猫、狗、鱼</strong>。每个词戴三顶帽子，每顶帽子是一个<strong>二维向量</strong>——也就是两个数。例如猫的 Q = (1, 0)，可以读作“我在第一个维度上特别想要东西”。</p>
+<p>下面是本章的<strong>实验材料</strong>。18 个数字全部可以改（改成小整数最好算），改完本页后面所有实验会立刻跟着重算。</p>
+<div class="widget"><div class="widget-title">向量编辑台</div><p class="lab-caption">这些是<strong>为手算方便编造的教学数字</strong>，不是任何真实模型学到的参数。点进格子就能改，建议只填 -9 到 9 的整数。</p><div class="table-wrap"><table id="vecTable"></table></div><div class="preset-row"><button class="btn" id="vecReset">恢复默认数字</button></div><p class="token-detail" id="vecNote" aria-live="polite"></p></div>
+<p>为什么要三顶帽子而不是一顶？回忆第 15 章：<strong>Q 决定“我在找什么”，K 决定“我能被谁找到”，V 才是最后真正被搬走的内容</strong>。分数由 Q 和 K 算，输出里装的是 V。</p>
+<div class="analogy">K 像店门口的招牌，Q 像顾客的需求单，V 像店里真正的货。顾客按招牌打分（Q·K），再按分数把货搬回家（加权求和）。但类比的边界是：真实模型里没有“店主”，这些向量是训练中自动学出来的。</div>
+<div class="warn">真实模型的向量有<strong>几千维</strong>，数字也不这么整齐。本章把规模缩小到 2 维，只是为了让你能亲手算完；<strong>计算结构完全一样</strong>。</div>
+</section>
+<section class="chapter" id="scores" data-title="第②步：Q·K 点积分数">
+<h2>第②步：Q·K 点积——给每个键打分</h2><p class="tldr">用 Query 与每个 Key 做<strong>点积</strong>：对应维度<strong>相乘再相加</strong>，得到这个词的<strong>匹配分数</strong>。</p>
+<p>二维点积的全部公式只有一行：</p>
+<div class="formula">Q · K = q₁ × k₁ + q₂ × k₂<small>例：猫的 Q(1,0) · 狗的 K(0,2) = 1×0 + 0×2 = 0</small></div>
+<p>把一个 Query 分别和三个 Key 各算一次，就得到三个分数。下面用的正是你刚才编辑的向量：</p>
+<div class="widget"><div class="widget-title">点积打分器</div><p>先选谁来当 Query：</p><div class="preset-row" id="dotQuery"></div><div class="lab-result"><div id="dotScore" aria-live="polite"></div></div></div>
+<p>观察分数的两个特点：分数<strong>可能是 0 甚至负数</strong>，而且<strong>没有上限</strong>。这样的数还不能当“份”来分配——谁该拿负一份呢？下一步解决这个问题。</p>
+<div class="widget quiz" data-answer="2" data-qid="dot"><p class="q">随堂检查：Q · K 点积算出来的是什么？</p><button class="opt" data-fb="点积必须对应维度先相乘再相加；直接求平均会丢掉「哪一维对上哪一维」的信息。">两个向量所有数字加起来，再求平均</button><button class="opt" data-fb="点积的结果是一个分数，不是新向量，也不比较长度。">两个向量拼在一起，看谁更长</button><button class="opt" data-fb="正确。二维点积 = q₁k₁ + q₂k₂，分数越高表示 Q 与 K 越「对上号」。">对应维度相乘再相加，得到一个匹配分数</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“点积就是‘对上号的程度’。两个向量在同一维上都有货，分数就高；各说各话，分数就低。”</div>
+</section>
+<section class="chapter" id="softmax" data-title="第③步：Softmax 变权重">
+<h2>第③步：Softmax——分数变成权重</h2><p class="tldr">把分数过一次 <strong>Softmax</strong>：每个分数取<strong>指数</strong>变成“份”，再<strong>除以总份数</strong>，得到<strong>加起来等于 1</strong> 的权重。</p>
+<div class="formula">wᵢ = e^(sᵢ) ÷ ( e^(s₁) + e^(s₂) + e^(s₃) )<small>e^s 就是“把 s 放到指数上”。分数每高 1，份就约多 2.7 倍。</small></div>
+<p>手算时不必背 e 的数值，只要记住“分数越高，份越多”，并且可以<mark>取整数份来简化</mark>：例如分数 2、0、1 对应 e²≈7.4、e⁰=1、e¹≈2.7，四舍五入成 <mark>7 : 1 : 3</mark> 份，权重就约是 7/11、1/11、3/11。</p>
+<div class="widget"><div class="widget-title">Softmax 试验台</div><p class="lab-caption">拖动三个分数（可以是负数），看它们怎样变成权重。默认值是 Query“猫”打出的分数。</p><div class="controls">
+<label>分数 s₁ <output id="ss0Val">2</output><input id="ss0" type="range" min="-2" max="4" step="1" value="2"></label>
+<label>分数 s₂ <output id="ss1Val">0</output><input id="ss1" type="range" min="-2" max="4" step="1" value="0"></label>
+<label>分数 s₃ <output id="ss2Val">1</output><input id="ss2" type="range" min="-2" max="4" step="1" value="1"></label>
+</div><div class="preset-row"><button class="btn" id="softUse">用当前 Query 的分数</button></div><div class="lab-result" id="softView" aria-live="polite"></div></div>
+<p>试试把三个分数拉成一样：权重立刻变成各 1/3。这说明 Softmax 只负责<strong>按比例分配</strong>，它不会改变“谁分高谁分低”的排序。</p>
+<div class="warn">简化成整数份会带来一点误差（7/11≈0.64，真实值约 0.67），但看分布完全够用。<strong>本章的“≈”号都在提醒这一点。</strong></div>
+<div class="widget quiz" data-answer="0" data-qid="softmax"><p class="q">随堂检查：分数经过 Softmax 之后，权重有什么特点？</p><button class="opt" data-fb="正确。Softmax 用指数把分数变成「份」，再归一化，得到一组和为 1 的正数。">全是正数，加起来等于 1，可以当「份」来分配</button><button class="opt" data-fb="Softmax 会改变数值：负分被指数变成正数，差距还可能被放大，最后再归一化。">和原来的分数完全一样，只是换了个名字</button><button class="opt" data-fb="Softmax 只是让分高的拿到更多份，一般不会压成 0 或 1；三个分数相同时权重都是 1/3。">最大的权重一定等于 1，其他全是 0</button><div class="feedback"></div></div>
+</section>
+<section class="chapter" id="handcalc" data-title="第④⑤步：加权求和（手算台）">
+<h2>第④⑤步：加权求和——注意力手算台</h2><p class="tldr">把每个 Value <strong>乘上自己的权重再全部加起来</strong>，得到的输出向量就是各 Value 的<strong>混合</strong>——混合比例由 <strong>Q 与 K 的匹配度</strong>决定。</p>
+<p>用简化分数把一次计算完整写在纸上（Query = 猫，权重取 7/11、1/11、3/11）：</p>
+<div class="formula">输出 = 7/11×(2,4) + 1/11×(6,2) + 3/11×(4,6) = (32/11, 48/11) ≈ (2.9, 4.4)<small>第一维：(7×2 + 1×6 + 3×4) ÷ 11 = 32/11；第二维：(7×4 + 1×2 + 3×6) ÷ 11 = 48/11。</small></div>
+<p>下面这台<strong>手算台</strong>会把五个阶段一步一步亮出来。每按一次“下一步”，只看当前这一步的算式和中间结果（它用四舍五入后的真实值，比纸上的整数份更精确一点）：</p>
+<div class="widget"><div class="widget-title">注意力手算台</div>
+<div class="preset-row"><span style="font-size:14px;font-weight:600;align-self:center">当前 Query：</span><span id="hcQuery"></span></div>
+<div class="flow" id="hcStages"></div>
+<div class="steps" id="hcSteps"></div>
+<div class="preset-row"><button class="btn primary" id="hcNext">下一步 →</button><button class="btn" id="hcReset">重来</button><button class="btn" id="hcSwap">换 Query</button><button class="btn" id="hcScale">放大到 100 维</button></div>
+<div class="lab-result"><h4>权重分布对比（换了谁来提问）</h4><div id="hcCompare"></div></div>
+<p class="token-detail" id="hcNote" aria-live="polite">按“下一步”开始第①阶段。</p></div>
+<div class="key">输出向量是“猫的 V、狗的 V、鱼的 V”按权重调出来的<strong>混合</strong>。谁的权重高，输出就更像谁的 V——但它永远不会是某个原始 V 的简单复制。</div>
+<details class="parent"><summary>家长讲解提示 · 手算台 8 分钟</summary><ul><li>不要替孩子算。每按一次“下一步”，先请孩子说出“这一步的输入是什么、输出是什么”。</li><li>问：“输出向量更靠近哪一个 V？”让孩子用眼睛看混合的效果。</li><li>按“放大到 100 维”后问：“哪一步的结构变了？”答案是：一步都没变，只是每个数字变多了。</li></ul></details>
+</section>
+<section class="chapter" id="dynamic" data-title="换一个 Query：注意力是动态的">
+<h2>换一个 Query：注意力是动态的</h2><p class="tldr">换一个 Query 重算一遍，<strong>权重分布立刻改变</strong>，输出也跟着变——<strong>注意力是动态的</strong>，这在数字层面看得见。</p>
+<p>对比两次计算（K 和 V 一个数都没改，只换了提问者）。用默认向量手算的结果是：</p>
+<div class="table-wrap"><table class="compare-table"><tr><th>提问者（Query）</th><th>猫 / 狗 / 鱼 的权重</th><th>输出向量</th></tr><tr><td>猫 (1, 0)</td><td>约 67% / 9% / 25%</td><td>≈ (2.9, 4.3)</td></tr><tr><td>狗 (0, 1)</td><td>约 9% / 67% / 25%</td><td>≈ (5.2, 3.2)</td></tr></table></div>
+<div class="widget"><div class="widget-title">双 Query 对比台</div><p>任选两个提问者，并排看分数、权重与输出（跟随你编辑的向量实时重算）：</p><div class="lab-top"><label for="cmpA"><strong>Query A</strong></label><select id="cmpA"><option>猫</option><option>狗</option><option>鱼</option></select><label for="cmpB"><strong>Query B</strong></label><select id="cmpB"><option>猫</option><option selected>狗</option><option>鱼</option></select></div><div class="two-col" id="cmpView" aria-live="polite"></div><p class="token-detail" id="cmpNote"></p></div>
+<p>这正是“注意力是动态的”：同样的 K 和 V，谁来提问，拿到的配方就不同。真实模型里<strong>每个词都带着自己的 Q</strong>，于是一句话里的每个词都得到属于自己的那一杯混合。</p>
+<div class="tip">讲出来：“注意力不是给每个词一个固定分数，而是‘看谁在问’。问的人一变，答案的成分就变。”</div>
+</section>
+<section class="chapter" id="review" data-title="心智升级与综合小测">
+<h2>心智升级：从 2 维到几千维</h2><p class="tldr">真实模型只是把 <strong>2 维换成几千维</strong>、1 个 Query 换成<strong>一排词同时提问</strong>、数字交给 GPU 算——<strong>五步结构完全相同</strong>。</p>
+<p>把手算台放大，看看什么变了、什么没变：</p>
+<div class="widget"><div class="widget-title">规模望远镜</div><div class="preset-row" id="scaleBtns"></div><div class="lab-result" id="scaleView" aria-live="polite"></div><p class="sample-note">变的是规模：数字个数、乘法次数、词数。没变的是流程：点积打分 → Softmax → 加权求和。</p></div>
+<div class="table-wrap"><table><tr><th></th><th>本章 2 维手算</th><th>放大到 100 维</th><th>真实模型（约几千维）</th></tr><tr><td>一个向量有几个数</td><td>2</td><td>100</td><td>约 4096</td></tr><tr><td>算一个点积要做几次乘法</td><td>2</td><td>100</td><td>约 4096</td></tr><tr><td>谁来算</td><td>你和草稿纸</td><td>计算器 / 电子表格</td><td>GPU，成千上万个一起算</td></tr><tr><td>计算结构</td><td colspan="3" style="text-align:center">点积分数 → Softmax 权重 → 加权求和，完全相同</td></tr></table></div>
+<p>还有一处升级：真实模型不是一次只问一个 Query，而是<strong>一句话里的每个词同时带着自己的 Q</strong>，一次算出所有词的注意力结果。这就是下一章的“自注意力”。</p>
+<div class="key">本章毕业结论：注意力 = <strong>点积打分</strong> → <strong>Softmax 变权重</strong> → <strong>按权重混合 V</strong>。全程只有加、乘、除；规模再大，结构也不变。</div>
+<div class="widget quiz" data-answer="1" data-qid="mix"><p class="q">1. 最后得到的输出向量是什么？</p><button class="opt" data-fb="只有当全部权重压在一个词上时才接近这样；一般输出是多个 Value 的混合。">分数最高的那个 Value，原封不动复制一份</button><button class="opt" data-fb="正确。输出 = 各 Value × 自己的权重再相加，是一杯按比例调出的「混合」。">各 Value 按权重加权求和，是它们按比例调出的混合</button><button class="opt" data-fb="输出只由 V 加权得到；Q、K 负责算出权重，不直接进入输出。">把 Q、K、V 三个向量直接加起来</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="dynamic"><p class="q">2. 同一批 K 和 V，换一个 Query 重算，会发生什么？</p><button class="opt" data-fb="正确。分数来自 Q·K，Q 一变分数就变，权重和输出跟着变——这就是「注意力是动态的」。">权重分布立刻改变，输出向量也跟着改变</button><button class="opt" data-fb="权重来自 Q 与 K 的匹配度，不只看 K；Q 变了权重就会变。">权重不变，因为 K 和 V 一个数都没改</button><button class="opt" data-fb="输出是按权重混合 V 的结果；混合比例变了，输出自然不同。">输出不变，因为三个词的 V 没有变</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="scale"><p class="q">3. 从 2 维放大到几千维，下面哪句话是对的？</p><button class="opt" data-fb="换的只是规模和算力需求，计算流程没有换。">维度一多，注意力就换成另一种完全不同的算法</button><button class="opt" data-fb="Softmax 在高维下照常使用；变的是向量长度和计算量。">维度高了就必须放弃 Softmax，改用除法</button><button class="opt" data-fb="正确。数字个数、乘法次数、词数都变大，交给 GPU；但「点积 → Softmax → 加权求和」五步完全相同。">数字规模和算力需求变了，但五步结构完全相同</button><div class="feedback"></div></div>
+<details class="parent"><summary>家长讲解提示 · 收尾 3 分钟</summary><ul><li>请孩子不看屏幕，说出五步曲的顺序和每一步的输入、输出。</li><li>问：“换一个提问的人，答案为什么会变？”确认孩子理解<strong>权重是算出来的，不是固定的</strong>。</li><li>告诉孩子：下一章的“自注意力”，就是把这次手算对一整句话同时做一遍。</li></ul></details>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：自注意力——一句话内部互相查看。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-15-qkv.html">← 上一章：Query、Key、Value：一次信息检索</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-17-self-attention.html">下一章：自注意力：一句话内部互相查看 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-16')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-16',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ======== 本章交互实验：注意力手算台 ========
+const WORDS=['猫','狗','鱼'],COLORS=['#6366f1','#0d9488','#d97706'];
+const DEFV={猫:{Q:[1,0],K:[2,0],V:[2,4]},狗:{Q:[0,1],K:[0,2],V:[6,2]},鱼:{Q:[1,1],K:[1,1],V:[4,6]}};
+let vecs=JSON.parse(JSON.stringify(DEFV));
+let queryWord='猫',hcStage=-1,scaleUp=false,hcHistory=[];
+const num=n=>Number.isInteger(n)?String(n):String(Math.round(n*100)/100);
+const vec=v=>'('+v.join(', ')+')';
+const pct=w=>Math.round(w*100)+'%';
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const scoresOf=qw=>WORDS.map(w=>dot(vecs[qw].Q,vecs[w].K));
+function softOf(ss){const es=ss.map(s=>Math.exp(s));const sum=es.reduce((a,b)=>a+b,0);return{es,sum,w:es.map(e=>e/sum)}}
+function mixOf(ws){return[0,1].map(d=>ws.reduce((acc,wi,i)=>acc+wi*vecs[WORDS[i]].V[d],0))}
+function intFracs(es){const r=es.map(e=>Math.max(1,Math.round(e)));const sum=r.reduce((a,b)=>a+b,0);return{r,sum,fr:r.map(x=>x+'/'+sum)}}
+function barRow(ws){return '<div class="meter">'+ws.map((w,i)=>'<span style="width:'+(w*100).toFixed(1)+'%;background:'+COLORS[i]+'"></span>').join('')+'</div><div class="meter-legend">'+WORDS.map((w,i)=>'<span><i style="background:'+COLORS[i]+'"></i>'+w+' '+pct(ws[i])+'</span>').join('')+'</div>'}
+// —— 五步曲路线图 ——
+const stepData=[['① 准备向量','给每个词准备 Q、K、V 三个二维向量。这一步只是「把材料摆上桌」。'],['② 点积分数','用 Query 和每个 Key 做点积：对应维度相乘再相加，得到「我有多想看它」的分数。'],['③ Softmax','把分数取指数变成「份」，再除以总份，得到和为 1 的权重——一块正的、可以分的蛋糕。'],['④ 加权求和','每个 Value 乘上自己的权重，再全部加起来。'],['⑤ 输出向量','得到一个新的二维向量：它就是这一次注意力的结果，是各 Value 的混合。']];
+function renderSteps(idx){$('#stepBtns').innerHTML=stepData.map((s,i)=>'<button class="btn'+(i===idx?' primary':'')+'" data-step="'+i+'">'+s[0]+'</button>').join('');$('#stepInfo').innerHTML=stepData.map((s,i)=>'<div class="step'+(i===idx?' shown':'')+'"><strong>'+s[0]+'</strong>：'+s[1]+'</div>').join('')}
+$('#stepBtns').onclick=e=>{const b=e.target.closest('[data-step]');if(b)renderSteps(+b.dataset.step)};renderSteps(0);
+// —— 第①步：向量编辑台 ——
+function buildVecTable(){
+ const t=$('#vecTable');let html='<tr><th>词</th><th>Q₁</th><th>Q₂</th><th>K₁</th><th>K₂</th><th>V₁</th><th>V₂</th></tr>';
+ WORDS.forEach(w=>{html+='<tr><td><strong>'+w+'</strong></td>';['Q','K','V'].forEach(r=>{[0,1].forEach(d=>{html+='<td><input type="number" step="1" min="-9" max="9" value="'+vecs[w][r][d]+'" data-w="'+w+'" data-r="'+r+'" data-d="'+d+'" style="width:58px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font:14px inherit"></td>'})});html+='</tr>'});
+ t.innerHTML=html;
+ $$('input',t).forEach(inp=>{inp.addEventListener('input',()=>{const v=parseInt(inp.value,10);vecs[inp.dataset.w][inp.dataset.r][inp.dataset.d]=Number.isFinite(v)?v:0;refresh()})});
+}
+function renderVecNote(){$('#vecNote').textContent=WORDS.map(w=>w+'：Q='+vec(vecs[w].Q)+' K='+vec(vecs[w].K)+' V='+vec(vecs[w].V)).join('　｜　')}
+$('#vecReset').onclick=()=>{vecs=JSON.parse(JSON.stringify(DEFV));buildVecTable();refresh()};
+// —— 第②步：点积打分器 ——
+function buildQueryBtns(){
+ $('#dotQuery').innerHTML=WORDS.map(w=>'<button class="btn'+(w===queryWord?' primary':'')+'" data-q="'+w+'">'+w+'</button>').join('');
+ $('#hcQuery').innerHTML=WORDS.map(w=>'<button class="btn'+(w===queryWord?' primary':'')+'" data-q="'+w+'">'+w+'</button>').join('');
+}
+function renderDot(){
+ const ss=scoresOf(queryWord),mx=Math.max(...ss);
+ $('#dotScore').innerHTML=WORDS.map((w,i)=>{
+  const q=vecs[queryWord].Q,k=vecs[w].K;
+  return '<p><strong>'+w+'：</strong>'+queryWord+'Q · '+w+'K = '+q[0]+'×'+k[0]+' + '+q[1]+'×'+k[1]+' = <b>'+num(ss[i])+'</b>'+(ss[i]===mx?' <span style="color:var(--primary)">← 最高分</span>':'')+'</p>';
+ }).join('');
+}
+function setQuery(w){queryWord=w;hcStage=-1;refresh()}
+$('#dotQuery').onclick=e=>{const b=e.target.closest('[data-q]');if(b)setQuery(b.dataset.q)};
+$('#hcQuery').onclick=e=>{const b=e.target.closest('[data-q]');if(b)setQuery(b.dataset.q)};
+// —— 第③步：Softmax 试验台 ——
+function renderSoft(){
+ const ss=['ss0','ss1','ss2'].map(id=>+$('#'+id).value);
+ ['ss0','ss1','ss2'].forEach((id,i)=>$('#'+id+'Val').textContent=ss[i]);
+ const{es,sum,w}=softOf(ss),fr=intFracs(es);
+ $('#softView').innerHTML='<div class="table-wrap"><table><tr><th>词</th><th>分数 s</th><th>e^s ≈</th><th>整数份</th><th>权重</th></tr>'+
+  WORDS.map((w2,i)=>'<tr><td>'+w2+'</td><td>'+ss[i]+'</td><td>'+num(Math.round(es[i]*100)/100)+'</td><td>'+fr.r[i]+'</td><td>'+num(Math.round(w[i]*1000)/1000)+'（'+pct(w[i])+'）</td></tr>').join('')+
+  '<tr><td>合计</td><td>—</td><td>≈ '+num(Math.round(sum*100)/100)+'</td><td>'+fr.sum+'</td><td>1（100%）</td></tr></table></div>'+
+  barRow(w)+'<p class="math-note">整数分简化：'+fr.r.join(' : ')+' → 权重 ≈ '+fr.fr.join('、')+'</p>';
+}
+['ss0','ss1','ss2'].forEach(id=>$('#'+id).addEventListener('input',renderSoft));
+$('#softUse').onclick=()=>{const ss=scoresOf(queryWord);['ss0','ss1','ss2'].forEach((id,i)=>$('#'+id).value=ss[i]);renderSoft()};
+// —— 第④⑤步：注意力手算台 ——
+function renderHand(){
+ const ss=scoresOf(queryWord),soft=softOf(ss),w=soft.w,out=mixOf(w),fr=intFracs(soft.es);
+ const N=x=>scaleUp?'…':num(x),R=x=>Math.round(x*1000)/1000;
+ $('#hcStages').innerHTML=['① 分数','② Softmax','③ 权重','④ 加权和','⑤ 输出'].map((s,i)=>'<span style="'+(i===hcStage?'border-color:var(--primary);color:var(--primary);font-weight:700':'opacity:.55')+'">'+s+'</span>').join('');
+ const best=WORDS[ss.indexOf(Math.max(...ss))];
+ const s0=WORDS.map((x,i)=>'<p><strong>'+x+'：</strong>'+queryWord+'Q · '+x+'K = '+N(vecs[queryWord].Q[0])+'×'+N(vecs[x].K[0])+' + '+N(vecs[queryWord].Q[1])+'×'+N(vecs[x].K[1])+' = <b>'+N(ss[i])+'</b></p>').join('')+(scaleUp?'<p class="math-note">100 维时，每个点积是 100 个对应乘积之和。</p>':'<p class="math-note">只有乘法和加法。当前最高分是「'+best+'」，说明 '+queryWord+' 最想看它。</p>');
+ const s1='<p>把每个分数放到指数上，得到「份」：</p>'+WORDS.map((x,i)=>'<p>e^('+N(ss[i])+') ≈ <b>'+N(Math.round(soft.es[i]*100)/100)+'</b></p>').join('')+'<p>总份 ≈ <b>'+N(Math.round(soft.sum*100)/100)+'</b></p>'+(scaleUp?'':'<p class="math-note">整数分简化：'+fr.r.join(' : ')+'（合计 '+fr.sum+'）</p>');
+ const s2='<p>每份 ÷ 总份 = 权重：</p>'+WORDS.map((x,i)=>'<p>'+x+'：'+N(Math.round(soft.es[i]*100)/100)+' ÷ '+N(Math.round(soft.sum*100)/100)+' ≈ <b>'+N(R(w[i]))+'</b>（'+pct(w[i])+'）</p>').join('')+barRow(w)+'<p class="math-note">权重都是正数，加起来等于 1。</p>';
+ const s3='<p>权重 × V，再相加：</p>'+[0,1].map(d=>'<p>第'+(d===0?'一':'二')+'维：'+WORDS.map((x,i)=>N(R(w[i]))+'×'+N(vecs[x].V[d])).join(' + ')+' = <b>'+N(R(out[d]))+'</b></p>').join('')+(scaleUp?'<p class="math-note">100 维时，这样的算式要写 100 行。</p>':'');
+ const s4='<p>输出向量：</p><div class="formula"><b>'+vec(out.map(R))+(scaleUp?'（…，共 100 维）':'')+'</b><small>各 Value 的混合：'+pct(w[0])+' 的猫 + '+pct(w[1])+' 的狗 + '+pct(w[2])+' 的鱼'+(scaleUp?'。数字变多了，结构一步没变。':'')+'</small></div><p class="math-note">观察：输出不是任何原始 V 的复制，而是按 Q·K 匹配度调配出来的新向量。</p>';
+ $('#hcSteps').innerHTML=[s0,s1,s2,s3,s4].map((h,i)=>'<div class="step'+(i===hcStage?' shown':'')+'">'+h+'</div>').join('');
+ $('#hcNext').disabled=hcStage>=4;$('#hcNext').textContent=hcStage>=4?'已完成 ✓':'下一步 →';
+ $('#hcScale').textContent=scaleUp?'回到 2 维':'放大到 100 维';
+ $('#hcNote').textContent=hcStage<0?'按「下一步」开始第①阶段。':'当前：第'+['①','②','③','④','⑤'][hcStage]+'阶段。'+(hcStage>=4?'可以「换 Query」对比，或「重来」再看一遍。':'');
+ const rows=[...hcHistory.map(h=>({label:'Query '+h.word,w:h.w,note:'（上一次）'})),{label:'Query '+queryWord,w:w,note:'（当前）'}];
+ $('#hcCompare').innerHTML=rows.map(r=>'<p style="margin:8px 0 2px"><strong>'+r.label+'</strong> '+r.note+'：'+WORDS.map((x,i)=>x+' '+pct(r.w[i])).join(' · ')+'</p>'+barRow(r.w)).join('');
+}
+$('#hcNext').onclick=()=>{if(hcStage<4){hcStage++;renderHand()}};
+$('#hcReset').onclick=()=>{hcStage=-1;renderHand()};
+$('#hcSwap').onclick=()=>{hcHistory.push({word:queryWord,w:softOf(scoresOf(queryWord)).w});if(hcHistory.length>2)hcHistory.shift();queryWord=WORDS[(WORDS.indexOf(queryWord)+1)%3];hcStage=-1;refresh()};
+$('#hcScale').onclick=()=>{scaleUp=!scaleUp;renderHand()};
+// —— 换 Query：双 Query 对比台 ——
+function renderCmp(){
+ const a=$('#cmpA').value,b=$('#cmpB').value;
+ $('#cmpView').innerHTML=[['A',a],['B',b]].map(([label,wd])=>{
+  const ss=scoresOf(wd),ws=softOf(ss).w,out=mixOf(ws);
+  return '<div><h4 style="margin:0 0 6px">Query '+label+'：'+wd+' '+vec(vecs[wd].Q)+'</h4><p class="math-note">分数：'+WORDS.map((x,i)=>x+' '+num(ss[i])).join(' · ')+'</p>'+barRow(ws)+'<p>输出 ≈ <b>'+vec(out.map(x=>Math.round(x*1000)/1000))+'</b></p></div>';
+ }).join('');
+ const wa=softOf(scoresOf(a)).w,wb=softOf(scoresOf(b)).w;
+ $('#cmpNote').textContent='权重从（'+wa.map(pct).join(', ')+'）变成（'+wb.map(pct).join(', ')+'）——K 和 V 一个数都没改，只是换了提问的人。';
+}
+$('#cmpA').addEventListener('change',renderCmp);$('#cmpB').addEventListener('change',renderCmp);
+// —— 规模望远镜 ——
+const scaleData={'2':{name:'本章 2 维手算',len:2,mult:2,q:'(1, 0)',who:'你和草稿纸',words:3},'100':{name:'放大到 100 维',len:100,mult:100,q:'(…, …, …)',who:'计算器 / 电子表格',words:10},'real':{name:'真实模型（约 4096 维）',len:4096,mult:4096,q:'(…, …, …)',who:'GPU 成千上万个一起算',words:512}};
+let scaleKey='2';
+function renderScale(){
+ const d=scaleData[scaleKey];
+ $('#scaleView').innerHTML='<div class="table-wrap"><table><tr><th>看哪里</th><th>'+d.name+'</th></tr><tr><td>一个 Query 向量</td><td>'+d.q+'（'+d.len+' 个数）</td></tr><tr><td>一个点积的乘法次数</td><td>约 '+d.mult+' 次</td></tr><tr><td>一句话有几个 Query</td><td>'+d.words+' 个（每个词各一个）</td></tr><tr><td>谁来算</td><td>'+d.who+'</td></tr><tr><td>五步结构</td><td>点积 → Softmax → 加权求和（不变）</td></tr></table></div>';
+}
+$('#scaleBtns').innerHTML=[['2','2 维手算'],['100','100 维'],['real','真实模型']].map(([k,label])=>'<button class="btn'+(k===scaleKey?' primary':'')+'" data-skey="'+k+'">'+label+'</button>').join('');
+$('#scaleBtns').onclick=e=>{const b=e.target.closest('[data-skey]');if(!b)return;scaleKey=b.dataset.skey;$('#scaleBtns').innerHTML=[['2','2 维手算'],['100','100 维'],['real','真实模型']].map(([k,label])=>'<button class="btn'+(k===scaleKey?' primary':'')+'" data-skey="'+k+'">'+label+'</button>').join('');renderScale()};
+function refresh(){buildQueryBtns();renderVecNote();renderDot();renderHand();renderCmp()}
+buildVecTable();refresh();renderSoft();renderScale();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

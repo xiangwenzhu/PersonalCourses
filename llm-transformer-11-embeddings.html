@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 11 章 · 词向量：把词语放进意义地图</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.map-wrap{overflow-x:auto}canvas.demo{max-width:100%;height:auto;display:block;margin:8px auto;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin:6px 0}.map-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.neighbor-list{margin:8px 0 0;padding-left:22px}.neighbor-list li{font-size:14px}
+.ctx-chip.on{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.vbar-row{display:grid;grid-template-columns:52px 1fr 56px;gap:8px;align-items:center;margin:5px 0;font-size:12px;color:var(--muted)}
+.vbar-track{position:relative;height:12px;border-radius:6px;background:var(--border)}
+.vbar-track::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+.vbar-fill{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--primary)}
+.vbar-fill.neg{background:#d97706}
+.vbar-val{font-family:ui-monospace,Consolas,monospace;text-align:right}
+.prob-row{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.prob-bar{height:12px;border-radius:6px;background:var(--border);overflow:hidden}.prob-bar span{display:block;height:100%;border-radius:6px;background:var(--primary)}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>11 · 词向量：把词语放进意义地图</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="idgap" data-title="编号没有含义：101 和 204">
+<span class="eyebrow">第 11 章 / 7 步 · 约 30 分钟</span><h2>词向量：把词语放进意义地图</h2>
+<p class="tldr">第 3 章把词变成了 <strong>ID</strong>，但编号没有含义。本章给每个 Token 配一串<strong>带着含义的数字</strong>——词向量（Embedding），让“意思相近”变成“数字相近”。</p>
+<p>回顾第 3 章：文字被切成 Token，每个 Token 查词表得到一个整数编号。比如教学词表里 <code>“猫” → 101</code>、<code>“狗” → 357</code>、<code>“汽车” → 204</code>。但请盯着这三个数字看一会儿：<strong>101 号和 204 号谁也不比谁更像谁</strong>。编号只是门牌号，204 不因为数字大就“含义更大”。</p>
+<p>问题是，模型做接龙时需要知道“猫”和“狗”差不多、“医生”和“医院”有关系、“猫”和“汽车”没什么关系。门牌号帮不上忙。模型需要一种<strong>带着含义的数字</strong>：意思相近的词，数字也相近。</p>
+<div class="widget"><div class="widget-title">换成 ID 对比：编号与向量差在哪</div>
+<p class="lab-caption">三个词的编号与坐标都是虚构的教学示例，只用来对比“两种表示”的差别。</p>
+<div class="lab-top"><button class="btn primary" id="cmpIdBtn" aria-pressed="true">用 ID 表示</button><button class="btn" id="cmpVecBtn" aria-pressed="false">用向量表示</button></div>
+<div class="id-card"><div class="token-row" id="cmpRow"></div></div>
+<div class="readout" id="cmpNote" aria-live="polite"></div>
+</div>
+<p>切到“向量表示”后，同样的三个词变成三组坐标。<strong>含义的远近，第一次变成了可以计算的远近</strong>：数字算一算，就知道谁和谁更像。</p>
+<div class="key">本章只解决一个问题：给每个 Token 一串带着含义的数字，让“含义的远近”变成“可以计算的远近”。至于这串数字怎么训练出来，后面的训练章节会揭晓。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>让孩子念一念 101、357、204，再问：“编号大的词，意思更大、更重要吗？”答案当然是否定的——就像学号不代表成绩。</li><li>追问：“那怎么才能让数字带上含义？”引出本章目标：让“意思像”变成“数字像”。</li><li>今天不推任何公式，只建立一个直觉：一串数字可以描述一个词的“位置”。</li></ul></details>
+</section>
+<section class="chapter" id="vector" data-title="词向量：每个词配一串数字">
+<h2>词向量：每个词配一串数字</h2>
+<p class="tldr"><strong>词向量（Embedding）就是给每个 Token 配上一串数字</strong>，常见模型有几百到几千个数（几百到几千维）。<strong>含义相近的词，向量的方向也相近。</strong></p>
+<p>第 5 章已经见过“向量”：<strong>一排数字就是向量</strong>。词向量做的事很简单——把词表里的每个 Token，都对应到这样一排数字上。模型大一点，这排数就长一点：常见模型给每个词配几百到几千个数，也叫几百到几千<strong>维</strong>。</p>
+<p>每一维可以先当成一个没有名字的“含义刻度”。单看某一维说不出它代表什么，但整串数字合起来，描述了这个词在“意义空间”里的<strong>位置</strong>。位置相近的词，含义就相近。下面用 8 维的<strong>教学向量</strong>先看看它长什么样：</p>
+<div class="widget"><div class="widget-title">看看一串“带着含义的数字”</div>
+<div class="preset-row" id="vecWordBtns"><button class="btn primary" data-word="猫" aria-pressed="true">猫</button><button class="btn" data-word="狗" aria-pressed="false">狗</button><button class="btn" data-word="兔子" aria-pressed="false">兔子</button><button class="btn" data-word="苹果" aria-pressed="false">苹果</button><button class="btn" data-word="医生" aria-pressed="false">医生</button></div>
+<div class="readout"><div id="vecBars"></div></div>
+<p class="lab-caption">8 维教学向量，数值仅为示意；真实模型通常有几百到几千维。</p>
+<div class="readout" id="vecNote" aria-live="polite"></div>
+</div>
+<p>点几个词对比一下：猫和狗的每一根条都差不多，猫和苹果的条却高高低低各不相同。把这种“像不像”写成一个数（第 6 章的距离与点积直觉正好用得上），就是<strong>相似度</strong>。</p>
+<div class="warn">词向量的每一维都没有人类起的名字，不能说“第 3 维就是大小”。它是训练学出来的坐标，不是人工填写的评分表——单看一维没有意义，整串一起看才有。</div>
+<div class="widget quiz" data-answer="1" data-qid="vec"><p class="q">随堂检查：关于词向量，哪个说法正确？</p><button class="opt" data-fb="词向量是训练学出来的，不是人工逐条填写的释义表。">词向量是人工给每个词填写的释义表，像查字典一样查出来</button><button class="opt" data-fb="正确。词向量给每个 Token 配一串数字，含义相近的词，向量的方向也相近。">词向量给每个 Token 配一串数字，含义相近的词，向量方向也相近</button><button class="opt" data-fb="每一维没有固定名字，单看一维说不出它代表什么含义。">词向量的每一维都有固定名字，比如第 3 维一定是“大小”</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“ID 是门牌号，词向量是坐标。门牌号只管认人，坐标才带着‘离谁近、离谁远’的含义。”</div>
+</section>
+<section class="chapter" id="map" data-title="核心实验：意义地图">
+<h2>核心实验：把词语放进意义地图</h2>
+<p class="tldr">把高维向量<strong>压到 2 维</strong>画在图上，含义相近的词会<strong>聚成一片片区域</strong>：动物一区、水果一区、职业一区、国家一区——这就是“意义地图”。</p>
+<p>词向量有几百维，人眼看不到几百维的图。但我们把它<strong>压缩成 2 维</strong>（就像把立体的地球压成平面地图），远近关系大体保留，于是可以画出来看。下面是 20 个教学词的地图，坐标是虚构的，但聚类的样子和真实词向量很像：<strong>同一类的词会扎堆</strong>。</p>
+<div class="widget"><div class="widget-title">意义地图：20 个词，四种颜色</div>
+<p class="lab-caption">点击地图上任意一个词（或点下方词块），它会高亮，并按地图距离列出最近的邻居。地图距离越近，向量越相似——用的正是第 6 章的距离直觉。</p>
+<div class="map-wrap"><canvas class="demo" id="mapCanvas" width="640" height="440" aria-label="20 个教学词的二维意义地图"></canvas></div>
+<div class="map-legend"><span><i style="background:#22c55e"></i>动物</span><span><i style="background:#f59e0b"></i>水果</span><span><i style="background:#3b82f6"></i>职业</span><span><i style="background:#a855f7"></i>国家</span></div>
+<div class="preset-row" id="mapChips"></div>
+<div class="readout" id="mapInfo" aria-live="polite">点击地图上的任意一个词，看看谁离它最近。</div>
+</div>
+<p>试三件事：① 点“猫”，它的最近邻几乎都是动物；② 点“苹果”，邻居换成水果；③ 点“医生”，看看“老师、工程师、律师”是不是排在前面。<strong>没有人告诉地图谁和谁是一类，是向量自己带着这种结构。</strong></p>
+<div class="analogy">意义地图像一张城市地图：意思相近的词“住得近”。但类比的边界是——真实词向量有几百维，这张 2 细图只是压缩后的“影子”，大体的远近保留了，细节会有变形。</div>
+<div class="key">在向量的世界里，<strong>距离就是含义的远近</strong>。词不再是一串孤立的编号，而是地图上有位置的点。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先遮住颜色图例，让孩子点两个词猜类别，再揭晓颜色——检验“地图聚类”是否符合直觉。</li><li>问：“猫和老虎地图上也挺近，为什么？”引导说出“都是动物、都会跑会叫”，即上下文也有相似之处。</li><li>提醒孩子：这张图的坐标是编的教学坐标。真实的位置要靠训练得到，但“相似的词聚在一起”这个现象是真的。</li></ul></details>
+</section>
+<section class="chapter" id="arith" data-title="词向量加减：国王 − 男人 + 女人">
+<h2>词向量能做“算术”：国王 − 男人 + 女人 ≈ 女王</h2>
+<p class="tldr">词向量里藏着<strong>可以计算的方向</strong>：“国王 − 男人 + 女人”会落在<strong>“女王”附近</strong>。这是词向量最经典的直觉例子，本章只看现象，不讲推导。</p>
+<p>既然词是地图上的点，那么点和点之间就能“画箭头”。看“男人 → 国王”这个箭头：它像一个“<strong>走向王位</strong>”的方向。把同一个箭头搬到“女人”身上，落点就停在了“女王”附近。一步步看：</p>
+<div class="widget"><div class="widget-title">词向量加减：一步一步看箭头</div>
+<div class="map-wrap"><canvas class="demo" id="arithCanvas" width="640" height="380" aria-label="国王减男人加女人的词向量加减演示"></canvas></div>
+<div class="lab-top"><button class="btn primary" id="arithNext">下一步 →</button><button class="btn" id="arithReset" disabled>重置</button></div>
+<div class="readout" id="arithNote" aria-live="polite"></div>
+</div>
+<p>写成式子就是：<span class="formula">国王 − 男人 + 女人 ≈ 女王<small>“≈”表示“落在附近”，不是精确等于</small></span>更一般地，词向量里还常能观察到“北京 − 中国 + 日本 ≈ 东京”这类现象：<strong>词与词的关系，能表现为向量里的方向</strong>。</p>
+<div class="warn">这不是精确的数学定理。真实模型里，“结果”只是落点附近的一个词，很多组合会失败或给出奇怪的答案。这个例子说明的是“方向携带关系”的趋势，不是模型懂得王室历史，也不是每次都算得对。</div>
+<div class="widget quiz" data-answer="0" data-qid="arith"><p class="q">随堂检查：“国王 − 男人 + 女人 ≈ 女王”这个例子主要说明什么？</p><button class="opt" data-fb="正确。词义关系能表现为向量运算的趋势，方向携带了“性别对应的王”这类关系。">词向量里藏着可以计算的方向，词义关系能表现为向量运算的趋势</button><button class="opt" data-fb="这是趋势不是定理。很多组合会失败，落点附近也未必是最合适的词。">词向量加减法像算术一样精确，任何组合都一定得到正确答案</button><button class="opt" data-fb="模型学的是词语的用法和上下文，它并没有读过历史书。">模型学会了王室历史，所以能推断出女王</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“向量的方向会携带关系。‘国王到男人’的箭头，搬给‘女人’，就指到了‘女王’。”</div>
+</section>
+<section class="chapter" id="learned" data-title="向量从哪里来：相似的上下文">
+<h2>向量从哪里来？相似的上下文，带来相似的向量</h2>
+<p class="tldr">词向量是<strong>训练学出来的</strong>，不是人工填的。<strong>经常出现在相似上下文里的词，向量也会被训练得相近。</strong></p>
+<p>谁决定“猫”和“狗”的向量靠得近？不是程序员手动排的，是训练从大量文字里学出来的。秘密藏在<strong>上下文</strong>——一个词周围的那些词。想想这个填空游戏：</p>
+<div class="widget"><div class="widget-title">相似的上下文，带来相似的向量</div>
+<p class="lab-caption">点一个句子框架，看看哪些词常出现在这个位置（绿色高亮）。</p>
+<div class="preset-row" id="ctxFrames"><button class="btn primary">我养了一只 __</button><button class="btn">他切了一个 __</button><button class="btn">__ 给病人看病</button></div>
+<div class="token-row" id="ctxWords"></div>
+<div class="readout" id="ctxNote" aria-live="polite"></div>
+</div>
+<p>“猫、狗、兔子”都能填进“我养了一只__”。它们<strong>出现的场合相似</strong>，于是训练时会被“拉”到地图上相近的位置。反过来，水果出现在另一类句子里，就被拉到另一片区域。<strong>上下文相似 → 向量相似</strong>，意义地图的聚类就是这样冒出来的。</p>
+<div class="warn">词向量不是词典里的释义，它更像“用法的影子”：只看词语经常和谁一起出现。所以一词多义时（比如“苹果”既是水果又是公司名），一个向量往往是各种用法混在一起的折中。</div>
+<p class="math-note">向量具体是怎么“学”出来的？涉及训练和损失函数，后面的训练章节会揭晓。这里先记住因果链：<strong>相似的上下文，带来相似的向量</strong>。</p>
+<div class="tip">讲出来：“不是有人把同义词排在一起，是它们总在同样的句子里出现，训练才把它们放到一起。”</div>
+</section>
+<section class="chapter" id="workmem" data-title="向量：模型的工作记忆">
+<h2>这串数字是模型的「工作记忆」</h2>
+<p class="tldr">词向量是模型内部对词的<strong>工作记忆</strong>。<strong>后面所有层都在加工这些向量</strong>，一层层改写它，直到它变成下一个词的概率。</p>
+<p>把前几章串成一条流水线：<strong>文字 → Token → ID → 查向量表得到词向量 → 一层层加工 → 下一个词的概率</strong>。第 3 章的编号在这里派上用场：它是查表的门牌号，查出来的就是本章这串带着含义的数字。</p>
+<div class="flow"><span>文字</span><i>→</i><span>Token / ID</span><i>→</i><span>查表得到词向量</span><i>→</i><span>每一层加工向量</span><i>→</i><span>下一个词的概率</span></div>
+<p>第 7 章的矩阵、第 8 章的神经网络，加工的正是这些向量：每一层都把这串数字改写一遍，从“这个词本身的意思”，逐渐变成“<strong>它在这个句子里的意思</strong>”。点开下面的流水线，看看一串数字的旅程：</p>
+<div class="widget"><div class="widget-title">一串数字的旅程：从查表到概率</div>
+<div class="lab-top"><button class="btn primary" id="pipeNext">下一阶段 →</button><button class="btn" id="pipeReset" disabled>重置</button></div>
+<div class="readout" id="pipeStage"></div>
+<div class="token-row" id="pipeVec"></div>
+<p class="lab-caption">8 维教学向量与概率均为示意，不代表任何真实模型的内部数值。</p>
+<div class="readout" id="pipeNote" aria-live="polite"></div>
+</div>
+<p>注意最后一格又回到了第 2 章的接龙：模型输出的始终是<strong>下一个 Token 的概率</strong>。中间那一串串向量，是它一路的“工作记忆”——从词义出发，边读边改，读到哪改到哪。</p>
+<div class="key">词向量是模型的输入起点，也是它的工作记忆：<strong>后面每一层都在加工这串数字</strong>。加工得越好，接龙接得越准。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：词语怎样变成带着含义的数字？</h2>
+<p class="tldr">最后三题，把 ID、词向量、意义地图串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="2" data-qid="review-1"><p class="q">1. Token ID 和词向量的关系，哪种说法最准确？</p><button class="opt" data-fb="ID 是整数编号，词向量是一串数字，两者不是同一个东西。">ID 就是词向量，只是叫法不同</button><button class="opt" data-fb="ID 仍是查表的门牌号：要靠 ID 才能查到对应的向量。">有了词向量，就不需要 Token ID 了</button><button class="opt" data-fb="正确。ID 是词表里的门牌号，词向量是用 ID 查出来的那一串带着含义的数字。">ID 是词表里的门牌号，词向量是用 ID 查出来的那一串带着含义的数字</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-2"><p class="q">2. 词向量为什么能把相似的词放得更近？</p><button class="opt" data-fb="向量是训练学出来的，不是人工排的座位表。">因为人工把同义词在表里排在一起</button><button class="opt" data-fb="正确。相似的词常出现在相似的上下文里，训练让它们学到相近的向量。">因为相似的词常出现在相似的上下文里，训练让它们学到相近的向量</button><button class="opt" data-fb="向量学的是用法和上下文，与拼音、笔画无关。">因为它们的拼音或笔画相近</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-3"><p class="q">3. 关于「意义地图」，哪个说法更稳妥？</p><button class="opt" data-fb="正确。它是把高维向量压到 2 维的示意，能看出聚类趋势，但不是向量的全部。">它是把高维向量压缩到 2 维的示意，能看出聚类趋势，但不是向量的全部</button><button class="opt" data-fb="真实的词向量有几百到几千维，2 维图只是压缩后的影子。">它就是词向量本身，每个词真的只由两个数字决定</button><button class="opt" data-fb="距离只表示含义远近，不禁止两个词出现在同一句话里。">地图上距离远的词，永远不能出现在同一句话里</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：Token ID 是门牌号，词向量是带着含义的数字；<strong>含义相近的词，向量相近</strong>，因为它们的上下文相似；向量是训练学出来的，也是模型一路加工的<strong>工作记忆</strong>。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：为什么只看下一个词还不够？——同一个词在不同句子里，含义并不相同。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-10-gradient-descent.html">← 上一章：梯度下降：蒙着眼走下山</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-12-context.html">下一章：为什么只看下一个词还不够？ →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-11')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-11',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 本章交互实验 =====
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#333'}
+// 1. ID 对比：编号 vs 向量
+const cmpWords=[{w:'猫',id:101,v:[2.0,3.1]},{w:'狗',id:357,v:[2.4,3.3]},{w:'汽车',id:204,v:[8.1,7.6]}];
+let cmpMode='id';
+function renderCmp(){
+ $('#cmpRow').innerHTML=cmpWords.map((d,i)=>'<span class="token"><span class="position">'+(i+1)+'</span><b>'+d.w+'</b>'+(cmpMode==='id'?'<span class="number">'+d.id+'</span><span class="id-label">教学 ID</span>':'<span class="number">('+d.v[0].toFixed(1)+', '+d.v[1].toFixed(1)+')</span><span class="id-label">教学坐标</span>')+'</span>').join('');
+ $('#cmpIdBtn').classList.toggle('primary',cmpMode==='id');$('#cmpVecBtn').classList.toggle('primary',cmpMode==='vec');
+ $('#cmpIdBtn').setAttribute('aria-pressed',String(cmpMode==='id'));$('#cmpVecBtn').setAttribute('aria-pressed',String(cmpMode==='vec'));
+ const d12=Math.hypot(cmpWords[0].v[0]-cmpWords[1].v[0],cmpWords[0].v[1]-cmpWords[1].v[1]),d13=Math.hypot(cmpWords[0].v[0]-cmpWords[2].v[0],cmpWords[0].v[1]-cmpWords[2].v[1]);
+ $('#cmpNote').innerHTML=cmpMode==='id'?'只看编号：101、357、204。编号大小不代表含义，看不出<strong>谁和谁更像</strong>——谁也不比谁更像谁。':'看向量：猫↔狗的距离只有 <b>'+d12.toFixed(2)+'</b>，猫↔汽车却有 <b>'+d13.toFixed(2)+'</b>。含义的远近，变成了可以计算的数字。';
+}
+$('#cmpIdBtn').onclick=()=>{cmpMode='id';renderCmp()};$('#cmpVecBtn').onclick=()=>{cmpMode='vec';renderCmp()};renderCmp();
+// 2. 词向量查看器
+const vecData={'猫':[0.90,0.80,-0.20,0.70,0.10,-0.50,0.60,0.20],'狗':[0.85,0.75,-0.15,0.65,0.20,-0.45,0.55,0.25],'兔子':[0.70,0.60,-0.10,0.50,0.30,-0.40,0.50,0.10],'苹果':[-0.60,0.20,0.80,-0.30,0.70,0.40,-0.20,0.60],'医生':[0.10,-0.40,0.50,0.20,-0.60,0.80,0.10,-0.30]};
+function cosSim(a,b){let d=0,na=0,nb=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i]}return d/(Math.sqrt(na)*Math.sqrt(nb)||1)}
+function showVec(word){
+ $('#vecBars').innerHTML=vecData[word].map((v,i)=>'<div class="vbar-row"><span>第'+(i+1)+'维</span><div class="vbar-track"><div class="vbar-fill'+(v<0?' neg':'')+'" style="left:'+Math.min(50,(v+1)/2*100).toFixed(1)+'%;width:'+(Math.abs(v)/2*100).toFixed(1)+'%"></div></div><span class="vbar-val">'+(v>=0?'+':'')+v.toFixed(2)+'</span></div>').join('');
+ const sims=Object.keys(vecData).filter(w=>w!==word).map(w=>({w,s:cosSim(vecData[word],vecData[w])})).sort((a,b)=>b.s-a.s);
+ $('#vecNote').innerHTML='和“'+word+'”方向最接近的词：'+sims.map(x=>'<b>'+x.w+'</b>（相似度 '+x.s.toFixed(2)+'）').join('、')+'。<strong>向量方向越接近，含义越相近。</strong>';
+ $$('#vecWordBtns .btn').forEach(b=>{const on=b.dataset.word===word;b.classList.toggle('primary',on);b.setAttribute('aria-pressed',String(on))});
+}
+$$('#vecWordBtns .btn').forEach(b=>b.onclick=()=>showVec(b.dataset.word));showVec('猫');
+// 3. 意义地图
+const mapWords=[
+ {w:'猫',c:0,x:18,y:30},{w:'狗',c:0,x:26,y:26},{w:'兔子',c:0,x:14,y:38},{w:'老虎',c:0,x:22,y:42},{w:'大象',c:0,x:30,y:38},
+ {w:'苹果',c:1,x:72,y:28},{w:'香蕉',c:1,x:80,y:24},{w:'葡萄',c:1,x:76,y:36},{w:'西瓜',c:1,x:84,y:34},{w:'橙子',c:1,x:68,y:22},
+ {w:'医生',c:2,x:20,y:74},{w:'老师',c:2,x:28,y:70},{w:'工程师',c:2,x:24,y:82},{w:'厨师',c:2,x:14,y:78},{w:'律师',c:2,x:32,y:78},
+ {w:'中国',c:3,x:72,y:72},{w:'美国',c:3,x:80,y:68},{w:'日本',c:3,x:76,y:80},{w:'法国',c:3,x:66,y:78},{w:'巴西',c:3,x:84,y:76}
+];
+const catNames=['动物','水果','职业','国家'],catColors=['#22c55e','#f59e0b','#3b82f6','#a855f7'];
+const mapCv=$('#mapCanvas'),mapCtx=mapCv.getContext('2d'),MPAD=46,MCW=mapCv.width,MCH=mapCv.height;
+let mapSel=-1;
+const mx=w=>MPAD+w.x/100*(MCW-2*MPAD),my=w=>MPAD+w.y/100*(MCH-2*MPAD);
+function mapNeighbors(i){const a=mapWords[i];return mapWords.map((w,j)=>({i:j,d:Math.hypot(a.x-w.x,a.y-w.y)})).filter(n=>n.i!==i).sort((p,q)=>p.d-q.d).slice(0,4)}
+function drawMap(){
+ mapCtx.clearRect(0,0,MCW,MCH);
+ if(mapSel>=0){
+  const sel=mapWords[mapSel];mapCtx.save();mapCtx.strokeStyle=cssVar('--primary');mapCtx.lineWidth=1.5;mapCtx.setLineDash([5,4]);
+  mapNeighbors(mapSel).forEach(n=>{mapCtx.beginPath();mapCtx.moveTo(mx(sel),my(sel));mapCtx.lineTo(mx(mapWords[n.i]),my(mapWords[n.i]));mapCtx.stroke()});mapCtx.restore();
+ }
+ mapWords.forEach((w,i)=>{
+  mapCtx.beginPath();mapCtx.arc(mx(w),my(w),i===mapSel?10:7,0,Math.PI*2);mapCtx.fillStyle=catColors[w.c];mapCtx.fill();
+  if(i===mapSel){mapCtx.lineWidth=3;mapCtx.strokeStyle=cssVar('--primary');mapCtx.stroke()}
+  mapCtx.fillStyle=cssVar('--text');mapCtx.font=(i===mapSel?'bold 15px':'13px')+' "PingFang SC","Microsoft YaHei",sans-serif';mapCtx.fillText(w.w,mx(w)+13,my(w)+5);
+ });
+}
+function selectMapWord(i){
+ mapSel=i;drawMap();
+ const w=mapWords[i],nn=mapNeighbors(i);
+ $('#mapInfo').innerHTML='你点了 <b>'+w.w+'</b>（'+catNames[w.c]+'）。距离越近越相似（第 6 章的距离直觉）。按地图距离，它最近的邻居：<ol class="neighbor-list">'+nn.map(n=>'<li>'+mapWords[n.i].w+'（'+catNames[mapWords[n.i].c]+'）　地图距离 '+n.d.toFixed(1)+'</li>').join('')+'</ol>';
+}
+mapCv.addEventListener('click',e=>{const r=mapCv.getBoundingClientRect(),x=(e.clientX-r.left)*(MCW/r.width),y=(e.clientY-r.top)*(MCH/r.height);let best=-1,bd=1e9;mapWords.forEach((w,i)=>{const d=Math.hypot(mx(w)-x,my(w)-y);if(d<bd){bd=d;best=i}});if(bd<=26)selectMapWord(best)});
+$('#mapChips').innerHTML=mapWords.map((w,i)=>'<button class="btn" data-i="'+i+'" style="border-color:'+catColors[w.c]+'">'+w.w+'</button>').join('');
+$$('#mapChips .btn').forEach(b=>b.onclick=()=>selectMapWord(+b.dataset.i));
+new MutationObserver(drawMap).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+drawMap();
+// 4. 词向量加减：国王 − 男人 + 女人 ≈ 女王
+const AW=640,AH=380,arithPts={man:[160,300],king:[420,210],woman:[160,150],queen:[420,60]},arithLabels={man:'男人',king:'国王',woman:'女人',queen:'女王'};
+const arithCv=$('#arithCanvas'),arithCtx=arithCv.getContext('2d');let arithStep=0;
+function drawArrow(x1,y1,x2,y2,color){
+ const a=Math.atan2(y2-y1,x2-x1),h=11;arithCtx.strokeStyle=color;arithCtx.fillStyle=color;arithCtx.lineWidth=2.5;
+ arithCtx.beginPath();arithCtx.moveTo(x1,y1);arithCtx.lineTo(x2,y2);arithCtx.stroke();
+ arithCtx.beginPath();arithCtx.moveTo(x2,y2);arithCtx.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));arithCtx.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));arithCtx.closePath();arithCtx.fill();
+}
+function drawArith(){
+ arithCtx.clearRect(0,0,AW,AH);
+ const pc=cssVar('--primary');
+ if(arithStep>=1){drawArrow(160,300,420,210,pc);arithCtx.fillStyle=pc;arithCtx.font='bold 15px "PingFang SC","Microsoft YaHei",sans-serif';arithCtx.fillText('国王 − 男人（走向王位）',228,243)}
+ if(arithStep>=2){drawArrow(160,150,420,60,pc);arithCtx.fillStyle=pc;arithCtx.font='bold 15px "PingFang SC","Microsoft YaHei",sans-serif';arithCtx.fillText('搬给女人 → 落在女王附近',216,93)}
+ Object.keys(arithPts).forEach(k=>{
+  const [x,y]=arithPts[k],hot=arithStep>=3&&k==='queen';
+  arithCtx.beginPath();arithCtx.arc(x,y,hot?11:8,0,Math.PI*2);arithCtx.fillStyle=hot?'#a855f7':'#6366f1';arithCtx.fill();
+  if(hot){arithCtx.lineWidth=3;arithCtx.strokeStyle=pc;arithCtx.stroke()}
+  arithCtx.fillStyle=cssVar('--text');arithCtx.font=(hot?'bold 17px':'15px')+' "PingFang SC","Microsoft YaHei",sans-serif';arithCtx.fillText(arithLabels[k],x+15,y+6);
+ });
+}
+const arithNotes=[
+ '四个词的位置是<strong>虚构的教学坐标</strong>。先认清楚四个点：男人、国王、女人、女王。',
+ '把「国王 − 男人」看成一个箭头：从“男人”指向“国王”，可以叫它“<strong>走向王位</strong>”的方向。',
+ '把同一个箭头搬到“女人”身上，落点就停在“女王”附近：<strong>国王 − 男人 + 女人 ≈ 女王</strong>。',
+ '结果词是 <b>女王</b>。真实模型里这只是“落点附近的一个词”，是训练中浮现的趋势，不是数学保证。'
+];
+function renderArith(){drawArith();$('#arithNote').innerHTML=arithNotes[arithStep];$('#arithNext').disabled=arithStep>=3;$('#arithNext').textContent=arithStep>=3?'演示完成':'下一步 →';$('#arithReset').disabled=arithStep===0}
+$('#arithNext').onclick=()=>{if(arithStep<3){arithStep++;renderArith()}};$('#arithReset').onclick=()=>{arithStep=0;renderArith()};renderArith();
+// 5. 上下文 → 向量
+const ctxFrames=[
+ {t:'我养了一只 __',fit:['猫','狗','兔子'],note:'猫、狗、兔子都能出现在“养了一只__”这个位置。它们的<strong>上下文相似</strong>，训练后向量也相近，所以在意义地图上才会聚成一团。'},
+ {t:'他切了一个 __',fit:['苹果','西瓜','橙子'],note:'换成“切了一个__”，轮到水果出场。上下文不同，学到的向量方向就不同——地图上也就住进了另一个区。'},
+ {t:'__ 给病人看病',fit:['医生'],note:'职业词出现在另一类位置。词向量不是查字典得来的，而是从“<strong>经常和谁一起出现</strong>”里学出来的。'}
+];
+const ctxWordList=['猫','狗','兔子','苹果','西瓜','橙子','医生','老师','工程师'];
+function renderCtx(idx){
+ const f=ctxFrames[idx];
+ $('#ctxWords').innerHTML=ctxWordList.map(w=>'<span class="token ctx-chip'+(f.fit.includes(w)?' on':'')+'">'+w+'</span>').join('');
+ $('#ctxNote').innerHTML='<b>'+f.t+'</b><br>'+f.note;
+ $$('#ctxFrames .btn').forEach((b,i)=>{b.classList.toggle('primary',i===idx);b.setAttribute('aria-pressed',String(i===idx))});
+}
+$$('#ctxFrames .btn').forEach((b,i)=>b.onclick=()=>renderCtx(i));renderCtx(0);
+// 6. 工作记忆流水线
+const pipeStages=[
+ {name:'① 查词表：得到“猫”的向量',vec:[0.90,0.80,-0.20,0.70,0.10,-0.50,0.60,0.20],note:'刚查出来的向量，只带着“猫”这个词本身的信息。这是模型对它的<strong>工作记忆</strong>起点。'},
+ {name:'② 第 1 层加工后',vec:[0.82,0.71,0.05,0.63,0.22,-0.38,0.51,0.31],note:'第一层开始轻微改写这串数字。第 7、8 章的矩阵和神经网络，做的就是这种加工。'},
+ {name:'③ 第 2 层加工后',vec:[0.61,0.55,0.35,0.42,0.48,-0.12,0.40,0.52],note:'越往下，向量越带上“它在这个句子里”的信息——下一章就讲为什么这很重要。'},
+ {name:'④ 最后一层加工后',vec:[0.38,0.44,0.62,0.25,0.70,0.18,0.28,0.66],note:'最后一层把工作记忆整理成“接下来该接什么词”的形状。'},
+ {name:'⑤ 输出：下一个词的概率',probs:[['会',0.58],['在',0.22],['吃',0.13],['其他',0.07]],note:'最终变成对下一个 Token 的概率——回到第 2 章的接龙。整条流水线都在加工这一串串数字。'}
+];
+let pipeIdx=0;
+function renderPipe(){
+ const s=pipeStages[pipeIdx];
+ $('#pipeStage').innerHTML='<b>'+s.name+'</b>';
+ $('#pipeVec').innerHTML=s.vec?s.vec.map(v=>'<span class="token"><span class="number">'+(v>=0?'+':'')+v.toFixed(2)+'</span></span>').join(''):'<div style="width:100%">'+s.probs.map(p=>'<div class="prob-row"><span>'+p[0]+'</span><div class="prob-bar"><span style="width:'+(p[1]*100)+'%"></span></div><span class="vbar-val">'+Math.round(p[1]*100)+'%</span></div>').join('')+'</div>';
+ $('#pipeNote').innerHTML=s.note;
+ $('#pipeNext').disabled=pipeIdx>=pipeStages.length-1;$('#pipeNext').textContent=pipeIdx>=pipeStages.length-1?'走完全程':'下一阶段 →';$('#pipeReset').disabled=pipeIdx===0;
+}
+$('#pipeNext').onclick=()=>{if(pipeIdx<pipeStages.length-1){pipeIdx++;renderPipe()}};$('#pipeReset').onclick=()=>{pipeIdx=0;renderPipe()};renderPipe();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

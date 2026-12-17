@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 7 章 · 矩阵其实是一台数字加工机</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>07 · 矩阵其实是一台数字加工机</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：向量进，新向量出">
+<span class="eyebrow">第 7 章 / 7 步 · 约 30 分钟</span><h2>矩阵其实是一台数字加工机</h2><p class="tldr">一个 <strong>2×2 矩阵</strong>就是一张两行两列的数字表；把它乘在向量上，就像把向量送进一台<strong>加工机</strong>，出来的是一个全新的向量。</p>
+<p>上一章我们用点积衡量“两个向量有多像”。这一章把点积装进一台机器里。先认识“矩阵”这个写法：两行两列，一共四个数，比如 <code>[[0, -1], [1, 0]]</code>。为了方便，本章一直用 <code>[[a, b], [c, d]]</code> 表示第一行是 (a, b)、第二行是 (c, d) 的矩阵。</p>
+<div class="formula">A × (x, y) = (a·x + b·y, c·x + d·y)<small>向量写在右边，进去时是 (x, y)，出来时是全新的两个数。</small></div>
+<p>把向量想成一支从原点出发的箭头。矩阵这台“加工机”把箭头吞进去，吐出另一支箭头：方向可能变了，长度也可能变了。下面这台机器的四个数是固定的（它就是“旋转 90°”），但每次送进去的箭头可以不同：</p>
+<div class="widget"><div class="widget-title">加工厂参观：送一个向量进去</div><p class="lab-caption">这台机器固定为 <code>[[0, -1], [1, 0]]</code>。点击按钮换一个输入向量，观察两行各自的计算。</p><div class="preset-row"><button class="btn primary" id="feedBtn">加工下一个向量</button></div><div class="readout" id="feedOut" aria-live="polite"></div></div>
+<div class="key">本章只解决一个问题：一台 2×2 的数字加工机，怎样把一支箭头变成另一支箭头？答案会回扣上一章的点积。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>和孩子一起看第一次加工：输入 (x, y) 出来的是 (-y, x)，问一句“你猜下一次输入 (2, 0) 会出来什么？”再点按钮验证。</li><li>强调“机器不变，进料变”：矩阵里的四个数像机器的旋钮，调好之后就固定了。</li><li>今天不要求背公式；先建立“向量进、新向量出”的画面感。</li></ul></details>
+</section>
+<section class="chapter" id="actions" data-title="四种基本动作：旋转、拉伸、镜像、剪切">
+<h2>四种基本动作：旋转、拉伸、镜像、剪切</h2><p class="tldr">2×2 矩阵对平面上箭头做的事，基本就这几类：<strong>旋转、拉伸、镜像、剪切</strong>。<strong>先看效果，再看算术。</strong></p>
+<p>下面用同一支箭头 <strong>v = (3, 1)</strong> 做实验。点一个按钮，就换一台加工机，看箭头被加工成什么样：</p>
+<div class="widget"><div class="widget-title">四种动作，各是什么样</div><div class="preset-row"><button class="btn primary" data-action="rot">旋转 90°</button><button class="btn" data-action="scale">放大 2 倍</button><button class="btn" data-action="mirror">镜像</button><button class="btn" data-action="shear">剪切</button></div><canvas id="actionCanvas" width="340" height="340" style="width:100%;max-width:340px;height:auto;display:block;margin:10px auto" aria-label="向量变换效果示意平面"></canvas><p class="readout" id="actionNote" aria-live="polite"></p></div>
+<div class="table-wrap"><table><tr><th>动作</th><th>矩阵</th><th>箭头发生什么</th></tr><tr><td>旋转 90°</td><td><code>[[0, -1], [1, 0]]</code></td><td>原地转一个直角，长度不变</td></tr><tr><td>放大 2 倍</td><td><code>[[2, 0], [0, 2]]</code></td><td>方向不变，长度翻倍</td></tr><tr><td>镜像（左右翻）</td><td><code>[[-1, 0], [0, 1]]</code></td><td>翻到 y 轴另一侧，像照镜子</td></tr><tr><td>剪切</td><td><code>[[1, 1], [0, 1]]</code></td><td>像推一摞卡片，越高的点被推得越远</td></tr></table></div>
+<div class="analogy">矩阵像一台有四个旋钮的机器：四个数就是四个旋钮的刻度。旋钮拧成什么组合，箭头进去就得到什么效果。但记住类比的边界：这台机器只做“均匀”的加工，原点永远不动，直线进去还是直线。</div>
+<div class="warn">矩阵不会“把纸揉皱”：原点永远停在原点，直线进去仍是直线。更复杂的弯曲变形，要靠后面章节里许多台机器叠起来近似完成。</div>
+</section>
+<section class="chapter" id="rule" data-title="算术解密：每一行做一次点积">
+<h2>算术解密：每一行做一次点积</h2><p class="tldr">矩阵乘向量的规则只有一条：<strong>新向量的第 i 个数 = 矩阵第 i 行 · 输入向量</strong>——正是上一章学的点积。</p>
+<p>刚才看的都是效果，现在揭开工厂的盖子。设矩阵为 <code>[[2, 3], [1, 4]]</code>，输入向量 (5, 2)：</p>
+<div class="formula">(2×5 + 3×2, 1×5 + 4×2) = (16, 13)<small>第一行 (2, 3) 与 (5, 2) 做点积 → 新向量第 1 个数；第二行 (1, 4) 与 (5, 2) 做点积 → 新向量第 2 个数。</small></div>
+<div class="widget"><div class="widget-title">逐行加工：一步一步算</div><p class="lab-caption">矩阵固定为 <code>[[2, 3], [1, 4]]</code>。拖动滑杆改变输入向量，再依次点亮每一行的计算。</p><div class="controls"><label>输入 x <output id="stepXVal">5</output><input id="stepX" type="range" min="-5" max="5" step="1" value="5"></label><label>输入 y <output id="stepYVal">2</output><input id="stepY" type="range" min="-5" max="5" step="1" value="2"></label></div><div class="preset-row"><button class="btn primary" id="step1">第 1 行 · 点积</button><button class="btn" id="step2">第 2 行 · 点积</button><button class="btn" id="stepAll">合成结果</button></div><div class="steps" id="stepBox"><div class="step" id="stepA"></div><div class="step" id="stepB"></div><div class="step" id="stepC"></div></div></div>
+<p>注意这个规则的美妙之处：不管矩阵是旋转、放大还是剪切，动作都是同一个——<strong>每一行分别和向量做点积</strong>。矩阵里装的不是“动作名称”，而是一组现成的数字；效果由这些数字的点积决定。</p>
+<div class="widget quiz" data-answer="1" data-qid="rows"><p class="q">随堂检查：矩阵 <code>[[2, 3], [1, 4]]</code> 乘向量 (5, 2)，新向量的第一个数是怎么算出来的？</p><button class="opt" data-fb="每一行都要和完整的向量做点积，两个乘积还要相加，不能只看第一个数。">只用 2 × 5 = 10，因为第一个数只看第一个数</button><button class="opt" data-fb="正确。第一行 (2, 3) 与 (5, 2) 做点积：2×5 + 3×2 = 16，这就是新向量的第 1 个数。">2 × 5 + 3 × 2 = 16，也就是第一行与向量的点积</button><button class="opt" data-fb="这是第二行的结果，它对应新向量的第二个数。">1 × 5 + 4 × 2 = 13</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“新向量的每个数，都是矩阵对应那一行与输入向量的点积。上一章学的‘两个向量有多像’，在这里每行用一次。”</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：变换加工机">
+<h2>核心实验：变换加工机</h2><p class="tldr">拖动箭头、调节四个滑杆、按下预设按钮，实时核对“加工算式”。<strong>动手验证：看到的效果，必须和每一行的点积对得上。</strong></p>
+<p class="lab-caption">以下是页面自制的<strong>教学加工机</strong>：Canvas 平面上的网格每格 1 个单位，蓝色箭头是输入向量 v，橙色箭头是加工结果。它只用于理解概念，不依赖任何外部软件。</p>
+<div class="widget"><div class="widget-title">变换加工机</div><div class="lab">
+<canvas id="machineCanvas" width="560" height="460" style="width:100%;max-width:560px;height:auto;display:block;margin:10px auto;touch-action:none" aria-label="可拖动箭头的变换加工平面"></canvas>
+<p class="lab-caption">在平面上<strong>拖动</strong>即可改变输入向量 v（蓝色）。下面是矩阵 <code>[[a, b], [c, d]]</code> 的四个旋钮：</p>
+<div class="two-col"><div class="controls"><label>第 1 行 · a <output id="m00Val">1</output><input id="m00" type="range" min="-3" max="3" step="0.1" value="1"></label><label>第 1 行 · b <output id="m01Val">0</output><input id="m01" type="range" min="-3" max="3" step="0.1" value="0"></label></div><div class="controls"><label>第 2 行 · c <output id="m10Val">0</output><input id="m10" type="range" min="-3" max="3" step="0.1" value="0"></label><label>第 2 行 · d <output id="m11Val">1</output><input id="m11" type="range" min="-3" max="3" step="0.1" value="1"></label></div></div>
+<div class="preset-row"><button class="btn" data-matrix="rot90">旋转 90°</button><button class="btn" data-matrix="scale2">放大 2 倍</button><button class="btn" data-matrix="mirror">镜像</button><button class="btn" data-matrix="shear">剪切</button><button class="btn" data-matrix="reset">复原为单位矩阵</button></div>
+<p><label style="font-size:14px;font-weight:600"><input type="checkbox" id="chainOn"> 两台加工机串联（再加一台 B，依次加工）</label></p>
+<div id="machineB" style="display:none"><p class="lab-caption">第二台机器 B 的四个旋钮（绿箭头是 A 的输出，粉箭头是 B 的输出，也就是最终结果）：</p><div class="two-col"><div class="controls"><label>B 第 1 行 · e <output id="b00Val">2</output><input id="b00" type="range" min="-3" max="3" step="0.1" value="2"></label><label>B 第 1 行 · f <output id="b01Val">0</output><input id="b01" type="range" min="-3" max="3" step="0.1" value="0"></label></div><div class="controls"><label>B 第 2 行 · g <output id="b10Val">0</output><input id="b10" type="range" min="-3" max="3" step="0.1" value="0"></label><label>B 第 2 行 · h <output id="b11Val">1</output><input id="b11" type="range" min="-3" max="3" step="0.1" value="1"></label></div></div></div>
+<div class="readout" id="machineFormula" aria-live="polite"></div>
+</div></div>
+<p><strong>建议试五件事：</strong></p><ol><li>选“旋转 90°”，把箭头拖到不同位置，看输出箭头是否永远转一个直角。</li><li>选“放大 2 倍”，对照算式里两行的点积，确认长度确实翻倍。</li><li>选“剪切”，把箭头拖到 x 轴上（y = 0）再拖到高处，比较谁被推得更远。</li><li>打开“两台加工机串联”：第一台选旋转、第二台选放大，看绿色和粉色箭头，再看合出来的矩阵。</li><li>把 a、b、c、d 四个旋钮都拧到 0，看看这台“加工机”会输出什么。</li></ol>
+<div class="key">不管效果看起来多花哨，加工机内部永远只做两件事：第一行和向量点积、第二行和向量点积。效果与算术必须对得上——对不上就说明你还没找到对应的那一行。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 10 分钟</summary><ul><li>先让孩子预测：“选放大 2 倍，如果输入 (1, 0)，输出会是什么？”再拖动验证。</li><li>看到串联的粉色箭头时，问：“机器的先后顺序换一下，结果会变吗？”把问题留到第 5 步解答。</li><li>四个旋钮全拧 0 会得到原点——引出“有些矩阵是坏掉的机器”这个直观印象即可，术语（奇异矩阵）留到以后。</li></ul></details>
+</section>
+<section class="chapter" id="chain" data-title="两台加工机串联：矩阵相乘">
+<h2>两台加工机串联：矩阵相乘</h2><p class="tldr">依次送进两台加工机，等于乘上一个新的矩阵：<strong>先 A 后 B，合起来就是 B×A</strong>。复杂变换就是这样由简单变换叠起来的。</p>
+<p>向量写在最右边，所以它<strong>最先遇到紧挨着自己的那个矩阵</strong>。写成式子：B×A×v，从右往左依次作用。合成出来的新矩阵，四个数都是 A、B 的数字乘加得到的——和逐行点积是同一套算术。</p>
+<div class="widget"><div class="widget-title">换一下顺序，结果一样吗？</div><p class="lab-caption">固定两台机器：A = 旋转 90°（<code>[[0, -1], [1, 0]]</code>），B = 横向拉伸 2 倍（<code>[[2, 0], [0, 1]]</code>）。输入向量固定为 (3, 1)。</p><div class="preset-row"><button class="btn primary" data-order="AB">先旋转后拉伸</button><button class="btn" data-order="BA">先拉伸后旋转</button></div><div class="readout" id="orderResult" aria-live="polite"></div></div>
+<div class="warn">顺序不能随便换：一般情况下 BA ≠ AB。先旋转再拉伸，和先拉伸再旋转，箭头的落点可能完全不同。写矩阵乘法时，先作用的写在右边。</div>
+<div class="widget quiz" data-answer="2" data-qid="chain"><p class="q">随堂检查：先乘矩阵 A、再乘矩阵 B，合起来等于乘上哪个矩阵？</p><button class="opt" data-fb="顺序反了。矩阵乘法从右往左读：先作用的矩阵紧挨着向量。">A × B，先做的写在左边</button><button class="opt" data-fb="一般 BA ≠ AB，换顺序结果可能不同。上一个实验里“先旋转后拉伸”和“先拉伸后旋转”的结果就不一样。">两个顺序都一样，随便写</button><button class="opt" data-fb="正确。向量在最右，最先遇到 A，然后才是 B，所以合起来写作 B×A。">B × A，先作用的 A 写在右边</button><div class="feedback"></div></div>
+<div class="key">许多简单的加工机串联起来，就是一台复杂的加工机。神经网络的“层层叠加”，本质上就是一台接一台的矩阵加工机加一点非线性开关——下一站就讲它。</div>
+</section>
+<section class="chapter" id="models" data-title="为什么模型里全是矩阵">
+<h2>为什么模型里全是矩阵</h2><p class="tldr">模型把一串词向量排成一列，<strong>一次矩阵乘法就能把它们整体加工成一串新的向量</strong>；GPU 最擅长这种批量乘加。</p>
+<p>回忆第 4 章：每个 Token 都换成一个向量。一段话就是一串向量。模型的每一层要做的事，就是把这串向量<strong>整批</strong>加工成另一串向量：同一个矩阵，挨个作用在每个词向量上。下图的“词向量”只有 2 维，只是为了看得清；真实模型里每个词向量可能有几千维，但加工方式一模一样。</p>
+<div class="widget"><div class="widget-title">一台机器，加工一排词向量</div><p class="lab-caption">加工机固定为剪切 <code>[[1, 1], [0, 1]]</code>：新 x = x + y，新 y = y。点击按钮换一批词向量。</p><div class="preset-row"><button class="btn primary" id="batchBtn">换一批词向量</button></div><div class="lab-result"><div class="token-row" id="batchRow"></div><div class="table-wrap"><table class="compare-table"><tr><th>词</th><th>输入向量</th><th>加工后</th></tr><tbody id="batchBody"></tbody></table></div></div><p class="math-note">每个词向量都走同样的两行点积。词向量再多，也只是同一条流水线多跑几遍。</p></div>
+<p>这正是 GPU 的用武之地：矩阵乘法就是<strong>大量乘法和加法重复出现</strong>。显卡有成千上万个小计算单元，可以把这些乘加同时算掉。训练大模型时，绝大部分时间都花在这种批量矩阵乘加上。</p>
+<div class="analogy">一家工厂有很多条一样的流水线，同一种加工机一字排开，每条线上过一个词向量。CPU 像一位老师傅认真地一个个算；GPU 像一千位工人同时动手，专干这种重复的乘加活。</div>
+<div class="key">模型里到处是矩阵，不是数学家偏爱矩阵，而是“加工一串向量”这件事天然就是矩阵乘法，而且可以高度并行。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：矩阵加工机都做了什么？</h2><p class="tldr">最后三题，把矩阵、点积和串联串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="0" data-qid="review-1"><p class="q">1. 关于“矩阵乘以向量”，哪种理解最准确？</p><button class="opt" data-fb="正确。矩阵乘向量就是逐行做点积：第 i 行与向量的点积，就是新向量第 i 个数。">把向量送进“加工机”：新向量第 i 个数 = 矩阵第 i 行与向量的点积</button><button class="opt" data-fb="不是随便配对。规则是固定的：每一行都要和完整的向量做一次点积。">把矩阵里的数和向量里的数随便配对相乘，再全部加起来</button><button class="opt" data-fb="方向常常会变：旋转、镜像、剪切都会改变箭头的指向，只有“放大”保持方向不变。">只是把向量按比例放大，方向一定不变</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-2"><p class="q">2. 一支向量先做“镜像”，再做“放大 2 倍”，等价于什么？</p><button class="opt" data-fb="顺序写反了。先作用的矩阵写在右边，紧挨着向量。">乘上「镜像 × 放大」，因为先做的写左边</button><button class="opt" data-fb="正确。先镜像后放大，合起来是「放大 × 镜像」，也就是先作用的镜像写在右边。一次乘法就能完成。">乘上一个组合矩阵「放大 × 镜像」：先做的镜像写在右边</button><button class="opt" data-fb="两次矩阵变换可以合并成一个矩阵：把两台加工机串起来合成一台，这正是第 5 步的内容。">两次变换无法合并，只能一步一步手动做</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 为什么大模型里到处是矩阵？</p><button class="opt" data-fb="矩阵不一定省内存；模型用矩阵是因为计算方式合适，不是为了省空间。">因为矩阵最省内存</button><button class="opt" data-fb="语义来自训练出的向量本身；矩阵负责加工这些向量，不负责“表示语义”。">因为只有矩阵能表示词的意思</button><button class="opt" data-fb="正确。一串词向量可以一次矩阵乘法批量加工成新向量，这种大量乘加正是 GPU 擅长的。">因为一串词向量能被一次乘法整批加工成新向量，GPU 擅长批量乘加</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：矩阵是一张排好格子的数字表，也是一台数字加工机。矩阵乘向量 = 每一行与向量做点积；矩阵相乘 = 加工机串联。模型用它把一串词向量整批加工成新的向量。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：神经网络——许多简单计算叠起来。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-06-similarity.html">← 上一章：两个向量有多像？</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-08-neural-network.html">下一章：神经网络：许多简单计算叠起来 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-7')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-7',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+const fmt=n=>String(Math.round(n*100)/100);
+function arrow(ctx,x1,y1,x2,y2,color,label,dash){
+ ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;if(dash)ctx.setLineDash(dash);
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+ const ang=Math.atan2(y2-y1,x2-x1),s=13;
+ ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-s*Math.cos(ang-0.4),y2-s*Math.sin(ang-0.4));ctx.lineTo(x2-s*Math.cos(ang+0.4),y2-s*Math.sin(ang+0.4));ctx.closePath();ctx.fill();
+ if(label){ctx.font='bold 16px sans-serif';ctx.fillText(label,x2+10,y2-10)}ctx.restore();
+}
+function drawGrid(ctx,W,H,ppu,cx,cy){
+ ctx.clearRect(0,0,W,H);
+ for(let i=-6;i<=6;i++){ctx.strokeStyle='rgba(156,163,175,'+(i===0?'.85':'.25')+')';ctx.lineWidth=i===0?1.5:1;
+  ctx.beginPath();ctx.moveTo(cx+i*ppu,0);ctx.lineTo(cx+i*ppu,H);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,cy+i*ppu);ctx.lineTo(W,cy+i*ppu);ctx.stroke();}
+}
+function applyM(m,v){return {x:m[0]*v.x+m[1]*v.y,y:m[2]*v.x+m[3]*v.y}}
+function mulM(b,a){return [b[0]*a[0]+b[1]*a[2],b[0]*a[1]+b[1]*a[3],b[2]*a[0]+b[3]*a[2],b[2]*a[1]+b[3]*a[3]]}
+function rowText(m,v){const t1=fmt(m[0])+' × '+fmt(v.x),t2=fmt(m[1])+' × '+fmt(v.y);return t1+(t2.startsWith('-')?' '+t2:' + '+t2)+' = '+fmt(m[0]*v.x+m[1]*v.y)}
+// 第 1 步：加工厂参观（固定旋转 90° 机器）
+const feedM=[0,-1,1,0];
+function renderFeed(){
+ const x=Math.round((Math.random()*6-3)*2)/2,y=Math.round((Math.random()*6-3)*2)/2;
+ const nx=feedM[0]*x+feedM[1]*y,ny=feedM[2]*x+feedM[3]*y;
+ $('#feedOut').innerHTML='输入向量 <b>('+fmt(x)+', '+fmt(y)+')</b><br>第 1 行 (0, -1) 与向量点积：0 × '+fmt(x)+' + (-1) × '+fmt(y)+' = <b>'+fmt(nx)+'</b><br>第 2 行 (1, 0) 与向量点积：1 × '+fmt(x)+' + 0 × '+fmt(y)+' = <b>'+fmt(ny)+'</b><br>输出向量 <b>('+fmt(nx)+', '+fmt(ny)+')</b>（相当于原地转一个直角）';
+}
+$('#feedBtn').onclick=renderFeed;renderFeed();
+// 第 2 步：四种基本动作演示
+const actions={rot:{m:[0,-1,1,0],name:'旋转 90°',desc:'箭头原地转过直角，长度不变。'},scale:{m:[2,0,0,2],name:'放大 2 倍',desc:'方向不变，长度翻倍。'},mirror:{m:[-1,0,0,1],name:'镜像（沿 y 轴左右翻）',desc:'箭头翻到另一侧，像照镜子。'},shear:{m:[1,1,0,1],name:'剪切',desc:'像推一摞卡片：y = 0 的点不动，越高的点被推得越远。'}};
+const acv=$('#actionCanvas'),actx=acv.getContext('2d');
+function showAction(key){
+ const a=actions[key],v0={x:3,y:1},v1=applyM(a.m,v0);
+ const W=acv.width,H=acv.height,ppu=Math.min(W,H)/11,cx=W/2,cy=H/2;
+ drawGrid(actx,W,H,ppu,cx,cy);
+ arrow(actx,cx,cy,cx+v0.x*ppu,cy-v0.y*ppu,'#6366f1','v (3, 1)',[6,4]);
+ arrow(actx,cx,cy,cx+v1.x*ppu,cy-v1.y*ppu,'#f59e0b','加工后');
+ $('#actionNote').innerHTML='<b>'+a.name+'</b>：'+a.desc+' 加工算式：(3, 1) → (<b>'+fmt(v1.x)+', '+fmt(v1.y)+'</b>)。';
+ $$('[data-action]').forEach(b=>{const on=b.dataset.action===key;b.classList.toggle('active',on);b.classList.toggle('primary',on)});
+}
+$$('[data-action]').forEach(b=>b.onclick=()=>showAction(b.dataset.action));showAction('rot');
+// 第 3 步：逐行点积一步一步算
+function renderSteps(){
+ const x=+$('#stepX').value,y=+$('#stepY').value;
+ $('#stepXVal').textContent=x;$('#stepYVal').textContent=y;
+ $('#stepA').innerHTML='<strong>第 1 行</strong>：(2, 3) · ('+x+', '+y+') = 2 × '+x+' + 3 × '+y+' = '+(2*x+3*y)+' → 新 x = <strong>'+(2*x+3*y)+'</strong>';
+ $('#stepB').innerHTML='<strong>第 2 行</strong>：(1, 4) · ('+x+', '+y+') = 1 × '+x+' + 4 × '+y+' = '+(x+4*y)+' → 新 y = <strong>'+(x+4*y)+'</strong>';
+ $('#stepC').innerHTML='<strong>合成</strong>：('+x+', '+y+') 加工后 = ('+(2*x+3*y)+', '+(x+4*y)+')。两次点积拼成一个新向量。';
+}
+$('#stepX').addEventListener('input',renderSteps);$('#stepY').addEventListener('input',renderSteps);renderSteps();
+$('#step1').onclick=()=>$('#stepA').classList.add('shown');
+$('#step2').onclick=()=>$('#stepB').classList.add('shown');
+$('#stepAll').onclick=()=>$$('#stepBox .step').forEach(s=>s.classList.add('shown'));
+// 第 4 步：核心实验「变换加工机」
+const mcv=$('#machineCanvas'),mctx=mcv.getContext('2d');let dragV={x:2,y:1},dragging=false;
+function matA(){return [+$('#m00').value,+$('#m01').value,+$('#m10').value,+$('#m11').value]}
+function matB(){return [+$('#b00').value,+$('#b01').value,+$('#b10').value,+$('#b11').value]}
+function renderFormula(A,chain){
+ const v=dragV,p1=applyM(A,v);
+ let html='加工算式（每一行 · 向量，就是第 6 章的点积）：<br>';
+ html+='第 1 行：('+fmt(A[0])+', '+fmt(A[1])+') · ('+fmt(v.x)+', '+fmt(v.y)+')：'+rowText(A,v)+' → 新 x = <b>'+fmt(p1.x)+'</b><br>';
+ html+='第 2 行：('+fmt(A[2])+', '+fmt(A[3])+') · ('+fmt(v.x)+', '+fmt(v.y)+')：'+rowText([A[2],A[3],0,0],{x:v.x,y:v.y})+' → 新 y = <b>'+fmt(p1.y)+'</b><br>';
+ html+='输出向量：(<b>'+fmt(p1.x)+', '+fmt(p1.y)+'</b>)';
+ if(chain){
+  const B=matB(),p2=applyM(B,p1),P=mulM(B,A);
+  html+='<br><br>第二台接力加工 ('+fmt(p1.x)+', '+fmt(p1.y)+')：第 1 行 '+rowText([B[0],B[1],0,0],p1)+'，第 2 行 '+rowText([B[2],B[3],0,0],p1)+' → 最终 (<b>'+fmt(p2.x)+', '+fmt(p2.y)+'</b>)<br>';
+  html+='两台合成一台：B×A = [['+fmt(P[0])+', '+fmt(P[1])+'], ['+fmt(P[2])+', '+fmt(P[3])+']]，直接乘原向量得到 ('+fmt(P[0]*v.x+P[1]*v.y)+', '+fmt(P[2]*v.x+P[3]*v.y)+')，和接力结果一致。';
+ }
+ $('#machineFormula').innerHTML=html;
+}
+function drawMachine(){
+ const W=mcv.width,H=mcv.height,ppu=Math.min(W,H)/11,cx=W/2,cy=H/2;
+ drawGrid(mctx,W,H,ppu,cx,cy);
+ const A=matA(),chain=$('#chainOn').checked,p1=applyM(A,dragV);
+ arrow(mctx,cx,cy,cx+dragV.x*ppu,cy-dragV.y*ppu,'#6366f1','v 输入');
+ if(chain){const p2=applyM(matB(),p1);
+  arrow(mctx,cx,cy,cx+p1.x*ppu,cy-p1.y*ppu,'#14b8a6','第一台 A v');
+  arrow(mctx,cx,cy,cx+p2.x*ppu,cy-p2.y*ppu,'#db2777','第二台 · 最终');
+ }else{arrow(mctx,cx,cy,cx+p1.x*ppu,cy-p1.y*ppu,'#f59e0b','A v 输出')}
+ renderFormula(A,chain);
+}
+['m00','m01','m10','m11','b00','b01','b10','b11'].forEach(id=>{
+ const sync=()=>{$('#'+id+'Val').textContent=fmt(+$('#'+id).value)};
+ $('#'+id).addEventListener('input',()=>{sync();drawMachine()});sync();
+});
+const machinePresets={rot90:[0,-1,1,0],scale2:[2,0,0,2],mirror:[-1,0,0,1],shear:[1,1,0,1],reset:[1,0,0,1]};
+$$('[data-matrix]').forEach(b=>b.onclick=()=>{
+ const m=machinePresets[b.dataset.matrix];
+ ['m00','m01','m10','m11'].forEach((id,i)=>{$('#'+id).value=m[i];$('#'+id+'Val').textContent=fmt(m[i])});
+ drawMachine();
+});
+$('#chainOn').onchange=()=>{$('#machineB').style.display=$('#chainOn').checked?'':'none';drawMachine()};
+function setVecFromEvent(e){
+ const r=mcv.getBoundingClientRect();
+ const px=(e.clientX-r.left)*(mcv.width/r.width),py=(e.clientY-r.top)*(mcv.height/r.height);
+ const ppu=Math.min(mcv.width,mcv.height)/11,cx=mcv.width/2,cy=mcv.height/2;
+ let x=(px-cx)/ppu,y=(cy-py)/ppu;
+ x=Math.max(-5,Math.min(5,Math.round(x*2)/2));y=Math.max(-5,Math.min(5,Math.round(y*2)/2));
+ dragV={x,y};drawMachine();
+}
+mcv.addEventListener('pointerdown',e=>{dragging=true;try{mcv.setPointerCapture(e.pointerId)}catch{}setVecFromEvent(e)});
+mcv.addEventListener('pointermove',e=>{if(dragging)setVecFromEvent(e)});
+mcv.addEventListener('pointerup',()=>{dragging=false});
+mcv.addEventListener('pointercancel',()=>{dragging=false});
+drawMachine();
+// 第 5 步：串联顺序对比
+const rotM=[0,-1,1,0],strM=[2,0,0,1],v0={x:3,y:1};
+function showOrder(aFirst){
+ const M1=aFirst?rotM:strM,M2=aFirst?strM:rotM;
+ const n1=aFirst?'旋转 90°':'横向拉伸 2 倍',n2=aFirst?'横向拉伸 2 倍':'旋转 90°';
+ const mid=applyM(M1,v0),fin=applyM(M2,mid),P=mulM(M2,M1);
+ $('#orderResult').innerHTML='第 1 步（'+n1+'）：(3, 1) → ('+fmt(mid.x)+', '+fmt(mid.y)+')<br>第 2 步（'+n2+'）：('+fmt(mid.x)+', '+fmt(mid.y)+') → <b>('+fmt(fin.x)+', '+fmt(fin.y)+')</b><br>合成矩阵 = [['+fmt(P[0])+', '+fmt(P[1])+'], ['+fmt(P[2])+', '+fmt(P[3])+']]，一次乘法得到同样的 ('+fmt(fin.x)+', '+fmt(fin.y)+')。';
+ $$('[data-order]').forEach(b=>{const on=(b.dataset.order==='AB')===aFirst;b.classList.toggle('active',on);b.classList.toggle('primary',on)});
+}
+$$('[data-order]').forEach(b=>b.onclick=()=>showOrder(b.dataset.order==='AB'));showOrder(true);
+// 第 6 步：一排词向量批量加工
+const batchWords=['我','喜欢','机器'];
+$('#batchBtn').onclick=()=>{
+ const rows=batchWords.map(w=>{const x=Math.round(Math.random()*4-2),y=Math.round(Math.random()*4-2);return {w,x,y,ox:x+y,oy:y}});
+ $('#batchRow').innerHTML=rows.map(r=>'<span class="token">'+r.w+'</span>').join('');
+ $('#batchBody').innerHTML=rows.map(r=>'<tr><td>'+r.w+'</td><td>('+r.x+', '+r.y+')</td><td>('+r.ox+', '+r.oy+')</td></tr>').join('');
+};
+$('#batchBtn').click();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

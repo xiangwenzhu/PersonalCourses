@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 5 章 · 把东西表示成数字：向量</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>05 · 把东西表示成数字：向量</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：地图上的一个点">
+<span class="eyebrow">第 5 章 / 7 步 · 约 30 分钟</span><h2>把东西表示成数字：向量</h2><p class="tldr">向量就是<strong>一串排好顺序的数字</strong>，是计算机表示“东西”的方式；地图坐标 (x, y) 就是一个<strong>二维向量</strong>。</p>
+<p>想告诉同学“我们在操场的哪个位置”，最省事的办法是说两个数：<strong>向东多远、向北多远</strong>。比如写成 (3, 2)，位置就确定了。这一对有顺序的数字，就是一个最简单的向量。</p>
+<div class="widget"><div class="widget-title">在网格地图上放一个点</div><p class="lab-caption">拖动滑杆移动小勇士，注意坐标向量怎样跟着变化。</p><div class="two-col"><div class="controls"><label>向东的格数 x <output id="mapXVal">3</output><input id="mapX" type="range" min="0" max="4" step="1" value="3"></label><label>向北的格数 y <output id="mapYVal">2</output><input id="mapY" type="range" min="0" max="4" step="1" value="2"></label></div><div class="readout" id="mapOut" aria-live="polite"></div></div><div class="table-wrap"><table id="mapGrid" aria-label="网格地图"></table></div><p class="sample-note">★ 的位置完全由这两个数决定。如果把两个数的含义对调（先 y 后 x），同一个位置就会被说成另一个点——所以<strong>顺序很重要</strong>。</p></div>
+<div class="key">向量 = 一串<strong>排好顺序</strong>的数字。这里的 (3, 2) 叫<strong>二维向量</strong>，因为它有 2 个数。</div>
+<div class="analogy">向量像一张“数字身份证”：东西还在现实世界里，计算机拿到的只是这串数字。类比的边界是：身份证只有一个编号，向量可以有很多个数。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>先问孩子：“怎么用两个数说清一个位置？”让他口头说出参照方向和距离。</li><li>把 (3, 2) 和 (2, 3) 写在纸上，问两个点一样吗？引出“顺序有意义”。</li><li>今天不引入任何公式，只需要接受“东西 → 一串数字”这一个想法。</li></ul></details>
+</section>
+<section class="chapter" id="panel" data-title="属性面板：一串排好顺序的数字">
+<h2>游戏属性面板：四个数描述一个角色</h2><p class="tldr">把角色的力量、敏捷、智力、耐力按固定顺序抄下来，得到 <strong>[7, 5, 3, 6]</strong>，这就是它的<strong>属性向量</strong>。</p>
+<p>角色面板大家都熟：力量 7、敏捷 5、智力 3、耐力 6。按“力量、敏捷、智力、耐力”的固定顺序写成一串数字，计算机里的“角色”往往就是这样一串数字。</p>
+<div class="widget"><div class="widget-title">顺序一换，角色就变了</div><div class="readout" id="orderOut" aria-live="polite"></div><button class="btn primary" id="swapBtn" style="margin-top:12px">交换第 1、2 个数</button><p class="sample-note" id="orderNote"></p></div>
+<p>位置就是含义：<strong>第一个数永远表示力量</strong>。把 5 换到第一位，看到的人就会认为这个角色“力量只有 5、敏捷却有 7”。两个角色的强弱分布完全不同。</p>
+<div class="widget quiz" data-answer="1" data-qid="order"><p class="q">随堂检查：关于向量里数字的顺序，哪个说法正确？</p><button class="opt" data-fb="顺序一变就换成了另一个向量；每个位置的含义是固定的。">数字没变，顺序可以随便换</button><button class="opt" data-fb="正确。向量是“排好顺序”的数字，顺序属于定义的一部分。">顺序有意义：第一个数和第二个数含义不同，不能互换</button><button class="opt" data-fb="向量没有大小排序的要求，只要求每个位置的含义固定。">必须从小到大排好，才能算向量</button><div class="feedback"></div></div>
+<div class="warn">向量不是“一堆数字的集合”，而是“有顺序的一串数字”。丢失顺序，就丢失了全部含义。</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：给两个角色调属性">
+<h2>核心实验：给两个角色调属性</h2><p class="tldr">拖动滑杆，两个角色的<strong>向量数组</strong>和<strong>雷达条</strong>实时更新；先把“东西”变成向量，才谈得上比较和计算。</p>
+<p class="lab-caption">下面是页面自制的<strong>属性面板实验室</strong>：四项属性各用 0–10 的分数表示，数值仅为教学示例，与任何真实游戏或模型无关。</p>
+<div class="widget"><div class="widget-title">角色属性面板</div>
+<div class="two-col">
+<div class="lab-result"><h4>勇者 A</h4><div class="controls">
+<label>力量 <output id="a0Val">7</output><input id="a0" type="range" min="0" max="10" step="1" value="7"></label>
+<label>敏捷 <output id="a1Val">5</output><input id="a1" type="range" min="0" max="10" step="1" value="5"></label>
+<label>智力 <output id="a2Val">3</output><input id="a2" type="range" min="0" max="10" step="1" value="3"></label>
+<label>耐力 <output id="a3Val">6</output><input id="a3" type="range" min="0" max="10" step="1" value="6"></label>
+</div><div class="readout" id="aVec" aria-live="polite"></div></div>
+<div class="lab-result"><h4>影武者 B</h4><div class="controls">
+<label>力量 <output id="b0Val">5</output><input id="b0" type="range" min="0" max="10" step="1" value="5"></label>
+<label>敏捷 <output id="b1Val">8</output><input id="b1" type="range" min="0" max="10" step="1" value="8"></label>
+<label>智力 <output id="b2Val">6</output><input id="b2" type="range" min="0" max="10" step="1" value="6"></label>
+<label>耐力 <output id="b3Val">4</output><input id="b3" type="range" min="0" max="10" step="1" value="4"></label>
+</div><div class="readout" id="bVec" aria-live="polite"></div></div>
+</div>
+<div class="lab-result"><h4>雷达条（条越长，这项属性越高）</h4><div id="radarRows" aria-live="polite"></div><div class="meter-legend"><span><i style="background:#6366f1"></i>勇者 A</span><span><i style="background:#14b8a6"></i>影武者 B</span></div></div>
+<div class="lab-result"><h4>谁更强？先猜一猜</h4><div class="preset-row"><button class="btn" data-guess="a">我猜勇者 A</button><button class="btn" data-guess="b">我猜影武者 B</button><button class="btn" data-guess="same">我觉得差不多</button></div><div class="readout" id="strongOut" aria-live="polite">点一个猜测，再看页面给出的简单比较结果。</div></div>
+</div>
+<p><strong>建议试三件事：</strong></p><ol><li>把勇者 A 的力量拉到 10，看向量数组与雷达条同时变化。</li><li>把两个角色调成完全一样的数值，看向量和雷达条会怎样。</li><li>点“谁更强”，想一想：四个数到底应该怎么比？</li></ol>
+<div class="key">“比较两个向量”没有唯一答案：可以比总和，可以比单项，也可以问“像不像”。不同比较方法服务于不同问题——这正是下一章的主题。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先让孩子预测：“[7,5,3,6] 和 [5,8,6,4]，谁更强？”答案取决于怎么比，先听他的规则。</li><li>操作时提醒：向量数组和雷达条是同一件事的两种画法，一个精确、一个直观。</li><li>问：“如果只能用一个数决定胜负，你打算怎么算？”把口头规则记住，下一章会遇到更系统的办法。</li></ul></details>
+</section>
+<section class="chapter" id="buff" data-title="向量加法与数乘：buff 与放大">
+<h2>向量加法与数乘：吃 buff，整体放大</h2><p class="tldr"><strong>向量加法</strong>是对应位置的数分别相加，像吃了装备 buff 后属性叠加；<strong>数乘</strong>是把每个数都乘同一个数，整体放大。</p>
+<p>勇者 A 吃了一件装备，装备写着 buff <strong>+[3, 1, 0, 2]</strong>：力量 +3、敏捷 +1、智力 +0、耐力 +2。把对应位置的数相加，就得到新的属性向量。</p>
+<div class="widget"><div class="widget-title">吃 buff 与放大 2 倍</div><div class="lab">
+<div class="lab-result"><h4>当前输入向量（勇者 A）</h4><div class="readout" id="buffBase"></div></div>
+<div class="preset-row"><button class="btn primary" id="eatBuff">吃 buff：+[3, 1, 0, 2]</button><button class="btn" id="doubleVec">放大 2 倍：× 2</button><button class="btn" id="resetVec">重置</button></div>
+<div class="formula" id="buffFormula">点上面的按钮，这里会显示完整算式。</div>
+<div class="readout" id="buffResult" aria-live="polite"></div>
+<p class="math-note">操作会接龙：先吃 buff 再放大，等于对上一步的结果继续计算。回到上一步拖动滑杆，输入向量会跟着变。</p>
+</div></div>
+<p>放大 2 倍就是<strong>数乘</strong>：每个分量都乘 2，四项能力一起变强，但它们之间的比例没变。如果只是把数字抄成两遍（[4, 3, 2, 5, 4, 3, 2, 5]），那既不是加法也不是数乘。</p>
+<div class="warn">向量加法必须“位置对齐”：力量加力量、敏捷加敏捷。把两串数字首尾拼接，得到的是另一串数字，不是它们的和。</div>
+<div class="widget quiz" data-answer="2" data-qid="add"><p class="q">随堂检查：勇者 A 的向量是 [4, 3, 2, 5]，吃了 buff +[3, 1, 0, 2] 之后变成什么？</p><button class="opt" data-fb="这是拼接，不是相加；向量加法要求位置对齐、逐项相加。">[4, 3, 2, 5, 3, 1, 0, 2]，把两串数字接在一起</button><button class="opt" data-fb="每一位都要相加，第 4 位是 5 + 2 = 7。">[7, 4, 2, 5]，只把前三个数相加</button><button class="opt" data-fb="正确。4+3=7，3+1=4，2+0=2，5+2=7，对应位置分别相加。">[7, 4, 2, 7]，对应位置的数分别相加</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“向量加法 = 逐项叠加；数乘 = 整体放大。今天先会算，不用问为什么这样定义。”</div>
+</section>
+<section class="chapter" id="everything" data-title="词、图片、声音：万物皆可成向量">
+<h2>词、图片、声音，最后都变成向量</h2><p class="tldr">模型处理的一切都要变成数字：<strong>词</strong>有词向量，<strong>图片</strong>是像素亮度，<strong>声音</strong>是音量采样——它们最终都是<strong>向量</strong>。</p>
+<p>第 3 章把文字变成了编号，但编号只是“门牌号”。真正参与计算的，是每个词对应的<strong>词向量</strong>：一串几百维的小数。有意思的是，意思相近的词，向量往往也更接近——这个秘密第 11 章会细讲。</p>
+<div class="widget"><div class="widget-title">万物向量转换器</div><div class="tabs" role="tablist" aria-label="转换对象"><button class="btn primary active" data-vec="word" role="tab" aria-selected="true">一个词</button><button class="btn" data-vec="image" role="tab" aria-selected="false">一张小图</button><button class="btn" data-vec="sound" role="tab" aria-selected="false">一段声音</button><button class="btn" data-vec="hero" role="tab" aria-selected="false">一个角色</button></div><div class="readout" id="vecOut" aria-live="polite"></div><p class="sample-note" id="vecNote"></p></div>
+<div class="table-wrap"><table><tr><th>东西</th><th>变成什么数字</th><th>向量的每一维是什么</th></tr><tr><td>一个词</td><td>词向量（一串小数）</td><td>没有直观名字，由训练学到，但能反映词与词的关系</td></tr><tr><td>一张图片</td><td>像素的亮度或颜色值</td><td>某一个像素点的数值</td></tr><tr><td>一段声音</td><td>每个时刻的音量采样</td><td>某一瞬间的声音强度</td></tr><tr><td>一个角色</td><td>属性数值</td><td>力量、敏捷、智力、耐力</td></tr></table></div>
+<div class="key">“万物皆向量”不是口号，而是工程事实：不管多复杂的东西，先想办法写成一串数字，计算机才能继续处理。</div>
+</section>
+<section class="chapter" id="dim" data-title="维度：从 2 维到几千维">
+<h2>维度：2 维、5 维、几千维</h2><p class="tldr">向量里数字的个数叫<strong>维度</strong>：坐标是 2 维，属性面板是 4 维；真实模型常用几百到几千维，它只是<strong>一长串数字</strong>，不必想象出形状。</p>
+<p>给角色再加上“运气”和“魅力”，五个数就是<strong>五维向量</strong>。维度就是“列数”：表格有几列，向量就有几维。把维度拉高看看：</p>
+<div class="widget"><div class="widget-title">把维度拉高看看</div><div class="controls"><label>维度（数字的个数）<output id="dimVal">4</output><input id="dim" type="range" min="0" max="6" step="1" value="1"></label></div><div class="readout" id="dimOut" aria-live="polite"></div><p class="sample-note" id="dimNote"></p></div>
+<p>看到“768 维”“1536 维”时，不要想象一个几千条边的几何体。它就是一行很长的表格：几千个格子，每个格子里有一个数。人画不出来没关系，计算机处理它和处理 4 个数没有本质区别——只是更长。</p>
+<div class="warn">高维向量的每一维不一定有名字。属性面板的四个数各有含义，词向量的几百个数大多没有直观解释，但它们依然排成固定的顺序。</div>
+<div class="analogy">向量像一行可以很长的表格：二维是两个格子，几千维是几千个格子。类比的边界是：表格的列由人命名，模型向量的“列”常常只是序号。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：怎样把东西变成数字？</h2><p class="tldr">最后三题，把<strong>向量、顺序、加法、维度</strong>串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 一个词变成词向量之后，下面哪个说法最合理？</p><button class="opt" data-fb="大多数词向量的维度没有直观名字，人通常说不出某一维的含义。">每一维都有明确名字，比如第一维是“动物性”</button><button class="opt" data-fb="正确。这正是词向量最实用的性质之一，第 6 章和第 11 章会细讲。">意思相近的词，向量往往也比较接近</button><button class="opt" data-fb="维度多少与词的重要性无关；长向量只是描述时用的数字更多。">向量越长，这个词就越重要</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 关于“768 维向量”，哪个说法正确？</p><button class="opt" data-fb="正确。它就是一长串 768 个排好顺序的数字，和 4 维向量只有长短差别。">它就是一长串 768 个排好顺序的数字，不必想象出几何形状</button><button class="opt" data-fb="属性面板只是 4 维向量的一个例子；768 维并没有 768 张面板。">它是 768 个角色属性面板叠在一起</button><button class="opt" data-fb="维度只是向量的长度；表现好坏还取决于数据、训练等许多因素。">维度越高，模型一定越聪明</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 下面哪一项本身就是一个向量？</p><button class="opt" data-fb="文件名是文字，不是一串排好顺序的数字。">一个叫 hero.png 的文件名</button><button class="opt" data-fb="这是文字。它可以被表示成向量，但它本身不是向量。">“很强大”这三个字</button><button class="opt" data-fb="正确。四个数按固定顺序排好，正是一个四维向量。">某角色按“力量、敏捷、智力、耐力”顺序记下的 [7, 5, 3, 6]</button><div class="feedback"></div></div>
+<details class="parent"><summary>家长讲解提示 · 收尾 3 分钟</summary><ul><li>让孩子用一句话向你解释“什么是向量”，重点是“一串有顺序的数字”。</li><li>找家里的例子：“冰箱的尺寸”“一周的气温”是不是向量？（是，都是一串有顺序的数字。）</li><li>预告下一章：数字都准备好了，接下来要解决“两个向量有多像”。</li></ul></details>
+<div class="key">本章毕业结论：向量是一串<strong>排好顺序的数字</strong>，是计算机表示“东西”的共同语言。加法对应叠加，数乘对应放大，维度就是数字的个数。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：两个向量有多像？——用相似度比较两个向量。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-04-probability.html">← 上一章：模型不是在背唯一答案</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-06-similarity.html">下一章：两个向量有多像？ →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-5')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-5',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// —— 实验 1：地图坐标 ——
+function renderMap(){const x=+$('#mapX').value,y=+$('#mapY').value;$('#mapXVal').textContent=x;$('#mapYVal').textContent=y;$('#mapOut').innerHTML='<div class="big">位置向量：<b>('+x+', '+y+')</b></div><span class="math-note">2 个数、顺序固定：第一个是向东，第二个是向北。</span>';let rows='';for(let j=4;j>=0;j--){rows+='<tr>';for(let i=0;i<5;i++){rows+='<td style="text-align:center">'+(i===x&&j===y?'★':'·')+'</td>'}rows+='</tr>'}$('#mapGrid').innerHTML=rows}
+$('#mapX').addEventListener('input',renderMap);$('#mapY').addEventListener('input',renderMap);renderMap();
+// —— 实验 2：顺序有意义 ——
+const attrNames=['力量','敏捷','智力','耐力'];let swapped=false;
+function renderOrder(){const v=swapped?[5,7,3,6]:[7,5,3,6];$('#orderOut').innerHTML='<div class="big">向量：<b>['+v.join(', ')+']</b></div>'+attrNames.map((n,i)=>n+' '+v[i]).join(' · ');$('#orderNote').textContent=swapped?'现在力量变成了 5、敏捷变成了 7。数字一个没多没少，角色却变了——因为每个位置的含义是固定的。':'[7, 5, 3, 6] 与 [5, 7, 3, 6] 数字一样多、数值也一样，只是位置不同——但它们描述的是两个不同的角色。';$('#swapBtn').textContent=swapped?'换回来':'交换第 1、2 个数'}
+$('#swapBtn').onclick=()=>{swapped=!swapped;renderOrder()};renderOrder();
+// —— 实验 3：角色属性面板 ——
+function readVec(id){return [0,1,2,3].map(i=>+$('#'+id+i).value)}
+function renderPanel(){const A=readVec('a'),B=readVec('b');attrNames.forEach((_,i)=>{$('#a'+i+'Val').textContent=A[i];$('#b'+i+'Val').textContent=B[i]});$('#aVec').innerHTML='勇者 A 的向量：<b>['+A.join(', ')+']</b>';$('#bVec').innerHTML='影武者 B 的向量：<b>['+B.join(', ')+']</b>';const scale=Math.max(10,...A,...B);$('#radarRows').innerHTML=attrNames.map((n,i)=>'<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:44px;font-size:13px;color:var(--muted)">'+n+'</span><div style="flex:1;display:grid;gap:2px"><div class="meter" style="margin:0;height:12px"><span style="background:#6366f1;width:'+(A[i]/scale*100)+'%"></span></div><div class="meter" style="margin:0;height:12px"><span style="background:#14b8a6;width:'+(B[i]/scale*100)+'%"></span></div></div><span style="width:56px;font-size:13px">'+A[i]+' / '+B[i]+'</span></div>').join('')}
+['a0','a1','a2','a3','b0','b1','b2','b3'].forEach(id=>$('#'+id).addEventListener('input',()=>{renderPanel();if(id[0]==='a')resetOps()}));renderPanel();
+$$('[data-guess]').forEach(b=>b.onclick=()=>{const A=readVec('a'),B=readVec('b'),sa=A.reduce((x,y)=>x+y,0),sb=B.reduce((x,y)=>x+y,0),winner=sa>sb?'a':sb>sa?'b':'same';$('#strongOut').innerHTML='<div class="big">简单相加：A = <b>'+sa+'</b>，B = <b>'+sb+'</b></div>'+(b.dataset.guess===winner?'你猜中了（按“简单相加”的规则）。':'按“简单相加”的规则，结果和你猜的不一样。')+' 不过请注意：相加比大小只是我们临时发明的一种比较方法，还可以比单项、比差距、比“像不像”。<b>怎样科学地比较两个向量，正是下一章的主题。</b>'});
+// —— 实验 4：向量加法与数乘 ——
+const buff=[3,1,0,2];let opVec=null,opSteps=[];
+function resetOps(){opVec=readVec('a').slice();opSteps=[];renderBuff()}
+function renderBuff(){const A=readVec('a');$('#buffBase').innerHTML='勇者 A：<b>['+A.join(', ')+']</b>'+(opSteps.length?'<br>运算结果：<b>['+opVec.join(', ')+']</b>':'');$('#buffFormula').innerHTML=opSteps.length?opSteps.join('<br>'):'点上面的按钮，这里会显示完整算式。';$('#buffResult').innerHTML=opSteps.length?'当前结果向量：<b>['+opVec.join(', ')+']</b>　四个数合计 '+opVec.reduce((x,y)=>x+y,0):'还没有进行运算。'}
+$('#eatBuff').onclick=()=>{const before=opVec.slice();opVec=opVec.map((v,i)=>v+buff[i]);opSteps.push('['+before.join(', ')+'] + [3, 1, 0, 2] = <b>['+opVec.join(', ')+']</b><small>'+attrNames.map((n,i)=>n+'：'+before[i]+' + '+buff[i]+' = '+opVec[i]).join('　')+'</small>');renderBuff()};
+$('#doubleVec').onclick=()=>{const before=opVec.slice();opVec=opVec.map(v=>v*2);opSteps.push('['+before.join(', ')+'] × 2 = <b>['+opVec.join(', ')+']</b><small>'+attrNames.map((n,i)=>n+'：'+before[i]+' × 2 = '+opVec[i]).join('　')+'</small>');renderBuff()};
+$('#resetVec').onclick=resetOps;resetOps();
+// —— 实验 5：万物向量转换器 ——
+const pixelRows=[[8,8,7,6],[8,9,7,5],[6,7,8,6],[4,5,6,7]];
+const vecData={
+ word:{html:'“猫” 的词向量（示意 8 维）：<br><b>[0.12, −0.83, 0.45, 0.07, −1.20, 0.66, 0.31, −0.08]</b>',note:'真实词向量常有几百维，数字由训练学到。意思相近的词，向量往往更接近（第 11 章细讲）。'},
+ image:{html:'一张 4×4 灰度小图的亮度（0 = 黑，9 = 白）：<div class="table-wrap"><table>'+pixelRows.map(r=>'<tr>'+r.map(v=>'<td style="text-align:center">'+v+'</td>').join('')+'</tr>').join('')+'</table></div>摊平成向量：<b>['+pixelRows.flat().join(', ')+']</b>',note:'一张图被摊平成一串亮度数字：每个像素占一个位置。彩色图就再加颜色通道的数字。'},
+ sound:{html:'一段声音的音量采样（示意）：<br><b>[0.0, 0.2, 0.7, 1.0, 0.6, 0.1, −0.3, −0.5, …]</b>',note:'声音是每隔很短时间记一个音量值，按时间顺序排成一串。'},
+ hero:{html:'勇者 A 的属性向量：<br><b>[7, 5, 3, 6]</b>',note:'就是刚才的属性面板：四个数按固定顺序排好。同一套想法，描述什么都可以。'}
+};
+function showVec(kind){const d=vecData[kind];$('#vecOut').innerHTML=d.html;$('#vecNote').textContent=d.note;$$('[data-vec]').forEach(b=>{const on=b.dataset.vec===kind;b.classList.toggle('active',on);b.classList.toggle('primary',on);b.setAttribute('aria-selected',String(on))})}
+$$('[data-vec]').forEach(b=>b.onclick=()=>showVec(b.dataset.vec));showVec('word');
+// —— 实验 6：维度滑杆 ——
+const dims=[2,4,8,16,128,768,1536],dimDesc=['2 维：地图坐标 (x, y)。两个数，能画在纸上。','4 维：属性面板 [7, 5, 3, 6]。四个数，用表格看得很清楚。','8 维：给角色再加四项属性。已经画不出直观的图，但仍是一行数字。','16 维：比如给一首歌标注 16 项特征。依然是排好顺序的 16 个数。','128 维：进入模型常用的量级。别想形状，把它看成一行很长的表格。','768 维：许多模型的词向量规模。768 个格子，每个格子一个数。','1536 维：更长的一串数字。计算机处理它，和处理 4 维没有本质区别。'];
+function renderDim(){const k=+$('#dim').value,d=dims[k];$('#dimVal').textContent=d;const nums=[];for(let i=0;i<Math.min(d,6);i++){const v=Math.sin((i+1)*12.9898)*43758.5453;nums.push((v<0?'−':'')+Math.abs(v-Math.floor(v)).toFixed(2))}$('#dimOut').innerHTML='<div class="big">这是一个 <b>'+d+' 维</b>向量</div>['+nums.join(', ')+(d>6?', …':'')+']<br><span class="math-note">共 '+d+' 个数字，顺序固定'+(d>6?'（只显示前 6 个）':'')+'。</span>';$('#dimNote').textContent=dimDesc[k]}
+$('#dim').addEventListener('input',renderDim);renderDim();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 18 章 · 多头注意力：同时从多个角度观察</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* ---- 本章新增：多头注意力实验的少量样式（沿用上面的变量） ---- */
+.rel-sentence{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:21px;line-height:2.3;text-align:center}
+.rel-sentence span{padding:2px 4px;border-radius:5px;transition:background .2s,outline .2s}
+.heads-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:14px 0}
+.head-panel{border:1px solid var(--border);border-top:3px solid var(--hc);border-radius:10px;padding:12px;background:var(--card);cursor:pointer}
+.head-panel.selected{border-color:var(--hc);box-shadow:0 0 0 2px var(--hc)}
+.head-panel.off{opacity:.35;filter:grayscale(.75)}
+.head-name{font-weight:700;font-size:13.5px;color:var(--hc);margin-bottom:2px}
+.head-desc{font-size:12px;color:var(--muted);margin:8px 0 0}
+.arc-slot{position:relative;padding-top:30px}
+.head-arcs{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.head-tokens{display:flex;gap:4px;white-space:nowrap;overflow-x:auto;padding-bottom:3px}
+.head-tokens .ht{flex:0 0 auto;padding:3px 7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:13px;cursor:pointer;color:var(--text);font-family:inherit}
+.head-tokens .ht.query{outline:2px solid var(--hc);font-weight:700}
+.wbar-row{display:grid;grid-template-columns:58px 1fr 44px;align-items:center;gap:8px;font-size:12.5px;margin:3px 0}
+.wbar{height:12px;border-radius:6px;background:var(--border);overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:6px}
+.vec-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.vec{display:flex;gap:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card)}
+.vec b{display:inline-block;min-width:22px;height:18px;border-radius:4px;font-size:10.5px;text-align:center;line-height:18px;color:#fff;font-weight:600}
+.off-tag{font-size:11.5px;color:var(--bad);font-weight:700}
+.switch-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0;font-size:14px}
+.switch-row input{width:18px;height:18px;accent-color:var(--primary)}
+.line-btn.on{background:var(--primary);color:#fff}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>18 · 多头注意力：同时从多个角度观察</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：一句话里有几种关系？">
+<span class="eyebrow">第 18 章 / 7 步 · 约 30 分钟</span><h2>先观察：一句话里有几种关系？</h2><p class="tldr">读一句话时，我们同时在处理<strong>很多种关系</strong>：谁做什么、谁指谁、谁修饰谁、什么情绪……而一个注意力头一次只能问<strong>一个问题</strong>，一盏「聚光灯」不够用。</p>
+<p>上一章的注意力像一盏聚光灯：每个词拿着自己的问题（Q）去照向全场，找到最相关的词。但一句话里的关系远不止一种。先看看这句话：</p>
+<div class="widget"><div class="widget-title">一句话里的四种关系</div><div class="rel-sentence" id="relSentence"><span class="rel-t">小明</span> <span class="rel-t">把</span> <span class="rel-t">小红</span> <span class="rel-t">的</span> <span class="rel-t">伞</span> <span class="rel-t">借走</span> <span class="rel-t">了</span>，<span class="rel-t">因为</span> <span class="rel-t">它</span> <span class="rel-t">漏雨</span>。</div><div class="preset-row"><button class="btn" data-rel="act">谁做什么</button><button class="btn" data-rel="ref">谁指谁</button><button class="btn" data-rel="mod">谁修饰谁</button><button class="btn" data-rel="why">什么缘故</button></div><p class="sample-note" id="relNote" aria-live="polite">点击按钮，看看每种关系各自牵连哪些词。</p></div>
+<p>同一句短短的话里，「小明 → 借走 → 伞」是一条<strong>动作线</strong>，「它 → 伞」是一条<strong>指代线</strong>，「小红 → 伞」是一条<strong>修饰线</strong>，「因为 → 漏雨」是一条<strong>因果线</strong>。我们读书时能同时处理它们，是因为脑子里不止一条「注意线」在工作。真实场景里还有「什么情绪」「哪个是专有名词」等更多关系。</p>
+<div class="key">一个注意力头，一次只能学一种「问法」。想同时看清多种关系，就需要同时开好几盏灯——这就是「多头」的动机。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>和孩子一起读「小明把小红的伞借走了，因为它漏雨」，轮流说出句子里的关系：谁做了什么？「它」指谁？「小红的」修饰谁？</li><li>问一句：「刚才我们是分好几轮才说全的。要是只想一轮看完，需要几双眼睛？」引出「多头 = 多双眼睛」。</li><li>今天不碰矩阵计算；先建立「一种关系 ≈ 一个头」的直觉。</li></ul></details>
+</section>
+<section class="chapter" id="heads" data-title="多头：同时开好几组 Q/K/V">
+<h2>多头：同时开好几组 Q/K/V</h2><p class="tldr"><strong>多头注意力</strong>就是同时开好几组独立的 Q/K/V——每组叫一个「头」，各自做一遍注意力，最后<strong>把各头的结果拼起来，再加工一次</strong>。</p>
+<p>回忆第 17 章：一个注意力计算里，每个词的<strong>问题（Q）</strong>去和所有词的<strong>钥匙（K）</strong>比对，算出权重，再加权汇总<strong>内容（V）</strong>。单头只有一套「提问方式」。</p>
+<p>多头的做法很直接：把这套东西复制几份。每个头都有自己的一套 Q/K/V 变换，<strong>互相独立</strong>地做一遍注意力，得到几份不同的「看法」，再把它们<strong>按顺序拼接</strong>成一条更长的向量，最后做一次<strong>线性加工</strong>融合起来。注意：每个头看到的还是同一句话，只是「问的问题」不同。</p>
+<div class="widget"><div class="widget-title">四组 Q/K/V，各问各的问题</div><p class="lab-caption">点击任一个头，看看它在问什么。这是教学示意，真实模型的头学出的问题是训练结果，不是人工指定的。</p><div class="flow"><span>一句话的各个词</span><i>→</i><span class="btn" data-hq="0" role="button" tabindex="0">头 1 · Q/K/V</span><span class="btn" data-hq="1" role="button" tabindex="0">头 2 · Q/K/V</span><span class="btn" data-hq="2" role="button" tabindex="0">头 3 · Q/K/V</span><span class="btn" data-hq="3" role="button" tabindex="0">头 4 · Q/K/V</span><i>→</i><span>拼接</span><i>→</i><span>线性加工</span></div><p class="sample-note" id="hqNote" aria-live="polite">先点一个头：每个头独立做一遍注意力，问的问题可以完全不同。</p></div>
+<div class="formula">多头 = 同一句话 ‖ 开 h 组 Q/K/V ‖ 各自做注意力 ‖ 拼接结果 ‖ 再加工<small>「‖」读作「并行地」：几个头同时算，不是排队轮流算。</small></div>
+<div class="widget quiz" data-answer="2" data-qid="why-heads"><p class="q">随堂检查：为什么一个注意力头常常不够用？</p><button class="opt" data-fb="头数影响的不只是快慢；即使计算速度无限快，一个头的提问方式也只有一种。">因为一个头算加法太慢了</button><button class="opt" data-fb="不一定。多头常把固定的总维度切成几份，总量可以大致不变，不是简单堆参数。">因为头越多，模型的总参数一定越多</button><button class="opt" data-fb="正确。一句话里同时存在指代、动宾、修饰、情绪等多种关系，一个头一次通常只专注一种问法。">因为一句话里同时存在多种关系，一个头一次只能专注一种问法</button><div class="feedback"></div></div>
+<div class="tip">讲出来：「一个头 = 一盏聚光灯 = 一种问法。多头就是同时开好几盏灯，各照各的角度。」</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：四眼读句器">
+<h2>核心实验：四眼读句器</h2><p class="tldr">同一句话交给 4 个头，各自看到不同重点：<strong>指代、动宾、相邻、修饰</strong>。点开任一头看它的权重条，再按「拼起来」看它们如何合并成一份更新表示。</p>
+<p class="lab-caption">这是页面自制的<strong>教学注意力</strong>：四个头的权重是为讲解预设的（指代头盯「它→伞」，动宾头盯「借走→伞」，相邻头盯前后邻居，修饰头盯「伞←小红」），不是任何真实模型的输出。弧线粗细表示权重大小；点击词语可以换「查询词」。</p>
+<div class="widget"><div class="widget-title">四眼读句器</div><div class="rel-sentence" id="labSentence">小明 把 小红 的 伞 借走 了 ， 因为 它 漏雨 。</div>
+<div class="heads-grid" id="headsGrid"></div>
+<div class="lab-result" id="headDetail" data-h="0"><h4 id="headDetailTitle">头 1 · 指代头 · 权重条</h4><div id="headBars"></div></div>
+<div class="switch-row"><input type="checkbox" id="offToggle"><label for="offToggle"><strong>关掉两个头</strong>（头 1 指代头 + 头 4 修饰头）</label></div><div class="feedback show ok" id="offNote">四个头都在工作。注意「它」身上最粗的弧线指向谁。</div>
+<div class="preset-row"><button class="btn primary" id="mergeBtn">看 4 个头的结果 →</button></div><div id="mergeBox"></div>
+</div>
+<p><strong>建议试四件事：</strong></p><ol><li>分别点击四个头，比较同一句话在它们眼里的不同重点。</li><li>在某个头里点「它」当查询词，看指代头的权重条里「伞」占了多少。</li><li>按「拼起来」走完三步：各头结果 → 拼接 → 加工更新。</li><li>勾上「关掉两个头」，看看「它」丢掉了什么线索，再想想少了修饰头会怎样。</li></ol>
+<div class="key">每个头只交出「一份小看法」；拼接 + 加工之后，模型才拿到一份<strong>兼顾多种关系</strong>的综合表示。关掉某些头，就等于丢掉对应的观察角度。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>先让孩子预测：「指代头最粗的线会连到哪两个词？」再点开验证。</li><li>玩「关掉两个头」时问：「『它』现在指谁？模型还知道吗？」让孩子体会信息是被某个头「看」出来的，不是天生写在句子里的。</li><li>最后用「拼起来」收尾：四个看法拼成一个更长的记录，再融合——就像把几张观察笔记订成一份档案。</li></ul></details>
+</section>
+<section class="chapter" id="specialize" data-title="头的专精：训练后各管一摊">
+<h2>头的专精：训练后各管一摊</h2><p class="tldr">训练完成后，不同的头常常<strong>自发分工</strong>：有的盯语法搭配、有的盯指代、有的盯相邻词——研究者真的<strong>可视化观察到过</strong>这种现象。</p>
+<p>有意思的是：没有人给每个头布置任务，分工是训练「长出来」的。研究者把训练好的注意力权重画成连线图观察，发现了一些稳定的模式：</p>
+<div class="widget"><div class="widget-title">三种常见的头分工</div><p class="lab-caption">点击卡片看解释。这些是研究论文里常见的观察类型，具体哪个头负责什么，因模型而异。</p><div class="preset-row"><button class="btn" data-pattern="1">模式 A · 语法搭配</button><button class="btn" data-pattern="2">模式 B · 指代追踪</button><button class="btn" data-pattern="3">模式 C · 相邻词</button></div><div class="feedback ok" id="pat-1">语法搭配头：动词望向它的宾语、形容词望向它修饰的名词。和我们实验里的「动宾头」「修饰头」很像。</div><div class="feedback ok" id="pat-2">指代追踪头：代词（他、她、它）望向它指代的那个名词。这正是「它 → 伞」那条最粗的弧线。</div><div class="feedback ok" id="pat-3">相邻词头：每个词主要看前一个或后一个词。它帮模型处理语序、虚词和局部搭配。</div><p class="sample-note" id="patNote" aria-live="polite">一次点开一个模式，和上一节的四个头对对号。</p></div>
+<div class="warn">「一个头 = 一个人类概念」并不成立。有的头分工清晰，有的头作用模糊，还有的头被关掉后几乎不影响结果。专精是<strong>常见的研究观察</strong>，不是设计保证，也不是每个人类命名的功能都有专属的一个头。</div>
+<div class="widget quiz" data-answer="1" data-qid="specialize"><p class="q">随堂检查：关于训练后注意力头的分工，哪个说法符合研究观察？</p><button class="opt" data-fb="研究观察到的恰恰是分化：不同头关注的模式常常不同。">每个头都学会了完全相同的功能</button><button class="opt" data-fb="正确。研究者可视化观察到：有的头盯语法搭配、有的头盯指代、有的头盯相邻词，是训练中自发形成的分工。">不同头会自发分工：有的盯语法搭配、有的盯指代、有的盯相邻词</button><button class="opt" data-fb="训练好的头通常有明显偏好，不是均匀分布；只是这些偏好不保证对应人类命名的概念。">所有头的注意力都是均匀分布，看不出任何规律</button><div class="feedback"></div></div>
+<div class="tip">讲出来：「头的分工是训练自己『长』出来的，不是程序员一个个安排的。科学家的办法是画出来看。」</div>
+</section>
+<section class="chapter" id="scale" data-title="大模型有多少个头？">
+<h2>大模型有多少个头？</h2><p class="tldr">GPT 级别的模型每层常有<strong>几十到上百个头</strong>；头越多，观察角度越多，但<strong>每个头的维度更小</strong>，所有头加起来的总维度大致不变。</p>
+<p>真实模型的「多头」规模不小：常见 GPT 级别的模型，每一层有几十个甚至上百个头并行工作。但头数增加不等于每个头变大——通常是把固定的一整条表示<strong>切成几份</strong>，分给各个头。</p>
+<div class="widget"><div class="widget-title">头数一多，每个头就变「窄」</div><div class="controls"><label>注意力头数 <output id="headCountVal">12</output><input id="headCount" type="range" min="1" max="24" step="1" value="12"></label></div><div class="readout" id="dimResult" aria-live="polite"></div><p class="math-note">教学假设：这一层的总维度固定为 768，均分给各个头。真实模型的分配方案以具体结构为准。</p></div>
+<div class="table-wrap"><table><tr><th>头数（教学示例）</th><th>每个头的维度</th><th>直觉</th></tr><tr><td>1 个头</td><td>768</td><td>一盏大灯，一种问法</td></tr><tr><td>4 个头</td><td>192</td><td>四盏灯，四个角度</td></tr><tr><td>12 个头</td><td>64</td><td>常见教学规模，角度更多、每盏更窄</td></tr><tr><td>24 个头</td><td>32</td><td>角度很细，但每个头能装的信息更少</td></tr></table></div>
+<div class="key">头多 = <strong>观察角度多</strong>，但每个头的「视野」更窄。这是一笔交换：用宽度换角度，总量大致守恒。</div>
+<div class="warn">头数不是越多越好。研究发现不同头的贡献并不平均，个别头被去掉后影响也很小。数量只是结构参数，效果要看训练结果。</div>
+</section>
+<section class="chapter" id="analogy" data-title="类比：一篇文章，几条线同时读">
+<h2>类比：一篇文章，几条线同时读</h2><p class="tldr">多头像读文章时同时开几条线：<strong>情节线、人物线、伏笔线</strong>。每条线各抓一类信息，最后合起来才是完整的理解。</p>
+<p>好的读者很少「一条线读到底」。读小说时，我们会一边追情节、一边记人物、一边留意作者埋的伏笔。这几条线互不干扰，读完后在脑子里合起来。</p>
+<div class="widget"><div class="widget-title">三线读书法</div><div class="rel-sentence" id="paraSentence"><span data-ln="plot">老陈推开木门。</span><span data-ln="char">他</span>看见<span data-ln="foresh">桌上放着一把旧伞</span>，<span data-ln="char">他</span>记得<span data-ln="char">女儿</span>说过，<span data-ln="foresh">伞骨断了就换一把</span>。<span data-ln="plot">雨声越来越密。</span></div><div class="preset-row"><button class="btn line-btn" data-line="plot">情节线</button><button class="btn line-btn" data-line="char">人物线</button><button class="btn line-btn" data-line="foresh">伏笔线</button></div><p class="sample-note" id="lineNote" aria-live="polite">点亮一条线，看看它各自抓住了什么。</p></div>
+<div class="analogy">一个头像一条「阅读线」：情节线盯事件推进，人物线盯谁是谁，伏笔线盯前文埋下的线索。单看一条线都不完整；<strong>多条线同时读，才是完整理解</strong>。类比的边界是：真实模型的头没有人类这么明确的「线」概念，它们的分工是训练形成的统计模式。</div>
+<div class="tip">讲出来：「读完这页，我能说出三个头的分工：指代头、动宾头、相邻头——它们就像同时开工的三条阅读线。」</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：多个角度如何合成一个理解？</h2><p class="tldr">最后三题，把「多头、拼接、专精」串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="0" data-qid="review-1"><p class="q">1. 各个头算完自己的注意力之后，多头注意力接下来会做什么？</p><button class="opt" data-fb="正确。各头结果先按顺序拼接成一条更长的向量，再做一次线性加工，融合成更新后的表示。">把各头的结果拼接起来，再做一次加工（线性变换）</button><button class="opt" data-fb="直接取平均会丢掉「哪份信息来自哪个头」的结构；标准做法是拼接后加工。">把各头结果直接取平均，只留一份</button><button class="opt" data-fb="每个头的观察角度都可能有用；只保留一个头就退回单头注意力了。">只保留权重最大的那个头，扔掉其余</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 大模型的注意力头数增多时，通常会怎样？</p><button class="opt" data-fb="正确。多头常把固定的总维度切成几份：头数多则每个头维度小，总量大致不变。">每个头的维度通常变小，所有头加起来的总维度大致不变</button><button class="opt" data-fb="头数增多时每个头通常被切得更窄，总维度不按头数翻倍。">每个头的维度不变，总维度一定随头数翻倍</button><button class="opt" data-fb="头数与每个头的维度是相互牵制的：总量一定时，一边多另一边就少。">头数和维度毫无关系，完全随便定</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-3"><p class="q">3. 关于多头注意力，哪个说法更稳妥？</p><button class="opt" data-fb="头数要和模型规模、计算量一起权衡；研究还发现各头贡献并不平均，多不等于好。">头越多越好，可以无限加下去</button><button class="opt" data-fb="训练后每个头学出什么并不完全可控，也没有保证与人类概念一一对应。">每个头严格对应一个人类命名的功能，永远不会变</button><button class="opt" data-fb="正确。多头提供多个并行的观察角度；训练后各自学到什么要靠可视化和分析来理解，不是事先写死的。">多头提供多个并行的观察角度，训练后各学到什么要靠观察分析来理解</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：一个注意力头只能问一个问题；多头 = 同时开多组 Q/K/V，各做各的注意力，<strong>拼接 + 加工</strong>合成一份综合表示。头常自发专精，头多角度多、每头更窄。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：位置编码——模型怎样知道先后顺序？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-17-self-attention.html">← 上一章：自注意力：一句话内部互相查看</a> · <a href="llm-transformer-19-positional-encoding.html">下一章：位置编码：模型怎样知道先后顺序？ →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-18')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-18',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// ===== 本章交互 1：一句话里的四种关系 =====
+const relData={act:{idx:[0,4,5],note:'动作线：小明 → 借走 → 伞。这是「谁对谁做了什么」。'},ref:{idx:[4,9],note:'指代线：「它」望向「伞」。「它」指的是伞——这层关系要靠「指代头」发现。'},mod:{idx:[2,3,4],note:'修饰线：「小红的」指向「伞」。谁是谁的、谁修饰谁，是另一类关系。'},why:{idx:[4,8,9,10],note:'因果线：「因为 → 漏雨」解释了借伞的原因。缘故、情绪、语气又是另外的关系。'}};
+$$('[data-rel]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('active');$$('[data-rel]').forEach(x=>{x.classList.remove('active','primary')});if(on){b.classList.add('active','primary');setRel(b.dataset.rel)}else setRel(null)});
+function setRel(rel){const d=rel?relData[rel]:null;$$('.rel-t').forEach((s,i)=>{const hit=d&&d.idx.includes(i);s.style.background=hit?'#fde68a':'';s.style.outline=hit?'2px solid var(--primary)':'none'});$('#relNote').textContent=d?d.note:'点击按钮，看看每种关系各自牵连哪些词。'}
+// ===== 本章交互 2：四组 Q/K/V 各问各的 =====
+const hqNotes=['头 1 在问：「谁指的是谁？」（指代）','头 2 在问：「谁做了什么？」（动宾）','头 3 在问：「谁挨着谁？」（相邻）','头 4 在问：「谁修饰谁？」（修饰）'];
+$$('[data-hq]').forEach(b=>b.onclick=()=>{$('#hqNote').textContent=hqNotes[+b.dataset.hq]+' —— 四个头并行计算，互不干扰。'});
+// ===== 本章交互 3：四眼读句器（核心实验） =====
+const tokens=['小明','把','小红','的','伞','借走','了','，','因为','它','漏雨','。'];
+function adjLinks(){const L={};tokens.forEach((_,i)=>{const m={};if(i>0)m[i-1]=.55;if(i<tokens.length-1)m[i+1]=.28;if(i>1)m[i-2]=.1;L[i]=m});return L}
+const heads=[
+ {name:'头 1 · 指代头',color:'#6366f1',q:9,desc:'盯「谁指谁」：代词望向它指代的对象。',links:{9:{4:.72,5:.08},2:{0:.22},0:{2:.18}}},
+ {name:'头 2 · 动宾头',color:'#0d9488',q:5,desc:'盯「谁做什么」：动词望向主语和宾语。',links:{5:{4:.5,0:.22},10:{9:.45,4:.2},1:{4:.45},0:{5:.35},8:{10:.4}}},
+ {name:'头 3 · 相邻头',color:'#d97706',q:5,desc:'盯「前后邻居」：主要看紧挨着的词。',links:adjLinks()},
+ {name:'头 4 · 修饰头',color:'#db2777',q:4,desc:'盯「谁修饰谁」：名词望向修饰它的词语。',links:{4:{2:.5,3:.2},3:{2:.5,4:.25},6:{5:.6},8:{10:.45,5:.2},2:{3:.3,4:.2}}}
+];
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
+function weightsOf(h,qi){const spec=h.links[qi]||{[qi]:.45};const w=tokens.map(()=>0);let used=0,count=0;for(const k in spec){w[+k]=spec[k];used+=spec[k];count++}const share=Math.max(0,1-used)/Math.max(1,tokens.length-count);tokens.forEach((_,i)=>{if(!(String(i) in spec))w[i]=share});return w}
+function offSet(){return $('#offToggle').checked?new Set([0,3]):new Set()}
+const headsGrid=$('#headsGrid');
+heads.forEach((h,hi)=>{const panel=document.createElement('div');panel.className='head-panel';panel.style.setProperty('--hc',h.color);panel.dataset.q=h.q;panel.dataset.h=hi;
+ panel.innerHTML='<div class="head-name">'+h.name+'</div><div class="arc-slot"><svg class="head-arcs"></svg><div class="head-tokens"></div></div><p class="head-desc">'+h.desc+'</p>';
+ const row=$('.head-tokens',panel);
+ tokens.forEach((t,ti)=>{const b=document.createElement('button');b.type='button';b.className='ht';b.textContent=t;b.onclick=e=>{e.stopPropagation();panel.dataset.q=ti;renderHead(hi);if(+$('#headDetail').dataset.h===hi)renderDetail()};row.append(b)});
+ row.addEventListener('scroll',()=>renderHead(hi));
+ panel.addEventListener('click',()=>selectHead(hi));
+ headsGrid.append(panel);
+});
+function drawArcs(panel,h,w,qi){const svg=$('.head-arcs',panel),slot=$('.arc-slot',panel),row=$('.head-tokens',panel);const base=slot.getBoundingClientRect();svg.setAttribute('width',base.width);svg.setAttribute('height',base.height);
+ const rects=[...row.children].map(el=>{const r=el.getBoundingClientRect();return {x:r.left-base.left+r.width/2,y:r.top-base.top}});
+ if(!rects.length)return;
+ const tops=w.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3).filter(x=>x.i!==qi&&x.v>0.02);
+ let d='';tops.forEach(({i,v})=>{const x1=rects[qi].x,y1=rects[qi].y,x2=rects[i].x,y2=rects[i].y;d+='<path d="M'+x1+' '+y1+' C '+x1+' '+(y1-22)+', '+x2+' '+(y2-22)+', '+x2+' '+y2+'" fill="none" stroke="'+h.color+'" stroke-width="'+(1+5*v).toFixed(1)+'" opacity="'+(.25+.55*v).toFixed(2)+'"/>'});
+ const r0=rects[qi];d+='<path d="M'+(r0.x-7)+' '+r0.y+' C '+(r0.x-7)+' '+(r0.y-16)+', '+(r0.x+7)+' '+(r0.y-16)+', '+(r0.x+7)+' '+r0.y+'" fill="none" stroke="'+h.color+'" stroke-width="1.6" opacity=".5"/>';
+ svg.innerHTML=d;
+}
+function renderHead(hi){const panel=$$('.head-panel')[hi],h=heads[hi],qi=+panel.dataset.q,w=weightsOf(h,qi);
+ $$('.ht',panel).forEach((b,ti)=>{b.style.background=hexA(h.color,.06+.5*w[ti]);b.classList.toggle('query',ti===qi)});
+ drawArcs(panel,h,w,qi);
+}
+function renderDetail(){const hi=+$('#headDetail').dataset.h,h=heads[hi],panel=$$('.head-panel')[hi],qi=+panel.dataset.q,w=weightsOf(h,qi);
+ $('#headDetailTitle').textContent=h.name+' · 当前查询词「'+tokens[qi]+'」的权重条（点击面板里的词语可换查询词）';
+ $('#headBars').innerHTML=tokens.map((t,i)=>'<div class="wbar-row"><span'+(i===qi?' style="font-weight:700"':'')+'>'+t+'</span><div class="wbar"><i style="width:'+(w[i]*100).toFixed(1)+'%;background:'+h.color+'"></i></div><span>'+(w[i]*100).toFixed(0)+'%</span></div>').join('');
+}
+function selectHead(hi){$('#headDetail').dataset.h=hi;$$('.head-panel').forEach((p,i)=>p.classList.toggle('selected',i===hi));renderDetail()}
+let mergeStage=0;
+function renderMerge(){const off=offSet(),box=$('#mergeBox');
+ if(mergeStage===0){box.innerHTML='';return}
+ const rows=heads.map((h,hi)=>{const w=weightsOf(h,h.q),top=w.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3),dead=off.has(hi);
+  return {dead,html:'<div class="vec-row"'+(dead?' style="opacity:.35"':'')+'><span style="width:102px;font-size:12px;font-weight:700;color:'+h.color+'">'+h.name+'</span><div class="vec">'+top.map(x=>'<b style="background:'+h.color+'">'+x.v.toFixed(1)+'</b>').join('')+'</div>'+(dead?'<span class="off-tag">✕ 已关闭，不参与</span>':'<span style="color:var(--muted);font-size:12px">主要看向：'+top.map(x=>tokens[x.i]).join(' / ')+'</span>')+'</div>',cells:top.map(x=>'<b style="background:'+h.color+'">'+x.v.toFixed(1)+'</b>').join('')}});
+ let html='<div class="lab-result"><h4>第 '+mergeStage+' 步 · '+['','四个头各自的结果（示例数值）','拼接成一条更长的向量','线性加工 → 更新后的表示'][mergeStage]+'</h4>';
+ if(mergeStage>=1)html+=rows.map(r=>r.html).join('');
+ if(mergeStage>=2)html+='<div class="vec-row"><span style="width:102px;font-size:12px;font-weight:700">拼接</span><div class="vec">'+rows.filter(r=>!r.dead).map(r=>r.cells).join('')+'</div><span style="color:var(--muted);font-size:12px">'+(off.size?'关闭的头不贡献信息，向量变短了':'把 4 个头的结果按顺序接起来')+'</span></div>';
+ if(mergeStage>=3)html+='<div class="vec-row"><span style="width:102px;font-size:12px;font-weight:700">加工后</span><div class="vec"><b style="background:var(--primary)">0.7</b><b style="background:var(--primary)">0.4</b><b style="background:var(--primary)">0.6</b><b style="background:var(--primary)">0.5</b></div><span style="color:var(--muted);font-size:12px">融合各头信息 → 更新后的表示</span></div>';
+ html+='</div>';
+ if(off.size&&mergeStage>=2)html+='<div class="feedback show bad">关掉两个头后，拼接向量里缺少了指代与修饰信息：「它 → 伞」的线索和「小红 → 伞」的修饰关系都丢了。剩下的头还能看出谁做了什么、谁挨着谁，但很难知道「它」指的是谁。</div>';
+ box.innerHTML=html;
+}
+$('#mergeBtn').onclick=()=>{mergeStage=(mergeStage+1)%4;$('#mergeBtn').textContent=['看 4 个头的结果 →','拼接起来 →','加工更新 →','重新演示'][mergeStage];renderMerge()};
+$('#offToggle').addEventListener('change',()=>{const off=offSet();$$('.head-panel').forEach((p,i)=>p.classList.toggle('off',off.has(i)));$('#offNote').className='feedback show '+(off.size?'bad':'ok');$('#offNote').innerHTML=off.size?'已关掉头 1（指代头）和头 4（修饰头）。<strong>「它」失去了指向「伞」的主要线索</strong>（原本最粗的那条弧线消失了），「小红」对「伞」的修饰信息也不见了。模型还能知道谁做了什么、谁挨着谁，却很难知道「它」指的是谁。':'四个头都在工作。注意「它」身上最粗的弧线指向谁。';renderMerge()});
+heads.forEach((_,hi)=>renderHead(hi));selectHead(0);
+window.addEventListener('resize',()=>heads.forEach((_,hi)=>renderHead(hi)));
+// ===== 本章交互 4：三种常见的头分工 =====
+$$('[data-pattern]').forEach(b=>b.onclick=()=>{const p=$('#pat-'+b.dataset.pattern),willShow=!p.classList.contains('show');$$('[data-pattern]').forEach(x=>{const q=$('#pat-'+x.dataset.pattern);q.classList.remove('show');q.style.display='none';x.classList.remove('primary')});if(willShow){p.classList.add('show');p.style.display='block';b.classList.add('primary')}$('#patNote').textContent=willShow?'这就是一种「头的专精」。真实模型里是否出现、出现在哪个头，要看训练结果。':'一次点开一个模式，和上一节的四个头对对号。'});
+$$('[data-pattern]').forEach(b=>{$('#pat-'+b.dataset.pattern).style.display='none'});
+// ===== 本章交互 5：头数与维度 =====
+function renderHeads(){const n=+$('#headCount').value,dim=Math.round(768/n);$('#headCountVal').textContent=n;$('#dimResult').innerHTML='<div class="big">'+n+' 个头 × '+dim+' 维 ≈ <b>768 维</b></div>'+(n<=1?'一盏大灯：视野宽，但只有一种问法。':n<=4?'几盏灯：开始有分工，每盏仍然较宽。':n<=12?'常见教学规模：角度多，每个头更窄。':'角度很细，但每个头能装的信息变少；头太多也不保证每个都有用。')}
+$('#headCount').addEventListener('input',renderHeads);renderHeads();
+// ===== 本章交互 6：三线读书法 =====
+const lineColors={plot:'#fde68a',char:'#bfdbfe',foresh:'#bbf7d0'};
+function renderLines(){const active=$$('[data-line].on').map(b=>b.dataset.line);$$('[data-ln]').forEach(s=>{s.style.background=active.includes(s.dataset.ln)?lineColors[s.dataset.ln]:'';});$('#lineNote').textContent=active.length?'这条线只抓自己关心的信息——多条线同时开，才读得完整。':'点亮一条线，看看它各自抓住了什么。'}
+$$('[data-line]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');renderLines()});
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

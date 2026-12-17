@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 19 章 · 位置编码：模型怎样知道先后顺序？</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>19 · 位置编码：模型怎样知道先后顺序？</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：“猫追狗”与“狗追猫”">
+<span class="eyebrow">第 19 章 / 7 步 · 约 30 分钟</span><h2>位置编码：模型怎样知道先后顺序？</h2><p class="tldr">Transformer 一次就能“看见”整句话，注意力可以连接任意两个词——但它<strong>天生分不清谁在前、谁在后</strong>。位置编码就是补上这份“顺序感”的办法。</p>
+<p>先回忆一下上一章：多头注意力让模型同时从好几个角度观察词与词之间的关系，像好几位侦探同时查案。听起来模型已经很厉害了，但这里藏着一个天生的盲点。看这两句话：</p>
+<div class="formula"><mark>猫 追 狗</mark> 与  <mark>狗 追 猫</mark><small>三个词完全相同，只是排列顺序不同，意思却完全相反。</small></div>
+<p>对我们来说，这几乎是不用思考的常识：谁在前谁就是“追”的那一方。可对模型来说，注意力机制接到的输入是一堆<strong>词向量</strong>——每个词变成一串数字。问题在于：<strong>“猫”这个词的向量，不管它排在第几个，都是同一串数字。</strong>如果只把一袋词向量倒进注意力，模型看到的是“袋子里有猫、有狗、有追”，至于谁先谁后，袋子没有说。</p>
+<div class="key">注意力擅长计算“词与词有没有关系”，却不自带“谁在前谁在后”的信息。顺序如果不另外告诉模型，“猫追狗”和“狗追猫”在它眼里可能几乎一模一样。</div>
+<div class="widget"><div class="widget-title">词序打乱器</div><p>下面每个词都挂着一张小号牌（座位 0、座位 1、座位 2…）。点“打乱词序”，词还是那些词，<strong>座位号牌换了主人</strong>——意思变了吗？</p><div class="preset-row"><button class="btn primary active" data-sent="chase">小猫追小狗</button><button class="btn" data-sent="study">我爱学习</button><button class="btn" data-sent="weather">今天天气不错</button></div><div class="lab-result"><h4>原句（词 + 座位号牌）</h4><div class="token-row" id="shufOrig"></div><h4 style="margin-top:10px">当前词序</h4><div class="token-row" id="shufNow"></div><p class="token-detail" id="shufNote" aria-live="polite"></p></div><div style="margin-top:12px"><button class="btn primary" id="shufBtn">打乱词序</button> <button class="btn" id="shufReset">还原原句</button></div></div>
+<p>多试几次就会发现：<strong>词本身一个都没换，只是每个词坐到了新的座位上，整句话的意思就可能面目全非</strong>，甚至变成病句。这说明“顺序”是一份独立的信息，它不在词里面，必须额外送进模型。</p>
+<div class="analogy">一袋字卡倒在桌上，无论怎么扒拉，“猫追狗”那三个字都在。但把字卡按不同顺序排进句子槽里，故事就完全不同了。字卡的内容是词义，摆放的顺序是词序——两份信息，缺一不可。</div>
+<div class="tip">讲出来：“模型看句子像看一袋字卡，袋子知道有什么字，不知道字排队的顺序。所以我们要给顺序单独做记号。”</div>
+</section>
+<section class="chapter" id="seat" data-title="座位号牌：给每个位置贴标签">
+<h2>座位号牌：给每个位置贴标签</h2><p class="tldr"><strong>位置编码（Positional Encoding）就是给句子里每个位置发一张“座位号牌”</strong>，再把这张号牌和该位置的词向量叠在一起，一起送进模型。</p>
+<p>上一步已经看清了问题：词向量本身不带顺序。那解决思路就很自然了——像电影院检票一样，给每个座位发一张号牌：</p>
+<div class="flow"><span>座位 0 的词</span><i>→</i><span>座位 1 的词</span><i>→</i><span>座位 2 的词</span><i>→</i><span>……</span></div>
+<p>号牌上写什么？一种直接的办法是写编号：0、1、2、3……这叫<strong>绝对位置</strong>：直接说“我在第几个”。发完号牌，还要把号牌“别”到词向量上——通常的做法是<strong>让位置编码向量和词向量长度一样，然后逐元素相加</strong>，得到一份既含词义、又含位置的混合表示。为什么用加法，下一节之后会专门讲。</p>
+<div class="analogy">军训时大家穿一样的校服，教官一眼分不出谁是谁。于是每人胸前别两块牌子：一块写名字（这是“猫”），一块写列队位置（这是第 2 个）。两块牌子叠在一起别在胸前，走近一看，名字和位置同时就知道了。</div>
+<p>有一个细节值得先记住：<strong>位置编码不看句子内容</strong>。座位 3 发到的号牌，在任何句子里都是同一张。它回答的始终是“这个位置长什么样”，而不是“这个位置上的词重要不重要”。</p>
+<div class="widget quiz" data-answer="1" data-qid="seat"><p class="q">随堂检查：位置编码在 Transformer 里最主要的作用是什么？</p><button class="opt" data-fb="位置编码不评价词义好坏，也不给词的重要性打分；它只回答“这个词在哪儿”。">给每个词的含义好坏打分</button><button class="opt" data-fb="正确。位置编码给每个位置发“座位号牌”，把顺序信息补进输入表示。">把“这个词在第几个位置”告诉模型，让词序不再隐形</button><button class="opt" data-fb="翻译是模型学会的任务之一，不是位置编码的职责。位置编码只负责顺序。">把整句话翻译成另一种语言</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“词向量说‘我是谁’，位置编码说‘我坐在第几个’。两张牌子叠在一起，模型才既知其人，又知其位。”</div>
+</section>
+<section class="chapter" id="fingerprint" data-title="位置指纹：不同转速的时钟">
+<h2>位置指纹：不同转速的时钟</h2><p class="tldr">真实模型用的是<strong>正弦/余弦波</strong>造号牌：让许多根转速各异的“时钟指针”同时走，每个位置得到一组独一无二的读数——<strong>位置指纹</strong>。这里只讲直觉，不推公式。</p>
+<p>直接写编号 0、1、2 有个隐患：句子可以很长，编号可以很大，模型很难从一个孤零零的大数字里读出规律。原始 Transformer 换了个思路，用<strong>许多条不同转速的波</strong>来共同描述位置。</p>
+<p>想象一块表上有好几根指针：秒针转得飞快，分针慢一些，时针更慢。只看一根针，你很难说出现在是几点；但把几根针的读数<strong>合起来</strong>看，就能唯一确定一个时刻。位置编码正是这样：</p>
+<div class="table-wrap"><table><tr><th>波（指针）</th><th>转速</th><th>读数变化</th><th>好比</th></tr><tr><td>高频波</td><td>很快</td><td>相邻位置就差很多</td><td>秒针：分辨“差一位”的细节</td></tr><tr><td>中频波</td><td>中等</td><td>几个位置一个循环</td><td>分针：分辨一段范围</td></tr><tr><td>低频波</td><td>很慢</td><td>很多位置才一个循环</td><td>时针：说明“大概在前段还是后段”</td></tr></table></div>
+<p>每个位置在每条波上都有一个取值（可以想成指针指在刻度盘的哪里）。<strong>把这几根指针的读数组合起来，就是这个位置的“指纹”。</strong>高频波负责把相邻位置区分开，低频波负责说明大致方位——就像看时间时先看时针知道大概，再看秒针知道精确。</p>
+<div class="widget"><div class="widget-title">位置指纹</div><p>拖动滑块改变<strong>位置索引</strong>，观察 5 根不同转速“时钟指针”的读数组合。每一行的横条从中线向两侧伸出：向右为正、向左为负，伸出越远读数的绝对值越大。</p><div class="controls"><label>位置索引 <output id="posVal">0</output><input id="posIdx" type="range" min="0" max="31" step="1" value="0"></label></div><div id="fpBars"></div><p class="token-detail" id="fpNote" aria-live="polite"></p></div>
+<p>慢慢拖动滑块，注意两件事：<strong>第一</strong>，最快那根指针的读数几乎每个位置都在变，相邻位置因此不会“撞号”；<strong>第二</strong>，最慢那根指针好多步才动一次，它告诉你位置的大致区段。在 0 到 31 这个范围内，还没有任何两个位置拿到过完全相同的五读数组合——这就是“指纹”二字的含义。</p>
+<div class="analogy">乐谱上的节拍也是这样分工的：小节线告诉你“大概第几小节”，拍号告诉你一小节几拍，而每个八分音符又细分出更精确的落点。粗细几层节拍叠加，才让演奏者随时知道自己在曲子的哪个位置。</div>
+<div class="key">位置指纹 = 多条不同频率波在该位置的取值组合。慢波给方位，快波给细节，合起来独一无二——就像多根指针合起来唯一确定一个时刻。</div>
+<div class="warn">真实的正弦/余弦位置编码有一条具体公式（按几何级数安排频率，sin 与 cos 成对使用），本页完全不展开推导。这里只借“多速指针”的图像帮你建立直觉；看到公式时，知道它在造“指纹”即可。</div>
+</section>
+<section class="chapter" id="relative" data-title="绝对与相对：距离更稳">
+<h2>绝对与相对：距离比座位号更稳</h2><p class="tldr">“我是第 8 个”是<strong>绝对位置</strong>，“我前面隔 3 个人”是<strong>相对位置</strong>。语言里的许多关系看的是<strong>词与词之间的距离</strong>，所以相对信息往往比绝对座位号更稳、更可迁移。</p>
+<p>想象你在食堂排队打饭。有两种描述自己的方式：“我是队里第 8 个”“我前面隔 3 个人是小明”。现在来了一位同学插队，或者排头的两个人走了——<mark>“我是第 8 个”立刻作废</mark>，而<mark>“我隔小明 3 个人”纹丝不动</mark>。</p>
+<div class="analogy">绝对座位号像门牌号：整栋楼重新编号，所有门牌都要换。相对距离像“我家在小明家隔壁”：搬家也往往还成立。句子开头多几个称呼、多一句客套，所有“第几个词”都平移了，但“这两个词隔几个词”常常没变。</p>
+<div class="table-wrap"><table><tr><th>类型</th><th>说法</th><th>句子一变就怎样</th></tr><tr><td>绝对位置</td><td>“追”是第 2 个词</td><td>句首加一个词，它就变成第 3 个，说法全部要改</td></tr><tr><td>相对位置</td><td>“追”在“小狗”前面 1 个位置</td><td>句首加词、句尾删词都不影响这个关系</td></tr></table></div>
+<p>语言中真正要紧的，经常正是这种相对关系：“猫<strong>追</strong>狗”里谁追谁，取决于“猫”和“追”和“狗”之间的<strong>排列次序</strong>；把这整句话放进一段更长的话里，三个词彼此的先后关系依旧。读英语长句时也一样，从句套从句，我们靠“这个代词离哪个名词近”来理解指代，而不是靠“它是全文第 137 个词”。</p>
+<p>所以，位置编码研究的一个重要方向，就是想办法让模型更容易抓住<strong>相对距离</strong>。原始 Transformer 的正弦编码本身包含绝对位置信息，但它有一个巧妙性质：位置平移后，编码的变化方式是有规律的，模型可以从中学会相对关系。后来的研究更是直接把“相对”做成主角——下一节末尾会简单提到。</p>
+<div class="widget quiz" data-answer="1" data-qid="relative"><p class="q">随堂检查：排队时“我前面隔 3 个人”比“我是第 8 个”更稳，这说明了什么？</p><button class="opt" data-fb="队伍人数是会变的；关键在于两种描述面对变化时的稳定性不同。">说明排队的人数永远不变</button><button class="opt" data-fb="正确。句首多几个词，所有“第几个”都平移了，但“隔几个词”不变。语言里许多关系正是相对的。">词与词之间的相对距离，比“第几个词”这种绝对座位号更稳、更可迁移</button><button class="opt" data-fb="恰恰相反：知道“隔几个人”本身就是位置信息。位置编码仍然不可缺少，只是可以更侧重相对关系。">说明位置编码根本不需要</button><div class="feedback"></div></div>
+<div class="tip">讲出来：“问‘我排第几’，插一个人就要改答案；问‘我离小明隔几个人’，插队也不怕。模型读句子时，后一种信息更耐用。”</div>
+</section>
+<section class="chapter" id="add" data-title="为什么用加法？">
+<h2>为什么用加法：把号牌别进词向量</h2><p class="tldr">位置信息通常不是拼在词向量后面，而是<strong>逐元素相加</strong>叠进去：两份信息共存在同一串数字里，句长不变，还能随网络层层传播。</p>
+<p>把位置信息并入词向量，最容易想到两种做法：一是<strong>拼接</strong>——词向量后面再接一段位置向量，长度变成两倍；二是<strong>相加</strong>——两串一样长的数字，逐个维度加起来。原始 Transformer 选择了相加。为什么？</p>
+<p>第一，<strong>句长不变</strong>。加法之后每个位置仍然是一串同样长度的数字，后面所有层的计算都不用改结构。第二，<strong>两份信息自然融合</strong>。词义线索和位置线索混在同一串数字里，注意力计算“谁和谁有关”时，位置信息自动参与其中——两个词要判断关系，它们向量里本来就带着各自的座位信息。第三，也是最关键的一点：<strong>位置信息会随层传播</strong>。加进去之后，这份线索就成为向量的一部分，经过第一层、第二层……每一层的计算都会带着它继续走，层层加工而不丢失来源。</p>
+<div class="analogy">像给透明胶片上色：一张画着图案（词义），一张画着网格线（位置），叠在一起看，图案和坐标同时呈现；而且这叠胶片往下游传阅时，网格线一直都在，谁看都能说出图案落在哪一格。</div>
+<p>再换个说法：词向量像一段旋律，位置编码像给旋律<strong>打上节拍</strong>。演奏时旋律与节拍同时发声、彼此融合，听众耳朵里听到的是“带节拍的旋律”，而不是先听旋律再听节拍。加法正是让两份信息“同时发声”。</p>
+<div class="key">加法叠加：位置向量与词向量等长，逐维相加。句长不变、融合自然、位置线索随层数一路传播——这是“简单却够用”的工程选择。</div>
+<div class="warn">叠加不是无损的：两份信息挤在同一串数字里，理论上会互相干扰，谁占上风并不好保证。正是这一点不完美，推动研究者不断提出新的位置编码方案。看清边界：加法是常用做法，不是唯一做法，更不是“最完美”的做法。</div>
+<div class="tip">讲出来：“位置信息不是贴在后面的附件，而是拌进了词向量这碗面里。从第一层到最后一层，拌料一路都在。”</div>
+</section>
+<section class="chapter" id="frontier" data-title="边界：RoPE 与 ALiBi">
+<h2>边界与新方法：位置编码仍在进化</h2><p class="tldr">从原始的正弦编码到可学习位置编码，再到 <strong>RoPE</strong>、<strong>ALiBi</strong> 等新方案，位置编码一直是研究热点——名字不必记，知道“它在解决什么”就够。</p>
+<p>原始 Transformer 用固定公式算出正弦/余弦号牌；后来有研究者主张：号牌不用算，<strong>让模型自己学</strong>——每个位置配一串可调的数字，训练中慢慢调整，这叫<strong>可学习位置编码</strong>。再后来，两类影响很大的思路登场，各用一句话认识它们：</p>
+<div class="table-wrap"><table><tr><th>方法</th><th>一句话直觉</th><th>它想解决什么</th></tr><tr><td>RoPE（旋转位置编码）</td><td>按位置把词向量“旋转”一个角度，两个词向量做比较时，旋转角之差自然体现<strong>相对距离</strong></td><td>让注意力天生长于比较相对位置</td></tr><tr><td>ALiBi（带线性偏置的注意力）</td><td>两个词离得越远，注意力分数就<strong>稍微打点折</strong></td><td>让模型在训练没见过的长度上也表现稳健</td></tr></table></div>
+<p>这些方案的共同点，是不再执着于“给每个绝对座位号一张完美号牌”，而是围绕<strong>距离、相对关系、外推到更长句子</strong>做文章。今天我们读的长文档、跑的长对话，背后都离不开这类改进。</p>
+<div class="warn">看清边界：本页只给直觉，不讲 RoPE 的旋转公式，也不讲 ALiBi 的衰减斜率怎么定。真实模型用哪一种、怎么调，取决于具体设计；不同模型的答案并不相同。</div>
+<details class="reveal"><summary>思考题：如果两句话一模一样，只在句首加了“请问”，位置编码会发生什么？</summary>每个词的绝对座位号都向后挪了一位，号牌整体“平移”；但词与词之间的相对距离没变。这正是上一节说的：绝对信息全变了，相对信息很稳。好的位置表示应当让模型对这种平移不过度敏感。</details>
+<div class="tip">讲出来：“位置编码不是一块立好的纪念碑，而是一条还在修的路。正弦、可学习、RoPE、ALiBi，都是这条路上的里程碑。”</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：模型怎样知道先后顺序？</h2><p class="tldr">最后三题，把“词序问题、位置指纹、叠加传播”串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 如果完全不加位置编码，“猫追狗”和“狗追猫”在模型眼里会怎样？</p><button class="opt" data-fb="单个词的向量里没有“我在第几个”的信息，先后顺序无法从词本身读出。">模型能自动从三个字本身读出谁先谁后</button><button class="opt" data-fb="正确。注意力看到的是词与词的关系；不补位置信息，两句话词相同、仅顺序不同，就可能难以区分。">两句话可能变得几乎一模一样，因为词相同、只是顺序不同</button><button class="opt" data-fb="这与翻译无关；问题出在输入表示缺少顺序信息。">模型会把两句话翻译成英文后再比较</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-2"><p class="q">2. 关于正弦/余弦位置编码的“位置指纹”，哪个说法最合适？</p><button class="opt" data-fb="正确。像多根不同转速的指针，读数组合能唯一确定位置；快针分细节，慢针给方位。">每个位置由多条不同频率波的读数组合而成，组合方式独一无二</button><button class="opt" data-fb="位置编码确实不看句子内容，但“只有一个数”不对——它是一组读数的组合。">每个位置只有一个数字，所以位置 3 在所有句子里含义完全相同</button><button class="opt" data-fb="说反了：高频波转得快，负责精细区分相邻位置；低频波转得慢，负责大致方位。">频率越高的波转得越慢，只能表示很粗的位置</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-3"><p class="q">3. 位置信息为什么通常用“加法”并入词向量？</p><button class="opt" data-fb="加法不改变向量的维度，也不直接节省计算。">因为加法可以让向量的维度变少，节省计算</button><button class="opt" data-fb="正确。叠加让位置线索成为向量的一部分，随网络层层传播，句长也保持不变。">加法把位置信息叠加进词向量，之后每一层都会带着这份线索继续传播</button><button class="opt" data-fb="乘法完全可以实现；选加法是出于表示方式与传播效果的考虑。">因为乘法在计算机里无法实现</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：注意力天生不辨先后，位置编码给每个位置发“座位号牌”并叠加进词向量。多条不同频率的波为每个位置生成独一无二的指纹；相对距离往往比绝对座位号更稳；位置信息随层传播，而 RoPE、ALiBi 等新方法说明这条路仍在进化。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：残差、归一化与前馈网络——信息怎样在深层网络里不丢失？</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：怎样陪孩子讲清“位置编码”</summary><ul><li>先玩一句话游戏：把“小猫追小狗”重新排队，问孩子意思变没变、为什么。让孩子自己说出“字没变、顺序变了”。</li><li>用生活例子解释号牌：校服相同的学生靠胸牌区分“我是谁”和“我站第几”。强调两张牌子叠在一起，就像位置信息加进词向量。</li><li>时钟比喻最好用：秒针、分针、时针合起来才读得出准确时间，对应“多条快慢不同的波合起来唯一确定位置”。不必提任何公式。</li><li>排队插队的例子讲“相对 vs 绝对”：插队后“我排第几”变了，“我隔小明几个人”没变，孩子很快能领会哪一种更稳。</li><li>最后留一句开放问题：“你觉得号牌为什么是‘加进去’而不是‘贴在后面’？”答不上来没关系，先敢猜。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-18-multi-head.html">← 上一章：多头注意力：同时从多个角度观察</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-20-residual-ffn.html">下一章：残差、归一化与前馈网络 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-19')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-19',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&'+'amp;','<':'&'+'lt;','>':'&'+'gt;','"':'&'+'quot;',"'":'&'+'#39;'}[c]))}
+// 词序打乱器：词不变，只换座位号牌，观察语义变化。
+const sentences={chase:['小猫','追','小狗'],study:['我','爱','学习'],weather:['今天','天气','不错']};
+let curSent='chase',shuffled=null;
+function tagWord(t,i){return '<span class="token"><span class="position">座位 '+i+'</span>'+escapeHTML(t)+'</span>'}
+function renderShuffle(){
+ const base=sentences[curSent],now=shuffled||base;
+ $('#shufOrig').innerHTML=base.map((t,i)=>tagWord(t,i)).join('');
+ $('#shufNow').innerHTML=now.map((t,i)=>tagWord(t,i)).join('');
+ const same=now.join('')===base.join('');
+ $('#shufNote').textContent=same?'这是原句，先读一读它的意思，再点“打乱词序”。':'现在读作“'+now.join('')+'”。词一个没换，只是每张座位号牌换了主人——意思和原来一样吗？对照上一行看看每个词坐到了第几个座位。';
+}
+$$('[data-sent]').forEach(b=>b.onclick=()=>{curSent=b.dataset.sent;shuffled=null;$$('[data-sent]').forEach(x=>{const on=x===b;x.classList.toggle('primary',on);x.classList.toggle('active',on)});renderShuffle()});
+$('#shufBtn').onclick=()=>{const base=sentences[curSent].slice();for(let i=base.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=base[i];base[i]=base[j];base[j]=t}if(base.join('')===sentences[curSent].join('')){base.push(base.shift())}shuffled=base;renderShuffle()};
+$('#shufReset').onclick=()=>{shuffled=null;renderShuffle()};
+renderShuffle();
+// 位置指纹：5 根不同转速的“时钟指针”在该位置的读数组合。
+const fpClocks=[{t:2,label:'时钟 1 · 每 2 步一圈'},{t:4,label:'时钟 2 · 每 4 步一圈'},{t:8,label:'时钟 3 · 每 8 步一圈'},{t:16,label:'时钟 4 · 每 16 步一圈'},{t:32,label:'时钟 5 · 每 32 步一圈'}];
+function renderFP(){
+ const p=+$('#posIdx').value;$('#posVal').textContent=p;
+ const vals=fpClocks.map(c=>Math.cos(2*Math.PI*p/c.t));
+ $('#fpBars').innerHTML=fpClocks.map((c,k)=>{
+  const v=vals[k],w=Math.abs(v)*50,left=v>=0?50:50-w;
+  return '<div style="display:grid;grid-template-columns:130px 1fr 54px;gap:8px;align-items:center;margin:8px 0">'+
+   '<span style="font-size:13px;color:var(--muted)">'+c.label+'</span>'+
+   '<div style="height:15px;background:var(--border);border-radius:5px;position:relative">'+
+    '<div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)"></div>'+
+    '<div style="position:absolute;top:0;bottom:0;left:'+left.toFixed(2)+'%;width:'+w.toFixed(2)+'%;background:'+(v>=0?'#6366f1':'#0d9488')+';border-radius:5px"></div>'+
+   '</div>'+
+   '<b style="color:var(--primary);font-size:13px">'+(v>=0?'+':'')+v.toFixed(2)+'</b>'+
+  '</div>';
+ }).join('');
+ const code=vals.map(v=>(v>=0?'+':'')+v.toFixed(2)).join(' / ');
+ $('#fpNote').textContent='位置 '+p+' 的指纹 = 读数组合 [ '+code+' ]。换一个位置：五个读数里至少有一个会变，所以 0–31 范围内每个位置的组合都是独一无二的。';
+}
+$('#posIdx').addEventListener('input',renderFP);renderFP();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

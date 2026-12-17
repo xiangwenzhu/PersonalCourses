@@ -1,0 +1,69 @@
+{
+  "course_name": "工业自动化产品研发课 —— 以 VAV 控制器为例",
+  "topic": "在中国自主研发并制造工业自动化产品（VAV 控制器）的全流程：研发步骤、所需资源、研发制造环节、自研与外包分工",
+  "audience": "有软件开发背景、硬件零基础的工程师/独立开发者",
+  "language": "zh",
+  "lesson_count_target": 6,
+  "exercise_type": "thinking",
+  "output_path": "互动课程/工业自动化产品研发",
+  "visual_scheme": "dark",
+  "accent_base": "#f2a25c",
+  "created_at": "2026-12-17",
+  "updated_at": "2026-12-17",
+  "lessons": [
+    {
+      "index": 1,
+      "slug": "01-product-teardown",
+      "title": "产品拆解：VAV 控制器到底是什么",
+      "core_concepts": ["VAV 与楼宇自控", "控制器硬件构成", "I/O 与通信接口", "固件功能概览"],
+      "presentation": "实物架构图（可点击模块拆解）+ 场景故事卡 + 信号类型卡片",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 2,
+      "slug": "02-make-or-buy",
+      "title": "立项与方案设计：决定自研还是外购",
+      "core_concepts": ["需求定义与规格书", "核心 vs 非核心拆解", "芯片/模块选型", "Make or Buy 决策"],
+      "presentation": "自研/外包拖拽分类交互 + 选型对比表 + 成本结构图",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 3,
+      "slug": "03-hardware-dev",
+      "title": "硬件研发：原理图、PCB 与打样",
+      "core_concepts": ["原理图设计", "PCB Layout 与 BOM", "EDA 工具与打样 SMT", "硬件测试"],
+      "presentation": "流程管线（设计→打样→贴片→测试）+ PCB 分层示意图 + 供应商地图",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 4,
+      "slug": "04-firmware-protocol",
+      "title": "固件与协议：软件工程师的主场",
+      "core_concepts": ["嵌入式固件架构", "PID 与串级控制", "BACnet/Modbus 协议栈", "Bootloader 与 OTA"],
+      "presentation": "代码块 + PID 交互模拟器（可调参数看曲线）+ 协议栈分层图",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 5,
+      "slug": "05-testing-certification",
+      "title": "测试、认证与合规：上市前的硬门槛",
+      "core_concepts": ["EMC/ESD 测试", "安规认证（CCC/CE）", "可靠性测试", "BACnet 一致性认证"],
+      "presentation": "认证清单表格 + 测试项目交互检查单 + 认证周期时间线",
+      "exercise_type_override": null,
+      "status": "done"
+    },
+    {
+      "index": 6,
+      "slug": "06-supply-chain-mass-production",
+      "title": "供应链与量产：从 1 台到 1 万台",
+      "core_concepts": ["供应商管理", "EVT/DVT/PMT 试产", "质检与老化测试", "成本模型与渠道"],
+      "presentation": "量产漏斗步进动画 + 成本饼图（Canvas）+ 自研/外包全景地图",
+      "exercise_type_override": null,
+      "status": "done"
+    }
+  ]
+}

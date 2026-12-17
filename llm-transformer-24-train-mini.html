@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 24 章 · 在浏览器里训练一个迷你模型</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>24 · 在浏览器里训练一个迷你模型</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="parts" data-title="零件齐了：拼一台会学习的小机器">
+<span class="eyebrow">第 24 章 / 7 步 · 约 30 分钟</span><h2>在浏览器里训练一个迷你模型</h2><p class="tldr">前面几章攒下的零件——向量、矩阵、Softmax、损失、梯度下降、反向传播——今天全部装进一台<mark>真的能训练</mark>的小机器。不用安装任何软件，就在这个网页里，亲眼看它从「乱猜」一步步变「笃定」。</p>
+<p>回想第 2 章的文字接龙器：它也会吐出「下一个字的概率」，但那些概率是<mark>写死</mark>的——程序里预先填好了一张表，它从来没有「学」过任何东西。今天不一样。这台小模型出生时什么都不懂，预测接近乱猜；但经过一轮又一轮的训练，它的预测会真的发生改变。更重要的是，<strong>变聪明的全过程你都看得见</strong>：损失曲线在往下走，概率条在往一边倒。</p>
+<p>先把零件清单摊开，看看它们各自在训练中干什么：</p>
+<div class="table-wrap"><table><tr><th>零件</th><th>哪里讲过</th><th>在训练中干什么</th></tr><tr><td>向量 / 嵌入</td><td>第 5、11 章</td><td>把一个字变成一排数字，让模型能算</td></tr><tr><td>矩阵</td><td>第 7 章</td><td>模型里可以调的「旋钮」，负责给候选打分</td></tr><tr><td>Softmax</td><td>第 14 章</td><td>把打分变成加起来等于 1 的概率</td></tr><tr><td>损失</td><td>第 9 章</td><td>给预测打分，猜得越离谱扣得越狠</td></tr><tr><td>梯度下降</td><td>第 10 章</td><td>朝着「让损失变小」的方向挪一小步</td></tr><tr><td>反向传播</td><td>第 23 章</td><td>算出每个旋钮该往哪边拧、各担多少责任</td></tr></table></div>
+<p>这些零件以前各学各的，今天第一次串成一条完整的流水线。流水线上只有四个动作，记住它们，本章剩下的内容都是在给这四个动作填细节：</p>
+<div class="flow"><span>预测</span><i>→</i><span>算损失</span><i>→</i><span>求梯度</span><i>→</i><span>改权重</span></div>
+<p>走完一圈叫「训练一轮」。然后从头再来一圈，再一圈……每转一圈，模型都比上一圈稍微聪明一点点。所谓「训练大模型」，本质上就是把这四个动作重复亿万次——重复的次数多到需要几千张显卡算上几个月。这件事我们下一步开始算账，但今天先亲手把循环跑起来。</p>
+<div class="key">训练不是什么神秘仪式，而是把「预测 → 算损失 → 求梯度 → 改权重」重复很多轮。轮数越多，损失通常越小，预测通常越准。整章只讲这一件事。</div>
+<div class="analogy">像练投篮：把球投出去（预测），看球偏了多少（损失），琢磨姿势该往哪调（求梯度），调整一下再来一次（改权重）。投一百次，姿势就慢慢定型了。没有人天生会投篮，也没有模型天生会接龙。</div>
+<div class="tip">讲出来：「模型的『聪明』不是程序员写进程序里的，是训练一轮一轮『改』出来的。」如果孩子问「改的是什么」，答案是：改的是那张权重表里的数字，仅此而已。</div>
+</section>
+<section class="chapter" id="task" data-title="任务设定：8 个字的迷你接龙">
+<h2>任务设定：一个 8 个字的迷你接龙</h2><p class="tldr">词表只有 8 个 Token，网络只有一层，任务只有一件事：<mark>看到一个字，预测接龙的下一个字</mark>。小到能塞进一个网页，但训练的每一步都和真实大模型一模一样。</p>
+<p>任务就用「接龙」——全系列的老朋友。这次的接龙规则极简单，是两条首尾相接的循环链：</p>
+<div class="flow"><span>春</span><i>→</i><span>夏</span><i>→</i><span>秋</span><i>→</i><span>冬</span><i>→</i><span>春</span><i>（循环）</i></div>
+<div class="flow"><span>东</span><i>→</i><span>南</span><i>→</i><span>西</span><i>→</i><span>北</span><i>→</i><span>东</span><i>（循环）</i></div>
+<p>训练数据就是从这两条链上摘下来的 8 对「前一个字 → 下一个字」：</p>
+<div class="table-wrap"><table><tr><th>看到</th><th>正确答案</th><th>看到</th><th>正确答案</th></tr><tr><td>春</td><td>夏</td><td>东</td><td>南</td></tr><tr><td>夏</td><td>秋</td><td>南</td><td>西</td></tr><tr><td>秋</td><td>冬</td><td>西</td><td>北</td></tr><tr><td>冬</td><td>春</td><td>北</td><td>东</td></tr></table></div>
+<p>模型长什么样？它比 Transformer 简单得多，只有三个部件，一个比一个直白：</p>
+<ol><li><strong>一层 6 格的「印象层」</strong>：每个字进来后，先被换算成 6 个小数字，像给它填一张 6 格的特征卡片。</li><li><strong>一张权重表</strong>：把这 6 个小数字换算成给 8 个候选字的打分。这是模型唯一「可学习」的部分。</li><li><strong>Softmax</strong>：把打分变成 8 个概率，加起来正好等于 1。</li></ol>
+<p>全部可调的数字加起来约 110 个（8×6 + 6 + 6×8 + 8）。听起来不少？记住这个数，第 6 步拿它和真实大模型比一比，你会发现它小得像一粒沙。</p>
+<div class="analogy">权重表像食堂的「打饭偏好表」：每格写着「看到『春』字时，给『夏』加几分、给『冬』减几分」。刚出生的模型，表里的数字是随机填的——所以它预测起来像乱猜。训练，就是照着正确答案反复修改这张表。</div>
+<p>为什么不做完整 Transformer？因为本章只关心<mark>训练过程</mark>本身。注意力、多头、位置编码这些结构上的精彩，前几章已经拆开讲过；结构是「模型长什么样」，训练是「模型怎么变聪明」，两件事分开看才清楚。</p>
+<div class="warn">这不是 Transformer：没有注意力，没有多层堆叠，谈不上「理解语言」。它是个教学装置，存在的意义是把训练循环缩小到能一眼看穿。别把它的任何表现当成真实语言能力的缩影。</div>
+<div class="tip">讲出来：「词表 8 个字、参数约 110 个——它小到我可以把每个数字都摊在桌上给你看。」让孩子意识到：今天没有任何黑箱。</div>
+</section>
+<section class="chapter" id="loop" data-title="训练循环：乱猜 → 算损失 → 改错">
+<h2>训练循环：从乱猜到笃定</h2><p class="tldr">刚「出生」的模型接近乱猜，预测几乎是均匀分布。每一轮做四件事：预测、算损失、反向传播、微调权重。<mark>多轮之后，损失下降，概率条一边倒</mark>——这就是「变聪明」在数学上的样子。</p>
+<p>先看初始状态。权重是随机的小数字，8 个候选字的打分差不多高，Softmax 之后每个字的概率都接近 1/8 ≈ 12.5%。这不怪它：它还没见过任何正确答案，对它来说每个字都一样陌生。</p>
+<p>每一轮训练，把 8 对例子全部过一遍，做四件事：</p>
+<ol><li><strong>预测</strong>：给它「春」，它输出 8 个概率——此刻大概每个 12% 左右。</li><li><strong>算损失</strong>：正确答案是「夏」，可它给「夏」的概率只有 12%。交叉熵损失（第 9 章）狠狠扣分：给正确答案的概率越低，扣得越狠。</li><li><strong>反向传播</strong>（第 23 章）：从「给『夏』的打分要升、给别的字的打分要降」往回推，算出约 110 个数字各自该往哪边拧、拧多少。</li><li><strong>改权重</strong>：每个数字朝「让损失变小」的方向挪一小步。挪多大由学习率决定——下一步专门研究它。</li></ol>
+<p>走完四步叫训练一轮。然后从头再来。你要做的事只是不停按「训练」按钮，剩下的它自己来。下面是<mark>真训练</mark>——不是动画演示，是页面里的 JS 在此刻真实地做矩阵乘法、求梯度、改权重。</p>
+<div class="widget"><div class="widget-title">迷你训练器：亲手把小模型训练出来</div><div class="lab">
+<p class="lab-caption">任务：给一个字，预测接龙的下一个字。模型是一层 6 格隐藏层的小网络（约 110 个可调数字），用交叉熵损失做反向传播式梯度更新。每一轮把 8 对例子整体学一遍。</p>
+<div class="preset-row"><button class="btn primary" id="mtTrain1">训练 1 轮</button><button class="btn" id="mtTrain10">训练 10 轮</button><button class="btn" id="mtReset">重置</button></div>
+<div class="lab-stats"><span><b id="mtRounds">0</b>轮训练</span><span><b id="mtLossNow">—</b>最近一轮平均损失</span></div>
+<canvas id="mtCanvas" height="220" style="width:100%;max-width:660px;background:var(--card);border:1px solid var(--border);border-radius:10px"></canvas>
+<div class="lab-result"><h4>此刻模型对几个测试输入的预测（最高两条 + 正确答案）</h4><div id="mtPreds"></div></div>
+</div></div>
+<p><strong>建议按这个顺序玩：</strong></p>
+<ol><li>先按一次「训练 1 轮」，盯住「最近一轮平均损失」。它会从 2.08（乱猜水平，也就是 ln 8）开始往下掉。</li><li>连按几次「训练 10 轮」，看损失曲线。它不是一条顺滑的直线，但总体趋势一路向下。</li><li>观察概率条：一开始几条差不多高，看不出倾向；几十轮之后，标着 ✓ 的正确答案那条会「一家独大」。这就是模型从「乱猜」变「笃定」的全部含义。</li></ol>
+<div class="widget quiz" data-answer="1" data-qid="loop"><p class="q">随堂检查：刚刚初始化、还没有训练的模型，预测通常是什么样？</p><button class="opt" data-fb="没有训练过的模型没有任何先验知识，它不知道『春』后面该接什么。">已经很接近正确答案，只差一点点</button><button class="opt" data-fb="正确。权重是随机的小数字，8 个候选打分差不多高，Softmax 出来接近均匀分布——像在 8 个字里乱猜。">接近均匀分布，像在 8 个字里乱猜</button><button class="opt" data-fb="初始化是随机的小权重，不会固定偏向某一个字。">永远固定输出『春』这一个字</button><div class="feedback"></div></div>
+<div class="key">「变笃定」不是比喻，是字面事实：概率分布从接近均匀，慢慢歪向正确答案。损失下降和概率条变陡，是同一件事的两个视角——损失就是「歪得不够」的度量。</div>
+<details class="parent"><summary>给家长：带着孩子观察两个数字</summary><ul><li>陪孩子按两三次「训练 1 轮」，让他盯着损失数字 2.08 → 1.9 → 1.7……问：「你觉得它现在是猜的，还是有把握的？」</li><li>不用解释 ln 8 或交叉熵公式。只需要建立直觉：<strong>损失越小，预测越有把握</strong>。数学细节大学再学也不迟。</li><li>可以补充：「它改的不是规则，是 110 个数字。」这句话是全章的种子。</li></ul></details>
+</section>
+<section class="chapter" id="curve" data-title="损失曲线为什么会抖动？">
+<h2>损失曲线为什么会抖动？</h2><p class="tldr">曲线不总是一路顺滑。学习率是每一步的步幅：<mark>太大，一步跨过头，损失来回跳甚至飙升；太小，走得稳但爬得慢</mark>。找一个合适的步幅，是训练的必修课。</p>
+<p>回到投篮的比方：如果你每次「调整姿势」都用力过猛——这次偏左 30 度，下次就矫枉过正偏右 30 度——投篮表现会在两个极端之间来回摆。反过来，每次只挪 1 毫米，姿势是稳了，练到天黑也没到位。<strong>调整的幅度</strong>，在训练里有个专门的名字：学习率（learning rate）。</p>
+<div class="analogy">想象蒙眼下山，只能靠脚底感受坡度：步子迈得巨大，会一步跨过谷底踩到对面的坡上，再一步跨回来，来回横跳，甚至越跳越高；小碎步稳当，但天黑了还没到谷底。学习率就是你的步幅，损失就是你的海拔。</div>
+<p>下面的实验让三个模型从<strong>完全相同</strong>的初始权重出发，唯一区别是学习率。三个各训练 60 轮，把损失曲线画在同一张图上：</p>
+<div class="widget"><div class="widget-title">学习率对比：步幅大小决定曲线长相</div><div class="lab">
+<p class="lab-caption">同一个模型、同一份数据、同一个起点，只改学习率（每一轮的步幅）。观察三条曲线的形态差异，想一想哪一条是「又快又稳」。</p>
+<div class="preset-row"><button class="btn primary" id="lrRun">三个学习率各训练 60 轮</button><button class="btn" id="lrReset">重置对比</button></div>
+<canvas id="lrCanvas" height="230" style="width:100%;max-width:660px;background:var(--card);border:1px solid var(--border);border-radius:10px"></canvas>
+<p class="token-detail" id="lrStatus" aria-live="polite">点击上面的按钮，看三条曲线一起画出来。</p>
+</div></div>
+<p>三种步幅对应三种长相，对照图看：</p>
+<ul><li><strong>学习率太大</strong>：每一步都跨过头。损失在谷底两侧来回跳，抖得厉害，甚至某一轮突然飙升——那是数值开始失控的信号。</li><li><strong>学习率合适</strong>：稳步下降，几十轮就接近谷底。曲线偶尔有小波动，因为数据只有 8 对，但方向始终向下。</li><li><strong>学习率太小</strong>：方向没错，走得极慢。60 轮结束还在半山腰，要想降到同样的高度，得花几十倍的轮数。</li></ul>
+<div class="warn">损失突然飙升不是「模型变笨了」，而是<mark>数值失控</mark>：权重被大步子推到离谱的区域。真实训练里工程师备了一整套工具防这件事——学习率预热（开头先用小步子）、学习率调度（越练步子越小）、梯度裁剪（一步最多挪多少）等。但根子上的道理就是这一章的这句话：步幅要配得上地形。</div>
+<div class="widget quiz" data-answer="2" data-qid="lr"><p class="q">随堂检查：训练时把学习率调得非常大，损失曲线通常会怎样？</p><button class="opt" data-fb="学习率不只影响快慢，更影响能不能稳定收敛。太大的步子会把模型推出谷底。">只影响训练速度，曲线形状完全不变</button><button class="opt" data-fb="这恰恰是学习率太小的情形。太大的学习率不会平稳下降。">一路稳定下降，只是需要更多轮</button><button class="opt" data-fb="正确。步幅太大就会跨过头，在谷底两侧震荡，严重时损失直接飙升发散。">可能来回跳、剧烈抖动，甚至突然飙升</button><div class="feedback"></div></div>
+<div class="tip">讲出来：「学习率开大不等于学得快，只等于每一步迈得大。」问问孩子：下山时什么步幅最好？答案一定不是「越大越好」。</div>
+</section>
+<section class="chapter" id="overfit" data-title="背下来，还是学会规律？">
+<h2>背下来，还是学会规律？</h2><p class="tldr">损失低不等于学会了。数据太少、训练太久，模型可能把 8 对例子<mark>死记硬背</mark>下来，遇到没见过的题照样出错——这叫过拟合。</p>
+<p>用背书打个比方。班上有两种学生：</p>
+<div class="analogy">一种学生把「春→夏、夏→秋、秋→冬、冬→春……」8 张卡片背得滚瓜烂熟，考试一换题就傻眼；另一种学生总结出「顺着季节转一圈」的规律，老师出「东→南→西→北」他也能推出来。模型也分这两种，而你没法只看「背得熟不熟」（训练损失）分辨它们。</p>
+<p>怎么分辨？很简单：<strong>留几道题藏起来不给它练，训练完再拿出来考</strong>。藏起来的题叫测试集，用来练的叫训练集。这正是「考试」存在的意义——考的从来不是你背没背过，而是你能不能迁移到新题上。</p>
+<p>我们的迷你模型只有 8 对例子、约 110 个旋钮，「脑容量」绰绰有余，所以它极可能选择「背」这条路：损失降到接近 0，看起来完美，其实只是把 8 张卡片记住了。真实大模型的情况正好反过来：文本多到<mark>背不完</mark>，模型被迫去学能覆盖海量句子的规律——数据多，反而「逼」出了泛化。</p>
+<p>顺带一提，训练里还有个常见现象叫「训练越久越糟」：前期损失下降，训练集上越来越好；但练到某个点之后，它开始把训练数据里的噪声也当规律记住，在没见过的题上反而变差。所以真实训练会盯着一个「验证集」的成绩，见好就收——这叫早停。</p>
+<div class="warn">训练损失只回答「这 8 道它会不会」，从来不回答「它懂不懂」。损失降到 0 甚至可能正是「背下来」的信号。想判断会不会举一反三，必须考它没见过的题。</div>
+<div class="widget quiz" data-answer="0" data-qid="overfit"><p class="q">随堂检查：下面哪种情况最像「过拟合（背题）」？</p><button class="opt" data-fb="正确。这正是过拟合：把训练数据的表面背了下来，却没学到能迁移的规律。换个没见过的输入就原形毕露。">训练集上损失很低，但给它没见过的输入，就答得一塌糊涂</button><button class="opt" data-fb="怎么训都降不下去是『欠拟合』：模型太简单或训练不足，连背都背不下来。">训练损失一直很高，怎么训都降不下去</button><button class="opt" data-fb="对所有输入都给均匀预测，说明它根本还没学到东西，这是『没训练』而不是『背题』。">对所有输入都给出一模一样的均匀预测</button><div class="feedback"></div></div>
+<div class="key">过拟合 = 记住了训练数据的表面，没学到能迁移的规律。「损失低」是学会的必要条件，不是充分条件。这一条对 110 个参数的玩具和 1 万亿参数的大模型同样成立。</div>
+<div class="tip">讲出来：「背题的孩子考见过的题满分，考新题零分；学会规律的孩子两样都行。模型也一样。」这句话值得反复说。</div>
+</section>
+<section class="chapter" id="scale" data-title="和真实大模型比：流程一样，规模不同">
+<h2>迷你模型 vs 真实大模型：流程一样，规模差十个数量级</h2><p class="tldr">从这个网页里的玩具到 GPT 一类的大模型，训练循环<mark>一模一样</mark>：预测 → 算损失 → 反向传播 → 更新。差别只在规模——参数、数据、算力，每一项都差了十个数量级以上。</p>
+<p>别因为模型小就看不起它。你在上面按按钮时发生的每一件事，和训练 GPT 的机房里发生的事，<strong>步骤上没有任何区别</strong>。区别只在数字后面的零：</p>
+<div class="table-wrap"><table><tr><th>对比项</th><th>本页迷你模型</th><th>真实大模型</th></tr><tr><td>可调参数</td><td>约 110 个</td><td>数百亿到数万亿个（约差 10 个数量级）</td></tr><tr><td>训练数据</td><td>8 对例子</td><td>数万亿 Token 的文本（约差 12 个数量级）</td></tr><tr><td>训练算力</td><td>你的浏览器，几秒钟</td><td>成千上万张 GPU，连续跑几周到几个月</td></tr><tr><td>模型结构</td><td>1 层小网络</td><td>数百层 Transformer，每层几十个模块</td></tr><tr><td>改权重的规则</td><td>梯度 × 学习率</td><td>还是梯度 × 学习率</td></tr></table></div>
+<p>「十个数量级」是什么概念？每差一个数量级就是差 10 倍。110 个参数到 1000 亿个参数，差了约 10 亿倍——想象你走 1 步，和走 1 亿多步绕地球 250 圈的差距。下一张表还有一栏更扎心：电费。这就是下一章的主题，我们要给大模型训练算一笔算力账。</p>
+<div class="key">你在这一页看到的每一个现象——损失下降、预测变笃定、学习率太大会抖、数据太少会背题——在真实大模型的训练日志里都会原样重演，只是坐标轴上的数字多了好多零。训练这件事，学会了小的，就看懂了大的。</div>
+<div class="analogy">幼儿园的口算比赛和超算中心的天气预报，用的都是加减乘除。规则没有变，变的只是数量。训练大模型也是如此：没有新的魔法，只有多到吓人的重复。</div>
+<div class="warn">规模差距不只带来「更大」，也会带来新问题：几千张卡怎么同步梯度？显存放不下模型怎么办？训练几周中途断电怎么办？这些工程挑战是「规模」带来的新课题，但根子上仍是今天这四步循环。</div>
+</section>
+<section class="chapter" id="review" data-title="边界、综合小测与下一站">
+<h2>边界、综合小测与下一站</h2><p class="tldr">最后三题把全章串起来。同时说清边界：这个玩具模型学不会真实语言，它存在的意义，是把「训练」这件抽象的事<mark>变成看得见的过程</mark>。</p>
+<p>边界先说在前面。它只认识 8 个字、8 对搭配，你打任何一句它都接不上；它没有注意力，不懂语法，谈不上「理解」；它甚至不是 Transformer。但它是真的在训练——真的在算损失、求梯度、改权重。像物理课上的光滑斜面：真实世界不存在这样的斜面，但下滑的规律是真的。</p>
+<div class="warn">别把「损失降到 0」当成「它学会了语言」。它只是把 8 道题背熟了。真实语言的规律，需要 Transformer 那样的结构、海量文本和大得多的算力——那是整个系列一直在铺垫的主线。</div>
+<p>用五句话收束全章，也是本章的「一页笔记」：</p>
+<ul><li>训练 = 预测 → 算损失 → 求梯度 → 改权重，重复很多轮。</li><li>损失下降 = 预测分布向正确答案靠拢；「笃定」= 概率一边倒。</li><li>学习率太大来回跳，太小爬得慢；步幅要配地形。</li><li>数据太少会背题（过拟合）；判断要看没见过的题。</li><li>迷你模型和真实大模型流程相同，规模差十个数量级以上。</li></ul>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 迷你模型和真实大模型的训练流程，哪个说法正确？</p><button class="opt" data-fb="两者用的是同一个训练循环：预测、算损失、反向传播、更新。并不存在与损失无关的『神秘方法』。">完全不同，大模型用另一种与损失无关的神奇方法</button><button class="opt" data-fb="正确。流程一模一样，只是参数、数据、算力的规模差了十个数量级以上。就像口算和超算都用加减乘除。">流程一样（预测→损失→反向传播→更新），只是规模差十个数量级以上</button><button class="opt" data-fb="大模型的知识同样是训练『改』出来的，不是预先写进去的。">大模型不需要训练，知识直接写进程序</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-2"><p class="q">2. 关于这个网页里的玩具模型，哪个说法最稳妥？</p><button class="opt" data-fb="它只有 8 个字的词表和约 110 个参数，离真实语言差着十几个数量级。">它很快就能学会真实语言，直接接上聊天</button><button class="opt" data-fb="损失降到 0 很可能正是『背下来』的信号，并不说明它理解了四季的含义。">损失降到 0，就说明它理解了春夏秋冬的含义</button><button class="opt" data-fb="正确。它是教学装置，学不会真实语言，存在的意义是把训练循环『演』给学习者看。">它学不会真实语言，只是把训练循环「演」给你看</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：训练不是魔法，是一个重复的「试错—改正」循环。你已经在浏览器里亲手跑完了它。下一站，算算真实大模型跑这个循环要花多少卡、多少电、多少钱。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：为什么大模型需要这么多 GPU？——算一笔算力账。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方「完成本章」。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：怎么陪孩子把这章「讲出来」</summary><ul><li>本章的核心不是任何公式，而是「训练是一个循环」这个直觉。检查方式很简单：让孩子不看页面，说出循环的四个动作（预测、算损失、求梯度、改权重）。</li><li>两个生活类比可以直接借用：练投篮（试错—改正）和背题 vs 学规律（过拟合）。晚饭时聊五分钟，比做十道题有效。</li><li>如果孩子被「梯度」「反向传播」这些词吓到，请告诉他：本章完全不需要会算，只需要知道「每个数字都有一个该挪的方向」。计算是大学的事，直觉是现在的事。</li><li>提醒边界：这是玩具模型，不是 ChatGPT 缩小版。它的价值是透明——所有零件都摊开了，孩子能亲眼看到「变聪明」是怎么发生的。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-23-backprop.html">← 上一章：交叉熵与反向传播</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-25-gpu.html">下一章：为什么大模型需要这么多 GPU？ →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-24')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-24',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+/* ===== 迷你训练器：真训练一个小网络（8 字接龙） ===== */
+const MT_V=['春','夏','秋','冬','东','南','西','北'];
+const MT_DATA=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4]];
+const MT_H=6;
+function mtRng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mtNew(){const r=mtRng(2024),u=()=>r()*0.6-0.3;return{
+ W1:Array.from({length:8},()=>Array.from({length:MT_H},u)),
+ b1:Array.from({length:MT_H},u),
+ W2:Array.from({length:MT_H},()=>Array.from({length:8},u)),
+ b2:Array.from({length:8},u)}}
+function mtSoftmax(l){const m=Math.max.apply(null,l),e=l.map(v=>Math.exp(v-m)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)}
+function mtForward(m,x){const h=m.W1[x].map((w,k)=>Math.tanh(w+m.b1[k]));
+ const logits=m.W2[0].map((_,j)=>{let v=m.b2[j];for(let k=0;k<MT_H;k++)v+=m.W2[k][j]*h[k];return v});
+ return{h:h,p:mtSoftmax(logits)}}
+function mtEpoch(m,lr){const gW1=Array.from({length:8},()=>Array(MT_H).fill(0)),gb1=Array(MT_H).fill(0),gW2=Array.from({length:MT_H},()=>Array(8).fill(0)),gb2=Array(8).fill(0);let loss=0;
+ MT_DATA.forEach(pair=>{const x=pair[0],y=pair[1],fp=mtForward(m,x),h=fp.h,p=fp.p;
+  loss+=-Math.log(Math.max(p[y],1e-12));
+  const gl=p.map((v,j)=>v-(j===y?1:0));
+  for(let j=0;j<8;j++){gb2[j]+=gl[j];for(let k=0;k<MT_H;k++)gW2[k][j]+=h[k]*gl[j]}
+  for(let k=0;k<MT_H;k++){let gh=0;for(let j=0;j<8;j++)gh+=m.W2[k][j]*gl[j];const ga=gh*(1-h[k]*h[k]);gW1[x][k]+=ga;gb1[k]+=ga}});
+ const n=MT_DATA.length;
+ for(let i=0;i<8;i++)for(let k=0;k<MT_H;k++)m.W1[i][k]-=lr*gW1[i][k]/n;
+ for(let k=0;k<MT_H;k++){m.b1[k]-=lr*gb1[k]/n;for(let j=0;j<8;j++)m.W2[k][j]-=lr*gW2[k][j]/n}
+ for(let j=0;j<8;j++)m.b2[j]-=lr*gb2[j]/n;
+ return loss/n}
+function drawLoss(canvas,series){
+ if(!canvas||!canvas.getContext)return;
+ const ctx=canvas.getContext('2d'),dpr=window.devicePixelRatio||1;
+ const W=canvas.clientWidth||660,H=+canvas.getAttribute('height')||220;
+ canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,W,H);
+ const padL=48,padR=16,padT=18,padB=30;
+ let maxLen=1,maxV=2.2;
+ series.forEach(s=>{maxLen=Math.max(maxLen,s.arr.length);s.arr.forEach(v=>{if(Number.isFinite(v)&&v>maxV)maxV=v})});
+ const yMax=Math.min(maxV*1.08,6);
+ const X=i=>padL+(maxLen<=1?0:i/(maxLen-1))*(W-padL-padR);
+ const Y=v=>H-padB-(Math.min(v,yMax)/yMax)*(H-padT-padB);
+ ctx.lineWidth=1;ctx.font='12px sans-serif';
+ [0,0.5,1].forEach(f=>{const y=Y(yMax*f);ctx.strokeStyle='#c9ced9';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillStyle='#8a93a6';ctx.fillText((yMax*f).toFixed(1),10,y+4)});
+ ctx.fillStyle='#8a93a6';ctx.fillText('损失',12,padT-4);ctx.fillText('训练轮数 →',W-padR-76,H-8);
+ series.forEach((s,si)=>{
+  if(!s.arr.length)return;
+  ctx.strokeStyle=s.color;ctx.lineWidth=2.2;ctx.beginPath();
+  s.arr.forEach((v,i)=>{const x=X(i),y=Y(Number.isFinite(v)?v:yMax);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});
+  ctx.stroke();
+  const li=s.arr.length-1,ly=Y(Number.isFinite(s.arr[li])?s.arr[li]:yMax);
+  ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(li),ly,3.4,0,2*Math.PI);ctx.fill();
+  if(s.label){ctx.fillText('■ '+s.label,padL+10,padT+10+si*17)}
+ });
+}
+let mtModel=mtNew(),mtLosses=[],mtRounds=0;
+function mtRender(){
+ $('#mtRounds').textContent=mtRounds;
+ $('#mtLossNow').textContent=mtRounds?mtLosses[mtLosses.length-1].toFixed(3):'—';
+ drawLoss($('#mtCanvas'),[{arr:mtLosses,color:'#4f46e5'}]);
+ const tests=[[0,1],[1,2],[4,5],[5,6]];
+ $('#mtPreds').innerHTML=tests.map(pair=>{
+  const x=pair[0],y=pair[1],p=mtForward(mtModel,x).p;
+  const idx=[0,1,2,3,4,5,6,7].sort((a,b)=>p[b]-p[a]).filter(j=>j!==y).slice(0,2);idx.unshift(y);
+  const rows=idx.map(j=>{
+   const right=j===y;
+   return '<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:2.2em">'+MT_V[j]+(right?' ✓':'')+'</span><div style="flex:1;height:13px;background:var(--border);border-radius:7px;overflow:hidden"><div style="width:'+(p[j]*100).toFixed(1)+'%;height:100%;background:'+(right?'var(--ok)':'var(--primary)')+'"></div></div><span style="width:3.8em;text-align:right;font-size:12px;color:var(--muted)">'+(p[j]*100).toFixed(1)+'%</span></div>';
+  }).join('');
+  return '<div style="margin:10px 0"><div style="font-size:14px;font-weight:600">看到「'+MT_V[x]+'」→ 正确答案「'+MT_V[y]+'」</div>'+rows+'</div>';
+ }).join('');
+}
+$('#mtTrain1').onclick=()=>{mtRounds+=1;mtLosses.push(mtEpoch(mtModel,0.5));mtRender()};
+$('#mtTrain10').onclick=()=>{for(let i=0;i<10;i++){mtRounds+=1;mtLosses.push(mtEpoch(mtModel,0.5))}mtRender()};
+$('#mtReset').onclick=()=>{mtModel=mtNew();mtLosses=[];mtRounds=0;mtRender()};
+mtRender();
+/* ===== 学习率对比：同一份数据、同一个起点、三个步幅 ===== */
+const LR_SETS=[{name:'大 · 学习率 4',lr:4,color:'#dc2626'},{name:'中 · 学习率 0.5',lr:0.5,color:'#4f46e5'},{name:'小 · 学习率 0.05',lr:0.05,color:'#14b8a6'}];
+let lrSeries=[];
+function lrDescribe(arr){
+ if(!arr.length)return '还没有训练。';
+ if(!arr.every(Number.isFinite))return '损失直接爆掉了（发散）：步子大到完全失控。';
+ let ups=0;for(let i=Math.max(1,arr.length-30);i<arr.length;i++)if(arr[i]>arr[i-1]+1e-9)ups++;
+ const last=arr[arr.length-1];
+ if(last>arr[0]*1.1)return '损失不降反升：步子太大，把权重推离了正确方向。';
+ if(ups>=8)return '曲线来回跳：每一步都跨过头，在谷底两侧震荡。';
+ if(last>0.8)return '下降很慢：方向没错，但 60 轮还没走多远。';
+ return '稳稳下降：步幅合适，很快接近谷底。';
+}
+function lrRender(){
+ drawLoss($('#lrCanvas'),lrSeries);
+ if(!lrSeries.length){$('#lrStatus').textContent='点击上面的按钮，看三条曲线一起画出来。';return}
+ $('#lrStatus').innerHTML=lrSeries.map(s=>'<b style="color:'+s.color+'">■ '+s.name+'</b>：'+lrDescribe(s.arr)+'（终点损失 '+s.arr[s.arr.length-1].toFixed(3)+'）').join('<br>');
+}
+$('#lrRun').onclick=()=>{lrSeries=LR_SETS.map(s=>{const m=mtNew(),arr=[];for(let e=0;e<60;e++)arr.push(mtEpoch(m,s.lr));return{name:s.name,color:s.color,arr:arr}});lrRender()};
+$('#lrReset').onclick=()=>{lrSeries=[];lrRender()};
+lrRender();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

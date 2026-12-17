@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 12 章 · 为什么只看下一个词还不够？</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>12 · 为什么只看下一个词还不够？</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：只看前一个词，够吗？">
+<span class="eyebrow">第 12 章 / 7 步 · 约 30 分钟</span><h2>只看前一个词，够吗？</h2><p class="tldr">决定「下一个词」时，<strong>只看紧挨着的前一个词往往不够</strong>：真正的线索常常藏在好几个词之前。</p>
+<p>前面的课程里，我们的接龙器常常「看一眼前一个词，就决定下一个词」。这在很多时候管用，但请看这句一点都不复杂的话：</p>
+<div class="widget"><div class="widget-title">「它」是谁？先猜猜看</div><p>句子：<b>「小猫因为怕狗，所以它一直躲着＿＿。」</b>请补上空格里的词。下面两种「看」法，答案差得很远。</p><div class="preset-row"><button class="btn primary" data-obs="prev">只看「它」前面一个词</button><button class="btn" data-obs="full">回头看整句话</button></div><div class="token-row" id="obsTokens" aria-live="polite"></div><div class="readout" id="obsRead" aria-live="polite"></div></div>
+<p>「它」前面一个词是「躲着」。只看「躲着」，既不知道<strong>「它」指谁</strong>，也不知道它<strong>躲在哪里</strong>。答案不在紧前面，而在几个词之前的「小猫因为怕狗」。</p>
+<div class="key">本章只解决一个问题：为什么「只看下一个词 / 只看前一个词」不够？答案是——句子是一个整体，很多词的答案藏在远处。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul><li>先让孩子补全「小猫因为怕狗，所以它一直躲着＿＿」，再问他：你是根据哪个词猜的？答案通常在「小猫」「怕狗」，不在「躲着」旁边。</li><li>对比英文的 “The cat is afraid of the dog, so it keeps hiding.”，同样的道理：it 指谁，也要回头看。</li><li>今天不讲任何算法名词；先建立一个直觉：句子离得远的词，也会互相牵制。</li></ul></details>
+</section>
+<section class="chapter" id="coref" data-title="指代消解：答案藏在几个词之前">
+<h2>指代消解：答案藏在几个词之前</h2><p class="tldr">看到「她 / 他 / 它 / 他们」，要知道指谁，往往得<strong>回头看几个词甚至几行之前</strong>——这件事叫<strong>指代消解</strong>。</p>
+<p>人读到「她」时，几乎不假思索就知道是谁。但这份「不假思索」背后，是眼睛已经读过前面的整句话。下面当一回<strong>指代侦探</strong>：每句话里有一个代词，点击它真正指的那个词。</p>
+<div class="widget"><div class="widget-title">指代侦探</div><div class="lab-result"><div class="sample" id="corefSentence"></div><div class="token-row" id="corefExtras"></div></div><p class="lab-caption" id="corefPos">第 1 / 8 题 · 点击句中你认为被指代的词</p><div class="feedback" id="corefFb" aria-live="polite"></div><div class="preset-row"><button class="btn primary" id="corefNext">下一题 →</button><button class="btn" id="corefRestart">重来</button></div><div class="lab-stats"><span><b id="corefDone">0</b>已判断</span><span><b id="corefRight">0</b>指认正确</span></div></div>
+<p>做完几题你会发现两条规律：<strong>线索经常在几个词之前</strong>；有时还要动用常识（会飞走的是蝴蝶，不是小狗）。第 7 题故意没有唯一答案——人类遇到信息不足时会说「不确定」，这也是正确判断。</p>
+<div class="widget quiz" data-answer="1" data-qid="coref"><p class="q">随堂检查：关于代词指代（指代消解），哪个说法最准确？</p><button class="opt" data-fb="「因为」「了」这样的词帮不上忙。只看紧前面一个词，往往什么也推不出来。">只看代词紧前面那一个词，就能确定它指谁</button><button class="opt" data-fb="正确。指代的答案可能藏在几个词、甚至几行之前，需要回头看语境。">代词指谁，可能要看几个词之前甚至整句的语境</button><button class="opt" data-fb="反例：「小狗追着蝴蝶跑，直到它飞走了」——「它」指蝴蝶，就不是离它最近的名词。">代词永远指离它最近的那个名词</button><div class="feedback"></div></div>
+<details class="reveal"><summary>思考题：一句话一定只有一个解释吗？</summary>不一定。「妈妈对女儿说她明天要出差」里的「她」就有两种理解。真实产品遇到这种情况，往往需要更多上下文才能判断；模型输出一个答案，也不代表它真的「确定」。</details>
+</section>
+<section class="chapter" id="distance" data-title="长距离依赖无处不在">
+<h2>长距离依赖无处不在</h2><p class="tldr">指代只是其中一类。<strong>主谓一致、时态呼应、代词指向</strong>，都会让相隔很远的词互相牵制——这就是<strong>长距离依赖</strong>。</p>
+<p>下面三类现象，中文和英文里都很常见。切换标签，看看「决定答案的词」离得有多远。</p>
+<div class="widget"><div class="widget-title">三种「隔空牵制」</div><div class="tabs" role="tablist" aria-label="依赖类型"><button class="btn primary active" data-dep="subject" role="tab" aria-selected="true">主谓一致</button><button class="btn" data-dep="tense" role="tab" aria-selected="false">时态呼应</button><button class="btn" data-dep="pronoun" role="tab" aria-selected="false">代词指向</button></div><div class="sample" id="depSample"></div><div class="readout" id="depRead" aria-live="polite"></div></div>
+<div class="table-wrap"><table><tr><th>现象</th><th>谁在牵制谁</th><th>线索常常在哪</th></tr><tr><td>主谓一致</td><td>主语决定动词的形式（「他每天跑步」vs「他们每天都跑步」）</td><td>主语可能被很长的修饰语隔开</td></tr><tr><td>时态呼应</td><td>时间词决定后面用不用「了 / 过 / 将」</td><td>时间词常在句首，动词在句尾</td></tr><tr><td>代词指向</td><td>代词要找回它指的那个名词</td><td>几个词之前，甚至上一句</td></tr></table></div>
+<div class="warn">依赖不会因为「隔得远」就消失。句子里词与词的距离可以从几个到几十个，固定看一小段，总有照顾不到的时候。</div>
+</section>
+<section class="chapter" id="order" data-title="语序：词一样，意思相反">
+<h2>语序：词一样，意思相反</h2><p class="tldr">「猫追狗」和「狗追猫」用的词完全一样，意思却相反——<strong>不分顺序的模型分不清它们</strong>，顺序信息必不可少。</p>
+<p>有一种很朴素的想法：把一句话当成「一袋词」，只统计出现了哪些词、各出现了几次，不就好了吗？试试看。</p>
+<div class="widget"><div class="widget-title">词袋实验：把顺序丢掉</div><p>两句话：<b>句 1「猫追狗。」</b> <b>句 2「狗追猫。」</b>点击按钮，看看「只数词、不排序」会发生什么。</p><div class="preset-row"><button class="btn primary" data-order="order">保留顺序</button><button class="btn" data-order="bag">只看词袋（不计顺序）</button></div><div class="two-col"><div><p class="lab-caption">句 1「猫追狗。」</p><div class="token-row" id="orderA"></div></div><div><p class="lab-caption">句 2「狗追猫。」</p><div class="token-row" id="orderB"></div></div></div><div class="readout" id="orderRead" aria-live="polite"></div></div>
+<p>保留顺序时，两句话一眼就能分辨；丢掉顺序后，它们变成了<strong>同一袋词</strong>：猫×1、狗×1、追×1。谁追谁？袋子答不出来。所以模型必须知道<strong>每个词站在第几个位置</strong>——这件事会在第 19 章「位置编码」里专门解决。</p>
+<div class="widget quiz" data-answer="1" data-qid="order"><p class="q">随堂检查：「猫追狗」和「狗追猫」告诉我们什么？</p><button class="opt" data-fb="词一样，顺序不同，意思可以相反。这两句话显然不是一个意思。">两句话用的词一样，所以意思也一样</button><button class="opt" data-fb="正确。词袋只数词不排序，分不清这两句；模型必须利用顺序（位置）信息。">只统计出现了哪些词、不管顺序的模型，分不清这两句话</button><button class="opt" data-fb="词表只管「有哪些词」，管不了「词排在哪」。顺序信息需要另外提供给模型。">只要词表够大，就不需要关心词序</button><div class="feedback"></div></div>
+<div class="analogy">词袋像把一首歌的音符全倒进袋子：音符都在，旋律却没了。旋律来自<strong>顺序</strong>，句意也一样。</div>
+</section>
+<section class="chapter" id="window" data-title="核心实验：只看前 N 个词">
+<h2>核心实验：只看前 N 个词</h2><p class="tldr">固定回顾窗口像一盏<strong>只能照到身前 N 步的灯</strong>：线索一远就照不到。拖动滑杆，亲眼看清固定窗口的局限。</p>
+<p>一个补救办法是：规定模型永远看<strong>空格前面最近的 N 个词</strong>。N 调大一些不就行了？来实际测一测。</p>
+<div class="widget"><div class="widget-title">只看前 N 个词：窗口实验</div><p>模型在补空格「＿＿」时，只能看到它前面最近 N 个词。换句子改变线索的距离，拖滑杆改变 N。</p><div class="preset-row"><button class="btn primary" data-win="0">短句 · 线索近</button><button class="btn" data-win="1">中句</button><button class="btn" data-win="2">长句 · 线索远</button></div><div class="controls"><label>回顾窗口 N <output id="winNVal">5</output> 个词<input id="winN" type="range" min="1" max="20" step="1" value="5"></label></div><div class="token-row" id="winTokens" aria-live="polite"></div><p class="lab-caption">黄色标记是关键线索词；蓝色高亮是窗口内模型能看到的词。</p><div class="readout" id="winRead" aria-live="polite"></div></div>
+<p><strong>建议试三件事：</strong></p><ol><li>先用短句，把 N 从 1 慢慢调大，看什么时候「✓ 能看到线索」。</li><li>切到长句，再把 N 一路拉到 20，体会「线索可以远到什么程度」。</li><li>想想：如果句子里有两条线索、分别在不同的远处，一个 N 怎么罩得住？</li></ol>
+<div class="key">窗口大小是固定的，线索的位置却是随句子变的。只要有一条关键线索比 N 更远，固定窗口就注定看不到它。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul><li>让孩子先预测：「这句的线索离空格几个词？N 调到几才够？」再拖滑杆验证，比直接给答案有效。</li><li>用「手电筒只能照亮身前 N 步」打比方：不是孩子不努力看，是工具限定了视野。</li><li>追问一句：「能不能不规定看多远，而是让句子自己决定该看哪里？」——为下一章做铺垫。</li></ul></details>
+</section>
+<section class="chapter" id="need" data-title="需求提炼：回头看哪里？">
+<h2>需求提炼：回头看哪里？</h2><p class="tldr">模型决定下一个词时，真正需要的是<strong>整句话里相关的那几处</strong>——不是固定看前 N 个词，也不是把每个词都同等对待。</p>
+<p>把前面的发现整理成一份「需求清单」：预测「下一个词」时，模型应该能——<strong>（1）</strong>找到指代的答案，哪怕它在句首；<strong>（2）</strong>看到决定时态、单复数的词，哪怕隔了十几个词；<strong>（3）</strong>记住词的先后顺序。关键线索往往<strong>散落在句子各处</strong>，看看两种「看」法的差别：</p>
+<div class="widget"><div class="widget-title">固定窗口 vs 按相关性回顾</div><p>还是这句：「小狗早上跟着主人去公园玩了很久，天黑才回家，所以它一进门就睡在＿＿。」它为什么一进门就睡？切换两种「看」法。</p><div class="preset-row"><button class="btn primary" data-need="fixed">固定看最近 5 个词</button><button class="btn" data-need="rel">按相关性回头看</button></div><div class="token-row" id="needTokens" aria-live="polite"></div><div class="readout" id="needRead" aria-live="polite"></div></div>
+<p>固定窗口只罩住空格附近；而「玩了很久」「天黑才回家」「小狗」这些真正的理由，散落在 <strong>8~18 个词之前</strong>。理想的模型应该在每一步都<strong>动态地回头看</strong>：这一次需要看远处的「怕狗」，下一次需要看句首的「小狗」——看多远、看哪里，由当前这一句的实际需要决定。</p>
+<div class="key">需求已经清楚了：让每个位置在预测时，能动态地回头看整句话里与它相关的部分。这正是下一章「注意力」要解决的问题。</div>
+<div class="tip">讲出来：「不是把整句话都背下来，也不是只看眼前几个词，而是像查资料一样——需要哪条，就回头看哪条。」</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：为什么只看下一个词还不够？</h2><p class="tldr">最后三题，把指代、语序、长距离依赖和固定窗口串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 下面哪一项最能说明「长距离依赖」？</p><button class="opt" data-fb="这里每个词的线索都紧挨着自己，属于近距离的例子。">「今天天气很好」——每个词都紧挨着自己的线索</button><button class="opt" data-fb="正确。理解「它」必须回到几个词之前的「小猫」，这就是长距离依赖。">「小猫因为怕狗，所以它一直躲着」——理解「它」要回头看几个词之前的「小猫」</button><button class="opt" data-fb="单个词的意思不涉及「词与词之间隔多远」的问题。">单个词「好」的意思——只需要看它自己</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-2"><p class="q">2. 关于「只看前 N 个词」的固定回顾窗口，哪个说法最稳妥？</p><button class="opt" data-fb="线索的位置随句子变化，可以出现在任意远处；固定的 N 永远可能不够。">只要把 N 调得足够大，就再也不会有看不到的线索</button><button class="opt" data-fb="指代、远距离的时态线索都可能落在窗口之外，固定窗口覆盖不了所有现象。">固定窗口可以覆盖所有语言现象</button><button class="opt" data-fb="正确。窗口大小固定，线索远近不固定，所以总有照不到的时候。">关键线索可能出现在任意远的位置，固定看前 N 个词总有照不到的时候</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="0" data-qid="review-3"><p class="q">3. 「注意力」机制要解决的问题，最接近下面哪一个？</p><button class="opt" data-fb="正确。注意力让每个位置在预测时动态地回头看整句话里相关的部分，看多远、看哪里由需要决定。">让每个位置在预测时动态地回头看整句话里相关的部分</button><button class="opt" data-fb="只看紧挨着的前一个词，正是本章开头的窘境——连「它」指谁都答不上来。">让模型只看紧挨着的前一个词</button><button class="opt" data-fb="注意力不是死记硬背，而是有选择地查找与当前预测相关的信息。">让模型把整本书一字不差地背下来</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：句子中的词隔着距离互相牵制（指代、时态、主谓一致），词序也不可或缺。固定看前 N 个词总会有看不到的线索；模型需要动态地「回头看」——这就是下一章的注意力。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：注意力——有选择地查看相关信息。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-11-embeddings.html">← 上一章：词向量：把词语放进意义地图</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-13-attention.html">下一章：注意力：有选择地查看相关信息 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-12')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-12',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tokensHTML(tokens,highlight,detail){return tokens.map((t,i)=>{const st=highlight(i);return '<span class="token"'+(st?' style="'+st+'"':' style="opacity:.55"')+'>'+(detail?detail(i,t):escapeHTML(t))+'</span>'}).join('')}
+// 实验 1：只看前一个词 vs 看整句
+const obsSentence=['小猫','因为','怕','狗','，','所以','它','一直','躲着','＿＿','。'];
+function renderObserve(kind){
+ const hl=kind==='prev'?[8]:[0,2,3];
+ $('#obsTokens').innerHTML=tokensHTML(obsSentence,i=>hl.includes(i)?'background:var(--primary-soft);border-color:var(--primary)':'');
+ $('#obsRead').innerHTML=kind==='prev'
+  ?'只看到「<b>躲着</b>」……「它」是谁？躲在哪里？<b>猜不出来</b>。前一个词里没有答案。'
+  :'回头看「<b>小猫因为怕狗</b>」：「它」指小猫，怕的是狗，所以合理答案是<b>躲着门后 / 屋里</b>。线索离空格有 6 个词之远。';
+ $$('[data-obs]').forEach(b=>{const on=b.dataset.obs===kind;b.classList.toggle('primary',on)});
+}
+$$('[data-obs]').forEach(b=>b.onclick=()=>renderObserve(b.dataset.obs));renderObserve('prev');
+// 实验 2：指代侦探
+const corefCases=[
+ {parts:[{w:'小红',c:1},{w:'把伞借给了'},{w:'小明',c:1},{w:'，因为'},{w:'她',p:1},{w:'看到天空乌云密布。'}],answer:'小红',why:'借伞出去的人才会看天色；「她」指小红，答案藏在 6 个词之前。'},
+ {parts:[{w:'小猫',c:1},{w:'因为怕'},{w:'小狗',c:1},{w:'，所以'},{w:'它',p:1},{w:'一直躲着。'}],answer:'小猫',why:'「怕」的主体就是躲着的那一个；「它」指小猫，线索在句首。'},
+ {parts:[{w:'老师',c:1},{w:'叫住'},{w:'小明',c:1},{w:'，因为'},{w:'他',p:1},{w:'作业忘带了。'}],answer:'小明',why:'忘带作业的是小明。只看「他」前面的「因为」，永远猜不到。'},
+ {parts:[{w:'机器人',c:1},{w:'没'},{w:'电',c:1},{w:'了，'},{w:'它',p:1},{w:'停在了路中间。'}],answer:'机器人',why:'停在路中间的是没电的机器人；「它」指机器人，线索在 4 个词之前。'},
+ {parts:[{w:'这本书',c:1},{w:'比'},{w:'那本',c:1},{w:'有意思，因为'},{w:'它',p:1},{w:'讲的是太空。'}],answer:'这本书',why:'讲太空的是「有意思」的这本书；「它」指这本书。'},
+ {parts:[{w:'小狗',c:1},{w:'追着'},{w:'蝴蝶',c:1},{w:'跑，直到'},{w:'它',p:1},{w:'飞走了。'}],answer:'蝴蝶',why:'会飞走的是蝴蝶。除了回头看，还要动用「谁能飞」的常识。'},
+ {parts:[{w:'妈妈',c:1},{w:'对'},{w:'女儿',c:1},{w:'说'},{w:'她',p:1},{w:'明天要出差。'}],extras:['无法确定'],answer:'无法确定',why:'「她」既可能是妈妈，也可能是女儿——这句话信息不够。侦探也要敢说「线索不足」。'},
+ {parts:[{w:'弟弟',c:1},{w:'把玩具让给了'},{w:'哥哥',c:1},{w:'，因为'},{w:'他',p:1},{w:'已经玩了很久。'}],answer:'弟弟',why:'玩了很久、该让出来的是弟弟；「他」指弟弟。'}
+];
+let corefIdx=0,corefDone=0,corefRight=0,corefAnswered=false;
+function renderCoref(){
+ const c=corefCases[corefIdx];corefAnswered=false;
+ $('#corefSentence').innerHTML=c.parts.map(p=>p.c?'<button type="button" class="token token-select coref-cand" data-w="'+p.w+'">'+escapeHTML(p.w)+'</button>':p.p?'<mark>'+escapeHTML(p.w)+'</mark>':escapeHTML(p.w)).join('');
+ $('#corefExtras').innerHTML=(c.extras||[]).map(w=>'<button type="button" class="token token-select coref-cand" data-w="'+w+'">'+escapeHTML(w)+'</button>').join('');
+ $('#corefFb').className='feedback';$('#corefFb').textContent='';
+ $('#corefPos').textContent='第 '+(corefIdx+1)+' / '+corefCases.length+' 题 · 点击你认为被指代的词';
+ $$('.coref-cand').forEach(b=>b.onclick=()=>{
+  if(corefAnswered)return;corefAnswered=true;
+  const ok=b.dataset.w===c.answer;corefDone++;if(ok)corefRight++;
+  $$('.coref-cand').forEach(x=>{x.disabled=true;
+   if(x.dataset.w===c.answer)x.style.cssText='border-color:var(--ok);background:var(--ok-soft);color:var(--ok)';
+   else if(x===b)x.style.cssText='border-color:var(--bad);background:var(--bad-soft);color:var(--bad)'});
+  $('#corefFb').className='feedback show '+(ok?'ok':'bad');
+  $('#corefFb').textContent=(ok?'✓ 说得对。':'✗ 这次不对。')+c.why;
+  $('#corefDone').textContent=corefDone;$('#corefRight').textContent=corefRight;
+ });
+}
+$('#corefNext').onclick=()=>{corefIdx=(corefIdx+1)%corefCases.length;renderCoref()};
+$('#corefRestart').onclick=()=>{corefIdx=0;corefDone=0;corefRight=0;$('#corefDone').textContent='0';$('#corefRight').textContent='0';renderCoref()};
+renderCoref();
+// 实验 3：三种长距离依赖
+const depData={
+ subject:{s:'小明和他的朋友们每天都在操场踢足球。',clue:'朋友们',target:'都',dist:5,note:'主语是好几个人，所以后面用「都」。线索被「每天」隔开了。'},
+ tense:{s:'昨天下了很大的雨，所以我们取消了原定的运动会。',clue:'昨天',target:'取消了',dist:6,note:'「昨天」在句首，却决定了句尾要用「了」表示已经发生。'},
+ pronoun:{s:'小红把伞借给了小明，因为他忘了看天气预报。',clue:'小明',target:'他',dist:3,note:'「他」指小明——忘看预报、需要借伞的人。'}
+};
+function renderDep(kind){
+ const d=depData[kind];let t=escapeHTML(d.s);
+ t=t.replace(escapeHTML(d.clue),'<mark>'+escapeHTML(d.clue)+'</mark>');
+ t=t.replace(escapeHTML(d.target),'<u style="text-decoration-color:var(--primary);text-underline-offset:5px;font-weight:700">'+escapeHTML(d.target)+'</u>');
+ $('#depSample').innerHTML=t;
+ $('#depRead').innerHTML='线索词「<b>'+d.clue+'</b>」距离目标词「'+d.target+'」约 <b>'+d.dist+'</b> 个词。'+d.note;
+ $$('[data-dep]').forEach(b=>{const on=b.dataset.dep===kind;b.classList.toggle('active',on);b.classList.toggle('primary',on);b.setAttribute('aria-selected',String(on))});
+}
+$$('[data-dep]').forEach(b=>b.onclick=()=>renderDep(b.dataset.dep));renderDep('subject');
+// 实验 4：词袋与语序
+function orderRow(tokens){return tokens.map(t=>'<span class="token">'+escapeHTML(t)+'</span>').join('')}
+function renderOrder(kind){
+ const A=['猫','追','狗','。'],B=['狗','追','猫','。'],bag=['猫','狗','追','。'];
+ if(kind==='order'){
+  $('#orderA').innerHTML=orderRow(A);$('#orderB').innerHTML=orderRow(B);
+  $('#orderRead').innerHTML='保留顺序时，词的排列不同，意思相反：<b>猫追狗</b> vs <b>狗追猫</b>。';
+ }else{
+  $('#orderA').innerHTML=orderRow(bag);$('#orderB').innerHTML=orderRow(bag);
+  $('#orderRead').innerHTML='只数「出现了哪些词、各几次」，两句的词袋<b>一模一样</b>：猫×1、狗×1、追×1。谁追谁？词袋答不出来。';
+ }
+ $$('[data-order]').forEach(b=>{const on=b.dataset.order===kind;b.classList.toggle('primary',on)});
+}
+$$('[data-order]').forEach(b=>b.onclick=()=>renderOrder(b.dataset.order));renderOrder('order');
+// 实验 5：只看前 N 个词
+const winCases=[
+ {name:'短句',tokens:['小明','喜欢','游泳','，','所以','他','经常','去','＿＿'],clue:2,target:8,clueWord:'游泳',guess:'游泳池'},
+ {name:'中句',tokens:['小猫','因为','怕','小狗','，','所以','它','一直','躲着','＿＿'],clue:2,target:9,clueWord:'怕',guess:'门后 / 屋里'},
+ {name:'长句',tokens:['小狗','早上','跟着','主人','去','公园','玩了','很久','，','天黑','才','回家','，','所以','它','一进门','就','睡在','＿＿'],clue:0,target:18,clueWord:'小狗',guess:'地板上 / 狗窝里'}
+];
+let winCase=0;
+function renderWin(){
+ const c=winCases[winCase],N=+$('#winN').value;
+ $('#winNVal').textContent=N;
+ $('#winTokens').innerHTML=tokensHTML(c.tokens,
+  i=>(i>c.target-N-1&&i<c.target)?'background:var(--primary-soft);border-color:var(--primary)':(i===c.clue?'':'opacity:.55'),
+  (i,t)=>i===c.clue?'<mark>'+escapeHTML(t)+'</mark>':escapeHTML(t));
+ const d=c.target-c.clue,see=d<=N;
+ $('#winRead').classList.toggle('over',!see);
+ $('#winRead').innerHTML='目标：第 '+(c.target+1)+' 个词「＿＿」。线索「<b>'+c.clueWord+'</b>」在第 '+(c.clue+1)+' 个词，距离空格 <b>'+d+'</b> 个词。当前 N='+N+'。<br>'+(see
+  ?'<span class="big">✓ 能看到线索</span>：窗口里有「'+c.clueWord+'」，可以猜出「'+c.guess+'」。'
+  :'<span class="big">❌ 线索在窗口外，猜不出</span>：窗口只罩住最近 '+N+' 个词，「'+c.clueWord+'」不在里面。把 N 调到 '+d+' 才能看到。');
+ $$('[data-win]').forEach(b=>{const on=+b.dataset.win===winCase;b.classList.toggle('primary',on)});
+}
+$$('[data-win]').forEach(b=>b.onclick=()=>{winCase=+b.dataset.win;renderWin()});
+$('#winN').addEventListener('input',renderWin);renderWin();
+// 实验 6：固定窗口 vs 按相关性回顾
+const needTokens=['小狗','早上','跟着','主人','去','公园','玩了','很久','，','天黑','才','回家','，','所以','它','一进门','就','睡在','＿＿'];
+const needRel=[0,6,7,9,10,11],needFixed=[13,14,15,16,17],needTarget=18;
+function renderNeed(kind){
+ const set=kind==='fixed'?needFixed:needRel;
+ $('#needTokens').innerHTML=needTokens.map((t,i)=>{
+  const st=i===needTarget?'border-color:var(--ok);background:var(--ok-soft)':set.includes(i)?'background:var(--primary-soft);border-color:var(--primary)':'opacity:.55';
+  return '<span class="token" style="'+st+'">'+escapeHTML(t)+'</span>'}).join('');
+ $('#needRead').innerHTML=kind==='fixed'
+  ?'固定窗口只罩住「所以它一进门就」。<b>看不到</b>「玩了很久」「天黑才回家」——它为什么一进门就睡？真正的理由全在窗口外。'
+  :'按相关性回头看：把散落在 <b>8~18 个词之前</b>的「小狗」「玩了很久」「天黑才回家」都找了回来，答案有了完整依据。';
+ $$('[data-need]').forEach(b=>{const on=b.dataset.need===kind;b.classList.toggle('primary',on)});
+}
+$$('[data-need]').forEach(b=>b.onclick=()=>renderNeed(b.dataset.need));renderNeed('fixed');
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

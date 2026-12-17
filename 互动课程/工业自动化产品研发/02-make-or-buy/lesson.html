@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第二课：立项与方案设计 —— 决定自研还是外购 · 工业自动化产品研发课</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #6c8cff;
+  --accent2: #a78bfa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.85;
+  font-size: 16px;
+}
+
+/* ---- Hero ---- */
+.hero {
+  padding: 72px 24px 56px;
+  background: linear-gradient(160deg, #161a26 0%, #0f1117 70%);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 16px;
+}
+.hero .subtitle {
+  color: var(--text-dim);
+  font-size: 17px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ---- Settings bar ---- */
+.settings-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  user-select: none;
+}
+.toggle-track {
+  width: 40px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.2s;
+}
+.toggle-wrap.active .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-wrap.active .toggle-track::after { left: 20px; background: #fff; }
+.toggle-wrap.active { color: var(--text); }
+
+/* ---- Container & sections ---- */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+section { margin: 48px 0; }
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px; height: 38px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: #1a1206;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+h3 { font-size: 19px; font-weight: 700; margin: 28px 0 12px; }
+p { margin: 12px 0; }
+strong { color: var(--accent); font-weight: 700; }
+em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+/* ---- Story card ---- */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 20px 0;
+}
+.story-card .story-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.story-card p { margin: 8px 0; }
+
+/* ---- Insight box ---- */
+.insight-box {
+  background: linear-gradient(135deg, rgba(108,140,255,0.12), rgba(167,139,250,0.10));
+  border: 1px solid rgba(108,140,255,0.35);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.insight-box .insight-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ---- Compare grid ---- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.compare-box h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.compare-box p { font-size: 14.5px; color: var(--text-dim); margin: 6px 0; }
+.compare-box .verdict {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface2);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---- Pipeline ---- */
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: stretch;
+}
+.pipeline-step {
+  flex: 1 1 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  position: relative;
+}
+.pipeline-step .step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+}
+.pipeline-step .step-title { font-weight: 700; font-size: 15px; margin: 4px 0; }
+.pipeline-step .step-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+/* ---- Code block / blockquote ---- */
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: 16px 0;
+  color: #c9d1e8;
+  white-space: pre;
+}
+.blockquote {
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* ---- Table ---- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14.5px;
+}
+.compare-table th {
+  background: var(--surface2);
+  color: var(--accent);
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.compare-table td {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: var(--surface2); }
+
+/* ---- Method cards ---- */
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.method-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.method-card .mc-icon { font-size: 26px; margin-bottom: 8px; }
+.method-card h4 { font-size: 15.5px; margin-bottom: 8px; color: var(--accent); }
+.method-card p { font-size: 13.5px; color: var(--text-dim); margin: 4px 0; line-height: 1.7; }
+
+/* ---- Module teardown interactive ---- */
+.teardown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.teardown-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.teardown-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.td-module {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.td-module:hover { border-color: var(--accent); transform: translateY(-2px); }
+.td-module.active { border-color: var(--accent); background: rgba(108,140,255,0.14); }
+.td-module .td-icon { font-size: 24px; }
+.td-module .td-name { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+.td-module .td-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.td-detail {
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-height: 130px;
+}
+.td-detail h4 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+.td-detail p { font-size: 14px; color: var(--text-dim); margin: 6px 0; }
+.td-detail .td-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-right: 6px;
+  margin-top: 6px;
+}
+.td-tag.hw { background: rgba(108,140,255,0.18); color: var(--accent); }
+.td-tag.fw { background: rgba(167,139,250,0.18); color: var(--accent2); }
+.td-tag.out { background: rgba(96,165,250,0.18); color: #60a5fa; }
+
+/* ---- Make-or-Buy interactive ---- */
+.mob {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.mob-hint { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+.mob-score { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; }
+.mob-score strong { color: var(--accent); }
+.mob-board { display: flex; flex-direction: column; gap: 12px; }
+.mob-item {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: border-color 0.2s;
+}
+.mob-item.answered-correct { border-color: #34d399; }
+.mob-item.answered-wrong { border-color: #f87171; }
+.mob-name { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.mob-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.mob-btn {
+  padding: 7px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.mob-btn:hover { border-color: var(--accent); }
+.mob-btn.reveal-correct { border-color: #34d399; background: rgba(52,211,153,0.18); color: #34d399; font-weight: 700; }
+.mob-btn.reveal-wrong { border-color: #f87171; background: rgba(248,113,113,0.18); color: #f87171; font-weight: 700; text-decoration: line-through; }
+.mob-btn:disabled { cursor: default; }
+.mob-reason {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.mob-reason.show { display: block; }
+.mob-verdict { font-weight: 700; margin-right: 6px; }
+
+/* ---- Quiz ---- */
+.quiz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.quiz .q-title { font-weight: 700; font-size: 16px; margin-bottom: 14px; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin: 8px 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.15); opacity: 1 !important; }
+.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.15); opacity: 1 !important; }
+.quiz-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.4); }
+.quiz-feedback.no { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); }
+
+/* ---- Further reading ---- */
+.further-reading { padding: 40px 0 10px; }
+.reading-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.reading-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.reading-title a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 15px; }
+.reading-title a:hover { text-decoration: underline; }
+.reading-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.reading-desc { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.further-reading-inline {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface2); border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; font-size: 14px;
+}
+.further-reading-inline .fr-icon { flex-shrink: 0; }
+.further-reading-inline a { color: var(--accent); font-weight: 600; }
+
+/* ---- Exercise ---- */
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 18px 0;
+}
+.exercise-card h3 { margin-top: 0; font-size: 17px; }
+.exercise-scenario { margin: 12px 0; }
+.exercise-question {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.exercise-hints { margin-top: 12px; }
+.hint-toggle {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hint-toggle:hover { border-color: var(--accent); }
+.hint-content {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+.hint-content.show { display: block; }
+
+/* ---- Lesson nav ---- */
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav a, .lesson-nav span {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14.5px;
+  transition: all 0.15s;
+}
+.lesson-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.hidden { display: none !important; }
+
+/* ---- Selection toolbar (Ask LLM / Modify) ---- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.selection-toolbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sel-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.sel-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.sel-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- Modify dialog ---- */
+.sel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sel-dialog-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sel-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.sel-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.sel-dialog-field {
+  margin-bottom: 16px;
+}
+.sel-dialog-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.sel-dialog-source {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sel-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s;
+}
+.sel-dialog textarea:focus {
+  border-color: var(--accent);
+}
+.sel-dialog textarea::placeholder {
+  color: var(--text-dim);
+}
+.sel-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.sel-btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-cancel:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+.sel-btn-confirm {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sel-btn-confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.sel-btn-confirm:active {
+  transform: scale(0.97);
+}
+
+/* ---- Toast notification ---- */
+.sel-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 100001;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+.sel-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Note underline (划线笔记，淡黄色高亮) ---- */
+.note-underline {
+  background: rgba(255, 212, 59, 0.45);
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.note-underline:hover {
+  background: rgba(255, 212, 59, 0.65);
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">LESSON 02 · 立项与方案</div>
+  <h1>立项与方案设计：决定自研还是外购</h1>
+  <p class="subtitle">把一个模糊的产品想法，变成一份可以逐条打勾验收的产品规格书；再决定每一个模块——哪些自己研发、哪些花钱买、哪些交给别人做。这是研发流程的第一道决策门，也是最省不得时间的一步。</p>
+</div>
+
+<div class="settings-bar">
+  <label class="toggle-wrap active" id="code-toggle">
+    <span>配套练习</span>
+    <div class="toggle-track"></div>
+  </label>
+</div>
+
+<div class="container">
+
+<!-- ============ §0 快速回顾 ============ -->
+<section>
+  <h2><span class="num">0</span> 快速回顾：第 1 课拆出的六模块与价值分布</h2>
+  <p>第 1 课我们把一台 FHC300T001 变风量控制器拆成了六个模块：<strong>主控板（MCU + 协议栈）、模拟量 I/O 调理、继电器输出、内置差压检测、通信接口组、电源与结构件</strong>。拆解最重要的结论是一张价值分布图：这台设备的硬件大多是成熟的通用电路——电源、ADC/DAC、继电器驱动、RS485 收发器，全都有大量参考设计和现成芯片方案；真正让它「值钱」的，是主控板上跑着的固件（PID 串级控制算法）、BACnet 协议栈，以及把差压换算成风量的标定数据与标定工艺。</p>
+  <p>第 1 课回答的是「这是什么」。从这一课开始，我们要回答「<strong>要不要做、怎么做、用什么做</strong>」。本课是整个研发流程的第一道决策门——立项与方案设计。在这里，你要完成两件大事：第一，把想法落成一份可测量、可验收的产品规格书；第二，对产品的每个模块做出 <em>Make or Buy</em>（自研还是外购）的决策。这个决策做错了，后面所有环节都会加倍偿还；做对了，一个五人以内的小团队也能在一年内拿出可以参与投标的产品样机。</p>
+</section>
+
+<!-- ============ §1 ============ -->
+<section>
+  <h2><span class="num">1</span> 立项：从想法到规格书</h2>
+  <h3>先回答三个问题：谁买？用在哪？为什么是现在？</h3>
+  <p>硬件立项最容易犯的错误，是从「我有一个好技术」出发。正确的顺序是从市场出发：这台 VAV 控制器的<strong>直接买家</strong>通常不是实验室里的研究员，而是楼宇自控的系统集成商、安装公司、设计院，以及背后掏钱的业主（高校、药厂、医院）；它被安装在通风柜上方、洁净室夹层、负压病房的吊顶里，最终用户是天天和它打交道的运维工程师。</p>
+  <p>把用户故事翻译成约束条件，是需求定义的核心动作。「设计院愿意用国产替代，但要求协议和进口楼控完全兼容」→ 这就是一条硬需求（BACnet 一致性）；「运维换人频繁，调试不能靠记命令」→ 这就是一条体验需求（蓝牙 APP + 图形化配置）；「预算紧张，单台价格必须压到进口品牌的一半以下」→ 这就是 BOM 预算约束。每一条需求最终都要变成规格书里的一行数字，否则它只会停留在会议室里。</p>
+
+  <h3>产品规格书怎么写：以 FHC300T001 数据手册为样本反推</h3>
+  <p>拿到一份成熟产品的数据手册，对新手来说最有价值的动作不是背参数，而是<em>反推它的规格书骨架</em>。一份工业产品的规格书几乎总是分成五组：电气规格、I/O 点位、通信、环境、机械。下面这张表就是从 FHC300T001 数据手册反推出来的骨架：</p>
+  <table class="compare-table">
+    <tr><th>规格组</th><th>样本数据（FHC300T001）</th><th>写作要点</th></tr>
+    <tr><td><strong>电气规格</strong></td><td>24VDC ±20% 供电，整机功耗 16W</td><td>写清电压范围与功耗上限，它们决定电源模块选型与线缆规格</td></tr>
+    <tr><td><strong>I/O 点位</strong></td><td>AI×3（0~10V / 4~20mA，±0.2%）、AO×2、DI×1（干接点，100ms 采样）、DO×2（继电器 30VDC/3A）</td><td>点数、信号类型、精度、触点容量缺一不可，这是接线与验收的依据</td></tr>
+    <tr><td><strong>通信</strong></td><td>BACnet/IP（双网口，≤32 台、≤100m）、BACnet MS/TP、CANopen、蓝牙调试、RS485 调试口、FHP 门磁接口</td><td>协议种类 + 组网规模 + 物理层细节，直接决定芯片与协议栈选型</td></tr>
+    <tr><td><strong>环境</strong></td><td>-25~50°C，&lt;85%RH 无凝露</td><td>温度范围决定元器件等级与整机老化测试方案</td></tr>
+    <tr><td><strong>机械与安装</strong></td><td>172×126×43.6mm，四角 M3×16 螺钉面板安装，φ6.5 塔形压力嘴</td><td>外形尺寸、安装方式、气嘴接口，决定外壳模具与现场安装体验</td></tr>
+  </table>
+  <p>写作时牢记一个标准：<strong>规格书里的每一行都必须可测量、可验收</strong>。「工作温度 -25~50°C」是合格的写法，因为可以放进高低温箱验证；「适应恶劣环境」不是，因为没人知道怎么测。「精度 ±0.2%」可以拿标准源校验，「高精度」不行。再进一步，把指标分成「必须满足 / 尽量满足 / 明确禁止」三档，并为关键指标写上测试方法与判定标准——这份文件将来会成为你和外包硬件工程师、代工厂、客户之间的<em>合同</em>。</p>
+  <div class="code-block"># 产品规格书骨架（示例）
+产品：实验室通风柜用 VAV 控制器（对标 FHC300T001）
+1 电气
+  1.1 供电：24VDC ±20%，功耗 ≤ 16W          [必须] [高低温箱 + 功率计实测]
+  1.2 保护：反接保护、浪涌 ±1kV（线-线）      [必须] [EMC 预测试]
+2 I/O
+  2.1 AI×3：0~10V / 4~20mA 可组态，精度 ±0.2% [必须] [标准源逐点校验]
+  2.2 AO×2 / DI×1 / DO×2（30VDC/3A）          [必须] [带载老化 30 次/分]
+3 通信
+  3.1 BACnet/IP：≤32 台/网，链路 ≤100m        [必须] [一致性测试]
+  3.2 蓝牙调试 APP（安卓）                     [尽量] [现场可用性走查]
+4 环境：-25~50°C，&lt;85%RH 无凝露               [必须] [高低温循环]
+5 机械：172×126×43.6mm，M3 面板安装            [必须] [首件三坐标测量]</div>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>想看硬件产品定义的完整方法论？→ <a href="https://www.woshipm.com/pd/4064166.html" target="_blank" rel="noopener">《硬件产品的产品定义应该怎么做？》</a>（人人都是产品经理，讲清 PRD 如何驱动后续研发与供应链）</span>
+  </div>
+
+  <h3>目标市场与竞品：江森/西门子/霍尼韦尔 vs 国产阵营</h3>
+  <p>楼宇自控是个品牌格局非常稳定的市场。国际三巨头——<em>江森自控（Johnson Controls）</em>、<em>西门子（Siemens）</em>、<em>霍尼韦尔（Honeywell）</em>——把持着高端项目和外资业主，优势不在单台控制器本身，而在完整的楼控生态：上位机软件、网关、阀门执行器、调试工具、全球服务网络是一整套体系，切换品牌的隐性成本极高。它们的控制器单台价格大致在数千到上万元量级，货期和服务费都不便宜。</p>
+  <p>国产阵营（既有专业厂商，也有大量方案商和贴牌产品）在改造项目、民营项目和对价格敏感的场景里以「便宜 + 响应快 + 定制灵活」取胜，单台价格大致在数百到数千元量级。<strong>你的产品要卡进哪个价格带，直接决定了 BOM 预算上限</strong>：如果目标是进口替代，你可以用进口品牌六成的价格做八成的功能，BOM 大约还有三到四成的毛利空间；如果目标是最低价市场，BOM 会被压到极限，标定、测试这些「看不见的成本」就会被挤掉，最后砸的是口碑。</p>
+  <p>定价的正确思路不是「成本加成」，而是<em>对标替代价值</em>：客户今天买进口品牌要花多少钱、等多久、服务多难？你便宜多少、快多少，才是定价空间。这个数字反过来会约束后面每一个选型决定——所以规格书和定价区间必须在立项阶段一起定下来。</p>
+</section>
+
+<!-- ============ §2 ============ -->
+<section>
+  <h2><span class="num">2</span> 价值拆解：核心 vs 非核心</h2>
+  <p>规格书定下来之后，把产品沿<em>价值链</em>摊开：从产品定义，到固件与算法，到协议软件，到标定数据，到电路设计，到结构与模具，再到制造、测试、认证。这串环节的价值分布极不均匀。判断一个环节是不是你的<em>核心资产</em>，问两个问题就够了：<strong>一，它是否构成你区别于竞品的差异化？二，市场上是否已有稳定的商品化供给？</strong>两个答案的不同组合，直接给出「自研还是买」的初判。</p>
+  <div class="compare-grid">
+    <div class="compare-box">
+      <h4>核心资产：必须攥在自己手里</h4>
+      <p><strong>固件与控制算法</strong>——PID 串级整定、模式仲裁、报警逻辑，决定控制品质与安全性。</p>
+      <p><strong>协议软件</strong>——BACnet/CANopen 的对象建模与组网体验，决定能不能顺利接入客户的楼控系统。</p>
+      <p><strong>标定数据与工艺</strong>——差压换算风量的系数、标定工装与流程，决定测量精度的下限。</p>
+      <p><strong>产品定义与规格书</strong>——你比任何人更懂「客户要什么」，这本身就是资产。</p>
+      <div class="verdict">特征：差异化强，市场买不到现成的「你的答案」</div>
+    </div>
+    <div class="compare-box">
+      <h4>商品化供给：买比做划算</h4>
+      <p><strong>通用电路</strong>——电源模块、RS485 收发、继电器驱动、模拟量调理，参考设计满天飞。</p>
+      <p><strong>结构与模具</strong>——外壳设计、开模、注塑，是模具厂的专业活。</p>
+      <p><strong>制造与贴片</strong>——SMT、装配、老化，代工厂有规模效应和成熟品控。</p>
+      <p><strong>测试与认证服务</strong>——EMC 实验室、认证机构，买的是资质与报告。</p>
+      <div class="verdict">特征：差异化弱，市场供给成熟且充分竞争</div>
+    </div>
+  </div>
+  <p>这个划分对软件工程师有一个天然的安慰：<strong>落在「核心资产」区间的东西，恰好大半是软件</strong>。第 1 课说过，工业控制器的芯片是买来的、PCB 是工厂造的、外壳是模具厂开的；产品团队独有的，就是固件、协议、标定和产品定义。换言之，一个软件背景的团队跨界做硬件，最该保护的恰恰是自己的主场，而把陌生的重资产环节交给市场上成熟的供应商。</p>
+  <p>但要小心两类「伪核心」。第一类是<em>看起来酷但用户无感的技术</em>：比如为了「自主可控」自己画电源板，结果花了两个月调 EMC，用户根本不在意电源是谁设计的。第二类是<em>看起来可买但其实买不来的东西</em>：标定系数就是典型——你可以买到差压传感器元件，但「风量 = k·√ΔP」里那个 k 值，必须用你自己的工装、自己的流程一台台标出来，它属于你。分清这两类，是价值拆解最容易踩的坑。</p>
+  <div class="insight-box">
+    <div class="insight-label">核心认知</div>
+    <p>产品的价值不是均匀分布在所有元器件上的：<strong>电路、结构、制造是商品化供给，固件、算法、协议、标定、产品定义才是核心资产</strong>。Make or Buy 的第一原则——核心资产自研，商品化环节外购或外包——从立项这一刻起就要写进方案，而不是等出了问题再补。</p>
+  </div>
+</section>
+
+<!-- ============ §3 ============ -->
+<section>
+  <h2><span class="num">3</span> 选型实战：芯片与模块</h2>
+  <h3>MCU 选型：从需求推参数，再看生态与供货</h3>
+  <p>规格书是 MCU 选型的需求来源：3 路 AI + 2 路 AO 需要足够的 ADC/DAC 通道或外置转换器；三路串口（调试、MS/TP、蓝牙）+ 以太网决定了接口资源；PID 串级运算对主频的要求其实很低（几十 MHz 就绰绰有余）；-25~50°C 决定了要选工业级温度范围的型号；而目标 BOM 价直接框死了价格区间——<strong>工业控制器一颗 MCU 的合理预算通常是几元到十几元人民币</strong>。</p>
+  <p>参数筛完，真正拉开差距的是三件事：<em>生态与参考设计</em>（有没有现成的以太网参考设计、RTOS 支持、调试器好不好用）、<em>供货与第二货源</em>（2021-2022 年的缺芯潮里，很多进口 MCU 交期从几周拉长到几十周、价格翻了好几倍，逼着全行业做国产替代）、以及<em>移植成本</em>（引脚兼容、寄存器相近的型号可以互为备份）。下表是三颗常被拿来对比的型号：</p>
+  <table class="compare-table">
+    <tr><th>型号</th><th>内核 / 主频</th><th>生态与兼容性</th><th>供货与价格量级</th><th>典型用法</th></tr>
+    <tr><td><strong>STM32F103</strong>（ST，进口）</td><td>Cortex-M3 / 72MHz</td><td>行业标杆，资料、例程、调试器生态最全</td><td>受行情影响大，交期与价格波动明显</td><td>原型验证、教学、对进口有要求的项目</td></tr>
+    <tr><td><strong>GD32F103</strong>（兆易创新，国产）</td><td>Cortex-M3 / 108MHz</td><td>与 STM32F103 引脚兼容、外设与寄存器高度接近，移植成本低</td><td>国产供货相对稳定，批量价个位数人民币</td><td>量产阶段的国产替代首选之一</td></tr>
+    <tr><td><strong>CH32V307</strong>（沁恒，国产）</td><td>RISC-V / 144MHz</td><td>自带以太网 MAC 等丰富外设（以数据手册为准），工具链走 RISC-V 路线</td><td>价格有竞争力，生态在快速成长</td><td>需要网口、追求高集成度的控制器</td></tr>
+  </table>
+  <p>一个实战策略是<em>「双轨选型」</em>：开发期用资料最全的型号快速跑通原型，原理图阶段就按引脚兼容的国产型号画好兼容封装，量产前切换并做一轮完整回归测试。这样既拿到了开发效率，又保住了供应链安全。记住：<strong>选型选的不只是一颗芯片，而是一条供应链和一个生态</strong>。</p>
+  <div class="further-reading-inline">
+    <span class="fr-icon">📖</span>
+    <span>需要一份国产替代对照清单？→ <a href="https://www.lcsc.com/blog/stm32-alternatives-guide-top-replacements-for-2026/" target="_blank" rel="noopener">《STM32 Alternatives Guide》</a>（立创商城博客，按系列给出 pin-to-pin 替代型号与兼容性说明）</span>
+  </div>
+
+  <h3>通信方案：分立设计 vs 买模块</h3>
+  <p>控制器要上以太网跑 BACnet/IP，硬件上有三条路线：<strong>① 分立设计</strong>——MCU + 以太网 PHY + 网络变压器 + RJ45，自己画完整链路，成本最低、面积可控，但要啃信号完整性与 EMC；<strong>② 集成方案</strong>——选内置以太网 MAC（甚至 PHY）的 MCU，外围元件大幅减少，开发快；<strong>③ 买成品通信模块</strong>——把「网口 + 协议」整体买成一个已过认证的模块，插上就用，最快但单价高、毛利被供应商吃掉一块，且外形受制于人。小团队的常见选择是②起步、量产逐步走向①：先用集成方案把固件和协议跑起来，等量上来了再为降本做分立设计。</p>
+
+  <h3>传感器：自测差压，还是买风量传感器？</h3>
+  <p>风量测量是这台产品的招牌功能，方案上却有两条路。<strong>差压路线</strong>：控制器自带 φ6.5 塔形压力嘴 + 差压传感元件，用「风量 = k·√ΔP」换算风量——传感元件便宜，但 k 值需要自己标定，标定工装、工艺和系数库都要自己建；<strong>外购路线</strong>：直接买成品风量传感器（或带标定输出的传感组件），省掉标定体系，但单价高、核心换算在别人手里，出问题时你也说不清。第 1 课已经给出过暗示：这台样本选择了差压路线，正因为<strong>标定能力是买不来的隐性核心资产</strong>——它同时决定了精度口碑和成本结构。选型时把「省下的标定投入」和「付出的单台溢价」放在一张表里算三年总账，答案通常会浮出来。</p>
+</section>
+
+<!-- ============ §4 ============ -->
+<section>
+  <h2><span class="num">4</span> Make or Buy 决策框架</h2>
+  <h3>三维决策：技术纵深 × 市场成熟度 × 资金/时间</h3>
+  <p>把第 2 节的两个问题升级成一个三维框架，任何模块都可以放进这个坐标系里打分。第一个维度是<em>技术纵深</em>：这个模块的技术含量和差异化程度有多高？它是不是客户愿意为之付溢价的东西？第二个维度是<em>市场成熟度</em>：外面有没有稳定、充分竞争的商品化供给？有没有成熟的参考设计、服务商、代工厂？第三个维度是<em>你的资金与时间约束</em>：账上还有多少钱、离承诺客户的交期还有几个月？</p>
+  <p>三维交叉的结论非常直观：<strong>技术纵深高 + 市场供给弱 → 自研</strong>；<strong>技术纵深低 + 市场供给强 → 外购</strong>；<strong>重资产、重经验、你不具备也不值得建设 → 外包</strong>；而当资金/时间极度紧张时，原本该自研的东西也可能阶段性外包，原本该外包的东西（比如开模具）可以先用 3D 打印手板顶住。<em>资源约束不是借口，而是决策的第三根轴</em>——同样的模块，钱多时间多时自研，钱少时间紧时买，这很正常。</p>
+
+  <h3>四个名词：自研、外购、ODM、OEM</h3>
+  <div class="method-cards">
+    <div class="method-card">
+      <div class="mc-icon">🛠️</div>
+      <h4>自研（Make）</h4>
+      <p>自己团队完成设计并拥有全部知识产权：固件、算法、标定、协议软件。</p>
+      <p>适用：差异化核心资产；长期迭代频繁的部分。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🛒</div>
+      <h4>外购（Buy）</h4>
+      <p>直接购买现成商品：元器件、电源模块、商用软件授权（如协议栈）。</p>
+      <p>适用：商品化供给成熟的环节；按件或按授权付费。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">🏭</div>
+      <h4>ODM（原始设计制造）</h4>
+      <p>厂商负责设计 + 制造，你提需求、做品牌；设计知识产权通常在厂商手里。</p>
+      <p>适用：无差异化需求、要最快上市、预算有限的贴牌打法。</p>
+    </div>
+    <div class="method-card">
+      <div class="mc-icon">📋</div>
+      <h4>OEM（原始设备制造）</h4>
+      <p>你出完整设计（图纸、BOM、测试方案），厂商只负责按图制造；设计责任在你。</p>
+      <p>适用：设计已定型、需要借产能量产的阶段。</p>
+    </div>
+  </div>
+  <p>「外包」则是一个更宽的动词：把某个<em>环节的劳动</em>委托出去——外包硬件设计（原理图/PCB）、外包模具、外包 SMT 贴片、外包 EMC 测试。ODM 和 OEM 本质上是两种高度打包的外包模式，区别在于<strong>设计责任和设计知识产权在哪一边</strong>：ODM 里厂商出设计，你买的是「可以贴牌的成品」；OEM 里你出设计，厂商只是「会动的产线」。谈判时必须白纸黑字写清：模具费谁出、模具归谁、固件源码归谁、认证以谁的名义做、最小起订量是多少——这些条款的金额往往比单价更重要。</p>
+
+  <h3>灰色地带：BACnet 协议栈，买授权还是开源自研？</h3>
+  <p>框架再好，也有模块落在分界线上，<em>BACnet 协议栈</em>就是最典型的一个。路线 A：<strong>买商用授权</strong>——向成熟的协议栈厂商支付授权费（一次性授权 + 按台许可），换来经过验证的实现、一致性测试经验和及时的技术支持，省下至少几个月的开发与踩坑时间。路线 B：<strong>基于开源自研</strong>——零授权费，代码在自己手里，可深度定制，但要自己吃透协议细节、自己面对 BACnet 一致性测试，维护成本随协议版本演进而长期存在。判断方法很简单：<em>把授权费换算成工程师人月</em>。如果自研耗时的人月成本远高于授权费，就买；如果出货量巨大、许可费随台数线性增长、且团队有协议老手，就自研。灰色地带还有一个通用原则：<strong>买进来的是别人的商品，只有写进你代码库和标定数据库的东西，才会变成你的资产</strong>。</p>
+
+  <h3>动手判断：十个模块，你怎么分？</h3>
+  <p>下面把一台 VAV 控制器的十个典型模块列出来，每个都给出三种选择：<strong>自研</strong>（自己团队开发并持有）、<strong>外购</strong>（买现成商品、元件或授权）、<strong>外包</strong>（委托第三方完成设计/制造/测试环节）。用上面的框架判断一下，选完会立刻给出反馈和理由：</p>
+
+  <div class="mob">
+    <div class="mob-hint">💡 点击每个模块下方的按钮做出你的决策（选定后不可更改，可刷新页面重来）</div>
+    <div class="mob-score" id="mob-score">已判断 <strong>0 / 10</strong> · 正确 <strong>0</strong></div>
+    <div class="mob-board" id="mob-board">
+
+      <div class="mob-item" data-answer="make" data-reason="控制品质就是产品口碑：外环定压差/面风速、内环追风量的串级整定与抗扰动策略，直接决定和竞品对比时的胜负。它差异化强、市场上买不到「你的答案」，必须自研。">
+        <div class="mob-name">① PID 串级控制算法</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="buy" data-reason="典型的灰色地带，但对小团队而言买商用授权更划算：成熟实现 + 一致性测试经验 + 技术支持，换算成人月远低于自研成本。只有出货量巨大、协议需求特殊时才值得开源自研。">
+        <div class="mob-name">② BACnet 协议栈</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="make" data-reason="运维体验是差异化卖点——站在梯子上给天花板里的设备改参数的工程师会替你宣传；而且它是纯软件，正是软件团队的主场，外包给别人的沟通成本反而更高。">
+        <div class="mob-name">③ 蓝牙调试 APP</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="make" data-reason="第 1 课拆出的隐性核心资产：标定工装、流程与系数数据库决定测量精度是 ±2% 还是 ±10%，市场上买不到现成的「你的 k 值」。传感元件可以买，标定能力必须自建。">
+        <div class="mob-name">④ 差压→风量标定工艺与系数库</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="outsource" data-reason="硬件电路设计是成熟的服务市场，委托专业硬件设计公司或兼职硬件工程师，几万元就能完成原理图与 PCB。但注意：规格书、评审权和验收测试必须攥在你手里，外包的是画图劳动，不是产品定义。">
+        <div class="mob-name">⑤ 主控板原理图与 PCB 设计</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="buy" data-reason="宽压输入的工业电源模块是完全商品化的部件：买品牌模块比自己设计电源电路更快、更安全，还省去安规与 EMC 的大量调试时间。这是「无差异化 + 市场成熟 → 买」的标准案例。">
+        <div class="mob-name">⑥ 24V 宽压电源模块</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="outsource" data-reason="模具是重资产、重经验的工艺活：开模费数万到十几万元，试模修模全靠老师傅的经验，小团队自建既不现实也不划算。你只需定义外观、尺寸、安装方式，验收手板和首件。">
+        <div class="mob-name">⑦ 外壳结构与注塑模具</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="outsource" data-reason="制造环节的规模效应明显：代工厂的贴片机、工艺控制和品控体系不是小团队该自建的。把 BOM、贴片工艺文件和测试规程交给 EMS 厂，你的工作是定义验收标准并盯良率。">
+        <div class="mob-name">⑧ SMT 贴片与整机装配</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="outsource" data-reason="买的是第三方实验室的测试服务和带资质的报告（CNAS/CMA），自建电波暗室不现实。但注意分工：测试外包，整改主导权必须在自己——测试失败的根因分析和整改方案是核心能力。">
+        <div class="mob-name">⑨ EMC / ESD 整机测试</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+      <div class="mob-item" data-answer="buy" data-reason="传感元件是标准商品，选好型号（精度、长期漂移、供货周期）直接采购即可。你的价值在信号调理与温度补偿算法，不在制造传感元件——别把研发资源花在没有差异化的环节上。">
+        <div class="mob-name">⑩ 温湿度传感元件</div>
+        <div class="mob-btns">
+          <button class="mob-btn" data-choice="make">自研</button>
+          <button class="mob-btn" data-choice="buy">外购</button>
+          <button class="mob-btn" data-choice="outsource">外包</button>
+        </div>
+        <div class="mob-reason"></div>
+      </div>
+
+    </div>
+  </div>
+  <p>如果你把「主控板原理图与 PCB 设计」判成了自研，也不算全错——当团队里有硬件合伙人时它确实应该自研；但对照第 5 节的最小团队假设（软件为主的创始人），外包是更现实的答案。<strong>Make or Buy 没有唯一解，只有「在此刻的资源约束下」的最优解</strong>，而把它想清楚、写下来，本身就是方案设计的全部意义。</p>
+</section>
+
+<!-- ============ §5 ============ -->
+<section>
+  <h2><span class="num">5</span> 资源盘点：人、钱、时间</h2>
+  <div class="story-card">
+    <span class="story-label">场景故事</span>
+    <p>小李写了十年服务端代码，去年辞职要做国产 VAV 控制器。立项会开到一半，合伙人问：「我们需要几个人？」小李掰着指头数：硬件、结构、固件、测试、供应链、认证，至少六个方向，按互联网公司的招法一年人力成本就烧掉几百万。他一度想放弃。</p>
+    <p>转折来自一份竞品拆解报告：这台设备的电路大多是通用参考设计，真正的核心——控制算法、协议栈、标定——恰好是他自己的主场。重新按 Make or Buy 拆解后，他把团队收缩成 <strong>3 个人 + 一串外部供应商</strong>：自己带固件与算法，一位兼职硬件工程师画原理图和 PCB，一位熟悉模具的结构顾问管外壳；SMT 交 EMS 厂，EMC 委托实验室，认证找代理机构。九个月后，第一批 50 台样机装进了本地一所高校的通风柜。</p>
+  </div>
+
+  <h3>最小团队配置：软件为主的创始人怎么搭班子</h3>
+  <p>小李的配置不是特例，而是软件背景团队的<em>标准解</em>。核心原则是：<strong>核心资产岗全职、商品化环节按项目付费</strong>。具体拆开看：创始人（或联合创始人）负责产品定义、固件与控制算法、协议集成、调试工具、标定算法——这些是每天都要改的东西，必须全职且是自己人；硬件原理图与 PCB 设计外包给硬件设计公司或兼职工程师，按项目付费一到数万元；结构与外壳找有模具资源的结构顾问，先做 3D 打印手板，验证安装方式后再决定开模；SMT 贴片、装配、老化交给 EMS 代工厂；EMC 预测试和正式测试委托第三方实验室；认证申报可以自己跑，也可以找代理。</p>
+  <p>边界也必须说清楚：<strong>有四样东西永远不能外包</strong>——产品规格书的最终解释权、固件源码与版本库、标定数据与工艺、出厂测试的验收标准。外包供应商交回来的是「符合你规格书的劳动成果」，如果你自己都不定义规格书和验收标准，那外包回来的东西就只能是别人的产品。这就是为什么本课把「立项与规格书」放在所有技术环节之前。</p>
+
+  <h3>资金量级：从打样到小批要多少钱</h3>
+  <p>下面是「自制核心 + 外包其余」路线的典型开销量级（人民币，仅示意——实际随配置、地区、供应商谈判差异很大，务必拿真实报价单替换这些数字）：</p>
+  <table class="compare-table">
+    <tr><th>项目</th><th>内容</th><th>量级（人民币）</th></tr>
+    <tr><td>产品定义与选型</td><td>竞品采购、样品拆解、差旅</td><td>数千元以内</td></tr>
+    <tr><td>硬件设计外包</td><td>原理图 + PCB 设计（或兼职硬件工程师）</td><td>2 万 ~ 6 万</td></tr>
+    <tr><td>PCB 打样 + SMT</td><td>3~5 轮迭代，每轮打样贴片数千元</td><td>1 万 ~ 3 万</td></tr>
+    <tr><td>结构与模具</td><td>3D 打印手板先行；确认后开注塑模</td><td>手板数千元；开模 3 万 ~ 10 万+</td></tr>
+    <tr><td>标定工装与仪器</td><td>差压标定工装、标准仪器租用/购置</td><td>1 万 ~ 3 万</td></tr>
+    <tr><td>测试与认证</td><td>EMC/ESD 预测试 + 正式测试 + 认证费</td><td>3 万 ~ 10 万</td></tr>
+    <tr><td>小批试产</td><td>首批 100~500 台物料与加工</td><td>5 万 ~ 15 万</td></tr>
+    <tr><td><strong>合计量级</strong></td><td>打样到首批交付</td><td><strong>约 15 万 ~ 40 万</strong></td></tr>
+  </table>
+  <p>对照一下另外两条路线：纯 <em>ODM 贴牌</em>可以把前期投入压到数万元量级（选型 + 打样 + 贴牌认证），代价是设计知识产权在厂商手里、单价谈判空间小、产品永远和别人「长得一样」；而<em>全自研全自产</em>（自建硬件团队、自建产线）则是数百万量级的投入，只有订单稳定上万台后才值得考虑。<strong>对第一款产品，「核心自研 + 环节外包」几乎是风险与控制力的最佳平衡点。</strong></p>
+
+  <h3>时间线：6~12 个月走到首批交付</h3>
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">第 1~2 月</div>
+      <div class="step-title">规格书与选型</div>
+      <div class="step-desc">需求调研、竞品拆解、规格书定稿、MCU 与关键器件选型、Make or Buy 决策表</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 2~4 月</div>
+      <div class="step-title">硬件设计与打样</div>
+      <div class="step-desc">外包原理图/PCB、评审、打样贴片、首轮硬件调试、手板验证安装</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 4~8 月</div>
+      <div class="step-title">固件 · 协议 · 标定</div>
+      <div class="step-desc">控制算法、BACnet 集成、调试工具、标定工装与工艺（与硬件迭代并行）</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 8~10 月</div>
+      <div class="step-title">测试与认证</div>
+      <div class="step-desc">EMC 预测试与整改、正式测试、协议一致性、可靠性摸底</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">第 10~12 月</div>
+      <div class="step-title">小批试产与首批</div>
+      <div class="step-desc">开模定型、试产、老化与质检、首批交付与现场调试</div>
+    </div>
+  </div>
+  <p>这条时间线里藏着一个新手最容易忽略的安排：<strong>固件开发必须和硬件打样并行</strong>。第一轮样板回来之前，用开发板 + 现成传感器模块把控制算法和协议栈先跑起来；样板一到，只做「移植 + 硬件联调」。如果按「硬件全部就绪再写软件」的串行思路排期，12 个月会拖成 20 个月——而钱是按月烧的。另一个关键点是<em>现金流节奏</em>：模具费和小批物料款是两个最大的单笔支出，尽量用「预订单 + 首付款」把它们和客户回款对齐，别让库存和账期把你拖垮。</p>
+</section>
+
+<!-- ============ §6 ============ -->
+<section>
+  <h2><span class="num">6</span> 本课要点</h2>
+  <div class="insight-box">
+    <div class="insight-label">本课要点</div>
+    <p>① 立项的产出是<strong>规格书</strong>：每一行都可测量、可验收，按「电气 / I/O / 通信 / 环境 / 机械」五组写全，它就是你与供应商和客户之间的合同；② 价值分布不均匀：<strong>固件、算法、协议、标定、产品定义是核心资产，电路、结构、制造、测试认证是商品化供给</strong>；③ Make or Buy 三维决策：<strong>技术纵深 × 市场成熟度 × 资金/时间</strong>——核心自研、成熟商品外购、重资产环节外包；④ ODM 是厂商出设计你贴牌，OEM 是你出设计厂商按图生产，<strong>设计责任与知识产权归属是两者的本质区别</strong>；⑤ 软件背景团队的最小配置是「核心岗位全职 + 环节外包」，从打样到首批交付的量级约 <strong>15~40 万元、6~12 个月</strong>，固件必须与硬件打样并行。</p>
+  </div>
+</section>
+
+<!-- ============ 延伸阅读 ============ -->
+<section class="further-reading">
+  <h2><span class="num">✦</span> 延伸阅读</h2>
+  <p>如果你想更深入地理解本课涉及的概念，以下是一些优质资料：</p>
+  <div class="reading-list">
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.woshipm.com/pd/4064166.html" target="_blank" rel="noopener">硬件产品的产品定义应该怎么做？</a>
+      </div>
+      <div class="reading-meta">人人都是产品经理 · 产品方法</div>
+      <div class="reading-desc">中文语境下硬件 PRD 的写法与作用，和本课第 1 节的规格书骨架互为补充。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.analogydesign.co/blog/how-to-build-a-hardware-product-from-scratch" target="_blank" rel="noopener">Build a Hardware Product From Scratch Without Killing Your Startup</a>
+      </div>
+      <div class="reading-meta">Analogy Design · 硬件创业指南</div>
+      <div class="reading-desc">把硬件产品从需求验证到量产拆成分阶段路线图，每个阶段都给出「什么时候可以进入下一阶段」的判据。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://resources.mouser.com/explore-all/concept-to-gadget-building-embedded-systems" target="_blank" rel="noopener">From Concept to Gadget: Building Embedded Systems That Ship</a>
+      </div>
+      <div class="reading-meta">Mouser · 嵌入式开发入门</div>
+      <div class="reading-desc">从需求定义讲起的嵌入式产品开发流程，强调「先写清需求再动手接线」，与本课立项方法论一致。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://m.eeworld.com.cn/bbs_thread-1365429-1-1.html" target="_blank" rel="noopener">一文读懂 ODM、OEM、EMS：电子项目选型、流程与供应商评估</a>
+      </div>
+      <div class="reading-meta">电子工程世界 · 供应链实务</div>
+      <div class="reading-desc">把 ODM / OEM / EMS 三种模式的权责边界、选型流程与供应商评估讲得非常落地，是本课第 4 节的扩展阅读。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.lcsc.com/blog/stm32-alternatives-guide-top-replacements-for-2026/" target="_blank" rel="noopener">STM32 Alternatives Guide: Top Replacements for 2026</a>
+      </div>
+      <div class="reading-meta">立创商城（LCSC）· 选型指南</div>
+      <div class="reading-desc">按系列整理的 STM32 国产替代型号与兼容性对照，做「双轨选型」时的实用工具文。</div>
+    </div>
+    <div class="reading-item">
+      <div class="reading-title">
+        <a href="https://www.gd32mcu.com/en/product/" target="_blank" rel="noopener">GD32 MCU 产品线官方页面</a>
+      </div>
+      <div class="reading-meta">兆易创新 · 官方选型页</div>
+      <div class="reading-desc">国产替代对照选型号的官方入口，按内核与系列查资源、封装与文档。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 测验 ============ -->
+<section>
+  <h2><span class="num">✦</span> 课后测验</h2>
+
+  <div class="quiz" id="quiz1">
+    <div class="q-title">1. 关于产品规格书，下列哪种写法是合格的？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">A. 「设备应具有良好的温度适应性，可在多种环境下稳定工作」</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz1')">B. 「工作温度 -25~50°C、&lt;85%RH 无凝露，全程满足 ±0.2% 精度指标（高低温箱实测）」</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">C. 「采用高性能 32 位处理器，运行流畅不卡顿」</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz1')">D. 「支持主流楼宇协议，可方便地接入各类系统」</button>
+    <div class="quiz-feedback ok" id="quiz1-correct">✅ 正确！规格书每一条都必须可测量、可验收，最好附测试方法。B 给出了数值、条件和验证手段——放进高低温箱就能逐条打勾。</div>
+    <div class="quiz-feedback no" id="quiz1-wrong">❌ 不对。「良好」「高性能」「主流」「方便」都不可测量，没人能据此验收或追责。合格写法 = 数值 + 条件 + 测试方法，如「-25~50°C 满足 ±0.2% 精度（高低温箱实测）」。</div>
+  </div>
+
+  <div class="quiz" id="quiz2">
+    <div class="q-title">2. 一个软件背景的三人小团队要自研 VAV 控制器，下列哪个模块最应该坚持自研？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">A. 外壳注塑模具</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">B. SMT 贴片与整机装配</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz2')">C. PID 串级控制算法与差压→风量标定工艺</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz2')">D. EMC 整机测试</button>
+    <div class="quiz-feedback ok" id="quiz2-correct">✅ 正确！控制算法与标定是差异化核心资产，又是软件团队的主场；模具、SMT、EMC 测试分别是重资产工艺、规模效应制造和资质服务，都属于「商品化供给」，外包更划算。</div>
+    <div class="quiz-feedback no" id="quiz2-wrong">❌ 不对。模具是模具厂的专业活、SMT 是代工厂的规模效应生意、EMC 测试买的是实验室资质与报告，它们都没有差异化，应外包。真正该自研的是算法与标定这类「买不到」的核心资产。</div>
+  </div>
+
+  <div class="quiz" id="quiz3">
+    <div class="q-title">3. 2021-2022 年的「缺芯」行情给 MCU 选型最重要的教训是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">A. 只选主频最高的型号，性能余量最重要</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz3')">B. 把供货周期、第二货源（如引脚兼容的国产替代）与参考设计生态纳入选型标准</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">C. 价格最低的型号永远是最优解</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz3')">D. 只要内核架构相同，任何型号都能零成本直接替换</button>
+    <div class="quiz-feedback ok" id="quiz3-correct">✅ 正确！控制器的 MCU 性能需求其实不高，供应链安全才是关键：缺芯时进口型号交期从几周拖到几十周、价格翻数倍。双轨选型（开发用生态最好的，量产切引脚兼容的国产型号）是标准应对。</div>
+    <div class="quiz-feedback no" id="quiz3-wrong">❌ 不对。控制器的 PID 运算对主频要求很低，A 是伪需求；C 忽略了供货与生态成本；D 太绝对——即使内核相同，引脚、外设、时钟树和库函数也有差异，切换必须做完整回归测试。</div>
+  </div>
+
+  <div class="quiz" id="quiz4">
+    <div class="q-title">4. 关于 ODM 与 OEM，下列说法正确的是？</div>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">A. ODM：厂商按你的完整图纸生产，设计责任在你</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">B. OEM：厂商负责设计与制造，你只负责贴牌销售</button>
+    <button class="quiz-option" data-correct="true" onclick="checkQuiz(this,'quiz4')">C. ODM：厂商负责设计与制造，你提需求与品牌；OEM：你出设计（图纸/BOM/测试方案），厂商按图制造</button>
+    <button class="quiz-option" onclick="checkQuiz(this,'quiz4')">D. 两者只是叫法不同，权责和知识产权归属没有实质区别</button>
+    <div class="quiz-feedback ok" id="quiz4-correct">✅ 正确！本质区别在设计责任与知识产权归属：ODM 的设计通常属于厂商（你买的是可贴牌的成品），OEM 的设计属于你（厂商只是「会动的产线」）。谈判时必须写清模具、源码、认证的归属。</div>
+    <div class="quiz-feedback no" id="quiz4-wrong">❌ 不对。A 把 OEM 的定义安到了 ODM 头上，B 把 ODM 的定义安到了 OEM 头上，D 忽视了知识产权归属这个本质差异——ODM 产品你往往改不了深层设计，OEM 产品则完全由你的设计包决定。</div>
+  </div>
+</section>
+
+<!-- ============ 配套练习 ============ -->
+<section id="code-exercise">
+  <h2><span class="num">✦</span> 思考练习</h2>
+
+  <div class="exercise-card">
+    <h3>练习 1：案例分析 —— 写一页产品规格书</h3>
+    <div class="exercise-scenario">
+      <p>你决定立项做一台「实验室通风柜用 VAV 控制器」，功能对标 FHC300T001：内置差压风量测量、AI×3 / AO×2 / DI×1 / DO×2、BACnet IP 与 MS/TP、蓝牙调试 APP、PID 串级控制，目标售价为进口品牌的 60%。</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请为它写一页规格书骨架，覆盖<strong>电气、I/O、通信、环境、机械</strong>五组规格。要求：每条指标都是可测量的数字；给至少 5 条关键指标标注测试方法；并用「必须 / 尽量 / 禁止」三档标注优先级。写完后回答：哪一条指标会直接推高 BOM 成本？为什么它值得？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">骨架可以直接套用第 1 节的五组结构，把样本数据替换成你的目标值。<br>· 可测量 = 数值 + 条件：「-25~50°C」而不是「耐低温」；「±0.2%（标准源校验）」而不是「高精度」。<br>· 关键指标示例：AI 精度（决定 ADC 与调理电路等级）、温度下限（决定元件等级与老化方案）、BACnet 一致性（决定协议栈路线）、继电器寿命（决定继电器选型）。<br>· 推高 BOM 的典型指标：精度 ±0.2% 与 -25~50°C——前者要用更好的基准与调理电路，后者要把普通商用级元件换成工业级。值得的理由要从客户价值倒推：精度决定风量控制品质，温度下限决定它能不能装在北方新风井里。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 2：情境判断 —— 做一张 Make or Buy 决策表</h3>
+    <div class="exercise-scenario">
+      <div class="blockquote">你的团队：软件背景创始人 1 名（全职）、兼职硬件工程师 1 名（每周 2 天）、结构顾问 1 名（按项目）。账上资金 30 万元，和客户的意向订单是 6 个月后交付 20 台样机，12 个月内希望有 500 台小批。客户要求协议与某进口楼控系统完全兼容。</div>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请对以下模块逐项给出决策与理由（写成表格）：控制算法、BACnet 协议栈、蓝牙 APP、主控板硬件设计、电源模块、外壳模具、SMT 贴片、EMC 测试、标定工装。每一项标注三个维度的判断：<strong>技术纵深（高/中/低）、市场成熟度（强/中/弱）、在当前资金时间约束下的结论</strong>。另外，请把 BACnet 协议栈的两条路线（买商用授权 vs 开源自研）的成本与风险各写三条。</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">先打分再下结论，别凭感觉。示例：控制算法（纵深高、供给弱、核心）→ 自研；电源模块（纵深低、供给强）→ 外购；SMT（纵深低、供给强、重资产）→ 外包。<br>· 灰色地带重点看 BACnet 栈：买授权的成本 = 授权费 + 每台许可费，收益是过认证的把握与支持；开源自研的成本 = 工程师数月工时 + 一致性测试反复，收益是零许可费与深度定制。把授权费换算成人月再比。<br>· 时间约束的推论：6 个月要交样机 → 协议栈大概率买授权（省 2~3 个月）；30 万资金 → 模具先用手板顶住，拿到预订单再开模。<br>· 别忘了把「标定工装」当资产来决策：它是自研（自己设计工装 + 流程），不是外购。</div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3>练习 3：概念辨析 —— 拆解一份 ODM 提案</h3>
+    <div class="exercise-scenario">
+      <p>某方案商向你推销一套「VAV 控制器 ODM 整体方案」：「你提需求和品牌，我们出设计、固件、模具和产线，开模费 8 万元（模具归我们），单台出厂价 380 元，最小起订量 500 台，BACnet 认证以我们名义做，一年内可交付。」</p>
+    </div>
+    <div class="exercise-question">
+      <p><strong>问题：</strong>请从 <strong>① 你的角色与所得资产、② 核心资产（固件源码、标定数据、规格书）的归属、③ 风险清单（至少 4 条）、④ 什么情况下这个提案值得接受</strong> 四个角度写一份 300 字以内的分析。并回答：如果把提案中的「ODM」改成「OEM」，你的分析会怎么变？</p>
+    </div>
+    <div class="exercise-hints">
+      <button class="hint-toggle" onclick="this.nextElementSibling.classList.toggle('show')">
+        💡 查看思路提示
+      </button>
+      <div class="hint-content">ODM 模式下你得到的是「可贴牌的成品 + 品牌」，得不到设计——固件源码、标定数据、模具都可能在厂商手里，这与第 2 节的「核心资产必须自研」原则冲突。<br>· 风险清单可以从这些角度找：换供应商时你没有源码与模具（被锁定）；单台 380 元的定价权在对方；认证以厂商名义做，投标时主体不符；500 台 MOQ 会吃掉大半资金；协议兼容性出问题时你无法自行修改固件。<br>· 接受的前提：验证市场阶段的快速试水、无差异化需求的低端走量市场、或合同写明源码/模具/认证归属的「伪 ODM」。<br>· 改成 OEM：你出设计包（图纸、BOM、测试方案），设计责任与知识产权归你，厂商只制造——那这就不再是「买产品」，而是「买产能」，风险结构完全不同，但对你的硬件设计能力提出了要求。</div>
+    </div>
+  </div>
+</section>
+
+<div class="lesson-nav">
+  <a href="../01-product-teardown/lesson.html">← 上一课：产品拆解</a>
+  <a href="../03-hardware-dev/lesson.html">下一课：硬件研发 →</a>
+</div>
+
+</div>
+
+<script>
+function checkQuiz(btn, quizId) {
+  const quiz = document.getElementById(quizId);
+  const options = quiz.querySelectorAll('.quiz-option');
+  const isCorrect = btn.dataset.correct === 'true';
+  options.forEach(o => {
+    o.disabled = true;
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '0.5';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById(
+    quizId + (isCorrect ? '-correct' : '-wrong')
+  ).classList.add('show');
+}
+</script>
+
+<script>
+(function() {
+  const KEY = 'course-show-exercises';
+  const toggle = document.getElementById('code-toggle');
+  const section = document.getElementById('code-exercise');
+  if (!toggle || !section) return;
+  const saved = localStorage.getItem(KEY);
+  let show = saved === null ? true : saved === '1';
+  function apply() {
+    toggle.classList.toggle('active', show);
+    section.classList.toggle('hidden', !show);
+  }
+  apply();
+  toggle.addEventListener('click', () => {
+    show = !show;
+    localStorage.setItem(KEY, show ? '1' : '0');
+    apply();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var board = document.getElementById('mob-board');
+  if (!board) return;
+  var total = board.querySelectorAll('.mob-item').length;
+  var answered = 0, correct = 0;
+  var scoreEl = document.getElementById('mob-score');
+  function updateScore() {
+    scoreEl.innerHTML = '已判断 <strong>' + answered + ' / ' + total + '</strong> · 正确 <strong>' + correct + '</strong>';
+  }
+  board.addEventListener('click', function(e) {
+    var btn = e.target.closest ? e.target.closest('.mob-btn') : null;
+    if (!btn) return;
+    var item = btn.closest('.mob-item');
+    if (!item || item.dataset.done === '1') return;
+    item.dataset.done = '1';
+    var choice = btn.dataset.choice;
+    var answer = item.dataset.answer;
+    var ok = choice === answer;
+    answered++;
+    if (ok) correct++;
+    var btns = item.querySelectorAll('.mob-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].disabled = true;
+      if (btns[i].dataset.choice === answer) btns[i].classList.add('reveal-correct');
+    }
+    if (!ok) btn.classList.add('reveal-wrong');
+    item.classList.add(ok ? 'answered-correct' : 'answered-wrong');
+    var reason = item.querySelector('.mob-reason');
+    reason.innerHTML = '<span class="mob-verdict">' + (ok ? '✅ 判断正确：' : '❌ 这不是最优解：') + '</span>' + item.dataset.reason;
+    reason.classList.add('show');
+    updateScore();
+  });
+  updateScore();
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+  var LESSON_TITLE = '第二课：立项与方案设计 —— 决定自研还是外购';
+  var COURSE_NAME  = '工业自动化产品研发课';
+  var toolbar, overlay, toastEl;
+  var hideToolbarTimer = null;
+  var selectedAnchorNode = null;
+  function init() {
+    createToolbar();
+    createDialog();
+    bindEvents();
+    restoreNotes();
+  }
+  function createToolbar() {
+    toolbar = document.createElement('div');
+    toolbar.className = 'selection-toolbar';
+    toolbar.innerHTML =
+      '<button class="sel-btn sel-btn-ask" data-action="ask">\u{1F4AC} 问 LLM</button>' +
+      '<button class="sel-btn sel-btn-modify" data-action="modify">\u{270F}\u{FE0F} 修改</button>' +
+      '<button class="sel-btn sel-btn-note" data-action="note">\u{1F4DD} 划线笔记</button>';
+    document.body.appendChild(toolbar);
+    toolbar.querySelector('[data-action="ask"]').onclick = onAsk;
+    toolbar.querySelector('[data-action="modify"]').onclick = onModify;
+    toolbar.querySelector('[data-action="note"]').onclick = onNote;
+  }
+  function createDialog() {
+    overlay = document.createElement('div');
+    overlay.className = 'sel-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="sel-dialog">' +
+        '<h3 class="sel-dialog-title">\u{270F}\u{FE0F} 修改选中内容</h3>' +
+        '<div class="sel-dialog-field"><label class="sel-dialog-label">选中的原文：</label>' +
+          '<div class="sel-dialog-source" id="sel-source-text"></div></div>' +
+        '<div class="sel-dialog-field">' +
+          '<label class="sel-dialog-label" for="sel-modify-instruction">你希望改成什么样？</label>' +
+          '<textarea id="sel-modify-instruction" rows="4" placeholder="例如：把这段写得更容易理解一些 / 用更生动的比喻 / 补充细节\u2026"></textarea></div>' +
+        '<div class="sel-dialog-actions">' +
+          '<button class="sel-btn-cancel" id="sel-cancel">取消</button>' +
+          '<button class="sel-btn-confirm" id="sel-copy-modify">\u{1F4CB} 复制到剪贴板</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('sel-cancel').onclick = hideDialog;
+    document.getElementById('sel-copy-modify').onclick = onCopyModify;
+    overlay.onclick = function(e) { if (e.target === overlay) hideDialog(); };
+  }
+  function getSelectedText() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+    if (!document.body.contains(sel.getRangeAt(0).commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+  function getSectionLabel(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (el && el !== document.body) {
+      if (el.tagName === 'SECTION' || el.tagName === 'DIV') {
+        var h2 = el.querySelector(':scope > h2, :scope > h3');
+        if (h2) {
+          var txt = h2.textContent.replace(/\s+/g, ' ').trim();
+          return txt.length > 50 ? txt.substring(0, 50) + '\u2026' : txt;
+        }
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  // ==== 划线笔记（underline notes） ====
+  var NOTES_KEY = 'note-underlines::' + location.pathname;
+  function getContainerSections() {
+    return Array.prototype.slice.call(document.querySelectorAll('.container > section'));
+  }
+  function getSectionIndex(node) {
+    var el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    var container = document.querySelector('.container');
+    while (el && el.parentElement !== container) { el = el.parentElement; }
+    if (!el) return -1;
+    return getContainerSections().indexOf(el);
+  }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveNoteEntry(entry) {
+    var notes = loadNotes();
+    notes.push(entry);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function deleteNoteEntry(id) {
+    var notes = loadNotes().filter(function(n) { return n.id !== id; });
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+  function getTextNodesIn(root) {
+    var nodes = [];
+    (function walk(n) {
+      if (n.nodeType === Node.TEXT_NODE) { nodes.push(n); return; }
+      for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
+    })(root);
+    return nodes;
+  }
+  function countOccurrenceIndex(root, range, text) {
+    var textNodes = getTextNodesIn(root);
+    var full = '', startAbs = -1, pos = 0;
+    for (var i = 0; i < textNodes.length; i++) {
+      if (textNodes[i] === range.startContainer) startAbs = pos + range.startOffset;
+      full += textNodes[i].nodeValue;
+      pos += textNodes[i].nodeValue.length;
+    }
+    if (startAbs === -1) return 0;
+    var idx = -1, count = 0;
+    while (true) {
+      var next = full.indexOf(text, idx + 1);
+      if (next === -1 || next >= startAbs) break;
+      idx = next;
+      count++;
+    }
+    return count;
+  }
+  function findRangeByOccurrence(root, text, occurrence) {
+    var textNodes = getTextNodesIn(root);
+    var full = textNodes.map(function(t) { return t.nodeValue; }).join('');
+    var idx = -1;
+    for (var c = 0; c <= occurrence; c++) {
+      idx = full.indexOf(text, idx + 1);
+      if (idx === -1) return null;
+    }
+    var startOffset = idx, endOffset = idx + text.length, pos = 0;
+    var range = document.createRange(), startSet = false, endSet = false;
+    for (var i = 0; i < textNodes.length; i++) {
+      var len = textNodes[i].nodeValue.length;
+      if (!startSet && startOffset <= pos + len) { range.setStart(textNodes[i], startOffset - pos); startSet = true; }
+      if (!endSet && endOffset <= pos + len) { range.setEnd(textNodes[i], endOffset - pos); endSet = true; break; }
+      pos += len;
+    }
+    return (startSet && endSet) ? range : null;
+  }
+  function wrapRangeAsNote(range, id) {
+    var span = document.createElement('span');
+    span.className = 'note-underline';
+    span.dataset.noteId = id;
+    var frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  function onNote() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!document.body.contains(range.commonAncestorContainer)) return;
+    var text = getSelectedText();
+    if (!text) return;
+    var sectionIdx = selectedAnchorNode ? getSectionIndex(selectedAnchorNode) : -1;
+    var sections = getContainerSections();
+    var section = sectionIdx >= 0 ? sections[sectionIdx] : null;
+    var occurrence = section ? countOccurrenceIndex(section, range, text) : 0;
+    var id = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try {
+      wrapRangeAsNote(range, id);
+      sel.removeAllRanges();
+      if (sectionIdx >= 0) saveNoteEntry({ id: id, sectionIdx: sectionIdx, text: text, occurrence: occurrence });
+      showToast('\u{1F4DD} 已添加划线笔记，再点一下可以取消');
+    } catch (e) {
+      showToast('\u26A0\uFE0F 这段选区暂时无法划线，换一段试试');
+    }
+    hideToolbar();
+  }
+  function removeNote(span) {
+    var id = span.dataset.noteId;
+    var parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    parent.normalize();
+    deleteNoteEntry(id);
+    showToast('\u{1F5D1}\uFE0F 已取消这条划线笔记');
+  }
+  function restoreNotes() {
+    var notes = loadNotes();
+    var sections = getContainerSections();
+    notes.forEach(function(n) {
+      var section = sections[n.sectionIdx];
+      if (!section) return;
+      var range = findRangeByOccurrence(section, n.text, n.occurrence);
+      if (!range) return;
+      try { wrapRangeAsNote(range, n.id); } catch (e) {}
+    });
+  }
+  function positionToolbar(cx, cy) {
+    clearTimeout(hideToolbarTimer);
+    toolbar.classList.add('visible');
+    var tw = toolbar.offsetWidth, th = toolbar.offsetHeight;
+    var left = cx - tw / 2, top = cy + 12;
+    if (left < 12) left = 12;
+    if (left + tw > innerWidth - 12) left = innerWidth - tw - 12;
+    if (top + th > innerHeight - 12) top = cy - th - 12;
+    toolbar.style.left = left + 'px';
+    toolbar.style.top = top + 'px';
+  }
+  function hideToolbar() {
+    clearTimeout(hideToolbarTimer);
+    hideToolbarTimer = setTimeout(function() { toolbar.classList.remove('visible'); }, 200);
+  }
+  function buildContext(section) {
+    var lines = ['## 课程上下文'];
+    lines.push('- 课程：' + COURSE_NAME);
+    lines.push('- 课时：' + LESSON_TITLE);
+    if (section) lines.push('- 章节：' + section);
+    lines.push('');
+    return lines.join('\n');
+  }
+  function onAsk() {
+    var text = getSelectedText();
+    if (!text) return;
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 我选中的内容\n\n' + text + '\n\n## 我的提问\n\n';
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并提问吧！');
+    hideToolbar();
+  }
+  function onModify() {
+    var text = getSelectedText();
+    if (!text) return;
+    document.getElementById('sel-source-text').textContent = text;
+    document.getElementById('sel-modify-instruction').value = '';
+    overlay.classList.add('visible');
+    hideToolbar();
+    setTimeout(function() { document.getElementById('sel-modify-instruction').focus(); }, 100);
+  }
+  function onCopyModify() {
+    var src = document.getElementById('sel-source-text').textContent;
+    var inst = document.getElementById('sel-modify-instruction').value.trim();
+    var prompt = buildContext(selectedAnchorNode ? getSectionLabel(selectedAnchorNode) : '') +
+      '## 选中的原文\n\n' + src + '\n\n## 修改要求\n\n' +
+      (inst || '（用户未指定具体要求，请自行判断合理修改方向）');
+    copyToClipboard(prompt, '\u2705 已复制到剪贴板，去 LLM 粘贴并请求修改吧！');
+    hideDialog();
+  }
+  function copyToClipboard(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || '\u2705 已复制到剪贴板'); }
+    catch (e) { showToast('\u26A0\u{FE0F} 未能自动复制，请按 Cmd+C 手动复制'); }
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'sel-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3500);
+  }
+  function hideDialog() { overlay.classList.remove('visible'); }
+  function bindEvents() {
+    document.addEventListener('mouseup', function(e) {
+      if (toolbar.contains(e.target) || overlay.contains(e.target)) return;
+      var text = getSelectedText();
+      if (text.length > 5) {
+        selectedAnchorNode = window.getSelection() ? window.getSelection().anchorNode : null;
+        positionToolbar(e.clientX, e.clientY);
+      } else { hideToolbar(); }
+    });
+    document.addEventListener('scroll', function() { toolbar.classList.remove('visible'); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hideDialog(); toolbar.classList.remove('visible'); }
+    });
+    document.addEventListener('mousedown', function(e) {
+      if (!toolbar.contains(e.target) && !overlay.contains(e.target)) hideToolbar();
+    });
+    document.addEventListener('click', function(e) {
+      var note = e.target.closest && e.target.closest('.note-underline');
+      if (!note) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().length > 0) return;
+      removeNote(note);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

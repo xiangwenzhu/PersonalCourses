@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 20 章 · 残差、归一化与前馈网络</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">系列入口</a><h1>20 · 残差、归一化与前馈网络</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="intro" data-title="先观察：信息为什么越传越淡？">
+<span class="eyebrow">第 20 章 / 7 步 · 约 30 分钟</span><h2>残差、归一化与前馈网络</h2><p class="tldr">网络叠了几十层之后，原始信息会"<strong>越传越淡</strong>"。本章的三件套——<mark>残差连接</mark>、<mark>归一化</mark>、<mark>前馈网络</mark>——分别负责"保住原稿""稳住数值""深加工内容"，它们拼成一个 Transformer 块的标准配方。</p>
+<p>前面几章我们已经装好了三大件：Token 把文字变成编号，位置编码告诉模型谁先谁后，注意力让每个位置"询问"其他位置、把相关信息收集过来。可是真实的 ChatGPT 一类模型并不是只做一次这样的事，而是把"<strong>注意力 + 加工</strong>"这套动作重复几十次、上百次。</p>
+<p>先想象一个传话游戏：一句话从第 1 个人传到第 2 个人，再传给第 3 个人……每传一个人，都会走样一点点。传到第 20 个人时，开头那句话可能已经面目全非。神经网络也有类似的烦恼——信息每经过一层"加工"，就被改写一次；层数一多，<strong>最初的原始信息就淡到几乎看不见</strong>，训练也变得非常困难。</p>
+<div class="analogy">把网络叠层想象成反复复印一份文件：每复印一次，字迹就淡一分。复印件的复印件的复印件，最后只剩一团模糊。网络层数多了，"信息的字迹"也会越传越淡——这在深度学习里叫<mark>信号消失</mark>。</div>
+<p>问题来了：<strong>怎么保证几十层之后，最开始那个词的信息还在？</strong>光靠"把每一层做得更好"是不够的，因为无论单层多好，改写几十次的信息终究会走样。我们需要的是改变<em>信息传递的方式</em>本身。这就是本章要回答的问题，而答案不是一个高深的公式，而是三个设计得很聪明的小零件。</p>
+<div class="key">本章三件套各管一件事：残差连接负责"信息不丢"，归一化负责"数值不乱"，前馈网络负责"每个位置的内容越加工越精"。三者配合，几十层的网络才训得动。</div>
+<p>先说清楚学习边界：本章仍然不谈训练算法的细节（那是后面章节的事），我们只看<strong>数据在网络里怎样流动</strong>——像看一条流水线上的工件怎样被传递、被加工、被保护。读完本章，你应该能用一句话分别说清三件套的分工，并背出一个 Transformer 块的四步配方。</p>
+<details class="parent"><summary>给家长：开场 3 分钟</summary><ul><li>和孩子玩一句"传话游戏"：一句话小声传三四次，看看走样多少。引出"层数多了信息会淡"的直觉。</li><li>问："如果每一步都可能丢信息，怎么才能保住最初那句话？"让孩子先猜，再进入下一节。</li><li>本节只求建立问题意识，不要求记住任何术语。</li></ul></details>
+</section>
+<section class="chapter" id="residual" data-title="残差连接：保留原稿，只附修改意见">
+<h2>残差连接：保留原稿，只附修改意见</h2><p class="tldr"><strong>残差连接</strong>（也叫跳连、skip connection）的做法是：每一层都不覆盖原稿，而是把<mark>原始输入直接传下去</mark>，再把本层的加工结果当作"修改意见"加上去。一句话记法：<strong>y = x + F(x)</strong>。</p>
+<p>想象老师批改作文。好的老师不会把学生的作文<em>重写一遍</em>交回去，而是保留原稿，在旁边写批注："第二段可以更具体""结尾再点题"。原稿一直在，批注只是修改意见。残差连接就是这个思路：<mark>原稿 x 沿着"主路"直接传下去</mark>，每一层的加工 F(x) 只是附加在旁边的批注。</p>
+<div class="formula">y = x + F(x)<small>x 是原稿，F(x) 是这一层的"修改意见"，y 是传给下一层的版本。注意：原稿 x 永远完整地包含在 y 里。</small></div>
+<p>另一个直觉来自高速公路：主路（x）可以一路直行，不受干扰；每一层的加工像一条<mark>匝道</mark>，从旁边汇入主路（F(x)），给车流带来一点增量。就算某条匝道暂时没车（某层学到的修改很小），主路依然畅通——信息照样能从第 1 层传到第 96 层。</p>
+<div class="analogy">传纸条版本：你把纸条传给下一位时，原文一个字不动，下一位只在空白处补一句"我觉得这里可以……"。纸条越传越厚，但最初的字始终都在。这正是"原稿 + 批注"的含义。</div>
+<p>为什么这样就能解决"越传越淡"？因为如果没有残差连接，每层的输出是 <strong>y = F(x)</strong>——加工结果<em>取代</em>原稿，一次改写就丢一点信息，几十次改写后所剩无几。有了残差连接，输出里永远<mark>包含一份完整的 x</mark>；即使所有层的"修改意见"都很小，最开始的信息也原封不动地送到了最后。剩下的事，只是让每一层学着写出有用的"批注"。</p>
+<div class="key">残差连接的本质：把"每一层重新发明全部内容"变成"每一层只写修改意见"。原稿直通，修改叠加——信息不再被层层改写抹掉。</div>
+<div class="warn">看清边界：残差连接不是"跳过计算、省算力"。每一层的 F(x) 照样要算；"跳过"的是<em>改写</em>，不是计算。另外，y = x + F(x) 是直觉记法，真实实现里还有维度对齐等细节，但"原稿 + 修改意见"的核心思想不变。</div>
+<div class="widget quiz" data-answer="1" data-qid="residual"><p class="q">随堂检查：残差连接的核心做法是什么？</p><button class="opt" data-fb="残差连接不是覆盖式加工。如果每层都用输出替换输入，原始信息仍会在层层改写中丢失。">把每一层的输出直接替换输入，层层覆盖改写</button><button class="opt" data-fb="正确。y = x + F(x)：原稿 x 直接传下去，本层的加工 F(x) 只作为修改意见叠加，原始信息因此一直保留。">把原始输入直接传下去，本层加工结果作为"修改意见"加上去</button><button class="opt" data-fb="残差连接不是跳过计算。每一层的加工照样进行，“跳过”的只是对原稿的改写。">让模型跳过某些层不做计算，从而节省算力</button><div class="feedback"></div></div>
+<div class="tip">讲出来："残差连接 = 原稿 + 批注。原稿一路保底，每一层只负责写好自己的修改意见。"能说出这句话，本节就过关了。</div>
+</section>
+<section class="chapter" id="residual-lab" data-title="动手实验：残差开关">
+<h2>动手实验：残差开关</h2><p class="tldr">打开和关闭残差连接，看同一个信号经过多层加工后的差别：<mark>关掉残差，信号迅速消失；打开残差，信号基本保持</mark>。</p>
+<p>下面的实验用一个简化模型模拟信号在层间的传递。每一层的加工都有明显"损耗"（模拟层层改写中的衰减）。<strong>关闭残差</strong>时，每层的输出直接<em>取代</em>输入——输出只剩输入的一半；<strong>打开残差</strong>时，输出 = 输入 + 修改意见，其中修改意见只是一次 -5% 的小修。点击按钮逐层推进，观察条形图和数值的变化：</p>
+<div class="widget"><div class="widget-title">残差开关：信号会消失吗？</div><p class="lab-caption">初始信号为 1.000。每按一次"过一层"，信号经过一次加工。条形长度表示信号剩余量。</p>
+<div class="preset-row"><button class="btn primary" id="resToggle">当前：残差连接 开</button><button class="btn" id="resStep">过一层</button><button class="btn" id="resStep4">连过四层</button><button class="btn" id="resReset">重置</button></div>
+<div class="table-wrap"><table><tr><th>阶段</th><th>信号剩余量</th><th>数值</th></tr><tbody id="resBars"></tbody></table></div>
+<p class="token-detail" id="resStatus" aria-live="polite"></p>
+<p class="math-note">教学模拟规则：关残差时每层 × 0.5（加工结果取代原稿，层层减半）；开残差时每层 × 0.95（原稿 + 约 -5% 的小幅修改意见）。真实网络的具体数值由训练决定，此处只演示"消失 vs 保持"的趋势。</p></div>
+<p><strong>建议试三件事：</strong></p><ol><li>保持残差开，连点几次"连过四层"，看 12 层之后信号还剩多少。</li><li>按"重置"，切换到残差关，再连过四层——对比条形塌缩的速度。</li><li>记住两个数字的印象：一个是"还剩大半"，一个是"几乎归零"。这就是残差连接的全部意义。</li></ol>
+<div class="key">实验的结论只有一句话：残差连接让"传到第 N 层的信息"不再依赖"每一层都不犯错"。原稿直通保底，层间只累积小修改，深网才堆得起来。</div>
+<div class="warn">看清边界：这是一个刻意简化的教学模拟。真实网络中"修改意见"不是固定的 -5%，残差也不是万能——它解决的是信息传递问题，不保证每层学到的修改都有用。</div>
+<details class="parent"><summary>给家长：实验 5 分钟</summary><ul><li>先让孩子预测："关掉残差，跑 12 层，你觉得信号还剩多少？"再动手验证。</li><li>对比两个数字（0.66 与接近 0），问："哪种情况下第 1 层的原始信息还在？"</li><li>把结论落回作文批注的比喻："老师不重写你的作文，你才记得自己原来写了什么。"</li></ul></details>
+</section>
+<section class="chapter" id="norm" data-title="归一化：把数值拉回合理量纲">
+<h2>归一化：把数值拉回合理量纲</h2><p class="tldr"><strong>归一化</strong>（LayerNorm，层归一化）在每一层把每个位置的数值<mark>拉回一个合理的量纲</mark>：太大太小都收一收，让后续计算"手感"稳定，训练更快收敛。</p>
+<p>先看一个生活中的例子。期末考试里，数学满分 150、英语满分 120、体育满分 100。想比较"哪科成绩更好"，直接看原始分并不公平——大家的做法是<strong>折算成标准分</strong>：不看绝对分数，而看"你在这科的分布里处于什么位置"。折算之后，各科成绩落回同一个"量纲"，可以放在一起比较了。</p>
+<div class="analogy">又比如剪辑视频时，各段素材的录音音量忽大忽小，直接拼接听起来很突兀；后期会把每段<mark>音量统一</mark>到一个合理范围。归一化就是给每层的数值"统一音量"——内容大体保留（谁高谁低的相对关系还在），但整体被拉回合理区间。</div>
+<p>为什么需要它？如果没有归一化，数值可能在层层加工中越滚越大（或者越缩越小），就像音量一路飙到爆音、一路小到听不清。数值失控会让训练变得又慢又不稳定。<strong>LayerNorm 在每个位置上做一次"标准化"</strong>：先算这一组数值的平均和波动，再把它们拉回"平均 0 左右、波动 1 左右"的标准姿态，最后用可学习的参数做一点微调——就像标准分折算后，学校还可以对各科再做统一的微调。</p>
+<div class="key">归一化管的是"数值纪律"：不改变这一层表达的相对含义，只把数值规模拉回合理量纲，让几十层的训练保持稳定、收敛更快。</div>
+<div class="warn">看清边界：归一化不是"让所有词的意思变得一样"，也不是压缩信息。它只调整数值的<em>尺度</em>；谁高谁低的相对关系仍然保留。另外，LayerNorm 里的"层"指的是<em>每个位置的那一组特征</em>，不是网络的第几层——这个名字容易误导，记住做法即可。</div>
+<div class="widget quiz" data-answer="2" data-qid="norm"><p class="q">随堂检查：归一化（LayerNorm）在 Transformer 里最接近下面哪种作用？</p><button class="opt" data-fb="归一化不改变文字内容，也不改变序列长度。它调整的是数值的尺度，不是句子的长短。">把每个 Token 变成相同的文字长度，方便模型阅读</button><button class="opt" data-fb="归一化不删减参数，也不压缩模型。它做的是数值层面的标准化处理。">把每层的参数削减一半，从而压缩模型体积</button><button class="opt" data-fb="正确。像把各科成绩折算成标准分、把音量统一到合理范围：拉回合理量纲，稳定训练、加速收敛。">把每个位置的数值拉回合理量纲，让训练更稳定</button><div class="feedback"></div></div>
+<div class="tip">讲出来："归一化像把各科成绩折算成标准分——不改排名，只把单位拉回一致，方便后面的计算。"</div>
+</section>
+<section class="chapter" id="ffn" data-title="前馈网络：逐位置的深加工车间">
+<h2>前馈网络：逐位置的深加工车间</h2><p class="tldr"><strong>前馈网络</strong>（FFN，Feed-Forward Network）是每个位置单独经过的"小型深加工车间"：<mark>两层小神经网络，先放大再压缩</mark>。注意力负责位置之间<em>交换信息</em>，FFN 负责对每个位置<em>独立加工</em>。</p>
+<p>回忆注意力：它像一场"小组讨论"，每个位置从别处收集线索，把相关信息"聊"进来。但讨论完之后，每个位置脑子里的信息还是半成品——需要有人<mark>坐下来消化整理</mark>。这就是 FFN 的工作。</p>
+<div class="analogy">FFN 像流水线上的<mark>深加工工位</mark>：注意力把"原料"（别处的信息）送到每个工位，FFN 这个工位对<em>自己面前的这份原料</em>做两道工序——先放大展开（第一层），再压缩回原尺寸（第二层）。每个工位独立干活，互相不看对方。</div>
+<p>两道工序的直觉：第一层先<strong>把向量放大到更大的空间</strong>（真实模型里维度通常会扩大几倍），在那里做更细的"展开加工"；中间过一道<mark>激活</mark>（把负值清零、留下正向信号，简化理解）；第二层再<strong>压缩回原来的维度</strong>。像把一块布先展开到大桌子上裁剪，再叠回原来的大小——展开是为了裁得更细，叠回是因为下一环节只接收原来的尺寸。</p>
+<div class="key">分工记清：注意力 = 位置之间交换信息（看别人）；FFN = 每个位置独立深加工（磨自己）。一"对外"一"对内"，互相补位，缺一不可。</div>
+<p>动手试试。下面是一个 4 维小向量的加工演示，数值是写死的教学示例，不是真实模型参数：</p>
+<div class="widget"><div class="widget-title">FFN 加工车间：一个向量的四步加工</div><p class="lab-caption">简化演示：真实 FFN 的权重来自训练，这里的放缩与偏置只是编造的教学数值。</p>
+<div class="preset-row"><button class="btn" id="ffnBack">← 上一步</button><button class="btn primary" id="ffnNext">下一步 →</button><button class="btn" id="ffnReset">重置</button></div>
+<div class="lab-result"><h4 id="ffnStageName">第 0 步 / 共 4 步 · 输入向量 x</h4><div class="token-row" id="ffnVector" aria-live="polite"></div><p class="token-detail" id="ffnDesc">点击"下一步"，逐步观察向量怎样被放大、过滤、压缩，最后与原稿合并。</p></div>
+</div>
+<p><strong>读实验时盯住两件事：</strong></p><ul><li>第 1、3 步的"放缩 + 偏置"就是两层小神经网络的简化形态——先放大到更大的空间加工，再压回原维度。</li><li>最后一步"残差合并"把加工结果<em>加回原向量</em>：y = x + F(x)。FFN 自己也被残差连接保护着，和注意力一样。</li></ul>
+<div class="warn">看清边界：FFN 是"逐位置独立"的——它绝不偷看其他位置，那是注意力的职责。两类子层边界分明，正因如此才能互补。真实 FFN 里还有激活函数选型、维度倍率等设计，本章只取"两层小网络、先放后收"的直觉。</div>
+<div class="widget quiz" data-answer="0" data-qid="ffn"><p class="q">随堂检查：注意力和 FFN 的分工，哪个说法正确？</p><button class="opt" data-fb="正确。注意力像小组讨论，负责位置之间交换信息；FFN 像深加工工位，对每个位置的向量独立做两层加工。">注意力负责位置之间交换信息，FFN 负责对每个位置独立深加工</button><button class="opt" data-fb="说反了。看其他位置、收集相关信息是注意力的职责；FFN 从不偷看别的位置。">FFN 负责查看其他位置，注意力负责逐位置深加工</button><button class="opt" data-fb="两者作用不同：一个“对外”交换信息，一个“对内”加工内容。正因为不同，才需要同时存在。">两者作用完全相同，只是名字不同</button><div class="feedback"></div></div>
+<div class="tip">讲出来："注意力是小组讨论——看别人；FFN 是个人自习——磨自己。讨论完再自习，信息才算加工完毕。"</div>
+</section>
+<section class="chapter" id="block" data-title="一个 Transformer 块的完整配方">
+<h2>一个 Transformer 块的完整配方</h2><p class="tldr">把三件套拼起来，就得到一个 <strong>Transformer 块</strong>：<mark>注意力 → 加&归一化 → FFN → 加&归一化</mark>。把这个块原样堆 N 层，就是完整的大模型骨架。</p>
+<p>逐句翻译这个配方：</p>
+<div class="flow"><span>输入</span><i>→</i><span>自注意力（信息交换）</span><i>→</i><span>加&归一化</span><i>→</i><span>FFN（逐位置加工）</span><i>→</i><span>加&归一化</span><i>→</i><span>输出</span></div>
+<p>"<strong>加&归一化</strong>"是"残差连接 + LayerNorm"的合称："加"指 y = x + F(x)，把加工结果加回原稿；"归一化"指紧接着把数值拉回合理量纲。配方里它出现两次——<mark>注意力之后一次、FFN 之后一次</mark>，因为这两个子层都需要"保原稿、稳数值"的双重保护。</p>
+<div class="table-wrap"><table><tr><th>步骤</th><th>做什么</th><th>解决什么问题</th></tr><tr><td>① 自注意力</td><td>各位置互相收集相关信息</td><td>信息孤岛 → 信息互通</td></tr><tr><td>② 加&归一化</td><td>原稿 + 修改意见，再拉回合理量纲</td><td>信息被改写丢失、数值失控</td></tr><tr><td>③ FFN</td><td>每个位置独立深加工（两层小网络）</td><td>收集来的信息还是半成品</td></tr><tr><td>④ 加&归一化</td><td>再来一次残差 + 归一化</td><td>同②，保住原稿、稳住数值</td></tr></table></div>
+<p>然后呢？把这整个块<strong>原样复制 N 份，叠起来</strong>。第 1 层的输出是第 2 层的输入，第 2 层的输出是第 3 层的输入……GPT 一类模型通常堆几十层到上百层。每一层都做同样的四步，只是各自的参数不同。训练完成后，自然会形成有趣的分工：<mark>浅层偏向处理字面和句法，深层偏向处理语义和意图</mark>——没有人事先规定，是数据自己教会了它们。</p>
+<div class="key">Transformer 块 = 注意力（交换信息）+ 残差&归一化（保底 + 稳数值）+ FFN（逐位置深加工）+ 残差&归一化。堆 N 层，就是"把完整 Transformer 串起来"的骨架。</div>
+<div class="warn">看清边界：归一化放在子层"之前"还是"之后"，有 Pre-LN 和 Post-LN 两种摆放方式——原版 Transformer 用 Post-LN，如今大多数大模型用 Pre-LN（训练更稳）。两种都对，知道这两个名字、不混淆即可，本章不展开。</div>
+<div class="tip">讲出来："一个块四步走：聊完天（注意力）坐下来写字（FFN），每一步都'原稿 + 批注'，写完检查数值（归一化）。把这样的块叠 N 层，就是 Transformer。"</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：三件套怎样拼成 Transformer？</h2><p class="tldr">最后两题，把残差、归一化、FFN 和完整配方串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="1" data-qid="review-1"><p class="q">1. 一个标准 Transformer 块内部的正确顺序是？</p><button class="opt" data-fb="顺序不对。FFN 在注意力之后；归一化也不是最后一步，而是紧跟在每个子层的残差相加之后。">FFN → 注意力 → 归一化 → 残差</button><button class="opt" data-fb="正确。注意力先交换信息，接着“加&归一化”（残差 + LayerNorm），然后 FFN 逐位置深加工，再来一次“加&归一化”。">注意力 → 加&归一化 → FFN → 加&归一化</button><button class="opt" data-fb="顺序不对。注意力是每块的第一步，负责先收集信息；归一化不是块的起点。">归一化 → FFN → 注意力 → 残差</button><div class="feedback"></div></div>
+<div class="widget quiz" data-answer="2" data-qid="review-2"><p class="q">2. 关于本章三件套的配合，哪个总结最准确？</p><button class="opt" data-fb="残差连接不是“免训练”。模型的参数仍然要靠训练学出来；残差只负责让信息在层间传得动。">残差连接的作用是让模型不用训练就能工作</button><button class="opt" data-fb="归一化不改变序列长度，它只调整每个位置上数值的尺度。">LayerNorm 会把句子变长，方便模型阅读</button><button class="opt" data-fb="正确。残差保住原始信息、归一化稳住数值量纲、FFN 逐位置深加工——三者配合，几十层的网络才训练得动。">残差保原稿、归一化稳数值、FFN 逐位置加工，三者配合让几十层的网络训得动</button><div class="feedback"></div></div>
+<div class="key">本章毕业结论：残差连接用 y = x + F(x) 保住原稿，归一化把数值拉回合理量纲，FFN 对每个位置独立深加工；注意力 → 加&归一化 → FFN → 加&归一化，堆 N 层就是 Transformer 的骨架。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：把完整 Transformer 串起来——从输入 Token 到下一个词概率的完整旅程。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方"完成本章"。分数不影响继续学习。</p>
+<details class="parent"><summary>给家长：全章回顾 3 分钟</summary><ul><li>让孩子复述三件套的分工："残差保原稿、归一化稳数值、FFN 磨自己"。能复述即达标。</li><li>用"作文原稿 + 老师批注"再确认一次残差的含义：原稿不动，批注是修改意见；批注写坏了也不影响原稿。</li><li>预告下一章：所有零件都认全了，下一章把它们串成完整流程——从输入文字到下一个词的概率。保持期待感。</li></ul></details>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-19-positional-encoding.html">← 上一章：位置编码：模型怎样知道先后顺序？</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-21-transformer.html">下一章：把完整 Transformer 串起来 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-20')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-20',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// —— 实验一：残差开关（信号经多层加工，开关残差对比"消失 vs 保持"）——
+let resOn=true,resLayers=0;
+function renderResidual(){
+ const vals=[1];let v=1;
+ for(let i=0;i<resLayers;i++){v=resOn?v*0.95:v*0.5;vals.push(v)}
+ $('#resBars').innerHTML=vals.map((v,i)=>{
+  const label=i===0?'输入信号':(i+' 层之后');
+  const cls=resOn?'material':'over';
+  return '<tr><td style="white-space:nowrap">'+label+'</td><td><div class="meter" style="margin:4px 0"><span class="'+cls+'" style="width:'+Math.max(v*100,0.4).toFixed(2)+'%"></span></div></td><td style="white-space:nowrap;font-weight:700">'+v.toFixed(3)+'</td></tr>';
+ }).join('');
+ const last=vals[vals.length-1];
+ $('#resStatus').textContent=resOn?('残差开：原稿一路保底，每层只叠加约 -5% 的小幅修改。'+resLayers+' 层之后信号仍有 '+last.toFixed(3)+'，基本保持。'):('残差关：每层的加工结果直接取代原稿（打对折）。'+resLayers+' 层之后信号只剩 '+last.toFixed(3)+'，几乎消失。');
+ $('#resToggle').textContent=resOn?'当前：残差连接 开':'当前：残差连接 关';
+ $('#resToggle').classList.toggle('primary',resOn);
+}
+$('#resToggle').onclick=()=>{resOn=!resOn;renderResidual()};
+$('#resStep').onclick=()=>{if(resLayers<12){resLayers++;renderResidual()}};
+$('#resStep4').onclick=()=>{resLayers=Math.min(12,resLayers+4);renderResidual()};
+$('#resReset').onclick=()=>{resLayers=0;renderResidual()};
+renderResidual();
+// —— 实验二：FFN 加工车间（4 维小向量逐层变换，放缩+偏置的简化演示）——
+const ffnStart=[0.8,-0.4,0.6,0.2];
+const w1=[1.6,-1.2,0.9,1.4],b1=[0.1,-0.2,0.05,-0.15];
+const w2=[0.7,1.3,-0.9,0.6],b2=[0,0.1,-0.05,0.15];
+let ffnStage=0,ffnStages=[];
+function computeFfn(){
+ const s=ffnStart;
+ const a=s.map((v,i)=>v*w1[i]+b1[i]);
+ const b=a.map(v=>v>0?v:0);
+ const c=b.map((v,i)=>v*w2[i]+b2[i]);
+ const d=c.map((v,i)=>v+s[i]);
+ ffnStages=[
+  {name:'输入向量 x',desc:'进入加工车间前的 4 维小向量，就是"原稿"。',val:s},
+  {name:'第 1 步：放大加工',desc:'每个分量先放缩再平移——简化版的第一层线性变换，把向量放到更大的空间里展开加工。',val:a},
+  {name:'第 2 步：激活过滤',desc:'负值归零、只留正向信号——简化版的激活函数，给加工加上"非线性"的选择性。',val:b},
+  {name:'第 3 步：压缩回原维度',desc:'再做一次放缩加偏置——简化版的第二层线性变换，把结果压回原来的 4 维。',val:c},
+  {name:'第 4 步：残差合并',desc:'输出 = 原稿 + 加工结果：y = x + F(x)。原向量原封不动地保留在结果里。',val:d}
+ ];
+}
+function renderFfn(){
+ const st=ffnStages[Math.min(ffnStage,ffnStages.length-1)];
+ $('#ffnStageName').textContent='第 '+ffnStage+' 步 / 共 4 步 · '+st.name;
+ $('#ffnVector').innerHTML=st.val.map((v,i)=>'<span class="token"><span class="position">x'+(i+1)+'</span>'+v.toFixed(2)+'</span>').join('');
+ $('#ffnDesc').textContent=st.desc;
+ $('#ffnNext').disabled=ffnStage>=4;
+ $('#ffnBack').disabled=ffnStage<=0;
+}
+$('#ffnNext').onclick=()=>{if(ffnStage<4){ffnStage++;renderFfn()}};
+$('#ffnBack').onclick=()=>{if(ffnStage>0){ffnStage--;renderFfn()}};
+$('#ffnReset').onclick=()=>{ffnStage=0;renderFfn()};
+computeFfn();renderFfn();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>

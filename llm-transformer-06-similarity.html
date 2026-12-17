@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 6 章 · 两个向量有多像？</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--text:#1f2330;--muted:#6b7280;--border:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--ok:#15803d;--ok-soft:#dcfce7;--bad:#b91c1c;--bad-soft:#fee2e2;--l1:#22c55e;--l2:#14b8a6;--l3:#3b82f6;--l4:#a855f7;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--border:#2a2f3c;--primary:#818cf8;--primary-soft:#1e1b4b;--ok:#4ade80;--ok-soft:#14321f;--bad:#f87171;--bad-soft:#3b1414;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border)}.topbar h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar a{color:var(--primary);text-decoration:none;font-size:13px;white-space:nowrap}.topbar button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:var(--primary);transition:width .2s}
+.layout{display:flex;max-width:1200px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:260px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border)}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"✓";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}main{flex:1;min-width:0;padding:28px 30px 60px}
+.chapter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;margin:0 auto 24px;max-width:840px}body[data-mode="paged"] .chapter{display:none}body[data-mode="paged"] .chapter.current{display:block}.chapter h2{margin:.2em 0 .6em;font-size:27px;line-height:1.4}.chapter h3{font-size:19px;margin-top:1.6em}.chapter p{margin:12px 0}.eyebrow{font-size:13px;color:var(--primary);font-weight:700}.tldr{font-size:17px;padding:13px 16px;border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;margin:16px 0 20px}
+.key,.analogy,.warn,.tip{padding:13px 17px;border-radius:10px;margin:16px 0}.key{background:var(--primary-soft);border:1px solid var(--primary)}.key::before{content:"核心结论 · ";font-weight:700}.analogy{background:#fef9c3;color:#3f3a10;border:1px solid #fde047}.analogy::before{content:"打个比方 · ";font-weight:700}.warn{background:var(--bad-soft);border:1px solid var(--bad)}.warn::before{content:"看清边界 · ";font-weight:700}.tip{background:var(--ok-soft);border:1px solid var(--ok)}.tip::before{content:"讲出来 · ";font-weight:700}mark{background:#fde68a;color:inherit;padding:0 3px;border-radius:3px}[data-theme="dark"] mark{background:#6b5d1f}[data-theme="dark"] .analogy{background:#373015;color:#fef9c3;border-color:#6b5d1f}
+.widget{border:1px dashed var(--border);border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}.widget-title{font-weight:700;margin-bottom:10px}.widget-title::before{content:"动手 · ";color:var(--primary)}.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--card);color:var(--primary);cursor:pointer;font:14px inherit}.btn.primary{background:var(--primary);color:#fff}.btn:disabled{opacity:.4;cursor:default}.btn:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;display:none;font-size:14.5px}.feedback.show{display:block}.feedback.ok{background:var(--ok-soft);color:var(--ok)}.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--primary-soft)}.table-wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:20px 0}.flow span{padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:14px}.flow i{font-style:normal;color:var(--primary);font-size:19px}.formula{padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:19px;margin:16px 0}.formula small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button.active{background:var(--primary);color:#fff}.sample{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:20px;line-height:2.1}.sample .space{color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:0 2px}.sample .plain-space{background:var(--primary-soft);border-radius:4px}.sample-note{font-size:14px;color:var(--muted);margin-bottom:0}.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;min-height:43px}.token{display:inline-flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}.token:nth-child(4n+1){border-top:3px solid #6366f1}.token:nth-child(4n+2){border-top:3px solid #0d9488}.token:nth-child(4n+3){border-top:3px solid #d97706}.token:nth-child(4n+4){border-top:3px solid #db2777}.token .position{font-size:10px;color:var(--muted);line-height:1.2}.token .space-char{color:var(--primary);font-weight:700}.token.empty{border-style:dashed;color:var(--muted);font-size:14px}.token-example{font-size:22px;font-weight:600;color:var(--primary)}
+.lab{border:1px solid var(--primary);background:var(--card);border-radius:12px;padding:18px}.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.lab select,.lab input[type=number]{padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font:14px inherit}.lab textarea{width:100%;min-height:94px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:16px/1.7 inherit}.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.preset-row .btn{font-size:12.5px;padding:5px 9px}.lab-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:14px;color:var(--muted)}.lab-stats b{font-size:21px;color:var(--primary);margin-right:3px}.lab-caption{font-size:12.5px;color:var(--muted)}.lab-result{padding:12px 14px;background:var(--bg);border-radius:9px;margin-top:10px}.lab-result h4{font-size:14px;margin:0}.token-detail{font-size:13px;color:var(--muted);margin:9px 0 0;min-height:1.5em}.token-select{cursor:pointer}.token-select:hover,.token-select.selected{outline:2px solid var(--primary);outline-offset:1px}.compare-table td:last-child{font-weight:700;color:var(--primary)}
+.id-card{padding:18px;border:1px solid var(--border);background:var(--card);border-radius:10px;text-align:center}.id-card .token-row{justify-content:center}.id-card .number{font-family:ui-monospace,Consolas,monospace;color:var(--primary)}.id-card .id-label{display:block;font-size:10px;color:var(--muted)}.id-status{font-size:14px;color:var(--muted);margin-bottom:0}.id-controls{text-align:center;margin-top:10px}.steps .step{display:none;padding:11px 15px;border-left:3px solid var(--l3);margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}.steps .step.shown{display:block}
+.controls{display:grid;gap:12px;margin:14px 0}.controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px}.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--primary)}.controls output{font-weight:700;color:var(--primary)}.meter{height:24px;border-radius:6px;background:var(--border);display:flex;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;min-width:0}.meter .material{background:#6366f1}.meter .question{background:#14b8a6}.meter .answer{background:#f59e0b}.meter .over{background:#dc2626}.meter-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}.meter-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.readout{padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-top:12px}.readout b{color:var(--primary)}.readout.over{border-color:var(--bad);background:var(--bad-soft)}.readout .big{font-size:23px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.math-note{font-size:13px;color:var(--muted)}
+details.reveal,details.parent{border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin:14px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600;color:var(--primary)}details p,details li{font-size:14.5px}details li+li{margin-top:7px}.quiz .q{font-weight:600;margin:0 0 10px}.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font:15px/1.6 inherit}.quiz .opt:hover:not(:disabled){border-color:var(--primary)}.quiz .opt.right{background:var(--ok-soft);border-color:var(--ok)}.quiz .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.pager{display:none;justify-content:space-between;max-width:840px;margin:0 auto;padding:0 0 18px}body[data-mode="paged"] .pager{display:flex}.pager button{padding:9px 18px;border-radius:9px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:14px inherit;cursor:pointer}.pager button:last-child{background:var(--primary);color:#fff}.pager button:disabled{opacity:.35}.series-link{max-width:840px;margin:0 auto;text-align:center;font-size:14px;padding-bottom:35px}.series-link a{color:var(--primary)}.score{position:fixed;right:18px;bottom:18px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);padding:7px 13px;border-radius:99px;font-size:13px;z-index:10}.complete-banner{display:none;background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:13px 17px;margin:14px 0}.complete-banner.show{display:block}
+@media(max-width:900px){nav.toc{display:none}nav.toc.open{display:block;position:fixed;left:0;top:57px;background:var(--card);z-index:30;box-shadow:var(--shadow)}main{padding:20px 15px 50px}.chapter{padding:24px 22px}.topbar h1{font-size:14px}.topbar .mode-label{display:none}.topbar{padding:10px 12px}.topbar a{font-size:12px}.chapter h2{font-size:24px}.score{bottom:10px;right:10px}.lab{padding:14px}.token{font-size:15px}.two-col{grid-template-columns:1fr}.table-wrap table{min-width:480px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-mode="paged">
+<header class="topbar"><button id="tocBtn" aria-label="打开目录">☰</button><a href="llm-transformer-course.html">← 课程主页</a><h1>06 · 两个向量有多像？</h1><button id="modeBtn"><span class="mode-label">切换为</span>长页</button><button id="themeBtn" aria-label="切换主题">🌓</button><div class="progress" id="progress"></div></header>
+<div class="layout"><nav class="toc" id="toc" aria-label="本章目录"></nav><main id="main">
+<section class="chapter" id="observe" data-title="先观察：'像'能不能算出来？">
+<span class="eyebrow">第 6 章 / 7 步 · 约 30 分钟</span><h2>两个向量有多像？</h2>
+<p class="tldr">判断两个向量有多像，只需要一种运算——<strong>点积</strong>：把<strong>对应位置的数字相乘</strong>，再把乘积<strong>全部加起来</strong>，得到一个普通的数。</p>
+<p>上一章我们把文字变成了一串数字，也就是向量。新问题马上来了：怎么衡量两个向量“像不像”？直觉上，“猫”的向量应该和“狗”的向量比较像，和“冰箱”的向量差得远。<strong>能不能把“像”也算成一个数？</strong></p>
+<p>好消息是：衡量的办法只用到加法和乘法，完全不需要更高级的数学。它叫<strong>点积</strong>（dot product），写作 A · B，中间是一个小圆点。</p>
+<div class="widget"><div class="widget-title">30 秒手算热身</div>
+<p>设 A = [1, 2]，B = [3, 4]。点积 A · B 怎么算？点按钮，一步一步来。</p>
+<div class="steps" id="warmSteps">
+<div class="step">① 先看<strong>对应位置</strong>：第 1 位是 1 和 3，相乘得 1 × 3 = 3。</div>
+<div class="step">② 再看第 2 位：2 和 4，相乘得 2 × 4 = 8。</div>
+<div class="step">③ 把所有乘积<strong>加起来</strong>：3 + 8 = 11。</div>
+<div class="step">④ 所以 A · B = <strong>11</strong>。整个过程只用到加法和乘法。</div>
+</div>
+<button class="btn primary" id="warmNext">下一步</button></div>
+<div class="key">点积的结果是一个普通的数，不是向量。这个数就是两个向量“合拍程度”的第一版打分。</div>
+<details class="parent"><summary>家长讲解提示 · 开场 3 分钟</summary><ul>
+<li>先让孩子口算 1×3 + 2×4，确认“对应位置相乘再相加”没有理解障碍。</li>
+<li>问问孩子：“如果两支队伍朝同一个方向使劲，合力是不是更大？”为下一节的方向直觉做铺垫。</li>
+<li>今天不背任何公式名称；目标只有一个：把“像不像”变成一个可以算出来的数。</li>
+</ul></details>
+</section>
+<section class="chapter" id="dot" data-title="点积：对应位置相乘再相加">
+<h2>点积：对应位置相乘，再全部加起来</h2>
+<p class="tldr"><strong>点积的规则只有一条</strong>：对应位置相乘，再把所有乘积加起来。<strong>结果是一个数</strong>，而且交换顺序结果不变——A · B 和 B · A 一样大。</p>
+<p>用公式写出来（看不懂公式也没关系，规则就是刚才那句话）：</p>
+<div class="formula">A · B = a₁×b₁ + a₂×b₂ + … + aₙ×bₙ<small>每一对对应位置相乘，再把乘积全部加起来。向量有几个数，就乘几次、加几次。</small></div>
+<p>两个数的向量乘两次加两次，一百个数的向量就乘一百次加一百次——规则完全不变。<mark>唯一用到的运算是乘法和加法</mark>，这就是它的零门槛之处。</p>
+<div class="widget"><div class="widget-title">点积手算区：换个向量试试</div>
+<div class="lab">
+<div class="lab-top"><strong>向量 A</strong>
+<input type="number" id="va0" value="1" step="1" aria-label="向量 A 的第 1 个数" style="width:64px">
+<input type="number" id="va1" value="2" step="1" aria-label="向量 A 的第 2 个数" style="width:64px">
+<input type="number" id="va2" value="-1" step="1" aria-label="向量 A 的第 3 个数" style="width:64px">
+<strong>向量 B</strong>
+<input type="number" id="vb0" value="3" step="1" aria-label="向量 B 的第 1 个数" style="width:64px">
+<input type="number" id="vb1" value="4" step="1" aria-label="向量 B 的第 2 个数" style="width:64px">
+<input type="number" id="vb2" value="2" step="1" aria-label="向量 B 的第 3 个数" style="width:64px">
+</div>
+<div class="lab-result"><div id="dotCalcSteps" aria-live="polite"></div></div>
+<div class="readout" id="dotCalcResult" aria-live="polite"></div>
+</div>
+<p class="lab-caption">改任意一个数，算式会立刻重算。试试把 B 的第 1 个数改成 -3，看看点积怎么变。</p>
+</div>
+<div class="warn">点积不是“把所有数字加起来”，也不是“先加后乘”。每一对对应位置要先<strong>相乘</strong>，最后才把乘积<strong>相加</strong>。</div>
+<div class="widget quiz" data-answer="2" data-qid="dot"><p class="q">随堂检查：[1, 2] · [3, 4] 等于多少？</p>
+<button class="opt" data-fb="这是“先加后乘”：(1+3)×(2+4)=24。点积要先对应相乘，再相加。">24</button>
+<button class="opt" data-fb="1+2+3+4=10 只是把所有数字加在一起。点积要先在对应位置相乘。">10</button>
+<button class="opt" data-fb="正确。1×3=3，2×4=8，3+8=11。">11</button>
+<div class="feedback"></div></div>
+<div class="tip">讲出来：“对应位置相乘，再全部加起来。”再让孩子报出 [2, 5] · [3, 1] = 2×3 + 5×1 = 11。</div>
+</section>
+<section class="chapter" id="sign" data-title="正、负、零：方向说了算">
+<h2>点积的正负号：方向说了算</h2>
+<p class="tldr">点积<strong>大而正</strong>，说明方向相近；<strong>接近 0</strong>，说明关系不大；<strong>负数</strong>，说明方向大致相反。</p>
+<p>只看点积的大小还不够，<strong>符号</strong>里藏着方向信息。下面三种情况，点按钮切换看看：</p>
+<div class="widget"><div class="widget-title">三种点积，三种关系</div>
+<div class="preset-row"><button class="btn primary" data-sign="same">方向相似</button><button class="btn" data-sign="zero">几乎无关</button><button class="btn" data-sign="opp">方向相反</button></div>
+<div class="lab-result" id="signDemo" aria-live="polite"></div></div>
+<div class="table-wrap"><table><tr><th>点积的样子</th><th>直觉含义</th><th>本页例子</th></tr>
+<tr><td>大而正</td><td>方向相近，彼此“使同一股劲”</td><td>[1, 2] · [2, 4] = 10</td></tr>
+<tr><td>接近 0</td><td>基本无关，一支往东、一支往北</td><td>[1, 2] · [2, -1] = 0</td></tr>
+<tr><td>负数</td><td>方向大致相反，互相拉扯</td><td>[1, 2] · [-1, -2] = -5</td></tr></table></div>
+<div class="analogy">两支队伍一起推箱子：朝同一方向推，合力最大（点积大而正）；一支往东一支往北，箱子几乎不动（点积接近 0）；朝反方向拉，合力成了负数（点积为负）。类比的边界是：点积只是“方向合拍程度”的打分，不是真实的力。</div>
+<div class="key">看一个点积，先问正负，再问大小：符号报方向，大小报相似程度。</div>
+</section>
+<section class="chapter" id="lab" data-title="核心实验：相似度实验室">
+<h2>核心实验：相似度实验室</h2>
+<p class="tldr">转动向量 B，点积会实时变化。<strong>方向越接近，点积越大</strong>；转到垂直附近，点积接近 0；转到反方向，点积变负。</p>
+<p>在这个实验室里，<strong>向量 A 固定不动</strong>（紫色），<strong>向量 B 可以旋转</strong>（青色）。拖动滑杆改变 B 的方向，盯住三样东西：点积数值条、夹角读数、判定文字。</p>
+<div class="widget"><div class="widget-title">相似度实验室</div>
+<svg id="vecPlane" viewBox="0 0 320 320" width="100%" style="max-width:340px;display:block;margin:10px auto" role="img" aria-label="二维平面上固定向量 A 与可旋转向量 B">
+<line x1="160" y1="14" x2="160" y2="306" stroke="var(--border)" stroke-width="1.5"></line>
+<line x1="14" y1="160" x2="306" y2="160" stroke="var(--border)" stroke-width="1.5"></line>
+<path id="angleArc" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"></path>
+<line id="vecALine" style="stroke:var(--primary)" stroke-width="5" stroke-linecap="round"></line>
+<polygon id="vecAHead" style="fill:var(--primary)"></polygon>
+<line id="vecBLine" style="stroke:#0d9488" stroke-width="5" stroke-linecap="round"></line>
+<polygon id="vecBHead" style="fill:#0d9488"></polygon>
+<text id="vecALabel" style="fill:var(--primary)" font-size="15" font-weight="700">A</text>
+<text id="vecBLabel" style="fill:#0d9488" font-size="15" font-weight="700">B</text>
+</svg>
+<div class="controls"><label>向量 B 的方向（角度）<output id="angleVal">35</output><input id="angleB" type="range" min="-180" max="180" step="1" value="35"></label></div>
+<div class="preset-row"><button class="btn" data-lab="same">转到同向</button><button class="btn" data-lab="perp">转到垂直</button><button class="btn" data-lab="opp">转到反向</button><button class="btn" data-lab="rand">随机转一转</button></div>
+<div style="height:26px;border-radius:6px;background:var(--border);position:relative;overflow:hidden;margin:12px 0" aria-hidden="true"><div id="dotBar" style="position:absolute;top:0;bottom:0;left:50%;width:0;background:var(--ok)"></div><div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--muted)"></div></div>
+<div class="readout" id="labReadout" aria-live="polite"></div>
+</div>
+<p><strong>建议试四件事：</strong></p>
+<ol><li>把 B 转到和 A 同向，看点积是不是最大。</li><li>慢慢转到垂直，看点积怎样滑向 0。</li><li>继续转到反方向，看数值条怎样翻到左边、变红。</li><li>留意夹角读数：0° 最像，90° 无关，180° 最不像。</li></ol>
+<div class="key">点积就是“方向吻合程度”的打分器。下一章之后的“注意力”，本质就是把这种相似度比较做成千上万次，来决定“该看哪里”。</div>
+<details class="parent"><summary>家长讲解提示 · 实验室 8 分钟</summary><ul>
+<li>先让孩子预测：“B 转到什么位置，点积会变成 0？”再动手验证。</li>
+<li>把“点积为负”翻译成生活语言：两个人朝相反方向使劲。负数不是“算错了”。</li>
+<li>问：“如果只准用一个数概括两个箭头的关系，你选哪个？”引导孩子说出点积。</li>
+</ul></details>
+</section>
+<section class="chapter" id="words" data-title="词向量对：谁和谁更像？">
+<h2>词向量对：谁和谁更像？</h2>
+<p class="tldr">把词表示成向量后，<strong>点积大的一对更相似</strong>。所谓“找相似的词”，就是<strong>找出点积大的词向量</strong>。</p>
+<p>下面给五个词各配一个二维向量。<strong>这些坐标是为了教学编出来的</strong>，不是任何真实模型的词向量；你可以把两个数想象成两种特征的得分（比如“动物感”和“能自己动”）。</p>
+<div class="table-wrap"><table><tr><th>词</th><th>教学向量</th><th>词</th><th>教学向量</th></tr>
+<tr><td>猫</td><td>[3, 2]</td><td>汽车</td><td>[-2, 3]</td></tr>
+<tr><td>狗</td><td>[3, 1]</td><td>冰箱</td><td>[-2, -1]</td></tr>
+<tr><td>鱼</td><td>[1, 2]</td><td></td><td></td></tr></table></div>
+<div class="widget"><div class="widget-title">词向量对战台</div>
+<div class="lab">
+<div class="lab-top"><label for="wordA"><strong>词 A</strong></label><select id="wordA"><option>猫</option><option>狗</option><option>鱼</option><option>汽车</option><option>冰箱</option></select><label for="wordB"><strong>词 B</strong></label><select id="wordB"><option>狗</option><option>猫</option><option>鱼</option><option>汽车</option><option>冰箱</option></select></div>
+<div class="preset-row"><button class="btn" data-pair="猫,狗">猫 – 狗</button><button class="btn" data-pair="猫,汽车">猫 – 汽车</button><button class="btn" data-pair="猫,冰箱">猫 – 冰箱</button><button class="btn" data-pair="狗,汽车">狗 – 汽车</button><button class="btn" data-pair="鱼,冰箱">鱼 – 冰箱</button></div>
+<div class="lab-result" id="wordResult" aria-live="polite"></div>
+<div class="table-wrap"><table class="compare-table"><tr><th>词对</th><th>点积</th></tr><tbody id="pairRank"></tbody></table></div>
+<p class="lab-caption">排行榜按点积从大到小排：“猫 – 狗”最大，“猫 – 冰箱”是负数。</p>
+</div></div>
+<div class="key">找相似的词 = 找点积大的词向量。后面章节的“注意力”，本质就是把这种相似度比较做上成千上万次。</div>
+<div class="warn">真实词向量有几百上千维，点积要乘几百上千次再加起来，但规则一模一样：对应位置相乘，再全部加起来。本页的坐标全是编造的教学坐标。</div>
+<details class="reveal"><summary>思考题：“猫 – 狗”点积最大，一定说明它们最像吗？</summary>先留个疑问：点积还受向量<strong>长度</strong>影响——长向量天生容易得高分。怎样消掉长度的影响，正是下一节的内容。</details>
+</section>
+<section class="chapter" id="cosine" data-title="长度陷阱与纯方向相似度">
+<h2>长度陷阱：向量越长，点积越大</h2>
+<p class="tldr">向量越长，点积往往越大——把点积<strong>除以两个向量的长度</strong>，就得到只看方向的<strong>余弦相似度</strong>：方向的吻合程度。</p>
+<p>陷阱演示：A = [3, 4] 固定不变（长度是 5），B 的<strong>方向不变</strong>，只是被越拉越长。看点积和“纯方向相似度”各自怎么变。</p>
+<div class="widget"><div class="widget-title">拉长向量，谁会跟着变？</div>
+<div class="two-col"><div class="controls">
+<label>B 的长度 <output id="lenVal">3.0</output><input id="lenB" type="range" min="0.5" max="6" step="0.5" value="3"></label>
+<label>B 偏离 A 的角度 <output id="gapVal">30</output><input id="angGap" type="range" min="0" max="180" step="5" value="30"></label>
+</div><div class="readout" id="cosResult" aria-live="polite"></div></div>
+<p class="math-note">纯方向相似度 = 点积 ÷（A 的长度 × B 的长度）。它就是“余弦相似度”：夹角越小越接近 1，垂直是 0，相反是 -1。</p>
+</div>
+<p>先只拖第一个滑杆：点积跟着长度变大，<strong>纯方向相似度纹丝不动</strong>——因为方向没变。再拖第二个滑杆：方向一分开，纯方向相似度立刻下降；到 90° 变成 0，到 180° 变成 -1。</p>
+<div class="analogy">点积像“两队人一起搬东西的总出力”：人多（向量长）自然出力大。除以各自的长度，等于问“平均每个人都在朝同一个方向使劲吗？”——只看配合，不看人多势众。</div>
+<div class="warn">这里点到为止：为什么叫“余弦”、三角函数是什么，都不用管。只需要记住“<strong>除以长度</strong>”这个动作的目的——把长度的影响除掉，只留下<strong>方向的吻合程度</strong>。下一章之后的“注意力”用的正是类似的相似度比较。</div>
+<div class="widget quiz" data-answer="2" data-qid="length"><p class="q">随堂检查：A 不变，把 B 拉长到原来的 3 倍（方向不变）。点积和纯方向相似度会怎样？</p>
+<button class="opt" data-fb="拉长只放大点积；除以长度之后，长度的影响被消掉了。">两个都变成 3 倍</button>
+<button class="opt" data-fb="方向没有变，方向相似度不该变；跟着变的是点积。">点积不变，纯方向相似度变成 3 倍</button>
+<button class="opt" data-fb="正确。B 变长 3 倍，点积也变 3 倍；但“除以长度”把这部分影响消掉了，纯方向相似度不变。">点积变成 3 倍，纯方向相似度基本不变</button>
+<div class="feedback"></div></div>
+<div class="key">比较长度相近的向量，直接看点积就够；比较长短不齐的向量，用“点积 ÷ 长度乘积”更公平。</div>
+</section>
+<section class="chapter" id="review" data-title="综合小测与下一站">
+<h2>综合小测：怎样衡量“像不像”？</h2>
+<p class="tldr">最后三题，把点积、符号和长度串起来。答错可以修改，完成条件仍是本章五道选择题全部作答。</p>
+<div class="widget quiz" data-answer="2" data-qid="review-1"><p class="q">1. 两个向量的点积是 -8，最合理的解释是？</p>
+<button class="opt" data-fb="长度相同也可能得到负点积；点积的正负不由长度决定。">这两个向量的长度一定相同</button>
+<button class="opt" data-fb="点积完全可以是负数，负号正是在报告“方向大致相反”。">点积不可能是负数，一定算错了</button>
+<button class="opt" data-fb="正确。负点积说明方向相反的成分占上风：两支队伍在互相拉扯。">两个向量的方向大致相反</button>
+<div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-2"><p class="q">2. 用本页的教学坐标：猫 [3, 2]，狗 [3, 1]，鱼 [1, 2]，冰箱 [-2, -1]。哪一对的点积最大？</p>
+<button class="opt" data-fb="猫·鱼 = 3×1 + 2×2 = 7，比另一对小。">猫和鱼</button>
+<button class="opt" data-fb="正确。猫·狗 = 3×3 + 2×1 = 11，是几对里最大的。">猫和狗</button>
+<button class="opt" data-fb="狗·冰箱 = 3×(-2) + 1×(-1) = -7，是负数，说明方向大致相反。">狗和冰箱</button>
+<div class="feedback"></div></div>
+<div class="widget quiz" data-answer="1" data-qid="review-3"><p class="q">3. 要在一批词里找出和“猫”最像的词，最直接的做法是？</p>
+<button class="opt" data-fb="Token ID 只是标识（第 3 章），编号接近不代表意思接近。">挑 Token ID 编号和“猫”最接近的词</button>
+<button class="opt" data-fb="正确。计算每个词向量与“猫”的点积，挑最大的。后面的“注意力”做的就是这类比较。">算每个词的向量与“猫”的点积，挑点积最大的</button>
+<button class="opt" data-fb="字数与向量相似度没有关系。">挑字数和“猫”一样多的词</button>
+<div class="feedback"></div></div>
+<div class="key">本章毕业结论：点积 = 对应位置相乘再全部加起来。大而正 = 相似，接近 0 = 无关，负数 = 相反；除以长度可以消掉“长向量占便宜”的影响。下一章：矩阵——一台数字加工机，把一大批点积一次算完。</div>
+<div class="complete-banner" id="completeBanner">✓ 本章已完成。下一站：矩阵其实是一台数字加工机——一次算一大批点积。</div>
+<p style="color:var(--muted);font-size:14px">完成条件：答完本章 5 道选择题，再点击下方“完成本章”。分数不影响继续学习。</p>
+</section>
+</main></div>
+<div class="pager"><button id="prevBtn">← 上一步</button><button id="nextBtn">下一步 →</button></div>
+<div class="series-link"><a href="llm-transformer-05-vectors.html">← 上一章：把东西表示成数字：向量</a> · <a href="llm-transformer-course.html">返回系列入口</a> · <a href="llm-transformer-07-matrix.html">下一章：矩阵其实是一台数字加工机 →</a></div>
+<div class="score" id="score" aria-live="polite">选择题 0 / 5</div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chapters=$$('.chapter'),body=document.body,toc=$('#toc');
+let state={done:[],mode:'paged',answers:{},completed:false};try{state=Object.assign(state,JSON.parse(localStorage.getItem('llm-transformer:lesson-6')||'{}'))}catch{}
+if(!state.answers||typeof state.answers!=='object')state.answers={};if(!Array.isArray(state.done))state.done=[];
+const save=()=>{try{localStorage.setItem('llm-transformer:lesson-6',JSON.stringify(state))}catch{}};
+let cur=0;const tocHead=document.createElement('div');tocHead.className='toc-head';tocHead.textContent='本章 · 7 步 / 约 30 分钟';toc.append(tocHead);
+chapters.forEach((c,i)=>{const a=document.createElement('a');a.href='#'+c.id;a.textContent=(i+1)+'. '+c.dataset.title;if(state.done.includes(c.id))a.classList.add('done');a.onclick=e=>{if(body.dataset.mode==='paged'){e.preventDefault();go(i)}toc.classList.remove('open')};toc.append(a)});const links=$$('a',toc);
+function active(i){cur=i;links.forEach((a,j)=>a.classList.toggle('active',j===i));$('#progress').style.width=((i+1)/chapters.length*100)+'%'}
+function mark(i){const id=chapters[i].id;if(!state.done.includes(id))state.done.push(id);links[i].classList.add('done');save()}
+function go(i){if(i<0||i>=chapters.length)return;chapters.forEach((c,j)=>c.classList.toggle('current',j===i));active(i);$('#prevBtn').disabled=i===0;$('#nextBtn').textContent=i===chapters.length-1?'完成本章':'下一步 →';history.replaceState(null,'','#'+chapters[i].id);scrollTo({top:0})}
+function complete(){if(Object.keys(state.answers).length<$$('.quiz').length){const feedback=document.createElement('div');feedback.className='feedback show bad';feedback.textContent='还有选择题没有作答。答完后，再来完成本章。';$('#completeBanner').after(feedback);setTimeout(()=>feedback.remove(),4500);return}state.completed=true;save();$('#completeBanner').classList.add('show');$('#nextBtn').textContent='已完成 ✓';$('#nextBtn').disabled=true;updateScore()}
+$('#prevBtn').onclick=()=>go(cur-1);$('#nextBtn').onclick=()=>cur===chapters.length-1?complete():(mark(cur),go(cur+1));
+document.addEventListener('keydown',e=>{if(body.dataset.mode!=='paged'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const io=new IntersectionObserver(es=>{if(body.dataset.mode!=='scroll')return;es.forEach(e=>{if(e.isIntersecting)active(chapters.indexOf(e.target))})},{rootMargin:'-35% 0px -55% 0px'});chapters.forEach(c=>io.observe(c));
+function mode(m){state.mode=m;body.dataset.mode=m;save();$('#modeBtn').innerHTML='<span class="mode-label">切换为</span>'+(m==='paged'?'长页':'翻页');if(m==='paged')go(cur);else chapters[cur].scrollIntoView()}
+$('#modeBtn').onclick=()=>mode(body.dataset.mode==='paged'?'scroll':'paged');$('#tocBtn').onclick=()=>toc.classList.toggle('open');
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('llm-transformer:theme',t)}catch{}}
+try{theme(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch{theme('light')}
+$('#themeBtn').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const quizzes=$$('.quiz');
+function updateScore(){const answered=Object.keys(state.answers).length,right=quizzes.filter(q=>+state.answers[q.dataset.qid]===+q.dataset.answer).length;$('#score').textContent='选择题 '+answered+' / '+quizzes.length+' · 答对 '+right;if(state.completed){$('#completeBanner').classList.add('show');$('#nextBtn').disabled=true;$('#nextBtn').textContent='已完成 ✓'}}
+quizzes.forEach(q=>{const opts=$$('.opt',q),fb=$('.feedback',q);function select(i,restore=false){const ans=+q.dataset.answer;opts.forEach((o,j)=>{o.classList.toggle('right',j===i&&i===ans);o.classList.toggle('wrong',j===i&&i!==ans);o.setAttribute('aria-pressed',j===i?'true':'false')});fb.className='feedback show '+(i===ans?'ok':'bad');fb.textContent=(i===ans?'✓ 回答正确。':'再想想。')+(opts[i].dataset.fb||'');state.answers[q.dataset.qid]=i;if(!restore)save();updateScore()}opts.forEach((o,i)=>o.onclick=()=>select(i));if(Number.isInteger(state.answers[q.dataset.qid]))select(state.answers[q.dataset.qid],true)});
+// —— 本章交互实验 ——
+// 1) 手算热身：逐步揭示
+const warmEls=$$('#warmSteps .step');let warmShown=0;
+$('#warmNext').onclick=()=>{if(warmShown<warmEls.length){warmEls[warmShown].classList.add('shown');warmShown++}if(warmShown>=warmEls.length){$('#warmNext').disabled=true;$('#warmNext').textContent='算完了 ✓'}};
+// 2) 点积手算区：可编辑的两个三维向量
+function renderDotCalc(){
+ const a=['va0','va1','va2'].map(id=>+$('#'+id).value||0),b=['vb0','vb1','vb2'].map(id=>+$('#'+id).value||0);
+ const t=a.map((x,i)=>x*b[i]),sum=t.reduce((s,x)=>s+x,0);
+ $('#dotCalcSteps').innerHTML=t.map((x,i)=>'<div>第 '+(i+1)+' 位：'+a[i]+' × '+b[i]+' = <b>'+x+'</b></div>').join('')+'<div style="margin-top:6px">全部加起来：'+t.join(' + ')+' = <b style="color:var(--primary)">'+sum+'</b></div>';
+ $('#dotCalcResult').innerHTML='A · B = <span class="big"><b>'+sum+'</b></span><span class="math-note">结果是一个数，不是向量。</span>';
+}
+['va0','va1','va2','vb0','vb1','vb2'].forEach(id=>$('#'+id).addEventListener('input',renderDotCalc));renderDotCalc();
+// 3) 点积符号：三种关系
+const signCases={same:{a:[1,2],b:[2,4],label:'方向相似',color:'var(--ok)'},zero:{a:[1,2],b:[2,-1],label:'几乎无关',color:'#d97706'},opp:{a:[1,2],b:[-1,-2],label:'方向相反',color:'var(--bad)'}};
+function showSign(k){const c=signCases[k],p=[c.a[0]*c.b[0],c.a[1]*c.b[1]],dot=p[0]+p[1];
+ $('#signDemo').innerHTML='<div>A = ['+c.a.join(', ')+']，B = ['+c.b.join(', ')+']</div><div>点积 = '+c.a[0]+'×'+c.b[0]+' + '+c.a[1]+'×'+c.b[1]+' = '+p[0]+' + '+p[1]+' = <b style="color:'+c.color+';font-size:21px">'+dot+'</b></div><div>判定：<b style="color:'+c.color+'">'+c.label+'</b></div>';}
+$$('[data-sign]').forEach(b=>b.onclick=()=>{$$('[data-sign]').forEach(x=>{const on=x===b;x.classList.toggle('primary',on)});showSign(b.dataset.sign)});showSign('same');
+// 4) 相似度实验室：固定向量 A，旋转向量 B
+const RAD=Math.PI/180;
+function drawArrow(n,x,y){
+ const sx=160,sy=160,ex=160+x*38,ey=160-y*38;
+ const line=$('#vec'+n+'Line');line.setAttribute('x1',sx);line.setAttribute('y1',sy);line.setAttribute('x2',ex.toFixed(1));line.setAttribute('y2',ey.toFixed(1));
+ const dx=ex-sx,dy=ey-sy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux;
+ const pts=[(ex+ux*13).toFixed(1)+','+(ey+uy*13).toFixed(1),(ex-ux*3+px*7).toFixed(1)+','+(ey-uy*3+py*7).toFixed(1),(ex-ux*3-px*7).toFixed(1)+','+(ey-uy*3-py*7).toFixed(1)];
+ $('#vec'+n+'Head').setAttribute('points',pts.join(' '));
+ const lab=$('#vec'+n+'Label');lab.setAttribute('x',(ex+ux*22-6).toFixed(1));lab.setAttribute('y',(ey+uy*22+6).toFixed(1));
+}
+function renderLab(){
+ const ang=+$('#angleB').value,angA=35,lenA=3,lenB=3;
+ $('#angleVal').textContent=ang;
+ const ax=Math.cos(angA*RAD)*lenA,ay=Math.sin(angA*RAD)*lenA,bx=Math.cos(ang*RAD)*lenB,by=Math.sin(ang*RAD)*lenB;
+ drawArrow('A',ax,ay);drawArrow('B',bx,by);
+ let d=((ang-angA)%360+540)%360-180;
+ const arc=$('#angleArc');
+ if(Math.abs(d)<2){arc.setAttribute('d','')}else{
+  const r=46,x1=160+Math.cos(angA*RAD)*r,y1=160-Math.sin(angA*RAD)*r,x2=160+Math.cos(ang*RAD)*r,y2=160-Math.sin(ang*RAD)*r;
+  arc.setAttribute('d','M '+x1.toFixed(1)+' '+y1.toFixed(1)+' A '+r+' '+r+' 0 0 '+(d>0?0:1)+' '+x2.toFixed(1)+' '+y2.toFixed(1));
+ }
+ const dot=ax*bx+ay*by,cosv=dot/(lenA*lenB);
+ const verdict=cosv>0.35?'方向相似':cosv<-0.35?'方向相反':'几乎无关';
+ const color=cosv>0.35?'var(--ok)':cosv<-0.35?'var(--bad)':'#d97706';
+ const bar=$('#dotBar');bar.style.width=(Math.abs(cosv)*50)+'%';bar.style.background=color;
+ if(cosv>=0){bar.style.left='50%';bar.style.right='auto'}else{bar.style.right='50%';bar.style.left='auto'}
+ $('#labReadout').innerHTML='<div class="big">A · B = <b style="color:'+color+'">'+dot.toFixed(2)+'</b></div>夹角约 <b>'+Math.abs(d).toFixed(0)+'°</b> · 判定：<b style="color:'+color+'">'+verdict+'</b><div class="math-note">A = ['+ax.toFixed(2)+', '+ay.toFixed(2)+']，B = ['+bx.toFixed(2)+', '+by.toFixed(2)+']<br>'+ax.toFixed(2)+'×'+bx.toFixed(2)+' + '+ay.toFixed(2)+'×'+by.toFixed(2)+' = '+dot.toFixed(2)+'</div>';
+}
+$('#angleB').addEventListener('input',renderLab);
+$$('[data-lab]').forEach(b=>b.onclick=()=>{const m=b.dataset.lab;$('#angleB').value=m==='same'?35:m==='perp'?125:m==='opp'?-145:Math.round(Math.random()*360-180);renderLab()});
+renderLab();
+// 5) 词向量对战台：教学坐标
+const wordVec={'猫':[3,2],'狗':[3,1],'鱼':[1,2],'汽车':[-2,3],'冰箱':[-2,-1]};
+function renderWordPair(){
+ const w1=$('#wordA').value,w2=$('#wordB').value,a=wordVec[w1],b=wordVec[w2];
+ const t=[a[0]*b[0],a[1]*b[1]],sum=t[0]+t[1];
+ const say=w1===w2?'自己和自己比，点积一定是正数。':sum>5?'点积不小，这两个词在这套教学坐标里方向接近。':sum>=-2?'点积不大，这对词关系一般。':'点积是负数，方向大致相反。';
+ $('#wordResult').innerHTML='<div>'+w1+' = ['+a.join(', ')+']，'+w2+' = ['+b.join(', ')+']</div><div>对应位置相乘：'+a[0]+'×'+b[0]+' = '+t[0]+'，'+a[1]+'×'+b[1]+' = '+t[1]+'</div><div>全部加起来：'+t[0]+' + '+t[1]+' = <b style="color:var(--primary);font-size:21px">'+sum+'</b></div><div>'+say+'</div>';
+}
+$('#wordA').addEventListener('change',renderWordPair);$('#wordB').addEventListener('change',renderWordPair);
+$$('[data-pair]').forEach(b=>b.onclick=()=>{const p=b.dataset.pair.split(',');$('#wordA').value=p[0];$('#wordB').value=p[1];renderWordPair()});
+function renderRank(){
+ const names=Object.keys(wordVec),rows=[];
+ for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){const a=wordVec[names[i]],b=wordVec[names[j]];rows.push([names[i],names[j],a[0]*b[0]+a[1]*b[1]])}
+ rows.sort((x,y)=>y[2]-x[2]);
+ $('#pairRank').innerHTML=rows.map((r,i)=>'<tr><td>'+r[0]+' – '+r[1]+'</td><td>'+(i===0?r[2]+'（最像）':r[2])+'</td></tr>').join('');
+}
+renderWordPair();renderRank();
+// 6) 长度陷阱：点积随长度变，纯方向相似度不变
+function renderCos(){
+ const k=+$('#lenB').value,gap=+$('#angGap').value;
+ $('#lenVal').textContent=k.toFixed(1);$('#gapVal').textContent=gap;
+ const ax=3,ay=4,th=Math.atan2(ay,ax)+gap*RAD;
+ const bx=Math.cos(th)*k,by=Math.sin(th)*k;
+ const t=[ax*bx,ay*by],dot=t[0]+t[1],norm=dot/(5*k);
+ $('#cosResult').innerHTML='<div class="big">点积 = <b>'+dot.toFixed(1)+'</b></div><div class="big">纯方向相似度 = <b>'+norm.toFixed(2)+'</b></div><div class="math-note">|A| = 5，|B| = '+k.toFixed(1)+'<br>'+ax+'×'+bx.toFixed(2)+' + '+ay+'×'+by.toFixed(2)+' = '+dot.toFixed(2)+'<br>'+dot.toFixed(2)+' ÷ (5 × '+k.toFixed(1)+') = '+norm.toFixed(2)+'</div>';
+}
+$('#lenB').addEventListener('input',renderCos);$('#angGap').addEventListener('input',renderCos);renderCos();
+updateScore();const idx=chapters.findIndex(c=>'#'+c.id===location.hash);cur=idx>=0?idx:0;mode(state.mode==='scroll'?'scroll':'paged');
+})();
+</script>
+</body>
+</html>
