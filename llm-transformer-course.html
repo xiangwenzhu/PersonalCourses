@@ -17,10 +17,12 @@
 @media(max-width:760px){.map{grid-template-columns:repeat(3,1fr)}.hero h2{font-size:27px}.topbar h1{font-size:14px}.topbar{padding:10px 14px}.topbar a{font-size:13px}.grid{grid-template-columns:1fr}.card.pending{opacity:.8}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>.layout{display:flex;max-width:1320px;margin:0 auto}nav.toc{position:sticky;top:57px;align-self:flex-start;width:250px;max-height:calc(100vh - 57px);overflow:auto;padding:18px 12px;border-right:1px solid var(--border);flex-shrink:0}nav.toc a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}nav.toc a:hover{background:var(--primary-soft)}nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}nav.toc a.done::after{content:"\2713";margin-left:auto;color:var(--ok)}nav.toc .toc-head{font-size:12px;color:var(--muted);padding:4px 10px 8px}.course-nav{padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--border)}.layout main.wrap{flex:1;min-width:0}@media(max-width:900px){nav.toc{display:none}}</style>
+
 </head>
 <body>
 <header class="topbar"><a href="index.html">← 返回课程库</a><h1>大模型与 Transformer · 零基础系列</h1><button id="themeBtn" aria-label="切换主题">🌓</button></header>
-<main class="wrap">
+<div class="layout"><nav class="toc" id="toc" aria-label="课程导航"></nav><main class="wrap">
 <section class="hero">
 <h2>从文字接龙到 ChatGPT</h2>
 <p>一门给高中生的 <strong>28 章互动课</strong>：先弄懂大模型怎样接出下一句话，再补齐真正用得上的数学，最后拆开 Transformer 的每一块积木。</p>
@@ -49,7 +51,7 @@
 <section class="stage"><h4><i style="background:var(--l4)"></i>第六阶段 · 从会接龙到能助手｜26–28</h4><p>解码、指令微调、偏好对齐、幻觉与工具。</p><div class="grid"><a class="card available" id="lesson26" href="llm-transformer-26-sampling.html"><h5>26 温度、Top-k、Top-p 与逐词生成</h5><p>控制输出怎样被一步步选出来。</p><span class="more" data-progress="26">开始学习 →</span></a><a class="card available" id="lesson27" href="llm-transformer-27-alignment.html"><h5>27 指令微调、偏好对齐与安全</h5><p>会接龙为什么不等于会帮忙。</p><span class="more" data-progress="27">开始学习 →</span></a><a class="card available" id="lesson28" href="llm-transformer-28-hallucination-rag.html"><h5>28 幻觉、RAG、工具与毕业项目</h5><p>把全部知识串成一次查证任务。</p><span class="more" data-progress="28">开始学习 →</span></a></div></section>
 <details class="parent"><summary>给家长：怎样使用每天 30 分钟</summary><ul><li>不必预先懂技术。每章“家长讲解提示”提供可照读的问题，先听孩子猜，再一起实验。</li><li>翻页表示阅读步骤，不自动算作学会。最后一步完成小测并点击“完成本章”，入口才会显示完成。</li><li>让孩子用自己的话讲出本章的一句话结论；讲不出来时，回到实验再操作一次即可。</li><li>进度与成绩仅保存在当前浏览器，不上传。页面无需联网，也不用安装软件。</li></ul></details>
 <footer>当前版本：全 28 章已开放。每章含交互实验与小测，学习进度保存在本地浏览器，不上传。</footer>
-</main>
+</main></div>
 <script>
 (()=>{
 const button=document.getElementById('themeBtn');
@@ -58,6 +60,11 @@ try{apply(localStorage.getItem('llm-transformer:theme')||(matchMedia('(prefers-c
 button.onclick=()=>apply(document.documentElement.dataset.theme==='dark'?'light':'dark');
 Array.from({length:28},(_,i)=>i+1).forEach(n=>{try{const state=JSON.parse(localStorage.getItem('llm-transformer:lesson-'+n)||'{}');if(state.completed){const el=document.querySelector('[data-progress="'+n+'"]');el.textContent='✓ 已完成 · 再次学习';el.classList.add('done')}}catch{}});
 })();
+</script>
+<style>.course-nav{padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--border)}</style>
+<script>
+/* 左侧课程导航（全系列 28 章） */
+(()=>{const items=[["01","认识大模型","llm-transformer-01-what-is-llm.html"],["02","文字接龙","llm-transformer-02-next-token.html"],["03","分词与 Token","llm-transformer-03-tokenization.html"],["04","概率与随机性","llm-transformer-04-probability.html"],["05","向量","llm-transformer-05-vectors.html"],["06","相似度与点积","llm-transformer-06-similarity.html"],["07","矩阵","llm-transformer-07-matrix.html"],["08","神经网络","llm-transformer-08-neural-network.html"],["09","损失函数","llm-transformer-09-loss.html"],["10","梯度下降","llm-transformer-10-gradient-descent.html"],["11","词向量","llm-transformer-11-embeddings.html"],["12","上下文与依赖","llm-transformer-12-context.html"],["13","注意力","llm-transformer-13-attention.html"],["14","Softmax","llm-transformer-14-softmax.html"],["15","Query/Key/Value","llm-transformer-15-qkv.html"],["16","手算注意力","llm-transformer-16-attention-math.html"],["17","自注意力","llm-transformer-17-self-attention.html"],["18","多头注意力","llm-transformer-18-multi-head.html"],["19","位置编码","llm-transformer-19-positional-encoding.html"],["20","残差与 FFN","llm-transformer-20-residual-ffn.html"],["21","完整 Transformer","llm-transformer-21-transformer.html"],["22","预训练","llm-transformer-22-pretraining.html"],["23","反向传播","llm-transformer-23-backprop.html"],["24","训练迷你模型","llm-transformer-24-train-mini.html"],["25","GPU 与算力","llm-transformer-25-gpu.html"],["26","温度与采样","llm-transformer-26-sampling.html"],["27","微调与对齐","llm-transformer-27-alignment.html"],["28","幻觉与 RAG","llm-transformer-28-hallucination-rag.html"]];const toc=document.getElementById('toc');if(!toc)return;const wrap=document.createElement('div');wrap.className='course-nav';const head=document.createElement('div');head.className='toc-head';head.textContent='课程导航 · 全 28 章';wrap.appendChild(head);items.forEach(([num,name,href])=>{const n=+num;const a=document.createElement('a');a.href=href;a.textContent=num+' '+name;if(n===0)a.classList.add('active');try{const st=JSON.parse(localStorage.getItem('llm-transformer:lesson-'+n)||'{}');if(st.completed)a.classList.add('done')}catch(e){}wrap.appendChild(a)});toc.prepend(wrap)})();
 </script>
 </body>
 </html>
