@@ -6,14 +6,14 @@
 <title>第二课：立项与方案设计 —— 决定自研还是外购 · 工业自动化产品研发课</title>
 <style>
 :root {
-  --bg: #0f1117;
-  --surface: #1a1d27;
-  --surface2: #242836;
-  --border: #2e3347;
-  --text: #e4e6f0;
-  --text-dim: #8b8fa8;
-  --accent: #6c8cff;
-  --accent2: #a78bfa;
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface2: #f3f1ec;
+  --border: #e5e2db;
+  --text: #1a1a1a;
+  --text-dim: #6b6560;
+  --accent: #4a6fe0;
+  --accent2: #7c5cd6;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -27,7 +27,7 @@ body {
 /* ---- Hero ---- */
 .hero {
   padding: 72px 24px 56px;
-  background: linear-gradient(160deg, #161a26 0%, #0f1117 70%);
+  background: linear-gradient(160deg, #ffffff 0%, #faf9f5 70%);
   border-bottom: 1px solid var(--border);
   text-align: center;
 }
@@ -226,7 +226,7 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   line-height: 1.8;
   overflow-x: auto;
   margin: 16px 0;
-  color: #c9d1e8;
+  color: #334155;
   white-space: pre;
 }
 .blockquote {
@@ -330,7 +330,7 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
 }
 .td-tag.hw { background: rgba(108,140,255,0.18); color: var(--accent); }
 .td-tag.fw { background: rgba(167,139,250,0.18); color: var(--accent2); }
-.td-tag.out { background: rgba(96,165,250,0.18); color: #60a5fa; }
+.td-tag.out { background: rgba(96,165,250,0.18); color: #2b6de0; }
 
 /* ---- Make-or-Buy interactive ---- */
 .mob {
@@ -351,8 +351,8 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   padding: 14px 16px;
   transition: border-color 0.2s;
 }
-.mob-item.answered-correct { border-color: #34d399; }
-.mob-item.answered-wrong { border-color: #f87171; }
+.mob-item.answered-correct { border-color: #0ca678; }
+.mob-item.answered-wrong { border-color: #e03131; }
 .mob-name { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
 .mob-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .mob-btn {
@@ -367,8 +367,8 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   transition: all 0.15s;
 }
 .mob-btn:hover { border-color: var(--accent); }
-.mob-btn.reveal-correct { border-color: #34d399; background: rgba(52,211,153,0.18); color: #34d399; font-weight: 700; }
-.mob-btn.reveal-wrong { border-color: #f87171; background: rgba(248,113,113,0.18); color: #f87171; font-weight: 700; text-decoration: line-through; }
+.mob-btn.reveal-correct { border-color: #0ca678; background: rgba(52,211,153,0.18); color: #0ca678; font-weight: 700; }
+.mob-btn.reveal-wrong { border-color: #e03131; background: rgba(248,113,113,0.18); color: #e03131; font-weight: 700; text-decoration: line-through; }
 .mob-btn:disabled { cursor: default; }
 .mob-reason {
   display: none;
@@ -410,8 +410,8 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   line-height: 1.6;
 }
 .quiz-option:hover { border-color: var(--accent); }
-.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.15); opacity: 1 !important; }
-.quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,0.15); opacity: 1 !important; }
+.quiz-option.correct { border-color: #0ca678; background: rgba(52,211,153,0.15); opacity: 1 !important; }
+.quiz-option.wrong { border-color: #e03131; background: rgba(248,113,113,0.15); opacity: 1 !important; }
 .quiz-feedback {
   display: none;
   padding: 12px 16px;
@@ -518,7 +518,7 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  box-shadow: 0 4px 20px rgba(70,58,42,0.16);
   opacity: 0;
   pointer-events: none;
   transform: translateY(4px);
@@ -575,7 +575,7 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   padding: 28px;
   max-width: 560px;
   width: 100%;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  box-shadow: 0 8px 40px rgba(70,58,42,0.2);
   max-height: 90vh;
   overflow-y: auto;
 }
@@ -682,7 +682,7 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  box-shadow: 0 4px 24px rgba(70,58,42,0.16);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease, transform 0.25s ease;
@@ -705,8 +705,28 @@ em { color: var(--accent2); font-style: normal; font-weight: 600; }
   background: rgba(255, 212, 59, 0.65);
 }
 </style>
+<style>
+.course-sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--surface);border-right:1px solid var(--border);padding:18px 12px;overflow-y:auto;z-index:60}
+.course-sidebar .cs-title{font-size:12.5px;font-weight:700;color:var(--text-dim);padding:2px 10px 12px;line-height:1.6}
+.course-sidebar a{display:block;padding:9px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px;line-height:1.5;margin-bottom:2px}
+.course-sidebar a:hover{background:var(--surface2)}
+.course-sidebar a.active{background:var(--surface2);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+.course-sidebar .cs-back{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);color:var(--text-dim);font-size:12.5px}
+body{padding-left:230px}
+@media(max-width:900px){.course-sidebar{display:none}body{padding-left:0}}
+</style>
 </head>
 <body>
+<nav class="course-sidebar" aria-label="课程导航">
+  <div class="cs-title">工业自动化产品研发课 · 6 讲</div>
+  <a href="../01-product-teardown/lesson.html">01 产品拆解</a>
+  <a href="../02-make-or-buy/lesson.html" class="active">02 立项与方案设计</a>
+  <a href="../03-hardware-dev/lesson.html">03 硬件研发</a>
+  <a href="../04-firmware-protocol/lesson.html">04 固件与协议</a>
+  <a href="../05-testing-certification/lesson.html">05 测试与认证</a>
+  <a href="../06-supply-chain-mass-production/lesson.html">06 供应链与量产</a>
+  <a class="cs-back" href="../../index.html">← 返回课程库</a>
+</nav>
 
 <div class="hero">
   <div class="hero-tag">LESSON 02 · 立项与方案</div>
